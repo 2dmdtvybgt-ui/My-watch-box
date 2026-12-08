@@ -16,6 +16,8 @@ A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.
 - **The Home Screen app and Safari have separate storage on iOS.** Restores must be done inside the Home Screen app.
 - **Backup:** Settings → Save backup writes one JSON file `{app:'watchbox', v:2, prefs, watches, photos:{id: dataURL}}` (shared via the iOS share sheet). Restore from a backup file reads the same format (v1 files without photos also work).
 - **Specs:** there is no AI inside the app (it would need a paid API key). "Ask Claude for specs" opens `claude.ai/new?q=…` with a ready question (also copied to the clipboard). Claude searches the brand's site and trusted sources and answers with a JSON code block; "Paste answer" reads the clipboard (or a paste box) and fills only empty fields, saving `specSources`, `specNote` and `specCheckedAt`.
+- **Keeping users' data:** every person who opens the app gets their own private watch box on their own phone. In Safari alone (not installed) a notice asks them to Add to Home Screen, because iOS can clear Safari storage after 7 days without a visit. Installed, a notice reminds them to save a backup (from 3 watches if they never backed up, or 14 days after the last backup, when something changed; "Later" snoozes it for 7 days). The last backup date is in Settings. This state lives in `kv`/`meta`.
+- **Smooth animation rules:** the droplet's animation frames only write styles (geometry is measured on touch, sync and resize); no filters on the icons; the page content for a newly selected tab or view is redrawn two frames after release.
 - **Never commit personal data:** the repo is public. The owner's collection lives only on their phone and in their own backup file.
 
 ## Data fields per watch

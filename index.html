@@ -199,6 +199,7 @@ body.in-settings .addc{display:none}
       <div class="vmenu" id="vmenu" role="menu"></div>
     </div>
   </div>
+  <div id="notice"></div>
   <div class="grid" id="grid"></div>
   <section id="settingsView" aria-label="Settings"></section>
   <div id="empty"></div>
@@ -510,7 +511,7 @@ button:active{transform:scale(.97)}
   background:linear-gradient(165deg,light-dark(rgba(255,255,255,.34),rgba(255,255,255,.14)) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,light-dark(rgba(255,255,255,.13),rgba(255,255,255,.06)) 100%)}
 .tabs button,.sbtn svg,.morebtn svg,.seg button svg{position:relative;z-index:1}
 /* legibility over busy photos, like iOS vibrancy */
-.tabs button svg,.sbtn svg{filter:drop-shadow(0 0 5px light-dark(rgba(255,255,255,.75),rgba(0,0,0,.55)))}
+
 /* tab droplet: a soft grey pill at rest, a clear lens when lifted */
 .tabs{overflow:visible}
 :is(.tabs,.seg) .ind{background:transparent!important;box-shadow:none!important;transition:opacity .25s;transform-origin:50% 50%;z-index:0}
@@ -521,7 +522,7 @@ button:active{transform:scale(.97)}
   box-shadow:0 12px 30px rgba(0,0,0,.2),0 2px 7px rgba(0,0,0,.12),inset 0 0 0 .6px rgba(255,255,255,.75),inset 1.6px 2.2px 0 -.6px #fff,inset -1.6px -2.2px 0 -.6px rgba(255,255,255,.6),inset 0 -8px 14px -8px rgba(0,0,0,.14)}
 .tabs.pressing .ind,.tabs.dragging .ind{background:transparent}
 .tabs button{transition:color .18s}
-:is(.tabs,.seg) button svg{transform:scale(calc(1 + var(--mag,0) * .26));transform-origin:50% 50%}
+:is(.tabs,.seg) button svg{transform-origin:50% 50%;will-change:transform}
 :is(.tabs,.seg).lifting button:is([aria-pressed=true],[aria-checked=true]):not(.hot){color:var(--ink)}
 :is(.tabs,.seg) button.hot{color:var(--acc)}
 :is(.tabs,.seg) .ind{will-change:transform}
@@ -536,6 +537,14 @@ button:active{transform:scale(.97)}
     inset 4px 0 7px -4px rgba(110,170,255,.45),inset -4px 0 7px -4px rgba(255,130,190,.4),
     inset 0 5px 8px -5px rgba(160,255,230,.25),
     0 8px 24px rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.12)}
+/* reminders above the grid */
+.notice{display:flex;flex-direction:column;gap:12px;background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px}
+.notice b{display:block;font-size:17px;margin-bottom:3px}
+.notice span{display:block;font-size:15px;color:var(--muted);line-height:1.35}
+.nbtns{display:flex;gap:8px}.nbtns button{min-height:40px;font-size:15px;padding:0 18px}
+#notice:empty{display:none}
+body.in-settings #notice{display:none}
+.bub .form>div.full>span.lastb{color:var(--muted)}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 html{min-height:100%}
 body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
@@ -544,7 +553,7 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .seg .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;pointer-events:none}
 .seg button,.seg button[aria-checked=true]{background:transparent!important;position:relative;z-index:1;transition:color .18s}
 .seg button:active{transform:none}
-.seg button svg{filter:drop-shadow(0 0 5px light-dark(rgba(255,255,255,.75),rgba(0,0,0,.55)))}
+
 /* + and sort: glass buttons that swell when pressed */
 .addc,.morebtn{position:relative;transition:transform .5s cubic-bezier(.3,1.6,.5,1),box-shadow .3s,filter .2s}
 .addc:active,.morebtn:active{transform:scale(1.14);filter:brightness(1.08)}
@@ -602,6 +611,20 @@ async function cleanPhotos(){
   const saved=(await IDB.all('watches')).map(([,w])=>w&&w.photo);
   const used=new Set([...saved,editing?.photo,pickedBlob&&editing?.photo].filter(Boolean));
   for(const id of await IDB.keys('photos'))if(!used.has(id)){await IDB.del('photos',id);const u=PHOTO.get(id);if(u){URL.revokeObjectURL(u);PHOTO.delete(id)}}
+}
+let META={};
+const saveMeta=()=>IDB.put('kv','meta',META).catch(()=>{});
+const isInstalled=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let installHidden=false;
+function renderNotice(){
+  const n=$('#notice');if(!n)return;
+  const live=watches.filter(w=>w.status!=='deleted'),now=Date.now(),last=META.lastBackup||0;
+  const changed=live.some(w=>Date.parse(w.updated||w.created||0)>last)||watches.length!==META.backupCount;
+  let html='';
+  if(!isInstalled()&&!installHidden)html=`<div class="notice"><div><b>Keep your watches safe</b><span>Add this app to your Home Screen: tap Share, then Add to Home Screen. In Safari alone, your iPhone can delete saved watches after 7 days without a visit.</span></div><div class="nbtns"><button data-nclose="install">Not now</button></div></div>`;
+  else if(loaded&&changed&&live.length&&now>(META.backupSnooze||0)&&(last?now-last>14*864e5:live.length>=3))
+    html=`<div class="notice"><div><b>Back up your watches</b><span>They’re saved only on this phone${last?`; last backup ${esc(fmtDate(new Date(last).toISOString().slice(0,10)))}`:''}. If the phone is lost or reset, a backup brings them back.</span></div><div class="nbtns"><button class="pri" data-export>Save backup</button><button data-nclose="backup">Later</button></div></div>`;
+  if(n.innerHTML!==html)n.innerHTML=html;
 }
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 
@@ -663,30 +686,36 @@ function GlassBar(el,o){
   const ind=()=>el.querySelector(':scope>.ind');
   const items=()=>[...el.querySelectorAll(o.sel)].filter(b=>b.offsetWidth);
   const nearest=x=>{let best=null,d=1e9;for(const b of items()){const dd=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(dd<d){d=dd;best=b}}return best};
+  /* geometry is measured once (on touch, sync, resize) so each animation frame only writes styles: no layout work while moving */
+  const G={items:[],bh:0,cw:0,left:0,lift:false};
+  function measure(){G.items=items().map(b=>({b,c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth,svg:b.querySelector('svg'),m:-1,hot:false}));G.bh=el.clientHeight;G.cw=el.clientWidth;G.left=el.getBoundingClientRect().left}
   function paint(){
     const i=ind();if(!i||!S.w)return;
+    if(!G.items.length||!G.bh)measure();
     let ln=el.querySelector(':scope>.lens');if(!ln){ln=document.createElement('div');ln.className='lens';el.appendChild(ln)}
     if(i._w!==S.w){i.style.width=S.w+'px';i._w=S.w}
     const P=S.p,l=Math.max(0,Math.min(1,P)),st=S.s;
-    /* resting pill inside the bar */
     i.style.transform=`translate3d(${S.x.toFixed(2)}px,0,0) scale(${(1+st).toFixed(4)},${(1-st*.5).toFixed(4)})`;
     i.style.opacity=(1-Math.min(1,l*1.6)).toFixed(3);
-    /* lifted lens: wider and taller than the bar, drawn at full size so its rim stays crisp */
-    const bh=el.clientHeight,h0=bh-2*pad,LH=bh+22,LW=Math.round(Math.max(S.w*1.4,LH*1.25));
+    const bh=G.bh,h0=bh-2*pad,LH=bh+22,LW=Math.round(Math.max(S.w*1.4,LH*1.25));
     if(ln._w!==LW||ln._h!==LH){ln.style.width=LW+'px';ln.style.height=LH+'px';ln._w=LW;ln._h=LH}
     const cw=S.w+(LW-S.w)*P,ch=h0+(LH-h0)*P;
     ln.style.transform=`translate3d(${(S.x+S.w/2-LW/2).toFixed(2)}px,-50%,0) scale(${(cw/LW*(1+st)).toFixed(4)},${(ch/LH*(1-st*.5)).toFixed(4)})`;
     ln.style.opacity=Math.min(1,l*1.8).toFixed(3);
-    const c=S.x+S.w/2,its=items();let best=null,bd=1e9;
-    for(const b of its){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c);b.style.setProperty('--mag',(Math.max(0,1-d/b.offsetWidth)*l).toFixed(3));if(d<bd){bd=d;best=b}}
-    for(const b of its)b.classList.toggle('hot',l>.25&&b===best);
-    el.classList.toggle('lifting',l>.25);
+    const c=S.x+S.w/2;let best=null,bd=1e9;
+    for(const it of G.items){const d=Math.abs(it.c-c);if(d<bd){bd=d;best=it}}
+    for(const it of G.items){
+      const m=Math.round(Math.max(0,1-Math.abs(it.c-c)/it.w)*l*100)/100;
+      if(m!==it.m){it.m=m;if(it.svg)it.svg.style.transform=m?`scale(${(1+m*.26).toFixed(3)})`:''}
+      const hot=l>.25&&it===best;if(hot!==it.hot){it.hot=hot;it.b.classList.toggle('hot',hot)}
+    }
+    const lift=l>.25;if(lift!==G.lift){G.lift=lift;el.classList.toggle('lifting',lift)}
   }
   function run(){
     if(S.raf)return;let last=performance.now();
     const step=now=>{
       const dt=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
-      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,900,.86,dt):spring(S.x,S.vx,S.tx,330,.7,dt);
+      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,1500,.92,dt):spring(S.x,S.vx,S.tx,330,.7,dt);
       [S.p,S.vp]=S.press?spring(S.p,S.vp,1,560,.78,dt):spring(S.p,S.vp,0,420,.5,dt);
       [S.s,S.vs]=spring(S.s,S.vs,Math.min(.13,Math.abs(S.vx)/3200),650,.42,dt);
       paint();
@@ -698,16 +727,16 @@ function GlassBar(el,o){
   }
   function sync(instant){
     const b=o.active();if(!b||!b.offsetWidth)return;
-    S.w=b.offsetWidth;if(S.press)return;S.tx=b.offsetLeft;
+    S.w=b.offsetWidth;if(S.press)return;S.tx=b.offsetLeft;G.items=[];
     const i=ind();if(!i)return;
     if(instant===true||!i._w||reduceMotion()){S.x=S.tx;S.vx=0;paint();return}
     run();
   }
-  const follow=cx=>{const r=el.getBoundingClientRect();S.tx=Math.max(pad,Math.min(el.clientWidth-S.w-pad,cx-r.left-S.w/2))};
+  const follow=cx=>{S.tx=Math.max(pad,Math.min(G.cw-S.w-pad,cx-G.left-S.w/2))};
   el.addEventListener('pointerdown',e=>{
     if((o.disabled&&o.disabled())||e.button>0)return;
     S.ptr=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}
-    if(!S.w)sync(true);
+    if(!S.w)sync(true);measure();
     S.press=true;follow(e.clientX);
     if(reduceMotion()){S.x=S.tx;S.p=1;paint()}else run();
   });
@@ -724,8 +753,8 @@ function GlassBar(el,o){
   addEventListener('resize',()=>sync(true));
   return{sync,get suppressed(){return performance.now()-S.sup<500}};
 }
-const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;render()},disabled:()=>$('#dock').classList.contains('mini')});
-const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;renderMenu();render()}});
+const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));requestAnimationFrame(()=>requestAnimationFrame(render))},disabled:()=>$('#dock').classList.contains('mini')});
+const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;for(const x of $('#seg').querySelectorAll('[data-view]'))x.setAttribute('aria-checked',String(x===b));requestAnimationFrame(()=>requestAnimationFrame(()=>{renderMenu();render()}))}});
 function moveInd(instant){TABBAR.sync(instant)}
 function onTabButton(t){
   const dk=$('#dock');
@@ -788,6 +817,7 @@ function render(){
   const inSet=tab==='settings';document.body.classList.toggle('in-settings',inSet);
   if(inSet){renderSettings();return}
   $('#sOpen').classList.toggle('on',!!$('#q').value.trim());
+  renderNotice();
   if(!loaded){$('#grid').innerHTML='';return}
   const q=$('#q').value.trim().toLowerCase();
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref,w.notes,w.material,w.movement,w.caliber].join(' ').toLowerCase().includes(q));
@@ -1016,7 +1046,7 @@ function renderSettings(){
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
     <div class="bub"><h3>Preferences</h3><div class="form"><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label></div></div>
     <div class="bub"><h3>Backup</h3><p class="bp">Your watches and photos are stored only on this phone, inside this app. Save a backup now and then (to Files or iCloud Drive): you can restore it here or on another phone.</p>
-      <div class="form"><div class="full"><button class="pri" data-export>Save backup (<span class="nW"></span>)</button></div>
+      <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button class="pri" data-export>Save backup (<span class="nW"></span>)</button></div>
       <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
     <div class="bub"><h3>Share</h3><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div></div>
     <div class="bub"><h3>Recently deleted</h3><p class="bp">Deleted watches stay here until you restore them or delete them forever.</p><div class="form"><div class="full"><button data-trash>Open Recently deleted (<span class="nD"></span>)</button></div></div></div>`;
@@ -1024,8 +1054,9 @@ function renderSettings(){
     $('#cur').addEventListener('change',async e=>{prefs.currency=e.target.value;renderStats();try{await db.doc('settings/prefs').set({...prefs})}catch(err){toast('Could not save the setting.')}});
   }
   $('#cur').value=prefs.currency||'CZK';
-  v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');v.querySelector('.nD').textContent=nd;
+  v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');v.querySelector('.lastb').textContent=META.lastBackup?fmtDate(new Date(META.lastBackup).toISOString().slice(0,10)):'Never';v.querySelector('.nD').textContent=nd;
 }
+function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render()}
 async function exportBackup(){
   const btn=$('[data-export]');if(btn)btn.disabled=true;
   try{
@@ -1033,10 +1064,10 @@ async function exportBackup(){
     for(const w of watches)if(w.photo&&!photos[w.photo]){const b=await IDB.get('photos',w.photo).catch(()=>null);if(b)photos[w.photo]=await blobToDataURL(b)}
     const data=JSON.stringify({app:'watchbox',v:2,exported:new Date().toISOString(),prefs,watches,photos});
     const name='watch-box-backup-'+today()+'.json',file=new File([data],name,{type:'application/json'});
-    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My Watch Box backup'});return}}
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My Watch Box backup'});backupDone();return}}
     catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
-    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('Backup saved');
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('Backup saved');backupDone();
   }catch(e){toast('The backup couldn’t be made. Try again.')}
   finally{if(btn)btn.disabled=false}
 }
@@ -1071,6 +1102,7 @@ async function shareApp(){
 document.addEventListener('click',e=>{
   if(!e.target.closest('.vwrap')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
+  if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
   if(t.dataset.view){if(SEG.suppressed)return;viewMode=t.dataset.view;renderMenu();render();return}
@@ -1112,6 +1144,7 @@ renderMenu();render();
   try{await navigator.storage?.persist?.()}catch(e){}
   db=localDb;assets=localAssets;
   try{await loadPhotos()}catch(e){}
+  try{META=(await IDB.get('kv','meta'))||{}}catch(e){META={}}
   $('#addBtn').disabled=false;
   db.doc('settings/prefs').onSnapshot(s=>{if(s.exists){prefs={currency:'CZK',...s.data()};render()}});
   let first=true;
