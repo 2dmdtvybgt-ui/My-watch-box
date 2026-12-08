@@ -688,6 +688,8 @@ function toggleMenu(open){
    - release: it settles on the nearest item with a soft bounce and that item is selected. */
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function spring(pos,vel,target,k,zeta,dt){const a=k*(target-pos)-2*zeta*Math.sqrt(k)*vel;vel+=a*dt;return[pos+vel*dt,vel]}
+/* Apple-style spring: response (seconds) and damping fraction, as in SwiftUI's .spring(response:dampingFraction:) */
+const K=r=>(2*Math.PI/r)**2;
 function GlassBar(el,o){
   const S={x:0,vx:0,tx:0,w:0,p:0,vp:0,s:0,vs:0,press:false,raf:0,ptr:null,sup:0};
   const pad=o.pad||4;
@@ -723,8 +725,8 @@ function GlassBar(el,o){
     if(S.raf)return;let last=performance.now();
     const step=now=>{
       const dt=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
-      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,1500,.92,dt):spring(S.x,S.vx,S.tx,140,.8,dt);
-      [S.p,S.vp]=S.press?spring(S.p,S.vp,1,560,.78,dt):spring(S.p,S.vp,0,150,.68,dt);
+      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,K(.16),.9,dt):spring(S.x,S.vx,S.tx,K(.45),.68,dt);
+      [S.p,S.vp]=S.press?spring(S.p,S.vp,1,K(.3),.72,dt):spring(S.p,S.vp,0,K(.4),.58,dt);
       [S.s,S.vs]=spring(S.s,S.vs,Math.min(.13,Math.abs(S.vx)/3200),650,.42,dt);
       paint();
       const done=!S.press&&Math.abs(S.tx-S.x)<.15&&Math.abs(S.vx)<1.5&&Math.abs(S.p)<.002&&Math.abs(S.vp)<.02&&Math.abs(S.s)<.0015&&Math.abs(S.vs)<.02;
