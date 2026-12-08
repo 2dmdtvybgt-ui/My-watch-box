@@ -525,6 +525,17 @@ button:active{transform:scale(.97)}
 :is(.tabs,.seg).lifting button:is([aria-pressed=true],[aria-checked=true]):not(.hot){color:var(--ink)}
 :is(.tabs,.seg) button.hot{color:var(--acc)}
 :is(.tabs,.seg) .ind{will-change:transform}
+/* the lifted droplet: a clear glass lens above the icons, taller and wider than the bar */
+:is(.tabs,.seg) .ind::before{opacity:1}
+:is(.tabs,.seg) .ind::after{display:none}
+:is(.tabs,.seg) .lens{position:absolute;left:0;top:50%;border-radius:999px;pointer-events:none;z-index:3;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
+  background:radial-gradient(140% 90% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,.03) 55%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1));
+  box-shadow:inset 0 0 0 1px light-dark(rgba(255,255,255,.95),rgba(255,255,255,.55)),
+    inset 0 2px 1.5px -.5px #fff,inset 0 -2px 1.5px -.5px light-dark(rgba(255,255,255,.7),rgba(255,255,255,.35)),
+    inset 0 0 10px 1px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.25)),
+    inset 4px 0 7px -4px rgba(110,170,255,.45),inset -4px 0 7px -4px rgba(255,130,190,.4),
+    inset 0 5px 8px -5px rgba(160,255,230,.25),
+    0 8px 24px rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.12)}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 html{min-height:100%}
 body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
@@ -654,10 +665,18 @@ function GlassBar(el,o){
   const nearest=x=>{let best=null,d=1e9;for(const b of items()){const dd=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(dd<d){d=dd;best=b}}return best};
   function paint(){
     const i=ind();if(!i||!S.w)return;
+    let ln=el.querySelector(':scope>.lens');if(!ln){ln=document.createElement('div');ln.className='lens';el.appendChild(ln)}
     if(i._w!==S.w){i.style.width=S.w+'px';i._w=S.w}
-    const lift=1+S.p*.26,st=S.s;
-    i.style.transform=`translate3d(${S.x.toFixed(2)}px,0,0) scale(${(lift*(1+st)).toFixed(4)},${(lift*(1-st*.5)).toFixed(4)})`;
-    const l=Math.max(0,Math.min(1,S.p));i.style.setProperty('--lift',l.toFixed(3));
+    const P=S.p,l=Math.max(0,Math.min(1,P)),st=S.s;
+    /* resting pill inside the bar */
+    i.style.transform=`translate3d(${S.x.toFixed(2)}px,0,0) scale(${(1+st).toFixed(4)},${(1-st*.5).toFixed(4)})`;
+    i.style.opacity=(1-Math.min(1,l*1.6)).toFixed(3);
+    /* lifted lens: wider and taller than the bar, drawn at full size so its rim stays crisp */
+    const bh=el.clientHeight,h0=bh-2*pad,LH=bh+22,LW=Math.round(Math.max(S.w*1.4,LH*1.25));
+    if(ln._w!==LW||ln._h!==LH){ln.style.width=LW+'px';ln.style.height=LH+'px';ln._w=LW;ln._h=LH}
+    const cw=S.w+(LW-S.w)*P,ch=h0+(LH-h0)*P;
+    ln.style.transform=`translate3d(${(S.x+S.w/2-LW/2).toFixed(2)}px,-50%,0) scale(${(cw/LW*(1+st)).toFixed(4)},${(ch/LH*(1-st*.5)).toFixed(4)})`;
+    ln.style.opacity=Math.min(1,l*1.8).toFixed(3);
     const c=S.x+S.w/2,its=items();let best=null,bd=1e9;
     for(const b of its){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c);b.style.setProperty('--mag',(Math.max(0,1-d/b.offsetWidth)*l).toFixed(3));if(d<bd){bd=d;best=b}}
     for(const b of its)b.classList.toggle('hot',l>.25&&b===best);
