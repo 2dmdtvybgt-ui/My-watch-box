@@ -723,8 +723,8 @@ function GlassBar(el,o){
     if(S.raf)return;let last=performance.now();
     const step=now=>{
       const dt=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
-      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,1500,.92,dt):spring(S.x,S.vx,S.tx,330,.7,dt);
-      [S.p,S.vp]=S.press?spring(S.p,S.vp,1,560,.78,dt):spring(S.p,S.vp,0,420,.5,dt);
+      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,1500,.92,dt):spring(S.x,S.vx,S.tx,140,.8,dt);
+      [S.p,S.vp]=S.press?spring(S.p,S.vp,1,560,.78,dt):spring(S.p,S.vp,0,150,.68,dt);
       [S.s,S.vs]=spring(S.s,S.vs,Math.min(.13,Math.abs(S.vx)/3200),650,.42,dt);
       paint();
       const done=!S.press&&Math.abs(S.tx-S.x)<.15&&Math.abs(S.vx)<1.5&&Math.abs(S.p)<.002&&Math.abs(S.vp)<.02&&Math.abs(S.s)<.0015&&Math.abs(S.vs)<.02;
