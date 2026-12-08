@@ -31,7 +31,7 @@ A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.
 
 ## Design decisions the owner made (keep these)
 
-- Inter font only. Dark graphite header titled "My collection", centred, with a **Collection price** box: the sum of `paid` for Collection watches; tapping it expands each watch's price. No estimated value, no gain/loss.
+- Inter font only. Dark graphite header titled "My Watch Box", centred, with a **Collection price** box: the sum of `paid` for Collection watches; tapping it expands each watch's price. No estimated value, no gain/loss.
 - Under the header: a blue round + (#007AFF / #0A84FF) on the left; on the right a pill with Slider / Grid / Photos view icons and a round sort button (Highest price, Newest first, Brand A–Z). Defaults on every open: Grid and Highest price.
 - Cards are all the same size: white square photo area (photo fully visible, never cropped), brand and one-line model below, no price, no wear count. A borderless "ghost" Add-watch card is always last.
 - Bottom menu: a floating frosted-glass capsule, icons only (Collection, Wishlist heart, Sold tag, Settings gear) with a sliding highlight, plus a separate round search button.
