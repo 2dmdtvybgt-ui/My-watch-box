@@ -529,7 +529,7 @@ button:active{transform:scale(.97)}
 /* the lifted droplet: a clear glass lens above the icons, taller and wider than the bar */
 :is(.tabs,.seg) .ind::before{opacity:1}
 :is(.tabs,.seg) .ind::after{display:none}
-:is(.tabs,.seg) .lens{position:absolute;left:0;top:50%;border-radius:999px;pointer-events:none;z-index:3;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
+:is(.tabs,.seg,.hacts) .lens{position:absolute;left:0;top:50%;border-radius:999px;pointer-events:none;z-index:3;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
   background:radial-gradient(140% 90% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,.03) 55%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1));
   box-shadow:inset 0 0 0 1px light-dark(rgba(255,255,255,.95),rgba(255,255,255,.55)),
     inset 0 2px 1.5px -.5px #fff,inset 0 -2px 1.5px -.5px light-dark(rgba(255,255,255,.7),rgba(255,255,255,.35)),
@@ -545,6 +545,14 @@ button:active{transform:scale(.97)}
 #notice:empty{display:none}
 body.in-settings #notice{display:none}
 .bub .form>div.full>span.lastb{color:var(--muted)}
+/* edit toolbar (trash, cancel, save): same glass lens on press */
+.hacts{overflow:visible;touch-action:none;-webkit-user-select:none;user-select:none}
+.hacts button{position:relative;z-index:1}
+.hacts button:active{transform:none}
+.hacts button svg{transform-origin:50% 50%;will-change:transform}
+.hacts button.pri{background:color-mix(in srgb,var(--acc) 88%,transparent);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 1.5px 2px 0 -1px rgba(255,255,255,.75),inset -1.5px -2px 0 -1px rgba(255,255,255,.3),inset 0 10px 14px -10px rgba(255,255,255,.5),inset 0 -10px 14px -10px rgba(0,0,0,.25)}
+.phead.nav .back,.editbtn{transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .2s}
+.phead.nav .back:active,.editbtn:active{transform:scale(1.14);filter:brightness(1.08)}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 html{min-height:100%}
 body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
@@ -690,13 +698,13 @@ function GlassBar(el,o){
   const G={items:[],bh:0,cw:0,left:0,lift:false};
   function measure(){G.items=items().map(b=>({b,c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth,svg:b.querySelector('svg'),m:-1,hot:false}));G.bh=el.clientHeight;G.cw=el.clientWidth;G.left=el.getBoundingClientRect().left}
   function paint(){
-    const i=ind();if(!i||!S.w)return;
+    const i=ind();if((!i&&!o.momentary)||!S.w)return;
     if(!G.items.length||!G.bh)measure();
     let ln=el.querySelector(':scope>.lens');if(!ln){ln=document.createElement('div');ln.className='lens';el.appendChild(ln)}
-    if(i._w!==S.w){i.style.width=S.w+'px';i._w=S.w}
     const P=S.p,l=Math.max(0,Math.min(1,P)),st=S.s;
+    if(i){if(i._w!==S.w){i.style.width=S.w+'px';i._w=S.w}
     i.style.transform=`translate3d(${S.x.toFixed(2)}px,0,0) scale(${(1+st).toFixed(4)},${(1-st*.5).toFixed(4)})`;
-    i.style.opacity=(1-Math.min(1,l*1.6)).toFixed(3);
+    i.style.opacity=(1-Math.min(1,l*1.6)).toFixed(3)}
     const bh=G.bh,h0=bh-2*pad,LH=bh+22,LW=Math.round(Math.max(S.w*1.4,LH*1.25));
     if(ln._w!==LW||ln._h!==LH){ln.style.width=LW+'px';ln.style.height=LH+'px';ln._w=LW;ln._h=LH}
     const cw=S.w+(LW-S.w)*P,ch=h0+(LH-h0)*P;
@@ -726,6 +734,7 @@ function GlassBar(el,o){
     S.raf=requestAnimationFrame(step);
   }
   function sync(instant){
+    if(o.momentary)return;
     const b=o.active();if(!b||!b.offsetWidth)return;
     S.w=b.offsetWidth;if(S.press)return;S.tx=b.offsetLeft;G.items=[];
     const i=ind();if(!i)return;
@@ -737,6 +746,7 @@ function GlassBar(el,o){
     if((o.disabled&&o.disabled())||e.button>0)return;
     S.ptr=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}
     if(!S.w)sync(true);measure();
+    if(o.momentary){const it=G.items.reduce((a,x)=>Math.abs(x.c-(e.clientX-G.left))<Math.abs(a.c-(e.clientX-G.left))?x:a,G.items[0]);if(!it)return;if(S.p<.05){S.w=it.w;S.x=it.c-it.w/2;S.vx=0}}
     S.press=true;follow(e.clientX);
     if(reduceMotion()){S.x=S.tx;S.p=1;paint()}else run();
   });
@@ -744,13 +754,13 @@ function GlassBar(el,o){
   const end=(e,cancel)=>{
     if(S.ptr!==e.pointerId)return;S.ptr=null;S.press=false;S.sup=performance.now();
     const nb=cancel?null:nearest(S.tx+S.w/2);
-    if(nb&&nb!==o.active())o.select(nb);
+    if(nb&&(o.momentary||nb!==o.active()))o.select(nb);
     sync();
     if(reduceMotion()){S.p=0;sync(true)}else run();
   };
   el.addEventListener('pointerup',e=>end(e,false));
   el.addEventListener('pointercancel',e=>end(e,true));
-  addEventListener('resize',()=>sync(true));
+  if(!o.momentary)addEventListener('resize',()=>sync(true));
   return{sync,get suppressed(){return performance.now()-S.sup<500}};
 }
 const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));requestAnimationFrame(()=>requestAnimationFrame(render))},disabled:()=>$('#dock').classList.contains('mini')});
@@ -897,6 +907,7 @@ function showEditor(w){lastVariants=[];
     ${fields}
   </form>`);
   $('#f_photo')?.addEventListener('change',e=>{uploadPhoto(e.target.files[0]);e.target.value=''});photoCtl();
+  const hg=$('#panel .hacts');if(hg)GlassBar(hg,{sel:'button',pad:3,momentary:true,select:b=>{if(!b.disabled)b.click()}});
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
 
