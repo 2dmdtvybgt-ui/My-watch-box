@@ -1,5 +1,5 @@
-/* Lets the app open without internet. The app itself is fetched fresh when online, so updates on GitHub show up on the next open. */
-const V = 'watchbox-v1';
+/* Lets the app open without internet. The app itself is fetched fresh when online (skipping the phone's 10-minute page cache), so updates on GitHub show up on the next open. */
+const V = 'watchbox-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin === location.origin) {
     e.respondWith(
-      fetch(r).then(res => {
+      fetch(r, { cache: 'no-cache' }).then(res => {
         if (res.ok) { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); }
         return res;
       }).catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
