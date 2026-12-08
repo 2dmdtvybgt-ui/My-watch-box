@@ -498,6 +498,50 @@ button:active{transform:scale(.97)}
 .dock.mini .tabs{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tabs{transition:none}}
 </style>
+<style>
+/* Liquid Glass, second pass: clearer glass with thickness (bright top rim, darker lower edge), a specular sheen, and a lens-like droplet in the tab bar. */
+:root{--gbg:light-dark(rgba(255,255,255,.34),rgba(30,30,33,.42));--gfx:blur(7px) saturate(210%) brightness(1.07);
+  --gthick:light-dark(rgba(250,250,252,.78),rgba(38,38,42,.78));
+  --gsh:inset 0 0 0 .5px light-dark(rgba(255,255,255,.65),rgba(255,255,255,.15)),inset 1.5px 2px 0 -1px light-dark(#fff,rgba(255,255,255,.42)),inset -1.5px -2px 0 -1px light-dark(rgba(255,255,255,.75),rgba(255,255,255,.18)),inset 0 12px 20px -14px light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14)),inset 0 -12px 20px -14px light-dark(rgba(0,0,0,.1),rgba(0,0,0,.4)),0 0 0 .5px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.6)),0 14px 40px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.07)}
+.glass,.seg,.morebtn,.editbtn,.hacts,.phead.nav .back{background:var(--gbg);-webkit-backdrop-filter:var(--gfx);backdrop-filter:var(--gfx);box-shadow:var(--gsh)}
+.toast,.cbox,.vmenu{background:var(--gthick);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:var(--gsh)}
+.seg,.morebtn,.sbtn,.phead.nav .back,.phead:not(.nav) .hacts{position:relative}
+.glass::before,.seg::before,.morebtn::before,.editbtn::before,.hacts::before,.phead.nav .back::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(165deg,light-dark(rgba(255,255,255,.34),rgba(255,255,255,.14)) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,light-dark(rgba(255,255,255,.13),rgba(255,255,255,.06)) 100%)}
+.tabs button,.sbtn svg,.morebtn svg,.seg button svg{position:relative;z-index:1}
+/* legibility over busy photos, like iOS vibrancy */
+.tabs button svg,.sbtn svg{filter:drop-shadow(0 0 5px light-dark(rgba(255,255,255,.75),rgba(0,0,0,.55)))}
+/* tab droplet: a soft grey pill at rest, a clear lens when lifted */
+.tabs{overflow:visible}
+:is(.tabs,.seg) .ind{background:transparent!important;box-shadow:none!important;transition:opacity .25s;transform-origin:50% 50%;z-index:0}
+:is(.tabs,.seg) .ind::before,:is(.tabs,.seg) .ind::after{content:"";position:absolute;inset:0;border-radius:inherit}
+:is(.tabs,.seg) .ind::before{background:var(--gsel);box-shadow:inset 0 0 0 .5px var(--gedge),inset 1px 1.3px 0 -.6px var(--grim2);opacity:calc(1 - var(--lift,0))}
+:is(.tabs,.seg) .ind::after{opacity:var(--lift,0);
+  background:radial-gradient(130% 100% at 28% 12%,light-dark(rgba(255,255,255,.62),rgba(255,255,255,.26)),light-dark(rgba(255,255,255,.1),rgba(255,255,255,.04)) 58%,light-dark(rgba(255,255,255,.26),rgba(255,255,255,.1)));
+  box-shadow:0 12px 30px rgba(0,0,0,.2),0 2px 7px rgba(0,0,0,.12),inset 0 0 0 .6px rgba(255,255,255,.75),inset 1.6px 2.2px 0 -.6px #fff,inset -1.6px -2.2px 0 -.6px rgba(255,255,255,.6),inset 0 -8px 14px -8px rgba(0,0,0,.14)}
+.tabs.pressing .ind,.tabs.dragging .ind{background:transparent}
+.tabs button{transition:color .18s}
+:is(.tabs,.seg) button svg{transform:scale(calc(1 + var(--mag,0) * .26));transform-origin:50% 50%}
+:is(.tabs,.seg).lifting button:is([aria-pressed=true],[aria-checked=true]):not(.hot){color:var(--ink)}
+:is(.tabs,.seg) button.hot{color:var(--acc)}
+:is(.tabs,.seg) .ind{will-change:transform}
+/* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
+html{min-height:100%}
+body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
+/* view switcher: same droplet as the tab bar */
+.seg{touch-action:none;-webkit-user-select:none;user-select:none;overflow:visible}
+.seg .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;pointer-events:none}
+.seg button,.seg button[aria-checked=true]{background:transparent!important;position:relative;z-index:1;transition:color .18s}
+.seg button:active{transform:none}
+.seg button svg{filter:drop-shadow(0 0 5px light-dark(rgba(255,255,255,.75),rgba(0,0,0,.55)))}
+/* + and sort: glass buttons that swell when pressed */
+.addc,.morebtn{position:relative;transition:transform .5s cubic-bezier(.3,1.6,.5,1),box-shadow .3s,filter .2s}
+.addc:active,.morebtn:active{transform:scale(1.14);filter:brightness(1.08)}
+.addc{background:color-mix(in srgb,var(--acc) 88%,transparent);-webkit-backdrop-filter:var(--gfx);backdrop-filter:var(--gfx);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 1.5px 2px 0 -1px rgba(255,255,255,.75),inset -1.5px -2px 0 -1px rgba(255,255,255,.35),inset 0 12px 18px -12px rgba(255,255,255,.55),inset 0 -12px 18px -12px rgba(0,0,0,.25),0 10px 26px color-mix(in srgb,var(--acc) 38%,transparent),0 2px 6px rgba(0,0,0,.12)}
+.addc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(165deg,rgba(255,255,255,.35),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 72%,rgba(255,255,255,.14))}
+.addc svg{position:relative;z-index:1}
+</style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
 <script>
@@ -586,74 +630,88 @@ const VIEWS=[['slider','Slider','<svg viewBox="0 0 24 24" fill="none" stroke="cu
 const SORTS=[['value','Highest price'],['added','Newest first'],['brand','Brand A–Z']];
 function renderMenu(){
   $('#vmenu').innerHTML=`<div class="mhead">Sort by</div>`+SORTS.map(([k,l])=>`<button role="menuitemradio" aria-checked="${sortBy===k}" data-sort="${k}"><span class="ck">${sortBy===k?'✓':''}</span><span>${l}</span></button>`).join('');
-  $('#seg').innerHTML=VIEWS.map(([k,l,ic])=>`<button role="radio" aria-checked="${viewMode===k}" aria-label="${l}" title="${l}" data-view="${k}">${ic}</button>`).join('');
+  const sg=$('#seg');
+  if(!sg.querySelector('[data-view]'))sg.innerHTML='<div class="ind"></div>'+VIEWS.map(([k,l,ic])=>`<button role="radio" aria-checked="${viewMode===k}" aria-label="${l}" title="${l}" data-view="${k}">${ic}</button>`).join('');
+  else for(const b of sg.querySelectorAll('[data-view]'))b.setAttribute('aria-checked',String(b.dataset.view===viewMode));
+  if(typeof SEG==='object'&&SEG)SEG.sync();
 }
 function toggleMenu(open){
   const m=$('#vmenu');open=open??!m.classList.contains('open');
   if(open)renderMenu();
   m.classList.toggle('open',open);$('#viewBtn').setAttribute('aria-expanded',String(open));
 }
-/* Liquid Glass tab bar: the selected-tab "droplet" moves on a spring and stretches with speed, swells like a lens while pressed, follows the finger when dragged across the tabs, and the bar shrinks to the current tab while scrolling down. */
-const IND={x:0,w:0,vx:0,tx:0,tw:0,p:0,press:false,drag:false,raf:0};
+/* Liquid Glass droplet controls (the tab bar and the view switcher share one engine). All motion runs on spring physics; position, lift and stretch are separate springs:
+   - touch: the droplet lifts into a clear lens and glides under the finger;
+   - drag: it follows the finger, stretching like jelly with speed, and magnifies the icon beneath;
+   - release: it settles on the nearest item with a soft bounce and that item is selected. */
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let suppressTab=0;
-function indPaint(){
-  const ind=$('#tabs .ind');if(!ind)return;
-  const s=Math.min(.32,Math.abs(IND.vx)/2400),p=IND.p;
-  ind.style.width=IND.w+'px';
-  ind.style.transform=`translateX(${IND.x}px) scale(${1+s+p*.14},${1-s*.4+p*.14})`;
-}
-function runInd(){
-  if(IND.raf)return;let last=performance.now();
-  const step=now=>{
-    const dt=Math.min(32,now-last)/1000;last=now;
-    if(!IND.drag){const a=420*(IND.tx-IND.x)-28*IND.vx;IND.vx+=a*dt;IND.x+=IND.vx*dt;IND.w+=(IND.tw-IND.w)*Math.min(1,dt*16)}
-    else IND.vx*=Math.pow(.02,dt);
-    IND.p+=((IND.press?1:0)-IND.p)*Math.min(1,dt*(IND.press?16:10));
-    indPaint();
-    const settled=!IND.drag&&!IND.press&&Math.abs(IND.tx-IND.x)<.3&&Math.abs(IND.vx)<4&&Math.abs(IND.tw-IND.w)<.3&&IND.p<.01;
-    if(settled){IND.x=IND.tx;IND.w=IND.tw;IND.vx=0;IND.p=0;indPaint();IND.raf=0;return}
-    IND.raf=requestAnimationFrame(step);
-  };
-  IND.raf=requestAnimationFrame(step);
-}
-function moveInd(instant){
-  const tb=$('#tabs'),b=tb?.querySelector('[aria-pressed=true]');if(!b||!b.offsetWidth)return;
-  IND.tx=b.offsetLeft;IND.tw=b.offsetWidth;
-  if(instant===true||!IND.w||reduceMotion()){IND.x=IND.tx;IND.w=IND.tw;IND.vx=0;indPaint();return}
-  runInd();
-}
-addEventListener('resize',()=>moveInd(true));
-{
-  const tb=$('#tabs');let st=null;
-  const btns=()=>[...tb.querySelectorAll('[data-tab]')];
-  const nearest=x=>{let best=null,d=1e9;for(const b of btns()){if(!b.offsetWidth)continue;const dd=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(dd<d){d=dd;best=b}}return best};
-  tb.addEventListener('pointerdown',e=>{
-    if($('#dock').classList.contains('mini')||e.button>0)return;
-    st={id:e.pointerId,x0:e.clientX,left:tb.getBoundingClientRect().left,moved:false,lx:e.clientX,lt:performance.now()};
-    IND.press=true;tb.classList.add('pressing');runInd();
+function spring(pos,vel,target,k,zeta,dt){const a=k*(target-pos)-2*zeta*Math.sqrt(k)*vel;vel+=a*dt;return[pos+vel*dt,vel]}
+function GlassBar(el,o){
+  const S={x:0,vx:0,tx:0,w:0,p:0,vp:0,s:0,vs:0,press:false,raf:0,ptr:null,sup:0};
+  const pad=o.pad||4;
+  const ind=()=>el.querySelector(':scope>.ind');
+  const items=()=>[...el.querySelectorAll(o.sel)].filter(b=>b.offsetWidth);
+  const nearest=x=>{let best=null,d=1e9;for(const b of items()){const dd=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(dd<d){d=dd;best=b}}return best};
+  function paint(){
+    const i=ind();if(!i||!S.w)return;
+    if(i._w!==S.w){i.style.width=S.w+'px';i._w=S.w}
+    const lift=1+S.p*.26,st=S.s;
+    i.style.transform=`translate3d(${S.x.toFixed(2)}px,0,0) scale(${(lift*(1+st)).toFixed(4)},${(lift*(1-st*.5)).toFixed(4)})`;
+    const l=Math.max(0,Math.min(1,S.p));i.style.setProperty('--lift',l.toFixed(3));
+    const c=S.x+S.w/2,its=items();let best=null,bd=1e9;
+    for(const b of its){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c);b.style.setProperty('--mag',(Math.max(0,1-d/b.offsetWidth)*l).toFixed(3));if(d<bd){bd=d;best=b}}
+    for(const b of its)b.classList.toggle('hot',l>.25&&b===best);
+    el.classList.toggle('lifting',l>.25);
+  }
+  function run(){
+    if(S.raf)return;let last=performance.now();
+    const step=now=>{
+      const dt=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
+      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,900,.86,dt):spring(S.x,S.vx,S.tx,330,.7,dt);
+      [S.p,S.vp]=S.press?spring(S.p,S.vp,1,560,.78,dt):spring(S.p,S.vp,0,420,.5,dt);
+      [S.s,S.vs]=spring(S.s,S.vs,Math.min(.13,Math.abs(S.vx)/3200),650,.42,dt);
+      paint();
+      const done=!S.press&&Math.abs(S.tx-S.x)<.15&&Math.abs(S.vx)<1.5&&Math.abs(S.p)<.002&&Math.abs(S.vp)<.02&&Math.abs(S.s)<.0015&&Math.abs(S.vs)<.02;
+      if(done){S.x=S.tx;S.vx=S.p=S.vp=S.s=S.vs=0;paint();S.raf=0;return}
+      S.raf=requestAnimationFrame(step);
+    };
+    S.raf=requestAnimationFrame(step);
+  }
+  function sync(instant){
+    const b=o.active();if(!b||!b.offsetWidth)return;
+    S.w=b.offsetWidth;if(S.press)return;S.tx=b.offsetLeft;
+    const i=ind();if(!i)return;
+    if(instant===true||!i._w||reduceMotion()){S.x=S.tx;S.vx=0;paint();return}
+    run();
+  }
+  const follow=cx=>{const r=el.getBoundingClientRect();S.tx=Math.max(pad,Math.min(el.clientWidth-S.w-pad,cx-r.left-S.w/2))};
+  el.addEventListener('pointerdown',e=>{
+    if((o.disabled&&o.disabled())||e.button>0)return;
+    S.ptr=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}
+    if(!S.w)sync(true);
+    S.press=true;follow(e.clientX);
+    if(reduceMotion()){S.x=S.tx;S.p=1;paint()}else run();
   });
-  tb.addEventListener('pointermove',e=>{
-    if(!st||e.pointerId!==st.id)return;
-    if(!st.moved){if(Math.abs(e.clientX-st.x0)<6)return;st.moved=true;IND.drag=true;tb.classList.add('dragging');try{tb.setPointerCapture(e.pointerId)}catch(_){}}
-    const now=performance.now(),dt=Math.max(8,now-st.lt)/1000;
-    IND.vx=IND.vx*.5+((e.clientX-st.lx)/dt)*.5;st.lx=e.clientX;st.lt=now;
-    IND.x=Math.max(5,Math.min(tb.clientWidth-IND.w-5,e.clientX-st.left-IND.w/2));
-    const nb=nearest(IND.x+IND.w/2);for(const b of btns())b.classList.toggle('hot',b===nb);
-    runInd();
-  });
-  const end=e=>{
-    if(!st||(e&&e.pointerId!==st.id))return;
-    const s=st;st=null;IND.press=false;tb.classList.remove('pressing','dragging');for(const b of btns())b.classList.remove('hot');
-    if(s.moved){IND.drag=false;suppressTab=performance.now();const nb=nearest(IND.x+IND.w/2);if(nb&&nb.dataset.tab!==tab){tab=nb.dataset.tab;render()}else moveInd()}
-    runInd();
+  el.addEventListener('pointermove',e=>{if(S.ptr!==e.pointerId)return;follow(e.clientX);if(reduceMotion()){S.x=S.tx;paint()}else run()});
+  const end=(e,cancel)=>{
+    if(S.ptr!==e.pointerId)return;S.ptr=null;S.press=false;S.sup=performance.now();
+    const nb=cancel?null:nearest(S.tx+S.w/2);
+    if(nb&&nb!==o.active())o.select(nb);
+    sync();
+    if(reduceMotion()){S.p=0;sync(true)}else run();
   };
-  tb.addEventListener('pointerup',end);tb.addEventListener('pointercancel',end);
+  el.addEventListener('pointerup',e=>end(e,false));
+  el.addEventListener('pointercancel',e=>end(e,true));
+  addEventListener('resize',()=>sync(true));
+  return{sync,get suppressed(){return performance.now()-S.sup<500}};
 }
+const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;render()},disabled:()=>$('#dock').classList.contains('mini')});
+const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;renderMenu();render()}});
+function moveInd(instant){TABBAR.sync(instant)}
 function onTabButton(t){
   const dk=$('#dock');
   if(dk.classList.contains('mini')){setMini(false);return}
-  if(performance.now()-suppressTab<400)return;
+  if(TABBAR.suppressed)return;
   tab=t.dataset.tab;render();
 }
 let miniBusy=false;
@@ -996,7 +1054,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
-  if(t.dataset.view){viewMode=t.dataset.view;renderMenu();render();return}
+  if(t.dataset.view){if(SEG.suppressed)return;viewMode=t.dataset.view;renderMenu();render();return}
   if(t.hasAttribute('data-sorttoggle')){sortOpen=!sortOpen;t.classList.toggle('open',sortOpen);$('#vmenu .sub').classList.toggle('open',sortOpen);return}
   if(t.dataset.sort){sortBy=t.dataset.sort;renderMenu();render();setTimeout(()=>toggleMenu(false),180);return}
   if(t.dataset.tab)onTabButton(t);
