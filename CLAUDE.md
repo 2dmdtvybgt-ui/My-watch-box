@@ -31,15 +31,18 @@ A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.
 
 ## Design decisions the owner made (keep these)
 
-- Inter font only. Dark graphite header titled "My Watch Box", centred, with a **Collection price** box: the sum of `paid` for Collection watches; tapping it expands each watch's price. No estimated value, no gain/loss.
-- Under the header: a blue round + (#007AFF / #0A84FF) on the left; on the right a pill with Slider / Grid / Photos view icons and a round sort button (Highest price, Newest first, Brand A–Z). Defaults on every open: Grid and Highest price.
-- Cards are all the same size: white square photo area (photo fully visible, never cropped), brand and one-line model below, no price, no wear count. A borderless "ghost" Add-watch card is always last.
-- Bottom menu: a floating frosted-glass capsule, icons only (Collection, Wishlist heart, Sold tag, Settings gear) with a sliding highlight, plus a separate round search button. It sits 24 px from the bottom edge (16 px from the left and right).
-- Settings tab: currency, Backup (save / restore), Share this app, Recently deleted.
-- Watch page opens as a pushed screen from the right: small grey "‹ Collection" back button with a divider under it, brand and model, and an Edit pill. Swiping from the left edge goes back. Specs sit in dark rounded "bubbles" per category (Basics, Movement, Case, Strap / bracelet, My piece, Purchase, Notes) with 24 px padding.
-- Edit mode keeps the header; the Edit pill becomes trash (red), ✕ and ✓ (save, back to the watch page, no "Saved" message). A round-arrows button on the photo changes it; a red trash button removes it.
-- Deleting asks in a custom pop-up; deleted watches go to Recently deleted (restore, or delete forever with a second confirmation).
-- iOS quirk: don't combine CSS masks or filters on cards inside the horizontal slider (Safari draws black blocks). Squircle masks only on the spec bubbles, the price box, the hero photo and the delete pop-up.
+The owner wants the app to look and behave like a native iOS app (iOS 26, Liquid Glass). The native theme is the last `<style>` block in `index.html` and overrides the base styles.
+
+- System font (SF via `-apple-system`), iOS system colours (grouped background #F2F2F7 / black, white / #1C1C1E cells, systemBlue accent), light and dark mode.
+- Large title "My Watch Box" on the left; when scrolled, a compact blurred bar with the title appears at the top (`#navbar`). Under the title, a **Collection price** cell: the sum of `paid` for Collection watches; tapping it expands each watch's price. No estimated value, no gain/loss.
+- Under the header: a blue round + on the left; on the right a glass pill with Slider / Grid / Photos view icons and a round glass sort button (Highest price, Newest first, Brand A–Z). Defaults on every open: Grid and Highest price.
+- Cards are all the same size: white square photo area (photo fully visible, never cropped), brand and one-line model below, no price, no wear count. A "ghost" Add-watch card is always last.
+- Bottom menu: Liquid Glass tab bar, icons only (Collection, Wishlist heart, Sold tag, Settings gear), plus a separate round glass search button. It sits 24 px from the bottom edge and 16 px from the sides. The selected-tab droplet moves on a spring and stretches with speed, swells like a lens while pressed, follows the finger when dragged across the tabs, and the bar shrinks to the current tab while scrolling down (tap to expand).
+- Settings tab: an iOS Settings-style grouped list: currency, Backup (save / restore), Share this app, Recently deleted.
+- Watch page opens as a pushed screen from the right: round glass back button (chevron only) top left, glass Edit pill top right, brand above a large model title. Swiping from the left edge goes back. Specs are iOS inset grouped lists per section (Basics, Movement, Case, Strap / bracelet, My piece, Purchase, Notes, Sources): label on the left, value on the right in grey.
+- Edit mode: the Edit pill becomes a glass capsule with trash (red), ✕ and ✓ (blue; saves and returns to the watch page, no "Saved" message). Fields are iOS form rows (label left, value right). A round-arrows button on the photo changes it; a red trash button removes it.
+- Deleting asks in an iOS-style alert; deleted watches go to Recently deleted (restore, or delete forever with a second confirmation).
+- iOS quirk: don't combine CSS masks or filters on cards inside the horizontal slider (Safari draws black blocks). Squircle masks only on the price cell, the hero photo and the alert.
 
 **Tried and removed at the owner's request (don't re-add):** wear tracking, background removal on photos, estimated value, the "Based on" calibre field, dial description and colour fields, a background scheduled task that looked up specs.
 

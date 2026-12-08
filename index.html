@@ -13,8 +13,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>My Watch Box</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, precise, a collector's private ledger.
    IDEA: a lined watch box — each piece sits in its own cushioned slot.
@@ -109,6 +107,7 @@ body.in-settings .addc{display:none}
   </div>
   <div class="stats" id="stats"></div>
 </div></header>
+<div class="navbar" id="navbar" aria-hidden="true">My Watch Box</div>
 
 <style>
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
@@ -349,6 +348,156 @@ dt{color:var(--muted);font-size:14px}
 </style>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
 
+<style>
+/* Native iOS look (iOS 26): SF system font, iOS system colours, large title, inset grouped lists, Liquid Glass controls. Overrides the base styles above. */
+:root{--bg:light-dark(#f2f2f7,#000);--ink:light-dark(#000,#fff);--muted:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--slot:light-dark(#e5e5ea,#2c2c2e);--card:light-dark(#fff,#1c1c1e);--line:light-dark(rgba(60,60,67,.2),rgba(84,84,88,.6));--acc:light-dark(#007aff,#0a84ff);--accink:#fff;--bad:light-dark(#ff3b30,#ff453a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--lid:var(--card);--lidink:var(--ink);
+  --gbg:light-dark(rgba(255,255,255,.58),rgba(44,44,48,.55));--grim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.3));--grim2:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));--gedge:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));
+  --gshadow:0 8px 28px rgba(0,0,0,.13),0 1px 3px rgba(0,0,0,.07);--gsel:light-dark(rgba(0,0,0,.075),rgba(255,255,255,.15))}
+body,h1,h2,h3,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif}
+body{font-size:17px;line-height:1.35;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.01em}
+/* Liquid Glass material */
+.glass,.seg,.morebtn,.editbtn,.hacts,.phead.nav .back,.toast,.cbox{background:var(--gbg);-webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.05);backdrop-filter:blur(10px) saturate(190%) brightness(1.05);border:0!important;
+  box-shadow:inset 0 0 0 .5px var(--gedge),inset 1.2px 1.6px 0 -.6px var(--grim),inset -1.2px -1.6px 0 -.6px var(--grim2),var(--gshadow)}
+.glass,.seg,.morebtn,.editbtn,.phead.nav .back,.addc{transition:transform .45s var(--spring),background-color .25s,box-shadow .25s}
+.morebtn:active,.editbtn:active,.phead.nav .back:active,.addc:active,.sbtn:active{transform:scale(1.1)}
+/* Large title header */
+.lid{background:transparent;color:var(--ink);padding-bottom:8px}
+.top{align-items:flex-start}
+.ttl{text-align:left}
+.lid h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
+.sync{color:var(--muted)}
+.stats{margin-top:14px;max-width:none}
+.stat.main{background:var(--card);border:0;box-shadow:none;color:var(--ink);align-items:flex-start;text-align:left;padding:14px 52px 14px 20px;border-radius:22px}
+.stat.main span{font-size:15px;color:var(--muted)}
+.stat.main b{font-size:34px;line-height:1.15;letter-spacing:-.01em}
+.pchev{color:var(--muted)}
+.plist>div{padding:0 0 0 20px;background:var(--card);border-radius:22px;margin-top:10px}
+.plist:not(.open)>div{margin-top:0}
+.prow{border-top:.5px solid var(--line);padding:12px 20px 12px 0;font-size:17px}
+.prow span{color:var(--ink);font-size:17px}
+.prow b{color:var(--muted);font-weight:400}
+@supports (-webkit-mask-box-image: none){.stat.main{--sqe:30px}}
+/* Collapsing navigation bar */
+.navbar{position:fixed;left:0;right:0;top:0;z-index:4;padding-top:env(safe-area-inset-top,0px);height:calc(44px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--line);opacity:0;pointer-events:none;transition:opacity .2s}
+.navbar.on{opacity:1}
+body.sheet-open .navbar{opacity:0}
+/* Toolbar under the title */
+.bar{margin-bottom:16px}
+.addc{background:var(--acc);box-shadow:inset 1px 1.5px 0 -.5px rgba(255,255,255,.6),inset -1px -1.5px 0 -.5px rgba(255,255,255,.25),0 6px 18px color-mix(in srgb,var(--acc) 40%,transparent)}
+.seg{padding:4px}
+.seg button{color:var(--ink)}
+.seg button[aria-checked=true]{background:var(--gsel);color:var(--acc)}
+.morebtn{color:var(--ink)}
+.vmenu{background:var(--gbg);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border:0;box-shadow:inset 0 0 0 .5px var(--gedge),inset 1.2px 1.6px 0 -.6px var(--grim),0 18px 50px rgba(0,0,0,.25)}
+.vmenu .mhead{font-size:13px}
+.vmenu button{font-size:17px}
+/* Cards */
+.grid{gap:12px}
+.card{border:0;border-radius:22px;background:var(--card);color:var(--ink)}
+.ghost-card{color:var(--muted)}
+@media(hover:hover){.card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1)}}
+.pic{border-bottom:0}
+.cbody{padding:12px 14px 14px}
+.brand{font-size:13px;color:var(--muted);font-weight:400}
+.model{font-size:16px;font-weight:600}
+.ghost-card{background:var(--fill);border-radius:22px}
+.ghost-card .gplus{background:var(--card);color:var(--acc)}
+.tile{border-radius:14px}
+.empty h2{font-size:22px}
+/* Buttons */
+button{border:0;background:var(--fill);color:var(--acc);border-radius:999px;font-weight:600;font-size:17px}
+button:active{transform:scale(.97)}
+.pri{background:var(--acc);color:#fff}
+.danger{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.x{background:var(--fill);color:var(--muted)}
+/* Pushed screen (watch page) */
+.panel{background:var(--bg)}
+.phead{background:var(--bg);border-bottom:0;padding-bottom:6px}
+.phead.nav{position:relative;padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+.phead.nav .back{align-self:flex-start;width:44px;height:44px;min-height:44px;margin:0 0 10px;padding:0;border-radius:50%!important;justify-content:center;color:var(--ink)}
+.phead.nav .back span{display:none}
+.phead.nav .back svg{width:22px;height:22px}
+.phead.nav .titlerow{display:block}
+.phead.nav .titlerow h2{font-size:30px;line-height:1.15;font-weight:700}
+.phead.nav .titlerow .brand{font-size:15px}
+.phead.nav .editbtn,.phead.nav .hacts{position:absolute;right:max(4vw,16px);top:calc(8px + env(safe-area-inset-top,0px))}
+.editbtn{height:44px;padding:0 20px;color:var(--ink);font-weight:600}
+.hacts{padding:3px}
+.hacts button{width:44px;height:38px;color:var(--ink)}
+.hacts button.pri{background:var(--acc);color:#fff}
+.hacts button.danger{background:transparent;color:var(--bad)}
+.phead:not(.nav){padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.phead:not(.nav) h2{font-size:28px}
+.pbody{padding-top:4px}
+.hero{border:0;border-radius:26px}
+.sqs{background:transparent;padding:0}
+/* Inset grouped lists (spec sections, settings, forms) */
+.bub{background:transparent!important;color:var(--ink);padding:0;margin-top:26px;border-radius:0;-webkit-mask-box-image:none!important}
+.bub h3{font-size:13px;line-height:18px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin:0 16px 7px}
+.bub dl,.bub .form,.bub .grp{background:var(--card);border-radius:22px;overflow:hidden}
+.bub dl{padding-left:16px}
+.bub dl>dt,.bub dl>dd,.bub dl>dt:first-of-type,.bub dl>dd:first-of-type,.bub dl>dt:last-of-type,.bub dl>dd:last-of-type{padding-top:11px;padding-bottom:11px;border-color:var(--line);border-bottom-width:.5px}
+.bub dl>dt:last-of-type,.bub dl>dd:last-of-type{border-bottom:0}
+.bub dl>dt{color:var(--ink);font-size:17px}
+.bub dl>dd{color:var(--muted);font-weight:400;padding-right:16px;font-size:17px}
+.bub .grp{padding:4px 16px 12px}
+.bub .bp,#settingsView .bp{font-size:13px;color:var(--muted);margin:0 16px 8px;line-height:1.35}
+.bub .grp .bp{margin:10px 0 4px}
+.src{color:var(--acc);font-size:15px;padding:9px 0;border-bottom:.5px solid var(--line)}
+/* iOS form rows */
+.bub .form{display:block;padding-left:16px}
+.bub .form>label,.bub .form>div.full{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding-right:16px;border-bottom:.5px solid var(--line);font-size:17px;color:var(--ink);font-weight:400}
+.bub .form>:last-child{border-bottom:0}
+.bub .form>label>span{flex:none;color:var(--ink)}
+.bub .form label input,.bub .form label select{flex:1;min-width:0;min-height:44px;border:0;border-radius:0;background:transparent;padding:0;text-align:right;color:var(--ink);font-size:17px;box-shadow:none}
+.bub .form label select{-webkit-appearance:none;appearance:none;text-align-last:right;color:var(--muted);padding-right:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1.5 5L5 1.5 8.5 5M1.5 9L5 12.5 8.5 9' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right center}
+.bub .form label input::placeholder{color:var(--muted)}
+.bub .form label.full{flex-direction:column;align-items:stretch;gap:4px;padding:10px 16px 10px 0}
+.bub .form label.full textarea{border:0;background:transparent;padding:0;min-height:90px;font-size:17px;color:var(--ink)}
+.bub .form .filled{border:0!important;box-shadow:none!important;color:var(--acc)!important}
+.bub .form>div.full>button{flex:1;min-height:46px;border-radius:0;background:transparent;color:var(--acc);font-weight:400;text-align:left;padding:0;justify-content:flex-start}
+.bub .form>div.full>button.danger{color:var(--bad)}
+.bub .form>div.full>button:active{transform:none;opacity:.5}
+#settingsView .form button{width:auto}
+#settingsView .stitle{font-size:34px;line-height:41px;font-weight:700;margin:8px 0 0}
+#settingsView .bub{margin-top:26px}
+/* Spec helper box in the editor */
+.fill{background:var(--card);border-radius:22px;padding:14px 16px;margin-top:20px}
+.fill button{min-height:40px;font-size:15px;padding:0 16px}
+.fill .brand{font-size:13px}
+.photo .pic{border-radius:18px}
+/* Recently deleted */
+.trow{border-color:var(--line)}
+.trow .pic{border:0;border-radius:14px}
+/* iOS alert */
+.confirm{background:rgba(0,0,0,.35)}
+.cbox{max-width:300px;padding:22px 18px 18px;text-align:center;border-radius:34px}
+.cbox h2{font-size:17px;font-weight:600;margin-bottom:6px}
+.cbox p{font-size:15px;color:var(--ink);opacity:.8;margin-bottom:18px}
+.cbtns button{min-height:48px}
+.cbtns #cCancel{background:var(--fill);color:var(--ink)}
+.cbtns .del{background:var(--bad);color:#fff}
+@supports (-webkit-mask-box-image: none){.cbox{--sqe:34px}}
+/* Toast */
+.toast{color:var(--ink);font-size:15px}
+.toast button{background:transparent;color:var(--acc);border:0}
+/* Bottom menu: Liquid Glass tab bar */
+.dock{gap:12px}
+.tabs{padding:5px;gap:0;touch-action:none;-webkit-user-select:none;user-select:none;transition:width .55s var(--spring)}
+.tabs .ind{transition:opacity .25s,background-color .25s,box-shadow .3s;will-change:transform,width;background:var(--gsel);
+  box-shadow:inset 0 0 0 .5px var(--gedge),inset 1px 1.3px 0 -.5px var(--grim2)}
+.tabs.pressing .ind{background:light-dark(rgba(255,255,255,.42),rgba(255,255,255,.17));box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 0 0 .5px rgba(255,255,255,.55),inset 1.2px 1.6px 0 -.5px rgba(255,255,255,.95),inset -1.2px -1.6px 0 -.5px rgba(255,255,255,.5)}
+.tabs button{min-height:54px;color:var(--ink);background:transparent;transition:color .2s}
+.tabs button:active{transform:none}
+.tabs button[aria-pressed=true],.tabs button.hot{color:var(--acc)}
+.tabs.dragging button[aria-pressed=true]:not(.hot){color:var(--ink)}
+.sbtn{width:64px;height:64px;color:var(--ink)}
+.dock.mini .tabs button:not([aria-pressed=true]){display:none}
+.dock.mini .tabs .ind{opacity:0}
+.dock.mini .tabs{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.tabs{transition:none}}
+</style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
 <script>
@@ -444,11 +593,91 @@ function toggleMenu(open){
   if(open)renderMenu();
   m.classList.toggle('open',open);$('#viewBtn').setAttribute('aria-expanded',String(open));
 }
-function moveInd(){
-  const tb=$('#tabs'),ind=tb?.querySelector('.ind'),b=tb?.querySelector('[aria-pressed=true]');if(!ind||!b)return;
-  ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;
+/* Liquid Glass tab bar: the selected-tab "droplet" moves on a spring and stretches with speed, swells like a lens while pressed, follows the finger when dragged across the tabs, and the bar shrinks to the current tab while scrolling down. */
+const IND={x:0,w:0,vx:0,tx:0,tw:0,p:0,press:false,drag:false,raf:0};
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let suppressTab=0;
+function indPaint(){
+  const ind=$('#tabs .ind');if(!ind)return;
+  const s=Math.min(.32,Math.abs(IND.vx)/2400),p=IND.p;
+  ind.style.width=IND.w+'px';
+  ind.style.transform=`translateX(${IND.x}px) scale(${1+s+p*.14},${1-s*.4+p*.14})`;
 }
-addEventListener('resize',moveInd);
+function runInd(){
+  if(IND.raf)return;let last=performance.now();
+  const step=now=>{
+    const dt=Math.min(32,now-last)/1000;last=now;
+    if(!IND.drag){const a=420*(IND.tx-IND.x)-28*IND.vx;IND.vx+=a*dt;IND.x+=IND.vx*dt;IND.w+=(IND.tw-IND.w)*Math.min(1,dt*16)}
+    else IND.vx*=Math.pow(.02,dt);
+    IND.p+=((IND.press?1:0)-IND.p)*Math.min(1,dt*(IND.press?16:10));
+    indPaint();
+    const settled=!IND.drag&&!IND.press&&Math.abs(IND.tx-IND.x)<.3&&Math.abs(IND.vx)<4&&Math.abs(IND.tw-IND.w)<.3&&IND.p<.01;
+    if(settled){IND.x=IND.tx;IND.w=IND.tw;IND.vx=0;IND.p=0;indPaint();IND.raf=0;return}
+    IND.raf=requestAnimationFrame(step);
+  };
+  IND.raf=requestAnimationFrame(step);
+}
+function moveInd(instant){
+  const tb=$('#tabs'),b=tb?.querySelector('[aria-pressed=true]');if(!b||!b.offsetWidth)return;
+  IND.tx=b.offsetLeft;IND.tw=b.offsetWidth;
+  if(instant===true||!IND.w||reduceMotion()){IND.x=IND.tx;IND.w=IND.tw;IND.vx=0;indPaint();return}
+  runInd();
+}
+addEventListener('resize',()=>moveInd(true));
+{
+  const tb=$('#tabs');let st=null;
+  const btns=()=>[...tb.querySelectorAll('[data-tab]')];
+  const nearest=x=>{let best=null,d=1e9;for(const b of btns()){if(!b.offsetWidth)continue;const dd=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(dd<d){d=dd;best=b}}return best};
+  tb.addEventListener('pointerdown',e=>{
+    if($('#dock').classList.contains('mini')||e.button>0)return;
+    st={id:e.pointerId,x0:e.clientX,left:tb.getBoundingClientRect().left,moved:false,lx:e.clientX,lt:performance.now()};
+    IND.press=true;tb.classList.add('pressing');runInd();
+  });
+  tb.addEventListener('pointermove',e=>{
+    if(!st||e.pointerId!==st.id)return;
+    if(!st.moved){if(Math.abs(e.clientX-st.x0)<6)return;st.moved=true;IND.drag=true;tb.classList.add('dragging');try{tb.setPointerCapture(e.pointerId)}catch(_){}}
+    const now=performance.now(),dt=Math.max(8,now-st.lt)/1000;
+    IND.vx=IND.vx*.5+((e.clientX-st.lx)/dt)*.5;st.lx=e.clientX;st.lt=now;
+    IND.x=Math.max(5,Math.min(tb.clientWidth-IND.w-5,e.clientX-st.left-IND.w/2));
+    const nb=nearest(IND.x+IND.w/2);for(const b of btns())b.classList.toggle('hot',b===nb);
+    runInd();
+  });
+  const end=e=>{
+    if(!st||(e&&e.pointerId!==st.id))return;
+    const s=st;st=null;IND.press=false;tb.classList.remove('pressing','dragging');for(const b of btns())b.classList.remove('hot');
+    if(s.moved){IND.drag=false;suppressTab=performance.now();const nb=nearest(IND.x+IND.w/2);if(nb&&nb.dataset.tab!==tab){tab=nb.dataset.tab;render()}else moveInd()}
+    runInd();
+  };
+  tb.addEventListener('pointerup',end);tb.addEventListener('pointercancel',end);
+}
+function onTabButton(t){
+  const dk=$('#dock');
+  if(dk.classList.contains('mini')){setMini(false);return}
+  if(performance.now()-suppressTab<400)return;
+  tab=t.dataset.tab;render();
+}
+let miniBusy=false;
+function setMini(on){
+  const dk=$('#dock'),tb=$('#tabs');
+  if(dk.classList.contains('mini')===on||dk.classList.contains('searching'))return;
+  const from=tb.offsetWidth;let to;
+  if(on){dk.classList.add('mini');to=64}
+  else{dk.classList.remove('mini');tb.style.width='';tb.style.flex='';to=tb.offsetWidth}
+  tb.style.flex='none';tb.style.width=from+'px';void tb.offsetWidth;tb.style.width=to+'px';
+  let done=false;const fin=()=>{if(done)return;done=true;tb.removeEventListener('transitionend',fin);if(!dk.classList.contains('mini')){tb.style.width='';tb.style.flex=''}moveInd(true)};
+  tb.addEventListener('transitionend',fin);setTimeout(fin,reduceMotion()?0:650);
+}
+{
+  let lastY=scrollY,acc=0;
+  addEventListener('scroll',()=>{
+    const y=scrollY,d=y-lastY;lastY=y;
+    const nb=$('#navbar');if(nb){nb.textContent=tab==='settings'?'Settings':'My Watch Box';nb.classList.toggle('on',y>(tab==='settings'?40:44))}
+    if(tab==='settings'||$('#sheet').classList.contains('open'))return;
+    acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;
+    if(acc>30&&y>120)setMini(true);else if(acc<-30||y<60)setMini(false);
+  },{passive:true});
+}
+
 /* Edge swipe back (iOS style): start within 24px of the left edge on a pushed screen. */
 {
   let sw=null;const panel=()=>$('#panel'),sheet=()=>$('#sheet');
@@ -524,7 +753,7 @@ function showDetail(id,keep){
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd style="white-space:pre-wrap">${esc(v)}</dd>`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div><button class="editbtn" data-edit>Edit</button></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${picHtml(w)}</div></div></div>
-  ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}${(w.specNote||(Array.isArray(w.specSources)&&w.specSources.length))?`<div class="bub"><h3>Sources</h3>${w.specNote?`<p class="bp">${esc(w.specNote)}</p>`:''}${(Array.isArray(w.specSources)?w.specSources:[]).filter(u=>/^https:\/\//.test(String(u))).map(u=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(u).replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a>`).join('')}${w.specCheckedAt?`<p class="bp" style="margin:10px 0 0">Checked ${esc(fmtDate(String(w.specCheckedAt).slice(0,10)))}</p>`:''}</div>`:''}
+  ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}${(w.specNote||(Array.isArray(w.specSources)&&w.specSources.length))?`<div class="bub"><h3>Sources</h3><div class="grp">${w.specNote?`<p class="bp">${esc(w.specNote)}</p>`:''}${(Array.isArray(w.specSources)?w.specSources:[]).filter(u=>/^https:\/\//.test(String(u))).map(u=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(u).replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a>`).join('')}${w.specCheckedAt?`<p class="bp" style="margin:10px 0 0">Checked ${esc(fmtDate(String(w.specCheckedAt).slice(0,10)))}</p>`:''}</div></div>`:''}
 `,keep);
 }
 
@@ -708,7 +937,7 @@ function renderSettings(){
   if(!v.dataset.built){
     v.dataset.built=1;
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
-    <div class="bub"><h3>Preferences</h3><div class="form"><label class="full"><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label></div></div>
+    <div class="bub"><h3>Preferences</h3><div class="form"><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label></div></div>
     <div class="bub"><h3>Backup</h3><p class="bp">Your watches and photos are stored only on this phone, inside this app. Save a backup now and then (to Files or iCloud Drive): you can restore it here or on another phone.</p>
       <div class="form"><div class="full"><button class="pri" data-export>Save backup (<span class="nW"></span>)</button></div>
       <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
@@ -770,7 +999,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.view){viewMode=t.dataset.view;renderMenu();render();return}
   if(t.hasAttribute('data-sorttoggle')){sortOpen=!sortOpen;t.classList.toggle('open',sortOpen);$('#vmenu .sub').classList.toggle('open',sortOpen);return}
   if(t.dataset.sort){sortBy=t.dataset.sort;renderMenu();render();setTimeout(()=>toggleMenu(false),180);return}
-  if(t.dataset.tab){tab=t.dataset.tab;render()}
+  if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add'))db&&showEditor();
   else if(t.id==='sOpen'){if(tab==='settings'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus()}
