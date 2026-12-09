@@ -60,10 +60,15 @@ export default {
     const typed = { brand: clean(body.brand), model: clean(body.model), ref: clean(body.ref) };
     const cur = /^[A-Z]{3}$/.test(body.currency || '') ? body.currency : 'EUR';
     if (/^unknown$/i.test(typed.ref)) typed.ref = '';
-    const image = typeof body.image === 'string' && body.image.length < 2_000_000 && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : null;
+    const mode = body.mode === 'photo' || body.mode === 'ref' ? body.mode : '';
+    if (mode === 'photo') typed.brand = typed.model = typed.ref = '';
+    if (mode === 'ref') typed.brand = typed.model = '';
+    const image = mode !== 'ref' && typeof body.image === 'string' && body.image.length < 2_000_000 && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : null;
     const mime = /^image\/(jpeg|png|webp)$/.test(body.mime || '') ? body.mime : 'image/jpeg';
     if (!typed.brand && !typed.model && !typed.ref && !image) return json({ ok: false, error: 'empty' }, 400);
     const photo = image ? { mime, data: image } : null;
+    // Added by reference number only: the first call works out which watch it is from the reference.
+    const byRef = !photo && !typed.brand && !!typed.ref;
 
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
     const cacheKey = w => w.brand && (w.ref || w.model) ? 'v3:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
@@ -115,10 +120,10 @@ export default {
     for (let round = 0; round < ROUNDS; round++) {
       const need = missing();
       if (!need.length || Date.now() - t0 > TIME_BUDGET) break;
-      const ask = await call(findPrompt(w, photo && round === 0, [...st.tried], need, round), photo && round === 0, null);
+      const ask = await call(findPrompt(w, photo && round === 0, [...st.tried], need, round, byRef && round === 0), photo && round === 0, null);
       if (!ask.ok) break;
       const found = parseJson(textOf(ask)) || {};
-      if (round === 0 && photo && found.identity) {
+      if (round === 0 && (photo || byRef) && found.identity) {
         const id = found.identity;
         const conf = String(id.confidence || '').toLowerCase();
         const idw = { brand: clean(id.brand), model: clean(id.model), ref: clean(id.ref) };
@@ -126,7 +131,8 @@ export default {
         const changed = conf === 'high' && !!idw.brand && (differs || id.matches_typed === false);
         identity = { ...idw, confidence: conf, changed };
         if (changed || !typed.brand) {
-          w = { brand: idw.brand || w.brand, model: idw.model || (changed ? '' : w.model), ref: /^unknown$/i.test(idw.ref) ? '' : (idw.ref || (changed ? '' : w.ref)) };
+          w = { brand: idw.brand || w.brand, model: idw.model || (changed ? '' : w.model), ref: byRef ? typed.ref : /^unknown$/i.test(idw.ref) ? '' : (idw.ref || (changed ? '' : w.ref)) };
+          if (byRef && conf === 'low') st.notes.push(`Not sure which watch reference ${typed.ref} is; please check the brand and model.`);
           if (changed) { st.data = {}; st.verified.clear(); st.sources = []; }
           for (const f of ['brand', 'model', 'ref']) if (w[f] && !(f in st.data)) { st.data[f] = w[f]; st.verified.add(f); }
         }
@@ -307,14 +313,15 @@ ${hasPhoto ? 'The attached photo is the owner\'s watch. Read any text on the dia
 
 const TRUSTED = 'watchbase.com, an authorised retailer\'s product page, hodinkee.com, ablogtowatch.com, monochrome-watches.com, fratellowatches.com, wornandwound.com';
 
-function findPrompt(w, withPhoto, tried, need, round) {
+function findPrompt(w, withPhoto, tried, need, round, byRef) {
   need = need.map(f => f === 'retailPrice' ? 'current retail price' : f);
-  return `${withPhoto ? 'Look at the photo and identify this wristwatch yourself, then compare it with what the owner typed.\n' : 'Identify this wristwatch.\n'}${about(w, withPhoto)}
+  const idJson = withPhoto || byRef;
+  return `${withPhoto ? 'Look at the photo and identify this wristwatch yourself, then compare it with what the owner typed.\n' : byRef ? `Work out which wristwatch has the reference number "${w.ref}" (brand and model), searching your knowledge of manufacturers' reference formats.\n` : 'Identify this wristwatch.\n'}${about(w, withPhoto)}
 Give web addresses where its specifications are published${round ? ', especially these still missing: ' + need.join(', ') : ''}.
 ${round === 0 ? 'Best first: the manufacturer\'s official product page for this exact reference, then trusted spec pages (' + TRUSTED + ').' : 'Use different sites from before: watchbase.com, authorised retailers and in-depth reviews (' + TRUSTED + ').'}
 ${tried.length ? 'Already tried (do not repeat): ' + tried.join(' ') + '\n' : ''}Give up to 4 https addresses you are confident exist.
 Reply with only one JSON object:
-{${withPhoto ? '"identity":{"brand":"…","model":"…","ref":"… or unknown","confidence":"high|medium|low","matches_typed":true},' : ''}"urls":["https://…"]}${withPhoto ? '\nconfidence is "high" only when the photo clearly shows the brand (logo or name) and the model; matches_typed is false when the photo clearly shows a different watch from the typed one.' : ''}`;
+{${idJson ? '"identity":{"brand":"…","model":"…","ref":"… or unknown","confidence":"high|medium|low"' + (withPhoto ? ',"matches_typed":true' : '') + '},' : ''}"urls":["https://…"]}${withPhoto ? '\nconfidence is "high" only when the photo clearly shows the brand (logo or name) and the model; matches_typed is false when the photo clearly shows a different watch from the typed one.' : ''}`;
 }
 
 function specPrompt(w, hasPhoto, need, fromMemory, cur) {

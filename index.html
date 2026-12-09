@@ -342,6 +342,9 @@ dt{color:var(--muted);font-size:14px}
 .tinfo{flex:1 1 140px}.tinfo .model{font-weight:600}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
+<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
+<input type="file" id="addphoto" accept="image/*" style="display:none">
+<div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
 
 <style>
@@ -613,6 +616,16 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 1.5px 2px 0 -1px rgba(255,255,255,.75),inset -1.5px -2px 0 -1px rgba(255,255,255,.35),inset 0 12px 18px -12px rgba(255,255,255,.55),inset 0 -12px 18px -12px rgba(0,0,0,.25),0 10px 26px color-mix(in srgb,var(--acc) 38%,transparent),0 2px 6px rgba(0,0,0,.12)}
 .addc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(165deg,rgba(255,255,255,.35),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 72%,rgba(255,255,255,.14))}
 .addc svg{position:relative;z-index:1}
+
+/* Add menu (blue +): iOS context menu in glass, two ways to add a watch */
+.addmenu{position:fixed;z-index:60;min-width:236px;padding:6px;border-radius:24px;background:light-dark(rgba(250,250,252,.86),rgba(40,40,44,.86));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:0 18px 50px #0000003d,inset 0 0 0 .5px var(--gedge),inset 0 1px 0 var(--grim2);opacity:0;transform:scale(.25);pointer-events:none;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
+.addmenu.open{opacity:1;transform:none;pointer-events:auto}
+.addmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left}
+.addmenu button+button{box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.addmenu button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.addmenu svg{width:22px;height:22px;flex:none}
+#refin{display:block;width:100%;margin:0 0 16px;padding:10px 12px;border-radius:12px;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:inherit;font-size:17px;text-align:center;letter-spacing:.02em}
+#refask .okb{color:light-dark(#007AFF,#0A84FF);font-weight:600}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1141,13 +1154,13 @@ function applyLookup(j){
 }
 async function autoFill(){
   if(fillBusy||!editing)return;
-  const o=readForm(),ed=editing;
+  const o=readForm(),ed=editing,mode=fillMode;fillMode=null;
   if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
   const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
-  fillSay('Searching the brand’s website and other trusted pages until everything is found… this can take up to a minute.');
+  fillSay((mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and other trusted pages until everything is found… this can take up to a minute.');
   try{
-    const image=await smallPhoto();
-    const payload=JSON.stringify({brand:o.brand||'',model:o.model||'',ref:o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg',currency:prefs.currency||'EUR'});
+    const image=mode==='ref'?null:await smallPhoto();
+    const payload=JSON.stringify({mode:mode||undefined,brand:mode==='photo'?'':o.brand||'',model:mode==='photo'?'':o.model||'',ref:mode==='photo'?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg',currency:prefs.currency||'EUR'});
     let j=null,res=null,lastErr=null;
     /* tries twice on its own if the connection or the AI hiccups */
     for(let attempt=0;attempt<2;attempt++){
@@ -1243,6 +1256,34 @@ async function save(){
 async function write(id,o){
   try{await db.collection('watches').doc(id).set(o)}
   catch(e){if(e?.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*800));await db.collection('watches').doc(id).set(o)}else throw e}
+}
+/* Blue + opens a small menu: add by Photo (looks the watch up from the photo) or by Reference number (looks it up from the reference). */
+function addMenu(anchor){
+  const m=$('#addmenu');
+  if(!anchor){m.classList.remove('open');return}
+  const r=anchor.getBoundingClientRect(),W=Math.min(260,innerWidth-32),H=112;
+  let x=Math.min(Math.max(16,r.left),innerWidth-16-W),y=r.bottom+8;
+  if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
+  m.style.cssText=`left:${x}px;top:${y}px;width:${W}px;transform-origin:${r.left+r.width/2-x}px ${y>r.top?0:H}px`;
+  requestAnimationFrame(()=>m.classList.add('open'));
+}
+function askRef(){
+  return new Promise(res=>{
+    const c=$('#refask'),i=$('#refin');i.value='';c.classList.add('open');setTimeout(()=>i.focus(),60);
+    const done=v=>{c.classList.remove('open');$('#rOk').onclick=$('#rCancel').onclick=c.onclick=i.onkeydown=null;i.blur();res(v)};
+    $('#rOk').onclick=e=>{e.stopPropagation();const v=i.value.trim();if(v)done(v);else i.focus()};
+    $('#rCancel').onclick=e=>{e.stopPropagation();done(null)};
+    c.onclick=e=>{if(e.target===c)done(null)};
+    i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#rOk').click()}};
+  });
+}
+let fillMode=null;
+async function startAdd(mode,x){
+  if(!db)return;
+  showEditor();const ed=editing;
+  if(mode==='photo'){await uploadPhoto(x);if(editing!==ed||!ed.photo)return}
+  else{const f=$('#f_ref');if(f)f.value=x}
+  fillMode=mode;autoFill();
 }
 function askConfirm(title,msg,ok){
   return new Promise(res=>{
@@ -1340,6 +1381,7 @@ async function shareApp(){
 }
 
 document.addEventListener('click',e=>{
+  if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
   if(!e.target.closest('.vwrap')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
   if(t.dataset.goto){tab=t.dataset.goto;scrollTo(0,0);render();return}
@@ -1351,7 +1393,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.sort){sortBy=t.dataset.sort;renderMenu();render();setTimeout(()=>toggleMenu(false),180);return}
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
-  else if(t.id==='addBtn'||t.hasAttribute('data-add'))db&&showEditor();
+  else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
+  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')$('#addphoto').click();else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
   else if(t.id==='sClose'){$('#q').value='';$('.bar').classList.remove('searching');render()}
   else if(t.hasAttribute('data-close'))closeSheet();
@@ -1372,6 +1415,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-import'))$('#impfile').click();
   else if(t.hasAttribute('data-shareapp'))shareApp();
 });
+$('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('photo',f)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
   if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
