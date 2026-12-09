@@ -1157,14 +1157,14 @@ async function autoFill(){
   const o=readForm(),ed=editing,mode=fillMode;fillMode=null;
   if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
   const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
-  fillSay((mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and other trusted pages until everything is found… this can take up to a minute.');
+  fillSay((mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
   try{
     const image=mode==='ref'?null:await smallPhoto();
     const payload=JSON.stringify({mode:mode||undefined,brand:mode==='photo'?'':o.brand||'',model:mode==='photo'?'':o.model||'',ref:mode==='photo'?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg',currency:prefs.currency||'EUR'});
     let j=null,res=null,lastErr=null;
-    /* tries twice on its own if the connection or the AI hiccups */
-    for(let attempt=0;attempt<2;attempt++){
-      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+    /* one attempt: the lookup service answers within about 10 s */
+    for(let attempt=0;attempt<1;attempt++){
+      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
       try{
         res=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctl.signal});
         j=await res.json().catch(()=>({}));lastErr=null;
