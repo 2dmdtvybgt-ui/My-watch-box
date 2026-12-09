@@ -1587,7 +1587,6 @@ function showCompare(keep){
     if(!a&&!b)continue;
     const differ=String(a).trim().toLowerCase()!==String(b).trim().toLowerCase();
     if(differ)ndiff++;
-    if(cmp.diff&&!differ)continue;
     cur.rows.push({l:k==='frequency'||k==='hz'?l:LABELS[k],a,b,differ});
   }
   const cell=v=>v?`<span>${esc(v).replace(/([.\/-])(?=\S)/g,'$1<wbr>')}</span>`:'<span class="none">—</span>';
@@ -1595,8 +1594,7 @@ function showCompare(keep){
   const head=(w,i)=>`<div class="chead"><span class="pic">${picHtml(w)}</span><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span><button type="button" class="cchg" data-cmpchange="${i}" aria-label="Change this watch">Change</button></div>`;
   openSheet(`<div class="phead nav">${cmpBack('Back')}<h2>Compare</h2></div>
   <div class="cheads">${head(A,0)}${head(B,1)}</div>
-  <div class="bub cmptog"><div class="cgrp"><label class="ctog"><span>Only differences${ndiff?` (${ndiff})`:''}</span><input type="checkbox" data-cmpdiff ${cmp.diff?'checked':''}><i></i></label></div></div>
-  ${body||`<p class="brand" style="text-align:center">${cmp.diff?'No differences found.':'Nothing to compare yet. Fill in specs for these watches first.'}</p>`}`,keep);
+  ${body||`<p class="brand" style="text-align:center">Nothing to compare yet. Fill in specs for these watches first.</p>`}`,keep);
 }
 
 function showTrash(keep){
