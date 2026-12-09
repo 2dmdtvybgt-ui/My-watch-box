@@ -783,12 +783,7 @@ body.on-sold #addBtn{opacity:.35}
 /* The blurred strip behind the catalog toolbar is drawn INSIDE the toolbar layer, underneath the buttons.
    (As a separate fixed layer, iPhone Safari painted it over the buttons and blurred their top half.) */
 body:not(.in-profile):not(.in-settings) .navbar{display:none!important}
-.bar::before{content:"";position:absolute;z-index:-1;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));top:calc(-10px - env(safe-area-inset-top,0px));bottom:-14px;pointer-events:none;
-  background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 85%,transparent) 60%,color-mix(in srgb,var(--bg) 0%,transparent));
-  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
-  -webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent);
-  opacity:0;transition:opacity .2s}
-body.topband .bar::before{opacity:1}
+.bar::before{content:none!important} /* no blurred strip behind the top buttons (owner removed it) */
 
 /* iOS 26 adds its own blur along the top edge of a Home Screen web app and it reached over our top buttons.
    A fixed element at the very top whose colour differs (invisibly) from the page makes iOS use that solid colour
@@ -800,7 +795,6 @@ body.topband .bar::before{opacity:1}
 main.band{padding-top:calc(var(--tg) + env(safe-area-inset-top,0px))}
 body.in-settings main.band,body.in-profile main.band{padding-top:calc(24px + env(safe-area-inset-top,0px))}
 .bar{top:calc(env(safe-area-inset-top,0px) + var(--tg))!important}
-.bar::before{top:calc(-1 * var(--tg) - env(safe-area-inset-top,0px))!important}
 .panel>.phead.nav{padding-top:calc(var(--tg) + env(safe-area-inset-top,0px))!important}
 .panel>.phead:not(.nav){padding-top:calc(var(--tg) + 4px + env(safe-area-inset-top,0px))!important}
 .panel>.phead.nav .editbtn,.panel>.phead.nav .hacts,.panel>.phead.nav .hbtns{top:calc(var(--tg) - 2px + env(safe-area-inset-top,0px))!important}
@@ -1123,7 +1117,7 @@ function setMini(on){
   let lastY=scrollY,acc=0;
   addEventListener('scroll',()=>{
     const y=scrollY,d=y-lastY;lastY=y;
-    const nb=$('#navbar');if(nb){const ttl=tab==='profile'?'My Watch Box':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}document.body.classList.toggle('topband',y>6);
+    const nb=$('#navbar');if(nb){const ttl=tab==='profile'?'My Watch Box':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
 }
