@@ -630,6 +630,14 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 /* Delete watch: full-width red button at the bottom of the edit sheet (like Delete Contact in iOS) */
 .delwatch{display:block;width:100%;margin:28px 0 calc(110px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#FF3B30,#FF453A);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
 .delwatch:active{background:light-dark(#D70015,#D70015)}
+
+/* Edit mode: ✕ and ✓ are two separate round glass buttons (no shared capsule) that swell when pressed, like the back button */
+.phead .hacts,.phead.nav .hacts{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding:0!important;gap:10px;border:0!important}
+.phead .hacts::before,.phead .hacts::after{display:none!important}
+.phead .hacts button{width:44px!important;height:44px!important;border-radius:50%!important;background:var(--gbg)!important;-webkit-backdrop-filter:var(--gfx);backdrop-filter:var(--gfx);box-shadow:var(--gsh);color:var(--ink);transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .2s}
+.phead .hacts button.pri{background:color-mix(in srgb,var(--acc) 92%,transparent)!important;color:#fff;box-shadow:var(--gsh),inset 0 0 0 .5px rgba(255,255,255,.35),inset 1.5px 2px 0 -1px rgba(255,255,255,.75),inset -1.5px -2px 0 -1px rgba(255,255,255,.3)}
+.phead .hacts button:active{transform:scale(1.14)!important;filter:brightness(1.08)}
+.phead .hacts button svg{width:22px;height:22px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1056,7 +1064,6 @@ function showEditor(w){lastVariants=[];
     ${fields}
   </form>${w?'<button type="button" class="delwatch" data-del>Delete watch</button>':''}`);
   $('#f_photo')?.addEventListener('change',e=>{uploadPhoto(e.target.files[0]);e.target.value=''});photoCtl();
-  const hg=$('#panel .hacts');if(hg)GlassBar(hg,{sel:'button',pad:3,momentary:true,select:b=>{if(!b.disabled)b.click()}});
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
 
