@@ -876,9 +876,7 @@ function setMini(on){
   addEventListener('scroll',()=>{
     const y=scrollY,d=y-lastY;lastY=y;
     const nb=$('#navbar');if(nb){nb.textContent=tab==='settings'?'Settings':'My Watch Box';nb.classList.toggle('on',y>(tab==='settings'?40:44))}
-    if(tab==='settings'||$('#sheet').classList.contains('open'))return;
-    acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;
-    if(acc>30&&y>120)setMini(true);else if(acc<-30||y<60)setMini(false);
+    /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
 }
 
