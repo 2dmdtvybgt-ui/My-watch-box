@@ -558,6 +558,8 @@ body.in-settings #notice{display:none}
   background:radial-gradient(140% 80% at 50% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 50%)}
 /* the droplet and lens are moved every frame by script: no CSS transitions on them */
 :is(.tabs,.seg,.hacts) .ind,:is(.tabs,.seg,.hacts) .lens{transition:none!important}
+/* the toolbar (+, view switcher, sort) stays at the top while scrolling, just under the compact title bar */
+.bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:5}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 html{min-height:100%}
 body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
