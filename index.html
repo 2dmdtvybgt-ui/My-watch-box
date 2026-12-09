@@ -1129,7 +1129,7 @@ function showDetail(id,keep){
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${picHtml(w)}</div></div></div>
-  ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}${(w.specNote||(Array.isArray(w.specSources)&&w.specSources.length))?`<div class="bub"><h3>Sources</h3><div class="grp">${w.specNote?`<p class="bp">${esc(w.specNote)}</p>`:''}${(Array.isArray(w.specSources)?w.specSources:[]).filter(u=>/^https:\/\//.test(String(u))).map(u=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(u).replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a>`).join('')}${w.specCheckedAt?`<p class="bp" style="margin:10px 0 0">Checked ${esc(fmtDate(String(w.specCheckedAt).slice(0,10)))}</p>`:''}</div></div>`:''}
+  ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}
   <div class="wacts">${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':''}<button type="button" class="delwatch" data-del>Delete watch</button></div>
 `,keep);
 }
@@ -1317,7 +1317,7 @@ function applyLookup(j){
   if(changed)msg.push(`The photo looks like ${[j.identity.brand,j.identity.model].filter(Boolean).join(' ')}.`);
   msg.push(filled||fixed?`Filled ${filled}${fixed?`, corrected ${fixed}`:''} field${filled+fixed===1?'':'s'} (highlighted).`:'Everything was already filled in correctly.');
   if(price)msg.push(`Current retail price: ${price}.`);
-  if(srcs.length)msg.push(`Checked on ${srcs.length} web page${srcs.length>1?'s':''}; they’ll show under Sources after you save.`);
+  if(srcs.length)msg.push(`Checked on ${srcs.length} web page${srcs.length>1?'s':''}.`);
   if(mem.length)msg.push(`Not found on any page, so from the AI’s knowledge: ${mem.join(', ')}.`);
   if(kept.length)msg.push(`Kept what you typed for ${kept.map(f=>f==='retail'?'retail price':lab(f)).join(', ')}${changed?'':' (the lookup found something different)'}.`);
   if(miss.length)msg.push('Still unknown: '+miss.join(', ')+'.');
