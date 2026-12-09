@@ -626,6 +626,10 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .addmenu svg{width:22px;height:22px;flex:none}
 #refin{display:block;width:100%;margin:0 0 16px;padding:10px 12px;border-radius:12px;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:inherit;font-size:17px;text-align:center;letter-spacing:.02em}
 #refask .okb{color:light-dark(#007AFF,#0A84FF);font-weight:600}
+
+/* Delete watch: full-width red button at the bottom of the edit sheet (like Delete Contact in iOS) */
+.delwatch{display:block;width:100%;margin:28px 0 calc(110px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 16px;border:0;border-radius:20px;background:var(--card);color:light-dark(#FF3B30,#FF453A);font:inherit;font-size:17px;font-weight:400;text-align:center;cursor:pointer}
+.delwatch:active{background:color-mix(in srgb,var(--card) 82%,var(--ink))}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1046,11 +1050,11 @@ function showEditor(w){lastVariants=[];
     else input=`<input id="${id}" type="${t==='num'?'text':t||'text'}" ${t==='num'?'inputmode="decimal"':''} value="${esc(k==='dialColor'?goodColor(v(k)):v(k))}" ${req?'required':''}>`;
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
-  openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow"><h2>Add a watch</h2>`}<div class="hacts">${w?'<button class="danger" data-del aria-label="Delete watch" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>':''}<button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
+  openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow"><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
   <form class="wf" id="wform" novalidate>
     ${assets?`<div class="full photo"><div class="pic" id="ppic">${picHtml(editing)}</div><div><label style="display:inline-flex"><span class="sr" style="display:none">Photo</span><input type="file" id="f_photo" accept="image/*" style="display:none"></label><div id="pbtns" style="display:flex;flex-wrap:wrap;gap:8px"></div><div class="brand" id="pstat" style="margin-top:4px"></div></div></div>`:''}
     ${fields}
-  </form>`);
+  </form>${w?'<button type="button" class="delwatch" data-del>Delete watch</button>':''}`);
   $('#f_photo')?.addEventListener('change',e=>{uploadPhoto(e.target.files[0]);e.target.value=''});photoCtl();
   const hg=$('#panel .hacts');if(hg)GlassBar(hg,{sel:'button',pad:3,momentary:true,select:b=>{if(!b.disabled)b.click()}});
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
