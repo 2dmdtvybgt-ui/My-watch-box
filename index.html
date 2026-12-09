@@ -562,7 +562,10 @@ body.in-settings main.band,body.in-profile main.band{padding-top:calc(24px + env
 .bar{top:calc(env(safe-area-inset-top,0px) + 10px)!important}
 #profileView{display:none}
 body.in-profile #profileView{display:block;animation:fadeUp .4s var(--ease) both}
-body.in-profile .bar,body.in-profile #grid,body.in-profile #empty,body.in-profile #notice,body.in-profile #settingsView{display:none}
+body.in-profile .bar,body.in-profile #grid,body.in-profile #empty,body.in-profile #notice{display:none}
+/* Settings live inside Profile (there is no Settings tab) */
+body.in-profile #settingsView{display:block;animation:fadeUp .4s var(--ease) both}
+#settingsView .stitle{display:none}
 #profileView .stitle{font-size:34px;line-height:41px;font-weight:700;margin:8px 0 14px}
 #profileView .stats{margin:0}
 #profileView .bub{margin-top:26px}
@@ -665,7 +668,7 @@ const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload
 
 let viewMode='grid',sortBy='value',trashOpen=false,db=null,assets=null,watches=[],prefs={currency:'CZK'},tab='collection',loaded=false,editing=null,detailId=null,lastDeleted=null,toastT=0;
 const STATUSES=[['collection','Collection'],['wishlist','Wishlist'],['sold','Sold']];
-const NAV=[...STATUSES,['profile','Profile'],['settings','Settings']];
+const NAV=[...STATUSES,['profile','Profile']];
 const navLabel=k=>(NAV.find(x=>x[0]===k)||NAV[0])[1];
 const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
 const money=v=>v==null?'—':new Intl.NumberFormat(undefined,{style:'currency',currency:prefs.currency||'CZK',maximumFractionDigits:0}).format(v);
@@ -900,7 +903,7 @@ function setMini(on){
   let lastY=scrollY,acc=0;
   addEventListener('scroll',()=>{
     const y=scrollY,d=y-lastY;lastY=y;
-    const nb=$('#navbar');if(nb){const ttl=tab==='settings'?'Settings':tab==='profile'?'My Watch Box':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
+    const nb=$('#navbar');if(nb){const ttl=tab==='profile'?'My Watch Box':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
 }
@@ -937,7 +940,7 @@ function render(){
   moveInd();
   const inSet=tab==='settings',inProf=tab==='profile';document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);
   if(inSet){renderSettings();return}
-  if(inProf){renderProfile();return}
+  if(inProf){renderProfile();renderSettings();return}
   $('#sOpen').classList.toggle('on',!!$('#q').value.trim());
   renderNotice();
   if(!loaded){$('#grid').innerHTML='';return}
@@ -953,7 +956,7 @@ function render(){
     if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${picHtml(w)}</div></button>`;
     return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${picHtml(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
   }).join('')+(db?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
-  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Settings.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you mark as sold move here, with their history kept.']}[tab];
+  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you mark as sold move here, with their history kept.']}[tab];
   $('#empty').innerHTML=list.length?'':(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:`<div class="empty">${dial('#24324a')}<h2>${msg[0]}</h2><p>${msg[1]}</p></div>`);
 }
 
