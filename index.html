@@ -93,7 +93,7 @@ body.in-settings main.band{padding-top:calc(24px + env(safe-area-inset-top,0px))
 .foot svg{width:18px;height:18px}
 #trashLink:empty{display:none}
 .lid .pri{background:#f2f0ec;color:#16181c;padding:0 22px}
-.addc{flex:none;width:calc(clamp(38px,11.3vw,44px) + 10px);height:calc(clamp(38px,11.3vw,44px) + 10px);min-height:0;padding:0;border-radius:50%;border:0;background:light-dark(#007AFF,#0A84FF);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px #007aff59}
+.addc{flex:none;width:calc(clamp(38px,11.3vw,44px) + 10px);height:calc(clamp(38px,11.3vw,44px) + 10px);min-height:0;padding:0;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px #007aff59}
 .addc svg{width:24px;height:24px}
 body.in-settings .addc{display:none}
 .addc:disabled{opacity:.5}
@@ -627,7 +627,7 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .addmenu button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .addmenu svg{width:22px;height:22px;flex:none}
 #refin{display:block;width:100%;margin:0 0 16px;padding:10px 12px;border-radius:12px;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:inherit;font-size:17px;text-align:center;letter-spacing:.02em}
-#refask .okb{color:light-dark(#007AFF,#0A84FF);font-weight:600}
+#refask .okb{color:var(--acc);font-weight:600}
 
 /* Delete watch: full-width red button at the bottom of the edit sheet (like Delete Contact in iOS) */
 .delwatch{display:block;width:100%;margin:28px 0 env(safe-area-inset-bottom,0px);min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#FF3B30,#FF453A);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
@@ -698,8 +698,8 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .dock{transition:bottom .25s ease-out}
 
 /* Sold / Bought: full-width blue button at the bottom of the watch page */
-.wact{display:block;width:100%;margin:24px 0 calc(110px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#007AFF,#0A84FF);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
-.wact:active{background:light-dark(#0062CC,#0071E3)}
+.wact{display:block;width:100%;margin:24px 0 calc(110px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 16px;border:0;border-radius:20px;background:var(--acc);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
+.wact:active{background:color-mix(in srgb,var(--acc) 82%,#000)}
 
 /* compare picker: checkboxes + search */
 .csearch{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;margin:0 0 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
@@ -707,10 +707,10 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .csearch input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
 .csearch input::-webkit-search-decoration{-webkit-appearance:none}
 .ccheck{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);display:grid;place-items:center;color:#fff;transition:background .2s,border-color .2s}
-.cprow.on .ccheck{background:light-dark(#007AFF,#0A84FF);border-color:transparent}
+.cprow.on .ccheck{background:var(--acc);border-color:transparent}
 .ccheck svg{width:16px;height:16px}
 .cprow.off{opacity:.4}
-.cgo{height:44px;padding:0 18px;border:0;border-radius:999px;background:light-dark(#007AFF,#0A84FF);color:#fff;font:inherit;font-size:16px;font-weight:600;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.cgo{height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:16px;font-weight:600;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .cgo:active{transform:scale(1.1)}
 .cgo:disabled{opacity:.45}
 
@@ -718,7 +718,7 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .dfield{position:relative}
 .dfield input{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;margin:0;padding:0;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;z-index:1}
 .dval{margin-left:auto;color:var(--muted);display:flex;align-items:center;font-size:17px}
-.calic{width:22px;height:22px;color:light-dark(#007AFF,#0A84FF)}
+.calic{width:22px;height:22px;color:var(--acc)}
 
 /* nothing can be added straight to Sold */
 body.on-sold #addBtn{opacity:.35}
@@ -727,12 +727,12 @@ body.on-sold #addBtn{opacity:.35}
 .wacts{margin:24px 0 env(safe-area-inset-bottom,0px)}
 .wacts>:last-child{margin-bottom:0!important}
 .wacts .wact,.wacts .delwatch{margin:0 0 12px}
-#priceask .okb,#confirm .okb{color:light-dark(#007AFF,#0A84FF);font-weight:600}
+#priceask .okb,#confirm .okb{color:var(--acc);font-weight:600}
 .pin{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:0 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .pin input{flex:1;min-width:0;height:44px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:right;outline:none}
 #pcur{color:var(--muted);font-size:17px}
 
-.cchg{align-self:flex-start;margin-top:8px;height:32px;min-height:32px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,light-dark(#007AFF,#0A84FF) 14%,transparent);color:light-dark(#007AFF,#0A84FF);font:inherit;font-size:15px;font-weight:600;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.cchg{align-self:flex-start;margin-top:8px;height:32px;min-height:32px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font:inherit;font-size:15px;font-weight:600;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .cchg:active{transform:scale(1.08)}
 
 /* sheet header: see-through blurred band over the content, like the catalog's top bar */
@@ -771,8 +771,8 @@ body.on-sold #addBtn{opacity:.35}
 .bar .morebtn::before,.bar .seg::before,.bar .addc::before{display:none!important}
 /* Fill in specs: full-width blue button right under the photo, same shape as Sold / Delete watch */
 .fill.top{margin:0 0 20px;padding:0;background:none;border:0;box-shadow:none}
-.fill.top [data-fill]{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#007AFF,#0A84FF);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center}
-.fill.top [data-fill]:active{background:light-dark(#0062CC,#0071E3)}
+.fill.top [data-fill]{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:20px;background:var(--acc);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center}
+.fill.top [data-fill]:active{background:color-mix(in srgb,var(--acc) 82%,#000)}
 .fill.top [data-fill]:disabled{opacity:.6}
 .fill.top #fillstat{margin:8px 4px 0}
 
@@ -804,7 +804,7 @@ html,body{overflow-x:clip;max-width:100%}
   background:light-dark(rgba(255,255,255,.22),rgba(44,44,48,.32))!important;
   -webkit-backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;
   box-shadow:inset 1.2px 1.2px 0 -.2px light-dark(rgba(255,255,255,.9),rgba(255,255,255,.45)),inset -1px -1px 0 -.2px light-dark(rgba(255,255,255,.45),rgba(255,255,255,.18)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.14)),0 4px 16px rgba(0,0,0,.16)!important}
-.bar .addc,.panel>.phead .hacts button.pri{background:light-dark(rgba(0,122,255,.86),rgba(10,132,255,.86))!important;
+.bar .addc,.panel>.phead .hacts button.pri{background:color-mix(in srgb,var(--acc) 86%,transparent)!important;
   -webkit-backdrop-filter:blur(2.5px) saturate(1.8)!important;backdrop-filter:blur(2.5px) saturate(1.8)!important;
   box-shadow:inset 1.2px 1.2px 0 -.2px rgba(255,255,255,.6),inset -1px -1px 0 -.2px rgba(255,255,255,.25),0 4px 16px rgba(0,0,0,.18)!important}
 
@@ -819,6 +819,16 @@ html,body{overflow-x:clip;max-width:100%}
 
 /* Profile's compact title bar: the title sits lower, out of the area iOS blurs under the status bar (same offset as the top buttons) */
 body.in-profile .navbar,body.in-settings .navbar{height:calc(var(--tg) + 44px + env(safe-area-inset-top,0px))!important;padding-top:calc(var(--tg) + env(safe-area-inset-top,0px))!important;align-items:center!important;box-sizing:border-box}
+
+/* text on filled accent buttons follows the accent (dark on yellow) */
+.wact,.cgo,.fill.top [data-fill],.bar .addc,.panel>.phead .hacts button.pri,.cprow.on .ccheck,.tacts .pri{color:var(--accink)!important}
+/* accent colour picker */
+.accrow{flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding-top:12px;padding-bottom:14px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);row-gap:12px;justify-items:center;padding:0 4px}
+.sw{flex:none!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:50%;background:light-dark(var(--c1),var(--c2));position:relative;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.sw:active{transform:scale(1.15)}
+.sw[aria-checked=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid light-dark(var(--c1),var(--c2))}
+.sw[aria-checked=true]::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -900,6 +910,15 @@ const STATUSES=[['collection','Collection'],['wishlist','Wishlist'],['sold','Sol
 const NAV=[...STATUSES,['profile','Profile']];
 const navLabel=k=>(NAV.find(x=>x[0]===k)||NAV[0])[1];
 const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
+/* Accent colour (Settings): iOS system colours, light / dark variants; yellow gets dark text on filled buttons */
+const ACCENTS=[['blue','Blue','#007AFF','#0A84FF'],['indigo','Indigo','#5856D6','#5E5CE6'],['purple','Purple','#AF52DE','#BF5AF2'],['pink','Pink','#FF2D55','#FF375F'],['red','Red','#FF3B30','#FF453A'],['orange','Orange','#FF9500','#FF9F0A'],['yellow','Yellow','#FFCC00','#FFD60A'],['green','Green','#34C759','#30D158'],['mint','Mint','#00C7BE','#63E6E2'],['teal','Teal','#30B0C7','#40C8E0'],['graphite','Graphite','#8E8E93','#98989D']];
+function applyAccent(k){
+  const a=ACCENTS.find(x=>x[0]===k)||ACCENTS[0],r=document.documentElement.style;
+  r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accink',a[0]==='yellow'?'#000':'#fff');
+  try{localStorage.setItem('wb-accent',a[0])}catch(e){}
+  for(const b of document.querySelectorAll('[data-accent]'))b.setAttribute('aria-checked',String(b.dataset.accent===a[0]));
+}
+try{applyAccent(localStorage.getItem('wb-accent')||'blue')}catch(e){}
 const money=v=>v==null?'—':new Intl.NumberFormat(undefined,{style:'currency',currency:prefs.currency||'CZK',maximumFractionDigits:0}).format(v);
 
 /* placeholder when a watch has no photo: a thin, quiet outline drawing in a Bauhaus spirit (owner's choice) */
@@ -1714,7 +1733,7 @@ function renderSettings(){
   if(!v.dataset.built){
     v.dataset.built=1;
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
-    <div class="bub"><h3>Preferences</h3><div class="form"><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label></div></div>
+    <div class="bub"><h3>Preferences</h3><div class="form"><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${a};--c2:${b}"></button>`).join('')}</div></div></div></div>
     <div class="bub"><h3>Backup</h3><p class="bp">Your watches and photos are stored only on this phone, inside this app. Save a backup now and then (to Files or iCloud Drive): you can restore it here or on another phone.</p>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button class="pri" data-export>Save backup (<span class="nW"></span>)</button></div>
       <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
@@ -1723,7 +1742,7 @@ function renderSettings(){
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(await f.text())});
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
   }
-  $('#cur').value=prefs.currency||'CZK';
+  $('#cur').value=prefs.currency||'CZK';applyAccent(prefs.accent);
   v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');v.querySelector('.lastb').textContent=META.lastBackup?fmtDate(new Date(META.lastBackup).toISOString().slice(0,10)):'Never';v.querySelector('.nD').textContent=nd;
 }
 function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render()}
@@ -1792,6 +1811,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
   else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
   else if(t.hasAttribute('data-bought')){if(detailId)markBought(detailId)}
+  else if(t.dataset.accent){prefs.accent=t.dataset.accent;applyAccent(prefs.accent);db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}
   else if(t.hasAttribute('data-del'))del(editing?.id||detailId);
   else if(t.hasAttribute('data-compare')){if(detailId){cmp={sel:[detailId],q:'',from:detailId,diff:false};showComparePick()}}
   else if(t.dataset.cmptog&&cmp){const id=t.dataset.cmptog,i=cmp.sel.indexOf(id);if(i>=0)cmp.sel.splice(i,1);else if(cmp.sel.length<2)cmp.sel.push(id);cmpList()}
@@ -1839,7 +1859,7 @@ renderMenu();render();
   try{await loadPhotos()}catch(e){}
   try{META=(await IDB.get('kv','meta'))||{}}catch(e){META={}}
   $('#addBtn').disabled=false;
-  db.doc('settings/prefs').onSnapshot(s=>{if(s.exists){prefs={currency:'CZK',...s.data()};render()}});
+  db.doc('settings/prefs').onSnapshot(s=>{if(s.exists){prefs={currency:'CZK',...s.data()};applyAccent(prefs.accent);render()}});
   let first=true;
   db.collection('watches').onSnapshot(snap=>{
     watches=snap.docs.map(d=>({...d.data(),id:d.id}));loaded=true;sync.textContent='';
