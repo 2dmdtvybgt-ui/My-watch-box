@@ -30,7 +30,7 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 
 // Remembered while this worker instance is warm.
 let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0, TRACE = null;
-const DOWN = new Map(); // model -> time until which it is skipped (overloaded or too slow)
+const DOWN = new Map(), NO_THINK_CFG = new Set(); // model -> time until which it is skipped (overloaded or too slow)
 
 export default {
   async fetch(request, env) {
@@ -320,12 +320,15 @@ async function gen0(key, model, texts, photo, tools, ms) {
   const parts = texts.map(t => ({ text: t }));
   if (photo) parts.push({ inline_data: { mime_type: photo.mime, data: photo.data } });
   const req = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } };
+  // quick answers: no long "thinking" first (Gemini 3 uses thinkingLevel, older models thinkingBudget)
+  if (ms && !NO_THINK_CFG.has(model)) req.generationConfig.thinkingConfig = /gemini-[3-9]/.test(model) ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
   if (tools) req.tools = tools;
   try {
     const res = await fetch(BASE + 'models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(ms || (tools ? 20000 : 12000)),
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 400 && req.generationConfig.thinkingConfig && /think/i.test(data?.error?.message || '')) { NO_THINK_CFG.add(model); return gen0(key, model, texts, photo, tools, ms); }
     if (!res.ok) return { ok: false, status: res.status, error: data?.error?.message || res.statusText };
     return { ok: true, data };
   } catch (e) {
