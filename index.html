@@ -782,7 +782,7 @@ body.on-sold #addBtn{opacity:.35}
 /* The blurred strip behind the catalog toolbar is drawn INSIDE the toolbar layer, underneath the buttons.
    (As a separate fixed layer, iPhone Safari painted it over the buttons and blurred their top half.) */
 body:not(.in-profile):not(.in-settings) .navbar{display:none!important}
-.bar::before{content:none!important} /* no blurred strip behind the top buttons (owner removed it) */
+
 
 
 /* Top buttons sit 18 px lower, out of the area iOS 26 blurs under the status bar (owner: "posuň ich") */
@@ -807,6 +807,15 @@ html,body{overflow-x:clip;max-width:100%}
 .bar .addc,.panel>.phead .hacts button.pri{background:light-dark(rgba(0,122,255,.86),rgba(10,132,255,.86))!important;
   -webkit-backdrop-filter:blur(2.5px) saturate(1.8)!important;backdrop-filter:blur(2.5px) saturate(1.8)!important;
   box-shadow:inset 1.2px 1.2px 0 -.2px rgba(255,255,255,.6),inset -1px -1px 0 -.2px rgba(255,255,255,.25),0 4px 16px rgba(0,0,0,.18)!important}
+
+/* Blurred background under the top buttons: from the top of the screen to 8 px below the buttons.
+   It lives inside the buttons' own layer (z-index -1), so it can never cover them. */
+.bar::before{content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));top:calc(-1 * var(--tg) - env(safe-area-inset-top,0px));bottom:-8px;
+  background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.panel>.phead::before{bottom:-8px!important;opacity:1!important;background:color-mix(in srgb,var(--bg) 55%,transparent)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-mask-image:none!important;mask-image:none!important}
+.panel>.phead{padding-bottom:0!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
