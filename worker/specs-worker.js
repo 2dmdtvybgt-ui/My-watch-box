@@ -29,7 +29,7 @@ const CACHE_DAYS = 180, ROUNDS = 3, TIME_BUDGET = 45_000;
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 
 // Remembered while this worker instance is warm.
-let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0;
+let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0, TRACE = null;
 
 export default {
   async fetch(request, env) {
@@ -49,6 +49,14 @@ export default {
       const url = new URL(request.url);
       const out = { ok: true, app: 'My Watch Box spec lookup v3', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
       if (url.searchParams.has('check') && env.GEMINI_KEY) out.check = await check(env.GEMINI_KEY);
+      // Test a lookup in the browser: ?try&ref=SRPB43J1 (or &brand=…&model=…); shows every AI call and how long it took.
+      if (url.searchParams.has('try') && env.GEMINI_KEY) {
+        const p = k => url.searchParams.get(k) || '';
+        TRACE = []; const t0 = Date.now();
+        const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR' }) }), env);
+        out.result = await r.json(); out.seconds = (Date.now() - t0) / 1000; out.calls = TRACE; TRACE = null;
+      }
       return json(out);
     }
     if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
@@ -260,6 +268,18 @@ async function genAny(key, names, texts, photo, tools) {
 }
 
 async function gen(key, model, texts, photo, tools) {
+  if (TRACE) {
+    const t = Date.now(), r = await gen0(key, model, texts, photo, tools);
+    const cand = r.data?.candidates?.[0];
+    TRACE.push({ model, tools: (tools || []).map(x => Object.keys(x)[0]).join(','), ms: Date.now() - t, status: r.ok ? 200 : r.status, error: r.error,
+      prompt: texts.join('\n').slice(0, 160), answer: r.ok ? textOf(r).slice(0, 900) : undefined,
+      pages: (cand?.urlContextMetadata?.urlMetadata || cand?.url_context_metadata?.url_metadata || []).map(x => (x.retrievedUrl || x.retrieved_url) + ' ' + (x.urlRetrievalStatus || x.url_retrieval_status || '').replace('URL_RETRIEVAL_STATUS_', '')) });
+    return r;
+  }
+  return gen0(key, model, texts, photo, tools);
+}
+
+async function gen0(key, model, texts, photo, tools) {
   const parts = texts.map(t => ({ text: t }));
   if (photo) parts.push({ inline_data: { mime_type: photo.mime, data: photo.data } });
   const req = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } };
