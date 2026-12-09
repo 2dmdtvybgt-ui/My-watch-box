@@ -1164,7 +1164,7 @@ async function autoFill(){
     let j=null,res=null,lastErr=null;
     /* tries twice on its own if the connection or the AI hiccups */
     for(let attempt=0;attempt<2;attempt++){
-      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),95000);
+      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
       try{
         res=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctl.signal});
         j=await res.json().catch(()=>({}));lastErr=null;

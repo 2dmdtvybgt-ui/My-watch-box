@@ -25,7 +25,7 @@ const FIELDS = ['brand', 'model', 'ref', 'produced', 'caliber', 'movement', 'pow
 const PRICE = ['retailPrice', 'retailCurrency'];
 const ALL = [...FIELDS, ...PRICE];
 const MOVES = ['Automatic', 'Manual wind', 'Quartz', 'Solar', 'Spring Drive', 'Kinetic', 'Smartwatch'];
-const CACHE_DAYS = 180, ROUNDS = 3, TIME_BUDGET = 45_000;
+const CACHE_DAYS = 180, TIME_BUDGET = 32_000;
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 
 // Remembered while this worker instance is warm.
@@ -135,42 +135,55 @@ export default {
       } else SEARCH_OFF_UNTIL = Date.now() + 6 * 3600_000;
     }
 
-    // 2. Page rounds (the first one also identifies the watch from the photo)
-    for (let round = 0; round < ROUNDS; round++) {
+    // 2. First round: identify the watch (photo / reference) and suggest pages; only pages that really exist are read.
+    const readPages = async (need, urls) => {
+      urls = await alive(urls.filter(u => !st.tried.has(u)));
+      urls.forEach(u => st.tried.add(u));
+      if (!urls.length) return null;
+      const r = await call(specPrompt(w, false, need, false, cur) + '\n\nRead these pages and take the figures only from them (null when they do not state it):\n' + urls.join('\n'), false, [{ url_context: {} }]);
+      const read = r.ok ? pageSources(r) : [];
+      return read.length ? { obj: parseJson(textOf(r)), read } : null;
+    };
+    const urlsOf = found => (Array.isArray(found.urls) ? found.urls : []).map(String).filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u)).slice(0, 4);
+    {
       const need = missing();
-      if (!need.length || Date.now() - t0 > TIME_BUDGET) break;
-      const ask = await call(findPrompt(w, photo && round === 0, [...st.tried], need, round, byRef && round === 0), photo && round === 0, null);
-      if (!ask.ok) break;
-      const found = parseJson(textOf(ask)) || {};
-      if (round === 0 && (photo || byRef) && found.identity) {
+      const idCall = photo || byRef;
+      const ask = await genAny(K, idCall ? m.smart : m.text, [findPrompt(w, !!photo, [], need, 0, byRef)], photo, null);
+      if (!ask.ok && ask.status === 429) st.limited = true;
+      const found = ask.ok ? parseJson(textOf(ask)) || {} : {};
+      if (idCall && found.identity) {
         const id = found.identity;
         const conf = String(id.confidence || '').toLowerCase();
-        const idw = { brand: clean(id.brand), model: clean(id.model), ref: clean(id.ref) };
+        const idw = { brand: clean(id.brand), model: cleanModel(id.model, id.ref || typed.ref), ref: clean(id.ref) };
         const differs = typed.brand && idw.brand && norm(idw.brand) !== norm(typed.brand);
         const changed = conf === 'high' && !!idw.brand && (differs || id.matches_typed === false);
         identity = { ...idw, confidence: conf, changed };
         if (changed || !typed.brand) {
           w = { brand: idw.brand || w.brand, model: idw.model || (changed ? '' : w.model), ref: byRef ? typed.ref : /^unknown$/i.test(idw.ref) ? '' : (idw.ref || (changed ? '' : w.ref)) };
-          if (byRef && conf === 'low') st.notes.push(`Not sure which watch reference ${typed.ref} is; please check the brand and model.`);
+          if (conf === 'low') st.notes.push(`Not sure which watch this is; please check the brand and model.`);
           if (changed) { st.data = {}; st.verified.clear(); st.sources = []; }
           for (const f of ['brand', 'model', 'ref']) if (w[f] && !(f in st.data)) { st.data[f] = w[f]; st.verified.add(f); }
         }
       }
-      const urls = (Array.isArray(found.urls) ? found.urls : []).map(String)
-        .filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u) && !st.tried.has(u)).slice(0, 4);
-      if (!urls.length) { if (round === 0) continue; break; }
-      urls.forEach(u => st.tried.add(u));
-      const r = await call(specPrompt(w, false, need, false, cur) + '\n\nRead these pages and take the figures only from them (null when they do not state it):\n' + urls.join('\n'), false, [{ url_context: {} }]);
-      if (!r.ok) continue;
-      const read = pageSources(r);
-      if (read.length) { take(parseJson(textOf(r)), 'verified'); st.sources.push(...read); }
+      const got = await readPages(need, urlsOf(found));
+      if (got) { take(got.obj, 'verified'); st.sources.push(...got.read); }
     }
 
-    // 3. Fill whatever no page gave from the model's own knowledge
-    const rest = missing().filter(f => f !== 'retailPrice');
-    if (rest.length && Date.now() - t0 < TIME_BUDGET + 10_000) {
-      const r = await call(specPrompt(w, !!photo, rest, true, cur), !!photo, null);
-      if (r.ok) take(parseJson(textOf(r)), 'memory');
+    // 3. At the same time: the AI's own knowledge for what is still missing, and one more round of other pages.
+    //    Page figures win; the extra round is dropped if it would make the wait too long.
+    {
+      const rest = missing().filter(f => f !== 'retailPrice');
+      const mem = rest.length ? call(specPrompt(w, !!photo, rest, true, cur), !!photo, null) : Promise.resolve(null);
+      const need = missing();
+      const more = need.length && Date.now() - t0 < 20_000 ? (async () => {
+        const ask = await call(findPrompt(w, false, [...st.tried], need, 1, false), false, null);
+        return ask.ok ? readPages(need, urlsOf(parseJson(textOf(ask)) || {})) : null;
+      })() : Promise.resolve(null);
+      const left = Math.max(4000, TIME_BUDGET - (Date.now() - t0));
+      const got = await Promise.race([more, sleep(left).then(() => null)]).catch(() => null);
+      if (got) { take(got.obj, 'verified'); st.sources.push(...got.read); }
+      const r = await mem.catch(() => null);
+      if (r && r.ok) take(parseJson(textOf(r)), 'memory');
     }
 
     if (!Object.keys(st.data).length) return json({ ok: false, error: st.limited ? 'limit' : 'ai_error', detail: String(st.lastErr || '').slice(0, 200) }, 502);
@@ -203,6 +216,8 @@ function val(f, v) {
     const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^\d.,]/g, '').replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.'));
     return isFinite(n) && n > 0 && n < 1e8 ? Math.round(n * 100) / 100 : null;
   }
+  if (Array.isArray(v)) v = v.filter(x => typeof x === 'string' || typeof x === 'number').join(', ');
+  if (f === 'model' && typeof v === 'string') v = cleanModel(v);
   if (f === 'retailCurrency') return typeof v === 'string' && /^[A-Za-z]{3}$/.test(v.trim()) ? v.trim().toUpperCase() : null;
   if (typeof v === 'string') {
     const t = v.trim();
@@ -213,6 +228,24 @@ function val(f, v) {
   }
   if (typeof v === 'number') return v;
   return null;
+}
+// "Presage Cocktail Time (SRPB43 / SRPB43J1)" -> "Presage Cocktail Time"
+function cleanModel(m, ref) {
+  let s = String(m || '').replace(/\s*\([^)]*\d[^)]*\)\s*/g, ' ');
+  if (ref && !/^unknown$/i.test(ref)) s = s.split(/\s+/).filter(t => norm(t) !== norm(ref)).join(' ');
+  return s.replace(/\s{2,}/g, ' ').trim().slice(0, 120);
+}
+
+// Keep only addresses that answer (the AI sometimes makes up pages). Sites that block robots (401/403/429) are kept.
+async function alive(urls) {
+  const ok = await Promise.all(urls.map(async u => {
+    try {
+      const r = await fetch(u, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(4000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MyWatchBox/1.0)', 'Accept': 'text/html' } });
+      try { r.body && r.body.cancel(); } catch {}
+      return r.status < 400 || [401, 403, 429, 503].includes(r.status);
+    } catch { return false; }
+  }));
+  return urls.filter((u, i) => ok[i]);
 }
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -238,8 +271,10 @@ async function models(key) {
     all: usable,
     search: [...new Set([...flash.slice(0, 1), ...lite.slice(0, 1)])],
     text: [...new Set([...lite.slice(0, 2), ...aliases, ...flash.slice(0, 1)])],
+    smart: [...new Set([...flash.slice(0, 2), ...lite.slice(0, 1), 'gemini-flash-latest', 'gemini-flash-lite-latest'])],
   };
   if (!MODELS.text.length) MODELS.text = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+  if (!names.length) MODELS.smart = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
   MODELS_AT = Date.now();
   return MODELS;
 }
@@ -297,7 +332,7 @@ async function gen0(key, model, texts, photo, tools) {
   if (tools) req.tools = tools;
   try {
     const res = await fetch(BASE + 'models/' + encodeURIComponent(model) + ':generateContent', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req),
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(tools ? 22000 : 15000),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, status: res.status, error: data?.error?.message || res.statusText };
@@ -350,7 +385,7 @@ function findPrompt(w, withPhoto, tried, need, round, byRef) {
   return `${withPhoto ? 'Look at the photo and identify this wristwatch yourself, then compare it with what the owner typed.\n' : byRef ? `Work out which wristwatch has the reference number "${w.ref}" (brand and model), searching your knowledge of manufacturers' reference formats.\n` : 'Identify this wristwatch.\n'}${about(w, withPhoto)}
 Give web addresses where its specifications are published${round ? ', especially these still missing: ' + need.join(', ') : ''}.
 ${round === 0 ? 'Best first: the manufacturer\'s official product page for this exact reference, then trusted spec pages (' + TRUSTED + ').' : 'Use different sites from before: watchbase.com, authorised retailers and in-depth reviews (' + TRUSTED + ').'}
-${tried.length ? 'Already tried (do not repeat): ' + tried.join(' ') + '\n' : ''}Give up to 4 https addresses you are confident exist.
+${tried.length ? 'Already tried (do not repeat): ' + tried.join(' ') + '\n' : ''}Give up to 4 https addresses you are confident exist (real product pages, not guesses).${idJson ? ' In identity, model is the model name only (no reference number, no brackets).' : ''}
 Reply with only one JSON object:
 {${idJson ? '"identity":{"brand":"…","model":"…","ref":"… or unknown","confidence":"high|medium|low"' + (withPhoto ? ',"matches_typed":true' : '') + '},' : ''}"urls":["https://…"]}${withPhoto ? '\nconfidence is "high" only when the photo clearly shows the brand (logo or name) and the model; matches_typed is false when the photo clearly shows a different watch from the typed one.' : ''}`;
 }
