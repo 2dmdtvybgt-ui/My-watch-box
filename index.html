@@ -649,7 +649,7 @@ function dial(color){
   for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?33:30,r2=37;m+=`<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+r2*Math.sin(a)}" y2="${50-r2*Math.cos(a)}" stroke="#fff" stroke-opacity=".85" stroke-width="${i%3?1.6:3}" stroke-linecap="round"/>`}
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="40" y="0" width="20" height="14" rx="3" fill="#9aa1aa"/><rect x="40" y="86" width="20" height="14" rx="3" fill="#9aa1aa"/><rect x="92" y="45" width="6" height="10" rx="2" fill="#b9bec5"/><circle cx="50" cy="50" r="46" fill="#c9cdd2"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><circle cx="50" cy="50" r="40" fill="${c}"/><circle cx="50" cy="44" r="40" fill="#fff" fill-opacity=".07"/>${m}<line x1="50" y1="50" x2="50" y2="26" stroke="#fff" stroke-width="3" stroke-linecap="round" transform="rotate(-50 50 50)"/><line x1="50" y1="50" x2="50" y2="18" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(60 50 50)"/><circle cx="50" cy="50" r="2.6" fill="#fff"/></svg>`;
 }
-const picHtml=w=>photoSrc(w.photo)?`<img alt="" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
+const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
 
 function toast(msg,undo){
   $('#toastMsg').textContent=msg;const b=$('#toastBtn');b.hidden=!undo;b.onclick=undo?()=>{undo();hideToast()}:null;
@@ -691,14 +691,14 @@ function spring(pos,vel,target,k,zeta,dt){const a=k*(target-pos)-2*zeta*Math.sqr
 /* Apple-style spring: response (seconds) and damping fraction, as in SwiftUI's .spring(response:dampingFraction:) */
 const K=r=>(2*Math.PI/r)**2;
 function GlassBar(el,o){
-  const S={x:0,vx:0,tx:0,w:0,p:0,vp:0,s:0,vs:0,press:false,raf:0,ptr:null,sup:0};
+  const S={x:0,vx:0,tx:0,w:0,p:0,vp:0,s:0,vs:0,press:false,raf:0,ptr:null,sup:0,track:false,hold:false,r:.45,x0:0,ts:0,vts:0};
   const pad=o.pad||4;
   const ind=()=>el.querySelector(':scope>.ind');
   const items=()=>[...el.querySelectorAll(o.sel)].filter(b=>b.offsetWidth);
   const nearest=x=>{let best=null,d=1e9;for(const b of items()){const dd=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(dd<d){d=dd;best=b}}return best};
   /* geometry is measured once (on touch, sync, resize) so each animation frame only writes styles: no layout work while moving */
   const G={items:[],bh:0,cw:0,left:0,lift:false};
-  function measure(){G.items=items().map(b=>({b,c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth,svg:b.querySelector('svg'),m:-1,hot:false}));G.bh=el.clientHeight;G.cw=el.clientWidth;G.left=el.getBoundingClientRect().left}
+  function measure(){G.items=items().map(b=>({b,c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth,svg:b.querySelector('svg'),m:-1,hot:b.classList.contains('hot')}));G.bh=el.clientHeight;G.cw=el.clientWidth;G.left=el.getBoundingClientRect().left}
   function paint(){
     const i=ind();if((!i&&!o.momentary)||!S.w)return;
     if(!G.items.length||!G.bh)measure();
@@ -706,12 +706,12 @@ function GlassBar(el,o){
     const P=S.p,l=Math.max(0,Math.min(1,P)),st=S.s;
     if(i){if(i._w!==S.w){i.style.width=S.w+'px';i._w=S.w}
     i.style.transform=`translate3d(${S.x.toFixed(2)}px,0,0) scale(${(1+st).toFixed(4)},${(1-st*.5).toFixed(4)})`;
-    i.style.opacity=(1-Math.min(1,l*1.6)).toFixed(3)}
+    i.style.opacity=(1-l).toFixed(3)}
     const bh=G.bh,h0=bh-2*pad,LH=bh+22,LW=Math.round(Math.max(S.w*1.4,LH*1.25));
     if(ln._w!==LW||ln._h!==LH){ln.style.width=LW+'px';ln.style.height=LH+'px';ln._w=LW;ln._h=LH}
     const cw=S.w+(LW-S.w)*P,ch=h0+(LH-h0)*P;
     ln.style.transform=`translate3d(${(S.x+S.w/2-LW/2).toFixed(2)}px,-50%,0) scale(${(cw/LW*(1+st)).toFixed(4)},${(ch/LH*(1-st*.5)).toFixed(4)})`;
-    ln.style.opacity=Math.min(1,l*1.8).toFixed(3);
+    ln.style.opacity=Math.min(1,l*1.15).toFixed(3);
     const c=S.x+S.w/2;let best=null,bd=1e9;
     for(const it of G.items){const d=Math.abs(it.c-c);if(d<bd){bd=d;best=it}}
     for(const it of G.items){
@@ -724,13 +724,26 @@ function GlassBar(el,o){
   function run(){
     if(S.raf)return;let last=performance.now();
     const step=now=>{
-      const dt=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
-      [S.x,S.vx]=S.press?spring(S.x,S.vx,S.tx,K(.16),.9,dt):spring(S.x,S.vx,S.tx,K(.45),.68,dt);
-      [S.p,S.vp]=S.press?spring(S.p,S.vp,1,K(.3),.72,dt):spring(S.p,S.vp,0,K(.4),.58,dt);
+      const DT=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
+      /* integrate in small fixed steps so stiff springs stay stable at any frame rate */
+      const n=Math.max(1,Math.ceil(DT*240)),dt=DT/n;
+      for(let k=0;k<n;k++){
+      /* glide (tap somewhere else) vs. track (finger dragging): the spring's response eases between them, so switching never jumps */
+      const gap=Math.abs(S.tx-S.x),far=gap>S.w*.3;if(!far&&!S.press)S.hold=false;
+      if(S.onLand&&!S.press&&gap<S.w*.6){const f=S.onLand;S.onLand=null;f()}
+      const rT=S.press?(S.track?.16:.34):.42,zT=S.press?(S.track?.9:.78):.68;
+      S.r+=(rT-S.r)*Math.min(1,dt*10);
+      /* the target itself moves smoothly (no jolt when a glide starts); while dragging it follows the finger almost at once */
+      [S.ts,S.vts]=spring(S.ts,S.vts,S.tx,K(S.press&&S.track?.04:.14),1,dt);
+      [S.x,S.vx]=spring(S.x,S.vx,S.ts,K(S.r),zT,dt);
+      /* the lens stays lifted while it travels to a tapped item, and lands when it gets there */
+      const up=S.press||S.hold;
+      [S.p,S.vp]=up?spring(S.p,S.vp,1,K(.3),.72,dt):spring(S.p,S.vp,0,K(.4),.58,dt);
       [S.s,S.vs]=spring(S.s,S.vs,Math.min(.13,Math.abs(S.vx)/3200),650,.42,dt);
+      }
       paint();
-      const done=!S.press&&Math.abs(S.tx-S.x)<.15&&Math.abs(S.vx)<1.5&&Math.abs(S.p)<.002&&Math.abs(S.vp)<.02&&Math.abs(S.s)<.0015&&Math.abs(S.vs)<.02;
-      if(done){S.x=S.tx;S.vx=S.p=S.vp=S.s=S.vs=0;paint();S.raf=0;return}
+      const done=!S.press&&!S.hold&&Math.abs(S.tx-S.x)<.15&&Math.abs(S.tx-S.ts)<.15&&Math.abs(S.vx)<1.5&&Math.abs(S.p)<.002&&Math.abs(S.vp)<.02&&Math.abs(S.s)<.0015&&Math.abs(S.vs)<.02;
+      if(done){S.x=S.ts=S.tx;S.vx=S.vts=S.p=S.vp=S.s=S.vs=0;paint();S.raf=0;return}
       S.raf=requestAnimationFrame(step);
     };
     S.raf=requestAnimationFrame(step);
@@ -740,7 +753,7 @@ function GlassBar(el,o){
     const b=o.active();if(!b||!b.offsetWidth)return;
     S.w=b.offsetWidth;if(S.press)return;S.tx=b.offsetLeft;G.items=[];
     const i=ind();if(!i)return;
-    if(instant===true||!i._w||reduceMotion()){S.x=S.tx;S.vx=0;paint();return}
+    if(instant===true||!i._w||reduceMotion()){S.x=S.ts=S.tx;S.vx=S.vts=0;paint();return}
     run();
   }
   const follow=cx=>{S.tx=Math.max(pad,Math.min(G.cw-S.w-pad,cx-G.left-S.w/2))};
@@ -748,16 +761,20 @@ function GlassBar(el,o){
     if((o.disabled&&o.disabled())||e.button>0)return;
     S.ptr=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}
     if(!S.w)sync(true);measure();
-    if(o.momentary){const it=G.items.reduce((a,x)=>Math.abs(x.c-(e.clientX-G.left))<Math.abs(a.c-(e.clientX-G.left))?x:a,G.items[0]);if(!it)return;if(S.p<.05){S.w=it.w;S.x=it.c-it.w/2;S.vx=0}}
-    S.press=true;follow(e.clientX);
+    if(o.momentary){const it=G.items.reduce((a,x)=>Math.abs(x.c-(e.clientX-G.left))<Math.abs(a.c-(e.clientX-G.left))?x:a,G.items[0]);if(!it)return;if(S.p<.05){S.w=it.w;S.x=S.ts=it.c-it.w/2;S.vx=S.vts=0}}
+    if(!S.raf){S.ts=S.x;S.vts=0}
+    S.press=true;S.x0=e.clientX;follow(e.clientX);
+    S.track=o.momentary||Math.abs(S.tx-S.x)<S.w*.5;S.r=S.track?.16:.4;
     if(reduceMotion()){S.x=S.tx;S.p=1;paint()}else run();
   });
-  el.addEventListener('pointermove',e=>{if(S.ptr!==e.pointerId)return;follow(e.clientX);if(reduceMotion()){S.x=S.tx;paint()}else run()});
+  el.addEventListener('pointermove',e=>{if(S.ptr!==e.pointerId)return;if(!S.track&&Math.abs(e.clientX-S.x0)>8)S.track=true;follow(e.clientX);if(reduceMotion()){S.x=S.tx;paint()}else run()});
   const end=(e,cancel)=>{
-    if(S.ptr!==e.pointerId)return;S.ptr=null;S.press=false;S.sup=performance.now();
+    if(S.ptr!==e.pointerId)return;S.ptr=null;S.press=false;S.track=false;S.hold=!cancel;S.sup=performance.now();
     const nb=cancel?null:nearest(S.tx+S.w/2);
-    if(nb&&(o.momentary||nb!==o.active()))o.select(nb);
+    const after=nb&&(o.momentary||nb!==o.active())?o.select(nb):null;
     sync();
+    /* heavy page redraws wait until the lens is nearly there, so the glide never drops a frame */
+    if(typeof after==='function'){if(Math.abs(S.tx-S.x)>S.w*.6&&!reduceMotion()){let ran=false;const f=()=>{if(!ran){ran=true;after()}};S.onLand=f;setTimeout(f,450)}else requestAnimationFrame(()=>requestAnimationFrame(after))}
     if(reduceMotion()){S.p=0;sync(true)}else run();
   };
   el.addEventListener('pointerup',e=>end(e,false));
@@ -765,8 +782,8 @@ function GlassBar(el,o){
   if(!o.momentary)addEventListener('resize',()=>sync(true));
   return{sync,get suppressed(){return performance.now()-S.sup<500}};
 }
-const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));requestAnimationFrame(()=>requestAnimationFrame(render))},disabled:()=>$('#dock').classList.contains('mini')});
-const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;for(const x of $('#seg').querySelectorAll('[data-view]'))x.setAttribute('aria-checked',String(x===b));requestAnimationFrame(()=>requestAnimationFrame(()=>{renderMenu();render()}))}});
+const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return render},disabled:()=>$('#dock').classList.contains('mini')});
+const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;for(const x of $('#seg').querySelectorAll('[data-view]'))x.setAttribute('aria-checked',String(x===b));return()=>{renderMenu();render()}}});
 function moveInd(instant){TABBAR.sync(instant)}
 function onTabButton(t){
   const dk=$('#dock');
