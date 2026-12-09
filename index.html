@@ -783,7 +783,7 @@ body.on-sold #addBtn{opacity:.35}
 /* The blurred strip behind the catalog toolbar is drawn INSIDE the toolbar layer, underneath the buttons.
    (As a separate fixed layer, iPhone Safari painted it over the buttons and blurred their top half.) */
 body:not(.in-profile):not(.in-settings) .navbar{display:none!important}
-.bar::before{content:"";position:absolute;z-index:-1;left:-48px;right:-48px;top:calc(-10px - env(safe-area-inset-top,0px));bottom:-14px;pointer-events:none;
+.bar::before{content:"";position:absolute;z-index:-1;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));top:calc(-10px - env(safe-area-inset-top,0px));bottom:-14px;pointer-events:none;
   background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 85%,transparent) 60%,color-mix(in srgb,var(--bg) 0%,transparent));
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   -webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent);
@@ -805,6 +805,9 @@ body.in-settings main.band,body.in-profile main.band{padding-top:calc(24px + env
 .panel>.phead:not(.nav){padding-top:calc(var(--tg) + 4px + env(safe-area-inset-top,0px))!important}
 .panel>.phead.nav .editbtn,.panel>.phead.nav .hacts,.panel>.phead.nav .hbtns{top:calc(var(--tg) - 2px + env(safe-area-inset-top,0px))!important}
 @media(min-width:700px){.panel>.phead.nav{padding-top:var(--tg)!important}.panel>.phead.nav .editbtn,.panel>.phead.nav .hacts,.panel>.phead.nav .hbtns{top:calc(var(--tg) - 2px)!important}}
+
+/* the page must never be wider than the screen (no sideways sliding); clip, not hidden, so the sticky toolbar keeps working */
+html,body{overflow-x:clip;max-width:100%}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
