@@ -1095,32 +1095,78 @@ async function smallPhoto(){
   }catch(e){return null}
 }
 let fillBusy=false;
+/* Write the lookup result into the form. Empty fields are filled; when the photo shows a different watch, brand,
+   model, reference and all specs are replaced (old ones cleared); figures read on real pages replace different ones.
+   Strap and clasp are only filled when empty (the owner may have changed them); personal fields are never touched. */
+function applyLookup(j){
+  const data=j.data||{},verified=new Set(j.verified||[]),changed=!!(j.identity&&j.identity.changed);
+  let filled=0,fixed=0;
+  const same=(f,a,b)=>NUMS.includes(f)?num(a)===num(b):String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+  const put=(f,v)=>{
+    const el=$('#f_'+f);if(!el)return;
+    let s=v==null?'':String(v).trim();
+    if(s&&f==='movement'&&!MOVES.includes(s))return;
+    if(s&&NUMS.includes(f)){const x=num(s);if(x==null)return;s=String(x)}
+    const was=el.value.trim();if(was===s||(s&&was&&same(f,was,s)))return;
+    el.value=s;el.classList.add('filled');if(was)fixed++;else if(s)filled++;
+  };
+  for(const f of SPECS){
+    const el=$('#f_'+f);if(!el)continue;
+    const has=Object.prototype.hasOwnProperty.call(data,f),cur=el.value.trim();
+    if(changed){put(f,has?data[f]:'');continue}
+    if(!has)continue;
+    if(!cur)put(f,data[f]);
+    else if(verified.has(f)&&!['brand','model','strap','clasp'].includes(f)&&!same(f,cur,data[f]))put(f,data[f]);
+  }
+  const fq=$('#f_frequency'),hz=$('#f_hz');
+  if(fq&&hz){if(fq.classList.contains('filled')&&fq.value)syncFreq('frequency');else if(changed&&!fq.value&&hz.value){hz.value='';hz.classList.add('filled')}else if(hz.value&&!fq.value)syncFreq('hz')}
+  const srcs=(j.sources||[]).filter(u=>/^https:\/\//.test(u)).slice(0,8);
+  const lab=f=>f==='strap'?'strap':f==='clasp'?'clasp':f==='material'?'case material':(LABELS[f]||f).toLowerCase();
+  const mem=(j.memory||[]).filter(f=>LABELS[f]).map(lab);
+  editing.specSources=srcs.length?srcs:undefined;if(!srcs.length)delete editing.specSources;
+  editing.specNote=[j.note||'',mem.length?`From the AI’s own knowledge (not checked on a web page): ${mem.join(', ')}.`:''].filter(Boolean).join(' ').slice(0,900);
+  editing.specCheckedAt=new Date().toISOString();
+  const miss=SPECS.filter(k=>$('#f_'+k)&&!$('#f_'+k).value.trim()).map(lab);
+  const msg=[];
+  if(changed)msg.push(`The photo shows ${[j.identity.brand,j.identity.model].filter(Boolean).join(' ')}, so the brand, model and specs were corrected.`);
+  msg.push(filled||fixed?`Filled ${filled}${fixed?`, corrected ${fixed}`:''} field${filled+fixed===1?'':'s'} (highlighted).`:'Everything was already filled in correctly.');
+  if(srcs.length)msg.push(`Checked on ${srcs.length} web page${srcs.length>1?'s':''}; they’ll show under Sources after you save.`);
+  if(mem.length)msg.push(`Not found on any page, so from the AI’s knowledge: ${mem.join(', ')}.`);
+  if(miss.length)msg.push('Still unknown: '+miss.join(', ')+'.');
+  msg.push('Review, then tap ✓ to save.');
+  fillSay(msg.join(' '));
+}
 async function autoFill(){
   if(fillBusy||!editing)return;
   const o=readForm(),ed=editing;
   if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
   const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
-  fillSay('Searching the brand’s website and trusted sources… this takes a few seconds.');
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+  fillSay('Searching the brand’s website and other trusted pages until everything is found… this can take up to a minute.');
   try{
     const image=await smallPhoto();
-    const res=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand:o.brand||'',model:o.model||'',ref:o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg'}),signal:ctl.signal});
-    const j=await res.json().catch(()=>({}));
-    if(editing!==ed)return;
-    if(!res.ok||!j.ok){
-      const why={limit:'Today’s free lookups are used up. Try again tomorrow, or use Other ways below.',bad_key:'The lookup service isn’t set up correctly (the Google key). Use Other ways below for now.',not_set_up:'The lookup service isn’t set up yet. Use Other ways below for now.',empty:'Enter the brand and model (or add a photo) first.'}[j.error]||'The lookup didn’t work this time. Try again, or use Other ways below.';
-      fillSay(why);const d=$('details.other');if(d&&j.error!=='empty')d.open=true;return;
+    const payload=JSON.stringify({brand:o.brand||'',model:o.model||'',ref:o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg'});
+    let j=null,res=null,lastErr=null;
+    /* tries twice on its own if the connection or the AI hiccups */
+    for(let attempt=0;attempt<2;attempt++){
+      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),95000);
+      try{
+        res=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctl.signal});
+        j=await res.json().catch(()=>({}));lastErr=null;
+      }catch(e){lastErr=e;j=null}
+      finally{clearTimeout(tm)}
+      if(editing!==ed)return;
+      if(j&&j.ok)break;
+      if(j&&['limit','bad_key','not_set_up','empty','origin'].includes(j.error))break;
+      if(attempt===0){fillSay('Still looking…');await new Promise(r=>setTimeout(r,1500))}
     }
-    const r={...j.data,sources:j.sources,note:j.note};
-    applyAnswer(JSON.stringify(r));
-    if(!j.grounded){
-      delete editing.specSources;editing.specNote=(j.note?j.note+' ':'')+'Not checked on the web.';editing.specCheckedAt=new Date().toISOString();
-      fillSay(($('#fillstat').textContent||'')+' ⚠︎ '+(j.reason==='limit'?'Today’s free web searches are used up, so these come from the AI’s own knowledge: please check them.':'Web search wasn’t available, so these come from the AI’s own knowledge: please check them.'));
-    }else if(j.cached){fillSay(($('#fillstat').textContent||'')+' (Looked up before, so this was instant.)')}
-  }catch(e){
     if(editing!==ed)return;
-    fillSay(e&&e.name==='AbortError'?'The lookup took too long. Try again, or use Other ways below.':'No connection to the lookup service. Check the internet and try again.');
-  }finally{clearTimeout(tm);fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}
+    if(!j||!j.ok){
+      const why=lastErr?(lastErr.name==='AbortError'?'The lookup took too long. Try again, or use Other ways below.':'No connection to the lookup service. Check the internet and try again.')
+        :({limit:'Today’s free lookups are used up. Try again tomorrow, or use Other ways below.',bad_key:'The lookup service isn’t set up correctly (the Google key). Use Other ways below for now.',not_set_up:'The lookup service isn’t set up yet. Use Other ways below for now.',empty:'Enter the brand and model (or add a photo) first.'}[j&&j.error]||'The lookup didn’t work this time. Try again, or use Other ways below.');
+      fillSay(why);const d=$('details.other');if(d&&!(j&&j.error==='empty'))d.open=true;return;
+    }
+    applyLookup(j);
+  }finally{fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}
 }
 /* Free spec lookup: hand the question to the AI the person already uses (Claude, ChatGPT, Gemini or Perplexity, all with free accounts).
    Claude, ChatGPT and Perplexity take the question from the link; Gemini doesn't, so it is pasted from the clipboard. */
