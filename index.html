@@ -100,6 +100,7 @@ body.in-settings .addc{display:none}
 .lid .ghost{background:transparent;color:var(--lidink);border-color:#3a404a}
 
 </style>
+<div class="sbar" id="sbar" aria-hidden="true"></div>
 <div class="navbar" id="navbar" aria-hidden="true"></div>
 
 <style>
@@ -788,6 +789,11 @@ body:not(.in-profile):not(.in-settings) .navbar{display:none!important}
   -webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent);
   opacity:0;transition:opacity .2s}
 body.topband .bar::before{opacity:1}
+
+/* iOS 26 adds its own blur along the top edge of a Home Screen web app and it reached over our top buttons.
+   A fixed element at the very top whose colour differs (invisibly) from the page makes iOS use that solid colour
+   for the status bar instead of the blur. */
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:30;pointer-events:none;background:light-dark(#F2F2F6,#010101)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
