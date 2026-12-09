@@ -1082,7 +1082,7 @@ Reply with only this JSON in one code block, filled in, so I can paste it into m
 /* One-tap spec lookup: the app sends brand, model, reference and a small photo to the owner's free Cloudflare Worker
    (worker/specs-worker.js), which asks Google Gemini with Google Search and returns the specs with their sources.
    Empty = not set up yet: the manual "free AI" hand-off below is shown instead. */
-const SPECS_API='';
+const SPECS_API='https://watchbox-specs.dapacut.workers.dev/specs';
 async function smallPhoto(){
   let b=pickedBlob;
   if(!b&&editing?.photo)b=await IDB.get('photos',editing.photo).catch(()=>null);
