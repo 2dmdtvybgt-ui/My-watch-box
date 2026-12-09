@@ -1111,30 +1111,40 @@ let fillBusy=false;
 /* Write the lookup result into the form. Empty fields are filled; when the photo shows a different watch, brand,
    model, reference and all specs are replaced (old ones cleared); figures read on real pages replace different ones.
    Strap and clasp are only filled when empty (the owner may have changed them); personal fields are never touched. */
+/* Fill in specs never changes what the owner typed: a field can only be written when it is empty, or when an
+   earlier lookup filled it and it hasn't been edited since (editing.specAuto remembers what lookups wrote). */
 function applyLookup(j){
   const data=j.data||{},verified=new Set(j.verified||[]),changed=!!(j.identity&&j.identity.changed);
+  const auto={...(editing.specAuto||{})};
   let filled=0,fixed=0;
   const same=(f,a,b)=>NUMS.includes(f)?num(a)===num(b):String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+  const mine=f=>{const el=$('#f_'+f),v=el?el.value.trim():'';return !!v&&!(f in auto&&String(auto[f])===v)};
   const put=(f,v)=>{
-    const el=$('#f_'+f);if(!el)return;
+    const el=$('#f_'+f);if(!el||mine(f))return;
     let s=v==null?'':String(v).trim();
     if(s&&f==='movement'&&!MOVES.includes(s))return;
     if(s&&NUMS.includes(f)){const x=num(s);if(x==null)return;s=String(x)}
     const was=el.value.trim();if(was===s||(s&&was&&same(f,was,s)))return;
-    el.value=s;el.classList.add('filled');if(was)fixed++;else if(s)filled++;
+    el.value=s;el.classList.add('filled');if(s)auto[f]=s;else delete auto[f];
+    if(was)fixed++;else if(s)filled++;
   };
+  let kept=[];
   for(const f of SPECS){
     const el=$('#f_'+f);if(!el)continue;
     const has=Object.prototype.hasOwnProperty.call(data,f),cur=el.value.trim();
+    if(mine(f)){if(has&&!same(f,cur,data[f])&&(verified.has(f)||changed))kept.push(f);continue}
     if(changed){put(f,has?data[f]:'');continue}
     if(!has)continue;
-    if(!cur)put(f,data[f]);
-    else if(verified.has(f)&&!['brand','model','strap','clasp'].includes(f)&&!same(f,cur,data[f]))put(f,data[f]);
+    if(!cur||verified.has(f))put(f,data[f]);
   }
   const rp=data.retailPrice,rel=$('#f_retail');let price='';
-  if(rel&&typeof rp==='number'&&rp>0){price=(new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(rp).replace(/,/g,' ')+' '+(data.retailCurrency||'')).trim();if(rel.value.trim()!==price){if(rel.value.trim())fixed++;else filled++;rel.value=price;rel.classList.add('filled')}}
+  if(rel&&typeof rp==='number'&&rp>0){price=(new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(rp).replace(/,/g,' ')+' '+(data.retailCurrency||'')).trim();if(mine('retail')){if(!same('retail',rel.value,price))kept.push('retail')}else put('retail',price)}
   const fq=$('#f_frequency'),hz=$('#f_hz');
-  if(fq&&hz){if(fq.classList.contains('filled')&&fq.value)syncFreq('frequency');else if(changed&&!fq.value&&hz.value){hz.value='';hz.classList.add('filled')}else if(hz.value&&!fq.value)syncFreq('hz')}
+  if(fq&&hz){
+    if(fq.classList.contains('filled')&&fq.value&&!mine('hz')){syncFreq('frequency');if(hz.value.trim())auto.hz=hz.value.trim()}
+    else if(!mine('frequency')&&hz.value&&!fq.value){syncFreq('hz');if(fq.value.trim())auto.frequency=fq.value.trim()}
+  }
+  editing.specAuto=auto;
   const srcs=(j.sources||[]).filter(u=>/^https:\/\//.test(u)).slice(0,8);
   const lab=f=>f==='strap'?'strap':f==='clasp'?'clasp':f==='material'?'case material':(LABELS[f]||f).toLowerCase();
   const mem=(j.memory||[]).filter(f=>LABELS[f]).map(lab);
@@ -1143,11 +1153,12 @@ function applyLookup(j){
   editing.specCheckedAt=new Date().toISOString();
   const miss=SPECS.filter(k=>$('#f_'+k)&&!$('#f_'+k).value.trim()).map(lab);
   const msg=[];
-  if(changed)msg.push(`The photo shows ${[j.identity.brand,j.identity.model].filter(Boolean).join(' ')}, so the brand, model and specs were corrected.`);
+  if(changed)msg.push(`The photo looks like ${[j.identity.brand,j.identity.model].filter(Boolean).join(' ')}.`);
   msg.push(filled||fixed?`Filled ${filled}${fixed?`, corrected ${fixed}`:''} field${filled+fixed===1?'':'s'} (highlighted).`:'Everything was already filled in correctly.');
   if(price)msg.push(`Current retail price: ${price}.`);
   if(srcs.length)msg.push(`Checked on ${srcs.length} web page${srcs.length>1?'s':''}; they’ll show under Sources after you save.`);
   if(mem.length)msg.push(`Not found on any page, so from the AI’s knowledge: ${mem.join(', ')}.`);
+  if(kept.length)msg.push(`Kept what you typed for ${kept.map(f=>f==='retail'?'retail price':lab(f)).join(', ')}${changed?'':' (the lookup found something different)'}.`);
   if(miss.length)msg.push('Still unknown: '+miss.join(', ')+'.');
   msg.push('Review, then tap ✓ to save.');
   fillSay(msg.join(' '));
