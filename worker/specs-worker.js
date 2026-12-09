@@ -1,5 +1,5 @@
 /*
- * My Watch Box – spec lookup (Cloudflare Worker, free plan)
+ * My Watch Box – spec lookup (Cloudflare Worker, free plan) · v1.0.1
  *
  * The app sends a watch's brand, model, reference and (optionally) a small photo.
  * This worker asks Google Gemini, with Google Search turned on, for the manufacturer's
