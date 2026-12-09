@@ -188,11 +188,10 @@ body.in-settings .addc{display:none}
     <button class="addc" id="addBtn" aria-label="Add watch" title="Add watch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="vwrap">
       <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
-      <button class="morebtn" id="sOpen" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="morebtn" id="cmpTop" aria-label="Compare watches" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button>
       <button class="morebtn" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>
       <div class="vmenu" id="vmenu" role="menu"></div>
     </div>
-    <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference…" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
   </div>
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
@@ -232,6 +231,8 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 </style>
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
+  <button class="sbtn glass" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference…" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
 </nav>
 
 <style>
@@ -656,7 +657,7 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .cmpbtn:active{transform:scale(1.14);filter:brightness(1.08)}
 .cmpbtn svg{width:22px;height:22px}
 .cpick{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:120px}
-.cprow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;border:0;background:transparent;text-align:left;color:var(--ink);font:inherit}
+.cprow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;border:0;border-radius:0!important;min-height:0;background:transparent;text-align:left;color:var(--ink);font:inherit}
 .cprow+.cprow{box-shadow:inset 0 .5px 0 var(--line)}
 .cprow:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .cprow .pic{width:56px;height:56px;flex:none;border-radius:12px;overflow:hidden}
@@ -688,6 +689,12 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .cvals span{display:block;color:var(--muted);text-align:left;overflow-wrap:break-word;font-size:17px}
 .crow.diff .cvals span{color:var(--ink);font-weight:600}
 .cvals .none{color:color-mix(in srgb,var(--muted) 55%,transparent);font-weight:400!important}
+
+/* Search button beside the tab bar (bottom), like iOS 26 apps */
+.dock .sbtn{width:64px;height:64px;border-radius:50%;background:var(--gbg);-webkit-backdrop-filter:var(--gfx);backdrop-filter:var(--gfx);box-shadow:var(--gsh);border:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .2s}
+.dock .sbtn:active{transform:scale(1.12);filter:brightness(1.08)}
+.dock .sfield{background:var(--gbg);-webkit-backdrop-filter:var(--gfx);backdrop-filter:var(--gfx);box-shadow:var(--gsh);border:0}
+.dock{transition:bottom .25s ease-out}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1441,7 +1448,7 @@ function showComparePick(slot,keep){
   cmp.pick=slot;
   const list=watches.filter(w=>w.status!=='deleted'&&w.id!==other).sort((x,y)=>(x.brand||'').localeCompare(y.brand||'')||(x.model||'').localeCompare(y.model||''));
   const lab=s=>(STATUSES.find(x=>x[0]===s)||[,''])[1];
-  openSheet(`<div class="phead nav">${cmpBack('Back')}<h2>Compare with</h2></div>
+  openSheet(`<div class="phead nav">${cmpBack('Back')}<h2>${cmp.top&&slot===0?'Compare':'Compare with'}</h2></div>${cmp.top?`<p class="brand" style="margin:-6px 0 12px">${slot===0?'Choose the first watch.':'Now choose the watch to compare it with.'}</p>`:''}
   ${list.length?`<div class="cpick">${list.map(w=>`<button class="cprow" data-cmppick="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="tinfo"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span><span class="cstat">${esc(lab(w.status))}</span></button>`).join('')}</div>`:'<p class="brand">Add another watch first, then you can compare them.</p>'}`,keep);
 }
 function showCompare(keep){
@@ -1550,16 +1557,17 @@ document.addEventListener('click',e=>{
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
   else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')$('#addphoto').click();else askRef().then(r=>r&&startAdd('ref',r))}
-  else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
-  else if(t.id==='sClose'){$('#q').value='';$('.bar').classList.remove('searching');render()}
+  else if(t.id==='sOpen'){toggleMenu(false);if(tab==='profile'||tab==='settings'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus();dockKb()}
+  else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('#dock').classList.remove('searching');dockKb();render()}
+  else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={a:null,b:null,pick:0,diff:false,top:true};showComparePick(0)}
   else if(t.hasAttribute('data-close'))closeSheet();
   else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
   else if(t.hasAttribute('data-del'))del(editing?.id||detailId);
   else if(t.hasAttribute('data-compare')){if(detailId){cmp={a:detailId,b:null,pick:1,diff:false};showComparePick(1)}}
-  else if(t.dataset.cmppick&&cmp){if(cmp.pick===0)cmp.a=t.dataset.cmppick;else cmp.b=t.dataset.cmppick;showCompare()}
+  else if(t.dataset.cmppick&&cmp){if(cmp.pick===0)cmp.a=t.dataset.cmppick;else cmp.b=t.dataset.cmppick;if(!cmp.b)showComparePick(1);else showCompare()}
   else if(t.dataset.cmpchange!=null&&cmp)showComparePick(+t.dataset.cmpchange);
-  else if(t.hasAttribute('data-cmpback')&&cmp){if(cmp.pick!=null&&cmp.b)showCompare();else{const id=cmp.a;cmp=null;showDetail(id)}}
+  else if(t.hasAttribute('data-cmpback')&&cmp){if(cmp.pick!=null&&cmp.a&&cmp.b)showCompare();else if(cmp.top){if(cmp.pick===1&&!cmp.b){cmp.a=null;showComparePick(0)}else closeSheet()}else{const id=cmp.a;cmp=null;showDetail(id)}}
   else if(t.dataset.restorew)restoreW(t.dataset.restorew);
   else if(t.dataset.purge)purge(t.dataset.purge);
   else if(t.hasAttribute('data-trash'))showTrash();
@@ -1574,11 +1582,19 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-import'))$('#impfile').click();
   else if(t.hasAttribute('data-shareapp'))shareApp();
 });
+/* search sits at the bottom (iOS 26 style); while typing it stays just above the keyboard */
+function dockKb(){
+  const dk=$('#dock'),vv=window.visualViewport;
+  if(!dk.classList.contains('searching')||!vv){dk.style.bottom='';return}
+  const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);
+  dk.style.bottom=(kb>80?kb+10:24)+'px';
+}
+window.visualViewport?.addEventListener('resize',dockKb);window.visualViewport?.addEventListener('scroll',dockKb);
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
 $('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('photo',f)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
-  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
+  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('#dock').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
 document.addEventListener('input',e=>{if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
