@@ -344,7 +344,7 @@ async function gen0(key, model, texts, photo, tools, ms) {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(ms || (tools ? 20000 : 12000)),
     });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 400 && req.generationConfig.thinkingConfig && /think/i.test(data?.error?.message || '')) { NO_THINK_CFG.add(model); return gen0(key, model, texts, photo, tools, ms); }
+    if (res.status === 400 && req.generationConfig.thinkingConfig) { NO_THINK_CFG.add(model); return gen0(key, model, texts, photo, tools, ms); }
     if (!res.ok) return { ok: false, status: res.status, error: data?.error?.message || res.statusText };
     return { ok: true, data };
   } catch (e) {
