@@ -30,6 +30,7 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 
 // Remembered while this worker instance is warm.
 let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0, TRACE = null;
+const DOWN = new Map(); // model -> time until which it is skipped (overloaded or too slow)
 
 export default {
   async fetch(request, env) {
@@ -148,7 +149,7 @@ export default {
     {
       const need = missing();
       const idCall = photo || byRef;
-      const ask = await genAny(K, idCall ? m.smart : m.text, [findPrompt(w, !!photo, [], need, 0, byRef)], photo, null);
+      const ask = await genAny(K, photo ? m.smart : m.text, [findPrompt(w, !!photo, [], need, 0, byRef)], photo, null);
       if (!ask.ok && ask.status === 429) st.limited = true;
       const found = ask.ok ? parseJson(textOf(ask)) || {} : {};
       if (idCall && found.identity) {
@@ -271,7 +272,7 @@ async function models(key) {
     all: usable,
     search: [...new Set([...flash.slice(0, 1), ...lite.slice(0, 1)])],
     text: [...new Set([...lite.slice(0, 2), ...aliases, ...flash.slice(0, 1)])],
-    smart: [...new Set([...flash.slice(0, 2), ...lite.slice(0, 1), 'gemini-flash-latest', 'gemini-flash-lite-latest'])],
+    smart: [...new Set([...flash.slice(0, 1), ...lite.slice(0, 2), 'gemini-flash-lite-latest'])],
   };
   if (!MODELS.text.length) MODELS.text = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
   if (!names.length) MODELS.smart = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
@@ -303,10 +304,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Try the models in order; on a per-minute limit wait a moment and try the next one.
 async function genAny(key, names, texts, photo, tools) {
   let last = { ok: false, error: 'no model' };
-  for (const name of names) {
+  const up = names.filter(n => !(DOWN.get(n) > Date.now()));
+  for (const name of up.length ? up : names) {
     const r = await gen(key, name, texts, photo, tools);
     if (r.ok) return r;
     last = r;
+    if (r.status === 503 || /timeout|aborted/i.test(r.error || '')) DOWN.set(name, Date.now() + 10 * 60_000);
     if (r.status === 429) await sleep(1500);
     else if (r.status && r.status < 500 && r.status !== 404) break;
   }
@@ -332,7 +335,7 @@ async function gen0(key, model, texts, photo, tools) {
   if (tools) req.tools = tools;
   try {
     const res = await fetch(BASE + 'models/' + encodeURIComponent(model) + ':generateContent', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(tools ? 22000 : 15000),
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(tools ? 20000 : 12000),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, status: res.status, error: data?.error?.message || res.statusText };
