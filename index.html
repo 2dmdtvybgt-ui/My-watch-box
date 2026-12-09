@@ -527,14 +527,7 @@ button:active{transform:scale(.97)}
 /* the lifted droplet: a clear glass lens above the icons, taller and wider than the bar */
 :is(.tabs,.seg) .ind::before{opacity:1}
 :is(.tabs,.seg) .ind::after{display:none}
-:is(.tabs,.seg,.hacts) .lens{position:absolute;left:0;top:50%;border-radius:999px;pointer-events:none;z-index:3;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
-  background:radial-gradient(140% 90% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,.03) 55%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1));
-  box-shadow:inset 0 0 0 1px light-dark(rgba(255,255,255,.95),rgba(255,255,255,.55)),
-    inset 0 2px 1.5px -.5px #fff,inset 0 -2px 1.5px -.5px light-dark(rgba(255,255,255,.7),rgba(255,255,255,.35)),
-    inset 0 0 10px 1px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.25)),
-    inset 4px 0 7px -4px rgba(110,170,255,.45),inset -4px 0 7px -4px rgba(255,130,190,.4),
-    inset 0 5px 8px -5px rgba(160,255,230,.25),
-    0 8px 24px rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.12)}
+:is(.tabs,.seg,.hacts) .lens{position:absolute;left:0;top:50%;border-radius:999px;pointer-events:none;z-index:3;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;box-shadow:0 8px 24px rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.12)}
 /* reminders above the grid */
 .notice{display:flex;flex-direction:column;gap:12px;background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px}
 .notice b{display:block;font-size:17px;margin-bottom:3px}
@@ -551,6 +544,18 @@ body.in-settings #notice{display:none}
 .hacts button.pri{background:color-mix(in srgb,var(--acc) 88%,transparent);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 1.5px 2px 0 -1px rgba(255,255,255,.75),inset -1.5px -2px 0 -1px rgba(255,255,255,.3),inset 0 10px 14px -10px rgba(255,255,255,.5),inset 0 -10px 14px -10px rgba(0,0,0,.25)}
 .phead.nav .back,.editbtn{transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .2s}
 .phead.nav .back:active,.editbtn:active{transform:scale(1.14);filter:brightness(1.08)}
+/* refraction inside the lens: a magnified copy of the bar, bent at the rim by an SVG displacement filter */
+:is(.tabs,.seg,.hacts) .lens{overflow:visible}
+.lens .refr{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.lens .rep{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.lens .repbar{position:absolute;inset:0;background:light-dark(rgba(249,249,251,.97),rgba(46,46,50,.97));box-shadow:var(--gsh)}
+.lens .rep button{display:flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;min-height:0;box-shadow:none}
+.hacts .lens .rep button.pri{background:color-mix(in srgb,var(--acc) 88%,transparent)}
+.lens .rep svg{position:static;filter:none}
+/* the rim sits above the refracted copy */
+:is(.tabs,.seg,.hacts) .lens::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px light-dark(rgba(255,255,255,.95),rgba(255,255,255,.55)),inset 0 2px 1.5px -.5px #fff,inset 0 -2px 1.5px -.5px light-dark(rgba(255,255,255,.7),rgba(255,255,255,.35)),inset 0 0 10px 1px light-dark(rgba(0,0,0,.07),rgba(0,0,0,.25)),inset 4px 0 7px -4px rgba(110,170,255,.45),inset -4px 0 7px -4px rgba(255,130,190,.4);
+  background:radial-gradient(140% 80% at 50% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 50%)}
 /* the droplet and lens are moved every frame by script: no CSS transitions on them */
 :is(.tabs,.seg,.hacts) .ind,:is(.tabs,.seg,.hacts) .lens{transition:none!important}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
@@ -691,41 +696,103 @@ const reduceMotion=()=>false;
 function spring(pos,vel,target,k,zeta,dt){const a=k*(target-pos)-2*zeta*Math.sqrt(k)*vel;vel+=a*dt;return[pos+vel*dt,vel]}
 /* Apple-style spring: response (seconds) and damping fraction, as in SwiftUI's .spring(response:dampingFraction:) */
 const K=r=>(2*Math.PI/r)**2;
+/* GlassBar.slow: set when this phone can't keep up with the refraction filter (it is then switched off). */
 function GlassBar(el,o){
   const S={x:0,vx:0,tx:0,w:0,p:0,vp:0,s:0,vs:0,press:false,raf:0,ptr:null,sup:0,track:false,hold:false,r:.45,x0:0,ts:0,vts:0};
   const pad=o.pad||4;
   const ind=()=>el.querySelector(':scope>.ind');
-  const items=()=>[...el.querySelectorAll(o.sel)].filter(b=>b.offsetWidth);
+  const items=()=>[...el.querySelectorAll(o.sel)].filter(b=>b.offsetWidth&&!b.closest('.lens'));
   const nearest=x=>{let best=null,d=1e9;for(const b of items()){const dd=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(dd<d){d=dd;best=b}}return best};
   /* geometry is measured once (on touch, sync, resize) so each animation frame only writes styles: no layout work while moving */
-  const G={items:[],bh:0,cw:0,left:0,lift:false};
-  function measure(){G.items=items().map(b=>({b,c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth,svg:b.querySelector('svg'),m:-1,hot:b.classList.contains('hot')}));G.bh=el.clientHeight;G.cw=el.clientWidth;G.left=el.getBoundingClientRect().left}
+  const G={items:[],bh:0,cw:0,left:0,lift:false,rep:null,sel:'',ink:''};
+  /* Refraction: the lens holds a live copy of the bar beneath it (shape and icons). The copy is magnified in the
+     middle and bent at the rim through an SVG displacement map, with a slight colour split, like real glass. */
+  function lensParts(){
+    let ln=el.querySelector(':scope>.lens');
+    if(!ln){ln=document.createElement('div');ln.className='lens';ln.innerHTML='<div class="refr"><div class="rep"></div></div>';el.appendChild(ln)}
+    return ln;
+  }
+  function buildReplica(){
+    const ln=lensParts(),rep=ln.querySelector('.rep');
+    const cs=getComputedStyle(el);
+    rep.style.width=G.cw+'px';rep.style.height=G.bh+'px';
+    let html='<div class="repbar" style="border-radius:'+cs.borderRadius+'"></div>';
+    rep.innerHTML=html;
+    for(const it of G.items){
+      const c=it.b.cloneNode(true);
+      for(const a of [...c.attributes])if(a.name!=='class')c.removeAttribute(a.name);
+      c.classList.remove('hot');c.tabIndex=-1;
+      const bcs=getComputedStyle(it.b);
+      c.style.cssText=`position:absolute;left:${it.b.offsetLeft}px;top:${it.b.offsetTop}px;width:${it.w}px;height:${it.b.offsetHeight}px;margin:0;color:${bcs.color};transform:none;pointer-events:none`;
+      const sv=c.querySelector('svg');if(sv)sv.style.transform='';
+      rep.appendChild(c);it.clone=c;
+    }
+  }
+  let fid=null;
+  function refractMap(W,H){
+    /* displacement map for a capsule W×H: near the rim the glass samples from further inside, so the edge bends and stretches */
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d'),im=cx.createImageData(W,H),d=im.data;
+    const r=Math.min(W,H)/2,R=Math.max(6,Math.min(18,r*.42));
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const ccx=Math.max(r,Math.min(W-r,x+.5)),ccy=H/2,vx=x+.5-ccx,vy=y+.5-ccy,dist=Math.hypot(vx,vy)||1e-6,inside=r-dist;
+      let dx=0,dy=0;
+      if(inside>0&&inside<R){const t=1-inside/R,m=Math.pow(t,2);dx=vx/dist*m;dy=vy/dist*m}
+      const k=(y*W+x)*4;d[k]=Math.round(128+dx*127);d[k+1]=Math.round(128+dy*127);d[k+2]=128;d[k+3]=255;
+    }
+    cx.putImageData(im,0,0);return cv.toDataURL();
+  }
+  function buildFilter(W,H){
+    if(!fid)fid='lgf'+Math.random().toString(36).slice(2,8);
+    let defs=document.getElementById('lgdefs');
+    if(!defs){const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('width','0');sv.setAttribute('height','0');sv.style.cssText='position:absolute;width:0;height:0;overflow:hidden';sv.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');sv.innerHTML='<defs id="lgdefs"></defs>';document.body.appendChild(sv);defs=document.getElementById('lgdefs')}
+    const S0=Math.round(Math.min(W,H)*.3),map=refractMap(W,H);
+    let f=document.getElementById(fid);if(f)f.remove();
+    const ch=(n,res)=>`<feColorMatrix in="${n}" type="matrix" values="${res}" result="${n}c"/>`;
+    defs.insertAdjacentHTML('beforeend',`<filter id="${fid}" x="0" y="0" width="${W}" height="${H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feImage href="${map}" xlink:href="${map}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="${S0*1.06}" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="${S0}" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="${S0*.94}" xChannelSelector="R" yChannelSelector="G" result="db"/>
+      ${ch('dr','1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${ch('dg','0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${ch('db','0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}
+      <feComposite in="drc" in2="dgc" operator="arithmetic" k2="1" k3="1" result="rg"/>
+      <feComposite in="rg" in2="dbc" operator="arithmetic" k2="1" k3="1"/>
+    </filter>`);
+    return fid;
+  }
+  function measure(){
+    G.items=items().map(b=>({b,c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth,hot:b.classList.contains('hot'),clone:null,col:''}));
+    G.bh=el.clientHeight;G.cw=el.clientWidth;G.left=el.getBoundingClientRect().left;
+    buildReplica();
+  }
   function paint(){
     const i=ind();if((!i&&!o.momentary)||!S.w)return;
     if(!G.items.length||!G.bh)measure();
-    let ln=el.querySelector(':scope>.lens');if(!ln){ln=document.createElement('div');ln.className='lens';el.appendChild(ln)}
+    const ln=lensParts(),refr=ln.firstChild,rep=refr.firstChild;
     const P=S.p,l=Math.max(0,Math.min(1,P)),st=S.s;
     if(i){if(i._w!==S.w){i.style.width=S.w+'px';i._w=S.w}
     i.style.transform=`translate3d(${S.x.toFixed(2)}px,0,0) scale(${(1+st).toFixed(4)},${(1-st*.5).toFixed(4)})`;
     i.style.opacity=(1-l).toFixed(3)}
-    const bh=G.bh,h0=bh-2*pad,LH=bh+22,LW=Math.round(Math.max(S.w*1.4,LH*1.25));
-    if(ln._w!==LW||ln._h!==LH){ln.style.width=LW+'px';ln.style.height=LH+'px';ln._w=LW;ln._h=LH}
-    const cw=S.w+(LW-S.w)*P,ch=h0+(LH-h0)*P;
-    ln.style.transform=`translate3d(${(S.x+S.w/2-LW/2).toFixed(2)}px,-50%,0) scale(${(cw/LW*(1+st)).toFixed(4)},${(ch/LH*(1-st*.5)).toFixed(4)})`;
-    ln.style.opacity=Math.min(1,l*1.15).toFixed(3);
-    const c=S.x+S.w/2;let best=null,bd=1e9;
+    const bh=G.bh,h0=bh-2*pad,LH=bh+30,LW=Math.round(Math.max(S.w*1.4,LH*1.2));
+    if(ln._w!==LW||ln._h!==LH){ln.style.width=LW+'px';ln.style.height=LH+'px';ln._w=LW;ln._h=LH;refr.style.filter=GlassBar.slow?'none':`url(#${buildFilter(LW,LH)})`}
+    const cw=S.w+(LW-S.w)*P,ch=h0+(LH-h0)*P,sx=cw/LW*(1+st),sy=ch/LH*(1-st*.5);
+    ln.style.transform=`translate3d(${(S.x+S.w/2-LW/2).toFixed(2)}px,-50%,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    const op=Math.min(1,l*1.15);ln.style.opacity=op.toFixed(3);
+    const vis=op>.005;if(ln._v!==vis){ln._v=vis;ln.style.visibility=vis?'visible':'hidden'}
+    /* the copy of the bar inside the lens: aligned with the real bar, magnified around the lens centre */
+    const c=S.x+S.w/2,cy=bh/2,M=1+.1*l;
+    rep.style.transform=`translate(${(LW/2-c*M/sx).toFixed(2)}px,${(LH/2-cy*M/sy).toFixed(2)}px) scale(${(M/sx).toFixed(4)},${(M/sy).toFixed(4)})`;
+    let best=null,bd=1e9,changed=false;
     for(const it of G.items){const d=Math.abs(it.c-c);if(d<bd){bd=d;best=it}}
-    for(const it of G.items){
-      const m=Math.round(Math.max(0,1-Math.abs(it.c-c)/it.w)*l*100)/100;
-      if(m!==it.m){it.m=m;if(it.svg)it.svg.style.transform=m?`scale(${(1+m*.26).toFixed(3)})`:''}
-      const hot=l>.25&&it===best;if(hot!==it.hot){it.hot=hot;it.b.classList.toggle('hot',hot)}
-    }
-    const lift=l>.25;if(lift!==G.lift){G.lift=lift;el.classList.toggle('lifting',lift)}
+    for(const it of G.items){const hot=l>.25&&it===best;if(hot!==it.hot){it.hot=hot;it.b.classList.toggle('hot',hot);changed=true}}
+    const lift=l>.25;if(lift!==G.lift){G.lift=lift;el.classList.toggle('lifting',lift);changed=true}
+    /* keep the copy's icon colours in step with the real bar (only when something changed) */
+    if(changed)for(const it of G.items)if(it.clone)it.clone.style.color=getComputedStyle(it.b).color;
   }
   function run(){
     if(S.raf)return;let last=-1;
     const step=now=>{
-      if(last<0)last=now-1000/60;const DT=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
+      if(last<0)last=now-1000/60;const RAW=(now-last)/1000,DT=Math.min(1/30,Math.max(1/240,RAW));last=now;
+      if(!GlassBar.slow&&S.p>.3){GlassBar.ft=(GlassBar.ft||1/60)*.9+RAW*.1;if(GlassBar.ft>.026&&++GlassBar.bad>20){GlassBar.slow=true;for(const r of document.querySelectorAll('.lens .refr'))r.style.filter='none'}}
       /* integrate in small fixed steps so stiff springs stay stable at any frame rate */
       const n=Math.max(1,Math.ceil(DT*240)),dt=DT/n;
       for(let k=0;k<n;k++){
@@ -783,6 +850,7 @@ function GlassBar(el,o){
   if(!o.momentary)addEventListener('resize',()=>sync(true));
   return{sync,get suppressed(){return performance.now()-S.sup<500}};
 }
+GlassBar.bad=0;
 const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return render},disabled:()=>$('#dock').classList.contains('mini')});
 const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;for(const x of $('#seg').querySelectorAll('[data-view]'))x.setAttribute('aria-checked',String(x===b));return()=>{renderMenu();render()}}});
 function moveInd(instant){TABBAR.sync(instant)}
