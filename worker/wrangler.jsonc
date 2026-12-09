@@ -1,0 +1,8 @@
+// Cloudflare deploys this Worker straight from GitHub (Workers & Pages → Import a repository, root directory: worker).
+// The Gemini key is NOT here: it is added in the Cloudflare dashboard as the secret GEMINI_KEY.
+{
+  "name": "watchbox-specs",
+  "main": "specs-worker.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true
+}
