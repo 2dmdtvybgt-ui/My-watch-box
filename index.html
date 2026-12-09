@@ -679,9 +679,13 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .ctog input:checked+i::after{transform:translateX(20px)}
 .crow{padding:10px 0}
 .crow+.crow{box-shadow:inset 0 .5px 0 var(--line)}
-.clab{font-size:13px;color:var(--muted);text-align:center;margin-bottom:4px}
-.cvals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cvals span{color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.clab{font-size:13px;color:var(--muted);margin-bottom:2px}
+.cvals{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.ccol{min-width:0;padding-right:14px}
+.ccol+.ccol{padding:0 0 0 14px}
+.ctwo{position:relative}
+.ctwo::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:.5px;background:var(--line);pointer-events:none}
+.cvals span{display:block;color:var(--muted);text-align:left;overflow-wrap:break-word;font-size:17px}
 .crow.diff .cvals span{color:var(--ink);font-weight:600}
 .cvals .none{color:color-mix(in srgb,var(--muted) 55%,transparent);font-weight:400!important}
 </style>
@@ -1455,8 +1459,8 @@ function showCompare(keep){
     if(cmp.diff&&!differ)continue;
     cur.rows.push({l:k==='frequency'||k==='hz'?l:LABELS[k],a,b,differ});
   }
-  const cell=v=>v?`<span>${esc(v)}</span>`:'<span class="none">—</span>';
-  const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub cmpg"><h3>${esc(g.h)}</h3><div class="cgrp">${g.rows.map(r=>`<div class="crow${r.differ?' diff':''}"><div class="clab">${esc(r.l)}</div><div class="cvals">${cell(r.a)}${cell(r.b)}</div></div>`).join('')}</div></div>`).join('');
+  const cell=v=>v?`<span>${esc(v).replace(/([.\/-])(?=\S)/g,'$1<wbr>')}</span>`:'<span class="none">—</span>';
+  const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub cmpg"><h3>${esc(g.h)}</h3><div class="cgrp ctwo">${g.rows.map(r=>`<div class="crow${r.differ?' diff':''}"><div class="cvals"><div class="ccol"><div class="clab">${esc(r.l)}</div>${cell(r.a)}</div><div class="ccol"><div class="clab">${esc(r.l)}</div>${cell(r.b)}</div></div></div>`).join('')}</div></div>`).join('');
   const head=(w,i)=>`<button class="chead" data-cmpchange="${i}" aria-label="Choose another watch for this side"><span class="pic">${picHtml(w)}</span><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></button>`;
   openSheet(`<div class="phead nav">${cmpBack('Back')}<h2>Compare</h2></div>
   <div class="cheads">${head(A,0)}${head(B,1)}</div>
