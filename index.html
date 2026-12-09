@@ -630,8 +630,8 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 #refask .okb{color:var(--acc);font-weight:600}
 
 /* Delete watch: full-width red button at the bottom of the edit sheet (like Delete Contact in iOS) */
-.delwatch{display:block;width:100%;margin:28px 0 env(safe-area-inset-bottom,0px);min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#FF3B30,#FF453A);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
-.delwatch:active{background:light-dark(#D70015,#D70015)}
+.delwatch{display:block;width:100%;margin:28px 0 env(safe-area-inset-bottom,0px);min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#CC0B00,#FF7C75);color:light-dark(#fff,#000);font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
+.delwatch:active{background:light-dark(#A30900,#FF9C97)}
 
 /* Edit mode: ✕ and ✓ are two separate round glass buttons (no shared capsule) that swell when pressed, like the back button */
 .phead .hacts,.phead.nav .hacts{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding:0!important;gap:10px;border:0!important}
@@ -910,11 +910,13 @@ const STATUSES=[['collection','Collection'],['wishlist','Wishlist'],['sold','Sol
 const NAV=[...STATUSES,['profile','Profile']];
 const navLabel=k=>(NAV.find(x=>x[0]===k)||NAV[0])[1];
 const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
-/* Accent colour (Settings): iOS system colours, light / dark variants; yellow gets dark text on filled buttons */
-const ACCENTS=[['blue','Blue','#007AFF','#0A84FF'],['indigo','Indigo','#5856D6','#5E5CE6'],['purple','Purple','#AF52DE','#BF5AF2'],['pink','Pink','#FF2D55','#FF375F'],['red','Red','#FF3B30','#FF453A'],['orange','Orange','#FF9500','#FF9F0A'],['yellow','Yellow','#FFCC00','#FFD60A'],['green','Green','#34C759','#30D158'],['mint','Mint','#00C7BE','#63E6E2'],['teal','Teal','#30B0C7','#40C8E0'],['graphite','Graphite','#8E8E93','#98989D']];
+/* Accent colour (Settings): 12 colours (one neutral, Graphite). Each has a light- and a dark-mode shade chosen to meet WCAG AA:
+   at least 4.5:1 as text on #fff/#F2F2F7/#E5E5EA (light) and #000/#1C1C1E/#2C2C2E/#3A3A3C (dark), also on its own 14 % tint;
+   filled buttons use white text in light mode and black text in dark mode (both ≥ 5.6:1). */
+const ACCENTS=[['blue','Blue','#0063CF','#51A8FF'],['indigo','Indigo','#5856D6','#9D9CF0'],['purple','Purple','#9C29D6','#D087F6'],['pink','Pink','#CB0027','#FF7994'],['red','Red','#CC0B00','#FF7C75'],['orange','Orange','#965800','#FF9F0A'],['yellow','Yellow','#7D6400','#FFD60A'],['green','Green','#1F7635','#30D158'],['mint','Mint','#00736E','#63E6E2'],['teal','Teal','#1F707F','#40C8E0'],['cyan','Cyan','#136E98','#64D2FF'],['graphite','Graphite','#67676B','#A4A4A8']];
 function applyAccent(k){
   const a=ACCENTS.find(x=>x[0]===k)||ACCENTS[0],r=document.documentElement.style;
-  r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accink',a[0]==='yellow'?'#000':'#fff');
+  r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accink','light-dark(#fff,#000)');
   try{localStorage.setItem('wb-accent',a[0])}catch(e){}
   for(const b of document.querySelectorAll('[data-accent]'))b.setAttribute('aria-checked',String(b.dataset.accent===a[0]));
 }
