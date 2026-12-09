@@ -232,7 +232,7 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
   <button class="sbtn glass" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-  <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference…" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
+  <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand or model" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
 </nav>
 
 <style>
@@ -699,6 +699,28 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 /* Sold / Bought: full-width blue button at the bottom of the watch page */
 .wact{display:block;width:100%;margin:24px 0 calc(110px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#007AFF,#0A84FF);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
 .wact:active{background:light-dark(#0062CC,#0071E3)}
+
+/* compare picker: checkboxes + search */
+.csearch{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;margin:0 0 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
+.csearch svg{width:18px;height:18px;flex:none}
+.csearch input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
+.csearch input::-webkit-search-decoration{-webkit-appearance:none}
+.ccheck{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);display:grid;place-items:center;color:#fff;transition:background .2s,border-color .2s}
+.cprow.on .ccheck{background:light-dark(#007AFF,#0A84FF);border-color:transparent}
+.ccheck svg{width:16px;height:16px}
+.cprow.off{opacity:.4}
+.cgo{height:44px;padding:0 18px;border:0;border-radius:999px;background:light-dark(#007AFF,#0A84FF);color:#fff;font:inherit;font-size:16px;font-weight:600;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.cgo:active{transform:scale(1.1)}
+.cgo:disabled{opacity:.45}
+
+/* date rows */
+.dfield{position:relative}
+.dfield input{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;margin:0;padding:0;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;z-index:1}
+.dval{margin-left:auto;color:var(--muted);display:flex;align-items:center;font-size:17px}
+.calic{width:22px;height:22px;color:light-dark(#007AFF,#0A84FF)}
+
+/* nothing can be added straight to Sold */
+body.on-sold #addBtn{opacity:.35}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -708,7 +730,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const fmtDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const fmtDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined)}; // the device's own date format
 const daysSince=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return Infinity;const[y,m,d]=s.split('-').map(Number);const t=new Date();return Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,d))/864e5)};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
 const goodColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#2b3440';
@@ -1039,6 +1061,7 @@ function render(){
   if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
   for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(tab===k));}
   moveInd();
+  document.body.classList.toggle('on-sold',tab==='sold');
   const inSet=tab==='settings',inProf=tab==='profile';document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);
   if(inSet){renderSettings();return}
   if(inProf){renderProfile();renderSettings();return}
@@ -1046,7 +1069,7 @@ function render(){
   renderNotice();
   if(!loaded){$('#grid').innerHTML='';return}
   const q=$('#q').value.trim().toLowerCase();
-  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref,w.notes,w.material,w.movement,w.caliber].join(' ').toLowerCase().includes(q));
+  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model].join(' ').toLowerCase().includes(q)); // search: brand or model only (owner's choice)
   const s=sortBy,view=viewMode;
   const by={added:(a,b)=>(b.created||'').localeCompare(a.created||''),brand:(a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||''),value:(a,b)=>((num(b.paid)??0)-(num(a.paid)??0))||(b.created||'').localeCompare(a.created||'')};
   list.sort(by[s]);
@@ -1056,8 +1079,8 @@ function render(){
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
     if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${picHtml(w)}</div></button>`;
     return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${picHtml(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
-  }).join('')+(db?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
-  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you mark as sold move here, with their history kept.']}[tab];
+  }).join('')+(db&&tab!=='sold'?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
+  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches get here only when you tap Sold on a watch in your collection.']}[tab];
   $('#empty').innerHTML=list.length?'':(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:`<div class="empty">${dial('#24324a')}<h2>${msg[0]}</h2><p>${msg[1]}</p></div>`);
 }
 
@@ -1109,6 +1132,9 @@ const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],[
 const F=F0;for(const[k,l]of F)if(k!=='h')LABELS[k]=l.replace(/ \(.*\)$/,'');
 
 /* Price paid is hidden for wishlist watches (nothing paid yet); it shows again when the status changes. */
+const CALIC='<svg class="calic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+/* date rows: the native date picker sits invisibly over the row; the row shows the date in the device's format, or a calendar icon when empty */
+function dateShow(el){const s=el.closest('.dfield')?.querySelector('.dval');if(s)s.innerHTML=el.value?esc(fmtDate(el.value)):CALIC}
 function paidVis(){const r=$('#f_paid')?.closest('label'),s=$('#f_status');if(r&&s)r.style.display=s.value==='wishlist'?'none':''}
 /* Collection watches get a Sold button, wishlist watches a Bought button (bottom of the watch page). */
 async function markSold(id){
@@ -1130,15 +1156,17 @@ async function markBought(id){
   }catch(e){toast('Could not move it. Try again.')}
 }
 function showEditor(w){lastVariants=[];
-  editing=w?{...w}:{status:tab,dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
+  editing=w?{...w}:{status:tab==='wishlist'?'wishlist':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
     if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<button type="button" class="pri" data-fill>Fill in specs</button><div class="brand" id="fillstat">Looks up the official specs on the web from the photo, brand, model and reference. Only empty fields are filled.</div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div><details class="other"${SPECS_API?'':' open'}><summary>${SPECS_API?'Other ways':'Find specs with a free AI'}</summary><div class="askrow">${AIS.map(([k,l])=>`<button type="button" data-ask="${k}"${(META.ai||'claude')===k?' class="last"':''}>${l}</button>`).join('')}</div><button type="button" class="pri" data-paste>Paste answer</button><p class="brand">Opens the AI with a ready question; copy its reply, come back and tap Paste answer.</p></details><textarea id="pastebox" hidden placeholder="Paste the AI’s answer here"></textarea></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
     const id='f_'+k,full=t==='area'?' full':'';
     let input;
+    if(k==='status')opts=opts.filter(o=>o!=='sold'||editing.status==='sold'); // Sold only via the Sold button
     if(t==='sel')input=`<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${String(v(k))===o?'selected':''}>${esc(lab[o]||o||'—')}</option>`).join('')}</select>`;
     else if(t==='area')input=`<textarea id="${id}">${esc(v(k))}</textarea>`;
+    else if(t==='date')return `<label class="dfield"><span>${l}</span><span class="dval">${v(k)?esc(fmtDate(v(k))):CALIC}</span><input id="${id}" type="date" value="${esc(v(k))}"></label>`;
     else input=`<input id="${id}" type="${t==='num'?'text':t||'text'}" ${t==='num'?'inputmode="decimal"':''} value="${esc(k==='dialColor'?goodColor(v(k)):v(k))}" ${req?'required':''}>`;
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
@@ -1489,7 +1517,7 @@ async function purge(id){
 /* Compare two watches: from the watch page (compare button next to Edit) pick another watch, then both are shown
    side by side, section by section; values that differ are highlighted, and "Only differences" hides the rest.
    Tapping a photo picks another watch for that side. */
-let cmp=null; // {a,b,pick:null|0|1,diff:false}
+let cmp=null; // {sel:[ids], q, from: watch id or null, a, b, view:'pick'|'cmp', diff}
 const cmpBack=label=>`<button class="back" data-cmpback aria-label="${esc(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${esc(label)}</span></button>`;
 function cmpVal(w,k,t){
   let v=w[k];if(v==null||v==='')return '';
@@ -1498,16 +1526,26 @@ function cmpVal(w,k,t){
   if(t==='date')return fmtDate(v);if(k==='paid'||k==='retail')return money(num(v));if(UNITS[k])return v+UNITS[k];
   return String(v);
 }
-function showComparePick(slot,keep){
-  const other=slot===1?cmp.a:cmp.b;
-  cmp.pick=slot;
-  const list=watches.filter(w=>w.status!=='deleted'&&w.id!==other).sort((x,y)=>(x.brand||'').localeCompare(y.brand||'')||(x.model||'').localeCompare(y.model||''));
-  const lab=s=>(STATUSES.find(x=>x[0]===s)||[,''])[1];
-  openSheet(`<div class="phead nav">${cmpBack('Back')}<h2>${cmp.top&&slot===0?'Compare':'Compare with'}</h2></div>${cmp.top?`<p class="brand" style="margin:-6px 0 12px">${slot===0?'Choose the first watch.':'Now choose the watch to compare it with.'}</p>`:''}
-  ${list.length?`<div class="cpick">${list.map(w=>`<button class="cprow" data-cmppick="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="tinfo"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span><span class="cstat">${esc(lab(w.status))}</span></button>`).join('')}</div>`:'<p class="brand">Add another watch first, then you can compare them.</p>'}`,keep);
+/* Picking watches to compare: a list with checkboxes (choose two) and a search by brand or model. */
+const cmpMatch=(w,q)=>!q||[w.brand,w.model].join(' ').toLowerCase().includes(q.toLowerCase());
+function cmpList(){
+  const box=$('#cmplist');if(!box||!cmp)return;
+  const q=(cmp.q||'').trim(),lab=s=>(STATUSES.find(x=>x[0]===s)||[,''])[1];
+  const list=watches.filter(w=>w.status!=='deleted'&&cmpMatch(w,q)).sort((x,y)=>(x.brand||'').localeCompare(y.brand||'')||(x.model||'').localeCompare(y.model||''));
+  const full=cmp.sel.length>=2;
+  box.innerHTML=list.length?`<div class="cpick">${list.map(w=>{const on=cmp.sel.includes(w.id);return `<button class="cprow${on?' on':''}${full&&!on?' off':''}" data-cmptog="${esc(w.id)}" role="checkbox" aria-checked="${on}"><span class="ccheck" aria-hidden="true">${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>':''}</span><span class="pic">${picHtml(w)}</span><span class="tinfo"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span><span class="cstat">${esc(lab(w.status))}</span></button>`}).join('')}</div>`:`<p class="brand" style="text-align:center">${q?`No watch matches “${esc(q)}”.`:'No watches yet.'}</p>`;
+  const go=$('[data-cmpgo]');if(go){go.disabled=cmp.sel.length!==2;go.textContent=cmp.sel.length===2?'Compare':`Compare (${cmp.sel.length}/2)`}
+}
+function showComparePick(keep){
+  cmp.view='pick';
+  openSheet(`<div class="phead nav">${cmpBack('Back')}<div class="titlerow"><h2>Compare</h2><div class="hbtns"><button class="cgo" data-cmpgo disabled>Compare</button></div></div></div>
+  <p class="brand" style="margin:-6px 0 10px">Tick two watches to compare.</p>
+  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cmpq" type="search" placeholder="Search brand or model" aria-label="Search brand or model" value="${esc(cmp.q||'')}" autocomplete="off" enterkeyhint="search"></label>
+  <div id="cmplist"></div>`,keep);
+  cmpList();
 }
 function showCompare(keep){
-  cmp.pick=null;
+  cmp.view='cmp';
   const A=watches.find(w=>w.id===cmp.a),B=watches.find(w=>w.id===cmp.b);
   if(!A||!B){if(A)return showDetail(A.id);return closeSheet()}
   const groups=[];let cur=null,ndiff=0;
@@ -1523,7 +1561,7 @@ function showCompare(keep){
   }
   const cell=v=>v?`<span>${esc(v).replace(/([.\/-])(?=\S)/g,'$1<wbr>')}</span>`:'<span class="none">—</span>';
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub cmpg"><h3>${esc(g.h)}</h3><div class="cgrp ctwo">${g.rows.map(r=>`<div class="crow${r.differ?' diff':''}"><div class="cvals"><div class="ccol"><div class="clab">${esc(r.l)}</div>${cell(r.a)}</div><div class="ccol"><div class="clab">${esc(r.l)}</div>${cell(r.b)}</div></div></div>`).join('')}</div></div>`).join('');
-  const head=(w,i)=>`<button class="chead" data-cmpchange="${i}" aria-label="Choose another watch for this side"><span class="pic">${picHtml(w)}</span><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></button>`;
+  const head=(w,i)=>`<button class="chead" data-cmpchange="${i}" aria-label="Choose other watches"><span class="pic">${picHtml(w)}</span><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></button>`;
   openSheet(`<div class="phead nav">${cmpBack('Back')}<h2>Compare</h2></div>
   <div class="cheads">${head(A,0)}${head(B,1)}</div>
   <div class="bub cmptog"><div class="cgrp"><label class="ctog"><span>Only differences${ndiff?` (${ndiff})`:''}</span><input type="checkbox" data-cmpdiff ${cmp.diff?'checked':''}><i></i></label></div></div>
@@ -1610,21 +1648,22 @@ document.addEventListener('click',e=>{
   if(t.dataset.sort){sortBy=t.dataset.sort;renderMenu();render();setTimeout(()=>toggleMenu(false),180);return}
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
-  else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
+  else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(tab==='sold'){toast('Watches get to Sold only with the Sold button on a watch in your collection.');return}if(db)addMenu(t);}
   else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')$('#addphoto').click();else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.id==='sOpen'){toggleMenu(false);if(tab==='profile'||tab==='settings'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus();dockKb()}
   else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('#dock').classList.remove('searching');dockKb();render()}
-  else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={a:null,b:null,pick:0,diff:false,top:true};showComparePick(0)}
+  else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
   else if(t.hasAttribute('data-close'))closeSheet();
   else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
   else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
   else if(t.hasAttribute('data-bought')){if(detailId)markBought(detailId)}
   else if(t.hasAttribute('data-del'))del(editing?.id||detailId);
-  else if(t.hasAttribute('data-compare')){if(detailId){cmp={a:detailId,b:null,pick:1,diff:false};showComparePick(1)}}
-  else if(t.dataset.cmppick&&cmp){if(cmp.pick===0)cmp.a=t.dataset.cmppick;else cmp.b=t.dataset.cmppick;if(!cmp.b)showComparePick(1);else showCompare()}
-  else if(t.dataset.cmpchange!=null&&cmp)showComparePick(+t.dataset.cmpchange);
-  else if(t.hasAttribute('data-cmpback')&&cmp){if(cmp.pick!=null&&cmp.a&&cmp.b)showCompare();else if(cmp.top){if(cmp.pick===1&&!cmp.b){cmp.a=null;showComparePick(0)}else closeSheet()}else{const id=cmp.a;cmp=null;showDetail(id)}}
+  else if(t.hasAttribute('data-compare')){if(detailId){cmp={sel:[detailId],q:'',from:detailId,diff:false};showComparePick()}}
+  else if(t.dataset.cmptog&&cmp){const id=t.dataset.cmptog,i=cmp.sel.indexOf(id);if(i>=0)cmp.sel.splice(i,1);else if(cmp.sel.length<2)cmp.sel.push(id);cmpList()}
+  else if(t.hasAttribute('data-cmpgo')&&cmp){if(cmp.sel.length===2){[cmp.a,cmp.b]=cmp.sel;$('#cmpq')?.blur();showCompare()}}
+  else if(t.dataset.cmpchange!=null&&cmp)showComparePick();
+  else if(t.hasAttribute('data-cmpback')&&cmp){if(cmp.view==='cmp')showComparePick();else if(cmp.from){const id=cmp.from;cmp=null;showDetail(id)}else closeSheet()}
   else if(t.dataset.restorew)restoreW(t.dataset.restorew);
   else if(t.dataset.purge)purge(t.dataset.purge);
   else if(t.hasAttribute('data-trash'))showTrash();
@@ -1647,12 +1686,13 @@ function dockKb(){
   dk.style.bottom=(kb>80?kb+10:24)+'px';
 }
 window.visualViewport?.addEventListener('resize',dockKb);window.visualViewport?.addEventListener('scroll',dockKb);
-document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
+document.addEventListener('click',e=>{const d=e.target.closest?.('.dfield input');if(d&&d.showPicker){try{d.showPicker()}catch(_){}}},true);
+document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
 $('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('photo',f)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
   if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('#dock').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
-document.addEventListener('input',e=>{if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
 
@@ -1671,7 +1711,7 @@ renderMenu();render();
     watches=snap.docs.map(d=>({...d.data(),id:d.id}));loaded=true;sync.textContent='';
     render();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
-    else if(cmp&&$('#sheet').classList.contains('open'))cmp.pick!=null?showComparePick(cmp.pick,true):showCompare(true);
+    else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
     if(first){first=false;cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{})}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render()});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
