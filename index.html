@@ -582,6 +582,8 @@ body.in-settings .navbar,body.in-profile .navbar{height:calc(44px + env(safe-are
 #sOpen.on::after{content:"";position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
 .bar .vwrap{gap:8px}
 .sync{margin:0 4px 10px}
+/* empty spec rows on the watch page */
+.bub dl>dd.none{color:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3))}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 html{min-height:100%}
 body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
@@ -978,11 +980,13 @@ function showDetail(id,keep){
   for(const[k,l,t]of F){
     if(k==='h'){cur={h:l,rows:[]};groups.push(cur);continue}
     if(['brand','model','status'].includes(k))continue;
-    let v=w[k];if(v==null||v==='')continue;
-    if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
-    if(v)(cur||(cur={h:'',rows:[]})).rows.push([LABELS[k],v]);
+    /* every field is listed, also the empty ones (shown as a grey dash) */
+    let v=w[k];
+    if(v==null||v==='')v='';
+    else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
+    (cur||(cur={h:'',rows:[]})).rows.push([k==='frequency'||k==='hz'?l:LABELS[k],v||'']);
   }
-  const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd style="white-space:pre-wrap">${esc(v)}</dd>`).join('')}</dl></div>`).join('');
+  const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div><button class="editbtn" data-edit>Edit</button></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${picHtml(w)}</div></div></div>
   ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}${(w.specNote||(Array.isArray(w.specSources)&&w.specSources.length))?`<div class="bub"><h3>Sources</h3><div class="grp">${w.specNote?`<p class="bp">${esc(w.specNote)}</p>`:''}${(Array.isArray(w.specSources)?w.specSources:[]).filter(u=>/^https:\/\//.test(String(u))).map(u=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(u).replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a>`).join('')}${w.specCheckedAt?`<p class="bp" style="margin:10px 0 0">Checked ${esc(fmtDate(String(w.specCheckedAt).slice(0,10)))}</p>`:''}</div></div>`:''}
