@@ -736,8 +736,24 @@ body.on-sold #addBtn{opacity:.35}
 .cchg:active{transform:scale(1.08)}
 
 /* sheet header: see-through blurred band over the content, like the catalog's top bar */
-.panel>.phead{position:absolute;top:0;left:0;right:0;z-index:6;border-bottom:0!important;background:transparent!important;padding-bottom:10px}
-.panel>.phead::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-26px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 84%,transparent) calc(100% - 26px),color-mix(in srgb,var(--bg) 0%,transparent));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+.panel>.phead{position:absolute;top:0;left:0;right:0;z-index:6;border-bottom:0!important;background:transparent!important;padding-bottom:8px!important;pointer-events:none}
+.panel>.phead>*{pointer-events:auto}
+.panel>.phead .back{margin:0!important}
+.panel>.phead .titlerow{position:static;min-height:0;height:0}
+.panel>.phead:not(.nav) .titlerow{height:auto;display:flex;justify-content:flex-end}
+/* scroll edge effect (soft): content only blurs and fades out under the buttons; no band, no shadow */
+.panel>.phead::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-18px;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 0%,transparent));-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent);opacity:0;transition:opacity .25s}
+.panel>.phead.edge::before{opacity:1}
+.panel>.phead>.itl{pointer-events:none}
+.itl{position:absolute;left:142px;right:142px;top:calc(10px + env(safe-area-inset-top,0px));height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.itl{display:block;line-height:44px;text-align:center}
+.phead.scrolled .itl{opacity:1;transform:none}
+@media(min-width:700px){.itl{top:10px}}
+.ptitle{margin:6px 0 16px}
+.ptitle .brand{font-size:15px;color:var(--muted)}
+.ptitle h2{font-size:30px;line-height:1.15;font-weight:700;overflow-wrap:anywhere;margin:0}
+.ptitle.modal h2{font-size:28px}
+.ptitle>p.brand{margin-top:6px}
 
 /* buttons at the top of the watch page / editor / compare: clean glass with a sharp edge, no soft glow on top (owner found it blurry) */
 .panel>.phead .back,.panel>.phead .editbtn,.panel>.phead .cmpbtn,.panel>.phead .hacts button{box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.18)),0 2px 10px rgba(0,0,0,.12)!important}
@@ -748,6 +764,17 @@ body.on-sold #addBtn{opacity:.35}
 .eph .pcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:76px;height:76px;min-height:76px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:light-dark(rgba(255,255,255,.8),rgba(44,44,48,.8));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.18)),0 4px 18px rgba(0,0,0,.22);transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .2s}
 .eph .pcenter:active{transform:translate(-50%,-50%) scale(1.12);filter:brightness(1.08)}
 .eph .pcenter svg{width:32px;height:32px}
+
+/* top-bar buttons in the catalog: same clean sharp edge as on the watch page, no soft glow on the top */
+.bar .addc,.bar .morebtn,.bar .seg{box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.18)),0 2px 10px rgba(0,0,0,.12)!important}
+.bar .addc{box-shadow:0 2px 10px rgba(0,0,0,.16)!important}
+.bar .morebtn::before,.bar .seg::before,.bar .addc::before{display:none!important}
+/* Fill in specs: full-width blue button right under the photo, same shape as Sold / Delete watch */
+.fill.top{margin:0 0 20px;padding:0;background:none;border:0;box-shadow:none}
+.fill.top [data-fill]{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#007AFF,#0A84FF);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center}
+.fill.top [data-fill]:active{background:light-dark(#0062CC,#0071E3)}
+.fill.top [data-fill]:disabled{opacity:.6}
+.fill.top #fillstat{margin:8px 4px 0}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -831,10 +858,12 @@ const navLabel=k=>(NAV.find(x=>x[0]===k)||NAV[0])[1];
 const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
 const money=v=>v==null?'—':new Intl.NumberFormat(undefined,{style:'currency',currency:prefs.currency||'CZK',maximumFractionDigits:0}).format(v);
 
-function dial(color){
-  const c=goodColor(color);let m='';
-  for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?33:30,r2=37;m+=`<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+r2*Math.sin(a)}" y2="${50-r2*Math.cos(a)}" stroke="#fff" stroke-opacity=".85" stroke-width="${i%3?1.6:3}" stroke-linecap="round"/>`}
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="40" y="0" width="20" height="14" rx="3" fill="#9aa1aa"/><rect x="40" y="86" width="20" height="14" rx="3" fill="#9aa1aa"/><rect x="92" y="45" width="6" height="10" rx="2" fill="#b9bec5"/><circle cx="50" cy="50" r="46" fill="#c9cdd2"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><circle cx="50" cy="50" r="40" fill="${c}"/><circle cx="50" cy="44" r="40" fill="#fff" fill-opacity=".07"/>${m}<line x1="50" y1="50" x2="50" y2="26" stroke="#fff" stroke-width="3" stroke-linecap="round" transform="rotate(-50 50 50)"/><line x1="50" y1="50" x2="50" y2="18" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(60 50 50)"/><circle cx="50" cy="50" r="2.6" fill="#fff"/></svg>`;
+/* placeholder when a watch has no photo: a thin, quiet outline drawing in a Bauhaus spirit (owner's choice) */
+function dial(){
+  const g='#8E8E93';let t='';
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?27.5:26,r2=29.5;t+=`<line x1="${(50+r1*Math.sin(a)).toFixed(2)}" y1="${(50-r1*Math.cos(a)).toFixed(2)}" x2="${(50+r2*Math.sin(a)).toFixed(2)}" y2="${(50-r2*Math.cos(a)).toFixed(2)}"/>`}
+  const hand=(deg,len,tail=0)=>{const a=deg*Math.PI/180;return `x1="${(50-tail*Math.sin(a)).toFixed(2)}" y1="${(50+tail*Math.cos(a)).toFixed(2)}" x2="${(50+len*Math.sin(a)).toFixed(2)}" y2="${(50-len*Math.cos(a)).toFixed(2)}"`};
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><path d="M39 17.5V4.5h22v13M39 82.5v13h22v-13"/><circle cx="50" cy="50" r="34"/><rect x="84" y="46.5" width="4" height="7" rx="1"/><g stroke-width=".8">${t}</g><line ${hand(-55,16)} stroke-width="1.6"/><line ${hand(60,23)} stroke-width="1.2"/><line ${hand(170,25,7)} stroke="#E0483E" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
 }
 const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
 
@@ -1126,7 +1155,20 @@ function openSheet(html,keep){
   while(head&&head.nextSibling)body.appendChild(head.nextSibling);p.appendChild(body);
   const acts=body.querySelector(':scope>.acts');if(acts)p.appendChild(acts);
   /* the header floats over the page with a see-through blurred band (like the catalog's top bar); the content starts below it and scrolls under it */
-  if(head){const pad=()=>{body.style.paddingTop=(head.offsetHeight+16)+'px'};pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head)}
+  if(head){
+    /* iOS 26 style: the bar has no background; only the buttons stay on top. The large title scrolls with the page,
+       and a small title fades in at the top once the large one has gone under the buttons. */
+    const tt=document.createElement('div');tt.className='ptitle';
+    const tr=head.querySelector('.titlerow');
+    if(tr)for(const n of [...tr.children])if(!n.matches('.hbtns,.hacts,.editbtn'))tt.appendChild(n);
+    for(const n of [...head.children])if(!n.matches('.back,.titlerow'))tt.appendChild(n);
+    if(!head.classList.contains('nav'))tt.classList.add('modal');
+    body.prepend(tt);
+    const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
+    const pad=()=>{body.style.paddingTop=head.offsetHeight+'px'};pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
+    const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
+    body.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(onScroll);
+  }
   const wasOpen=$('#sheet').classList.contains('open');if(wasOpen&&!keep)body.classList.add('swap');
   if(!wasOpen){const sh=$('#sheet');sh.dataset.mode=p.querySelector('.phead.nav')?'push':'modal';void p.offsetWidth}
   $('#sheet').classList.add('open');document.body.style.overflow='hidden';body.scrollTop=keep?old:0;
@@ -1224,6 +1266,7 @@ function showEditor(w){lastVariants=[];
     ${fields}
   </form>${w?'<button type="button" class="delwatch" data-del>Delete watch</button>':''}`);
   $('#f_photo')?.addEventListener('change',e=>{uploadPhoto(e.target.files[0]);e.target.value=''});photoCtl();paidVis();
+  {const fb=$('#panel .fill');if(fb){fb.classList.add('top');const ps=$('#panel #pstat');if(ps)ps.after(fb);else $('#panel #wform')?.before(fb)}}
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
 
