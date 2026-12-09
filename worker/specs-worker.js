@@ -136,6 +136,7 @@ export default {
       } else SEARCH_OFF_UNTIL = Date.now() + 6 * 3600_000;
     }
 
+    let memP = Promise.resolve(null);
     // 2. First round: identify the watch (photo / reference) and suggest pages; only pages that really exist are read.
     const readPages = async (need, urls) => {
       urls = await alive(urls.filter(u => !st.tried.has(u)));
@@ -166,6 +167,9 @@ export default {
           for (const f of ['brand', 'model', 'ref']) if (w[f] && !(f in st.data)) { st.data[f] = w[f]; st.verified.add(f); }
         }
       }
+      // the AI's own knowledge runs alongside the page reading; page figures win
+      const memNeed = missing().filter(f => f !== 'retailPrice');
+      memP = memNeed.length ? call(specPrompt(w, !!photo, memNeed, true, cur), !!photo, null) : Promise.resolve(null);
       const got = await readPages(need, urlsOf(found));
       if (got) { take(got.obj, 'verified'); st.sources.push(...got.read); }
     }
@@ -173,8 +177,7 @@ export default {
     // 3. At the same time: the AI's own knowledge for what is still missing, and one more round of other pages.
     //    Page figures win; the extra round is dropped if it would make the wait too long.
     {
-      const rest = missing().filter(f => f !== 'retailPrice');
-      const mem = rest.length ? call(specPrompt(w, !!photo, rest, true, cur), !!photo, null) : Promise.resolve(null);
+      const mem = memP;
       const need = missing();
       const more = need.length && Date.now() - t0 < 20_000 ? (async () => {
         const ask = await call(findPrompt(w, false, [...st.tried], need, 1, false), false, null);
