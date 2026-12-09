@@ -124,7 +124,7 @@ export default {
     // Hard limit: everything is done within about 9.5 s (the owner wants the lookup to take at most 10 s).
     const D = t0 + 9300, left = () => D - Date.now();
     const call = async (prompt, withPhoto, names = m.text) => {
-      const r = await genAny(K, names, [prompt], withPhoto ? photo : null, null, D);
+      const r = await genRace(K, names, [prompt], withPhoto ? photo : null, D);
       if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
       return r;
     };
@@ -285,6 +285,22 @@ async function check(key) {
 /* ---------- Gemini ---------- */
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Ask up to 3 models at the same time and take the first good answer (free models are sometimes slow or busy).
+async function genRace(key, names, texts, photo, until) {
+  const up = names.filter(n => !(DOWN.get(n) > Date.now()));
+  const pick = [...new Set([...(up.length ? up : names), 'gemini-flash-lite-latest'])].slice(0, 3);
+  const ms = until - Date.now();
+  if (ms < 800) return { ok: false, error: 'no time' };
+  return new Promise(resolve => {
+    let pending = pick.length, last = { ok: false, error: 'no model' };
+    for (const name of pick) gen(key, name, texts, photo, null, ms).then(r => {
+      if (r.ok && textOf(r).trim()) { resolve(r); return; }
+      last = r; if (r.status === 503) DOWN.set(name, Date.now() + 10 * 60_000);
+      if (--pending === 0) resolve(last);
+    });
+  });
+}
 
 // Try the models in order; on a per-minute limit wait a moment and try the next one.
 async function genAny(key, names, texts, photo, tools, until) {
