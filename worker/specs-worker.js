@@ -29,6 +29,18 @@ const CACHE_DAYS = 180;
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 
 // Remembered while this worker instance is warm.
+let RATES = null, RATES_AT = 0;
+async function rates() {
+  if (RATES && Date.now() - RATES_AT < 6 * 3600_000) return RATES;
+  try {
+    const x = await (await fetch('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml', { signal: AbortSignal.timeout(6000) })).text();
+    const r = { EUR: 1 };
+    for (const m of x.matchAll(/currency=['"]([A-Z]{3})['"]\s+rate=['"]([\d.]+)['"]/g)) r[m[1]] = +m[2];
+    const date = (x.match(/time=['"](\d{4}-\d\d-\d\d)/) || [])[1] || '';
+    if (Object.keys(r).length > 10) { RATES = { base: 'EUR', date, rates: r }; RATES_AT = Date.now(); }
+  } catch {}
+  return RATES;
+}
 let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0, TRACE = null;
 const DOWN = new Map(), NO_THINK_CFG = new Set(); // model -> time until which it is skipped (overloaded or too slow)
 
@@ -49,6 +61,11 @@ export default {
     if (request.method === 'GET') {
       const url = new URL(request.url);
       const out = { ok: true, app: 'My Watch Box spec lookup v3', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
+      // Today's exchange rates (European Central Bank, free), used by the app to convert prices when the currency changes.
+      if (url.searchParams.has('rates')) {
+        const r = await rates();
+        return r ? json({ ok: true, ...r }) : json({ ok: false, error: 'rates' }, 502);
+      }
       if (url.searchParams.has('check') && env.GEMINI_KEY) out.check = await check(env.GEMINI_KEY);
       // Test a lookup in the browser: ?try&ref=SRPB43J1 (or &brand=…&model=…); shows every AI call and how long it took.
       if (url.searchParams.has('try') && env.GEMINI_KEY) {

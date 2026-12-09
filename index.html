@@ -1285,6 +1285,43 @@ async function startAdd(mode,x){
   else{const f=$('#f_ref');if(f)f.value=x}
   fillMode=mode;autoFill();
 }
+/* Changing the currency converts every price at today's rate (European Central Bank, via the lookup service).
+   The last rates are kept so it also works offline for a while. */
+async function getRates(){
+  let saved=null;try{saved=await IDB.get('kv','rates')||null}catch(e){}
+  if(SPECS_API){try{
+    const r=await fetch(SPECS_API.replace(/\/specs$/,'/')+'?rates',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+    const j=await r.json();
+    if(j.ok&&j.rates){const v={rates:j.rates,date:j.date,at:Date.now()};try{await IDB.put('kv','rates',v)}catch(e){}return v}
+  }catch(e){}}
+  return saved&&Date.now()-saved.at<45*864e5?saved:null;
+}
+async function changeCurrency(sel){
+  const from=prefs.currency||'CZK',to=sel.value;
+  if(from===to)return;
+  sel.disabled=true;
+  const priced=watches.filter(w=>typeof w.paid==='number'&&w.paid>0);
+  try{
+    let note='';
+    if(priced.length){
+      const R=await getRates(),r=R&&R.rates;
+      if(!r||!r[from]||!r[to]){sel.value=from;toast('Couldn’t get today’s exchange rate, so the prices weren’t converted. Check your connection and try again.');return}
+      const f=r[to]/r[from],dp=to==='JPY'?0:2;
+      for(const w of priced){
+        const paid=Math.round(w.paid*f*10**dp)/10**dp;
+        const o={...w,paid};delete o.id;
+        await db.collection('watches').doc(w.id).set(o);
+      }
+      const one=f>=1?`1 ${from} = ${(+f.toPrecision(4)).toLocaleString()} ${to}`:`1 ${to} = ${(+(1/f).toPrecision(4)).toLocaleString()} ${from}`;
+      note=` at ${one}${R.date?' ('+fmtDate(R.date)+')':''}`;
+    }
+    prefs.currency=to;
+    await db.doc('settings/prefs').set({...prefs});
+    renderStats();render();
+    toast(priced.length?`Prices converted to ${to}${note}.`:`Currency set to ${to}.`);
+  }catch(err){sel.value=prefs.currency;toast('Could not change the currency.')}
+  finally{sel.disabled=false}
+}
 function askConfirm(title,msg,ok){
   return new Promise(res=>{
     const c=$('#confirm');$('#cTitle').textContent=title;$('#cMsg').textContent=msg;$('#cOk').textContent=ok;
@@ -1332,7 +1369,7 @@ function renderSettings(){
     <div class="bub"><h3>Share</h3><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div></div>
     <div class="bub"><h3>Recently deleted</h3><p class="bp">Deleted watches stay here until you restore them or delete them forever.</p><div class="form"><div class="full"><button data-trash>Open Recently deleted (<span class="nD"></span>)</button></div></div></div>`;
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(await f.text())});
-    $('#cur').addEventListener('change',async e=>{prefs.currency=e.target.value;renderStats();try{await db.doc('settings/prefs').set({...prefs})}catch(err){toast('Could not save the setting.')}});
+    $('#cur').addEventListener('change',e=>changeCurrency(e.target));
   }
   $('#cur').value=prefs.currency||'CZK';
   v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');v.querySelector('.lastb').textContent=META.lastBackup?fmtDate(new Date(META.lastBackup).toISOString().slice(0,10)):'Never';v.querySelector('.nD').textContent=nd;
