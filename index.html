@@ -100,7 +100,6 @@ body.in-settings .addc{display:none}
 .lid .ghost{background:transparent;color:var(--lidink);border-color:#3a404a}
 
 </style>
-<div class="sbar" id="sbar" aria-hidden="true"></div>
 <div class="navbar" id="navbar" aria-hidden="true"></div>
 
 <style>
@@ -785,10 +784,6 @@ body.on-sold #addBtn{opacity:.35}
 body:not(.in-profile):not(.in-settings) .navbar{display:none!important}
 .bar::before{content:none!important} /* no blurred strip behind the top buttons (owner removed it) */
 
-/* iOS 26 adds its own blur along the top edge of a Home Screen web app and it reached over our top buttons.
-   A fixed element at the very top whose colour differs (invisibly) from the page makes iOS use that solid colour
-   for the status bar instead of the blur. */
-.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:30;pointer-events:none;background:light-dark(#F2F2F6,#010101)}
 
 /* Top buttons sit 18 px lower, out of the area iOS 26 blurs under the status bar (owner: "posuň ich") */
 :root{--tg:28px}
@@ -802,6 +797,16 @@ body.in-settings main.band,body.in-profile main.band{padding-top:calc(24px + env
 
 /* the page must never be wider than the screen (no sideways sliding); clip, not hidden, so the sticky toolbar keeps working */
 html,body{overflow-x:clip;max-width:100%}
+
+/* Clear Liquid Glass for the floating top buttons (like native iOS 26 apps): what is behind stays visible, only lightly
+   softened and brightened, with a thin sharp light rim; no frosted look, no soft glow. */
+.bar .morebtn,.bar .seg,.panel>.phead .back,.panel>.phead .editbtn,.panel>.phead .cmpbtn,.panel>.phead .hacts button:not(.pri){
+  background:light-dark(rgba(255,255,255,.22),rgba(44,44,48,.32))!important;
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;
+  box-shadow:inset 1.2px 1.2px 0 -.2px light-dark(rgba(255,255,255,.9),rgba(255,255,255,.45)),inset -1px -1px 0 -.2px light-dark(rgba(255,255,255,.45),rgba(255,255,255,.18)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.14)),0 4px 16px rgba(0,0,0,.16)!important}
+.bar .addc,.panel>.phead .hacts button.pri{background:light-dark(rgba(0,122,255,.86),rgba(10,132,255,.86))!important;
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.8)!important;backdrop-filter:blur(2.5px) saturate(1.8)!important;
+  box-shadow:inset 1.2px 1.2px 0 -.2px rgba(255,255,255,.6),inset -1px -1px 0 -.2px rgba(255,255,255,.25),0 4px 16px rgba(0,0,0,.18)!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
