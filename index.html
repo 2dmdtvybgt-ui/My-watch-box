@@ -775,6 +775,15 @@ body.on-sold #addBtn{opacity:.35}
 .fill.top [data-fill]:active{background:light-dark(#0062CC,#0071E3)}
 .fill.top [data-fill]:disabled{opacity:.6}
 .fill.top #fillstat{margin:8px 4px 0}
+
+/* top buttons: NO backdrop blur (Safari smears the content just above a blurred button, which made their top edge look fuzzy);
+   a solid glass-coloured fill instead, so every edge is sharp */
+.bar .addc,.bar .morebtn,.bar .seg,
+.panel>.phead .back,.panel>.phead .editbtn,.panel>.phead .cmpbtn,.panel>.phead .hacts button,.panel>.phead .cgo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.bar .morebtn,.bar .seg,.panel>.phead .back,.panel>.phead .editbtn,.panel>.phead .cmpbtn,.panel>.phead .hacts button:not(.pri){background:light-dark(#FFFFFF,#2C2C2E)!important}
+.panel>.phead .hacts button.pri{background:light-dark(#007AFF,#0A84FF)!important;color:#fff}
+/* no small title in the middle of the top bar (owner's choice) */
+.itl{display:none!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
