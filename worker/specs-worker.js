@@ -51,11 +51,22 @@ export default {
       if (url.searchParams.has('check') && env.GEMINI_KEY) out.check = await check(env.GEMINI_KEY);
       // Test a lookup in the browser: ?try&ref=SRPB43J1 (or &brand=…&model=…); shows every AI call and how long it took.
       if (url.searchParams.has('try') && env.GEMINI_KEY) {
+        // streams each AI call as it happens, then the result
         const p = k => url.searchParams.get(k) || '';
-        TRACE = []; const t0 = Date.now();
-        const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR' }) }), env);
-        out.result = await r.json(); out.seconds = (Date.now() - t0) / 1000; out.calls = TRACE; TRACE = null;
+        const { readable, writable } = new TransformStream(); const wr = writable.getWriter(), enc = new TextEncoder();
+        const say = x => wr.write(enc.encode(JSON.stringify(x) + '\n\n')).catch(() => {});
+        const t0 = Date.now();
+        TRACE = { push: x => say({ t: (Date.now() - t0) / 1000, ...x }) };
+        say({ start: true, padding: ' '.repeat(2048) });
+        (async () => {
+          try {
+            const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR' }) }), env);
+            await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
+          } catch (e) { await say({ error: String(e) }); }
+          TRACE = null; wr.close();
+        })();
+        return new Response(readable, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       }
       return json(out);
     }
