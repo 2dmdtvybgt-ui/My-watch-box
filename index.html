@@ -43,7 +43,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pri{background:var(--acc);color:var(--accink);border-color:transparent}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -497,7 +496,6 @@ button:active{transform:scale(.97)}
 .dock.mini .tabs button:not([aria-pressed=true]){display:none}
 .dock.mini .tabs .ind{opacity:0}
 .dock.mini .tabs{cursor:pointer}
-@media (prefers-reduced-motion:reduce){.tabs{transition:none}}
 </style>
 <style>
 /* Liquid Glass, second pass: clearer glass with thickness (bright top rim, darker lower edge), a specular sheen, and a lens-like droplet in the tab bar. */
@@ -553,6 +551,8 @@ body.in-settings #notice{display:none}
 .hacts button.pri{background:color-mix(in srgb,var(--acc) 88%,transparent);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 1.5px 2px 0 -1px rgba(255,255,255,.75),inset -1.5px -2px 0 -1px rgba(255,255,255,.3),inset 0 10px 14px -10px rgba(255,255,255,.5),inset 0 -10px 14px -10px rgba(0,0,0,.25)}
 .phead.nav .back,.editbtn{transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .2s}
 .phead.nav .back:active,.editbtn:active{transform:scale(1.14);filter:brightness(1.08)}
+/* the droplet and lens are moved every frame by script: no CSS transitions on them */
+:is(.tabs,.seg,.hacts) .ind,:is(.tabs,.seg,.hacts) .lens{transition:none!important}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 html{min-height:100%}
 body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
@@ -686,7 +686,8 @@ function toggleMenu(open){
    - touch: the droplet lifts into a clear lens and glides under the finger;
    - drag: it follows the finger, stretching like jelly with speed, and magnifies the icon beneath;
    - release: it settles on the nearest item with a soft bounce and that item is selected. */
-const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* The owner wants the full animations even when iOS Reduce Motion is on. */
+const reduceMotion=()=>false;
 function spring(pos,vel,target,k,zeta,dt){const a=k*(target-pos)-2*zeta*Math.sqrt(k)*vel;vel+=a*dt;return[pos+vel*dt,vel]}
 /* Apple-style spring: response (seconds) and damping fraction, as in SwiftUI's .spring(response:dampingFraction:) */
 const K=r=>(2*Math.PI/r)**2;
@@ -722,23 +723,23 @@ function GlassBar(el,o){
     const lift=l>.25;if(lift!==G.lift){G.lift=lift;el.classList.toggle('lifting',lift)}
   }
   function run(){
-    if(S.raf)return;let last=performance.now();
+    if(S.raf)return;let last=-1;
     const step=now=>{
-      const DT=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
+      if(last<0)last=now-1000/60;const DT=Math.min(1/30,Math.max(1/240,(now-last)/1000));last=now;
       /* integrate in small fixed steps so stiff springs stay stable at any frame rate */
       const n=Math.max(1,Math.ceil(DT*240)),dt=DT/n;
       for(let k=0;k<n;k++){
       /* glide (tap somewhere else) vs. track (finger dragging): the spring's response eases between them, so switching never jumps */
       const gap=Math.abs(S.tx-S.x),far=gap>S.w*.3;if(!far&&!S.press)S.hold=false;
       if(S.onLand&&!S.press&&gap<S.w*.6){const f=S.onLand;S.onLand=null;f()}
-      const rT=S.press?(S.track?.16:.34):.42,zT=S.press?(S.track?.9:.78):.68;
-      S.r+=(rT-S.r)*Math.min(1,dt*10);
+      const rT=S.press?(S.track?.2:.5):.55,zT=S.press?(S.track?.9:.8):.7;
+      S.r+=(rT-S.r)*Math.min(1,dt*8);
       /* the target itself moves smoothly (no jolt when a glide starts); while dragging it follows the finger almost at once */
-      [S.ts,S.vts]=spring(S.ts,S.vts,S.tx,K(S.press&&S.track?.04:.14),1,dt);
+      [S.ts,S.vts]=spring(S.ts,S.vts,S.tx,K(S.press&&S.track?.05:.2),1,dt);
       [S.x,S.vx]=spring(S.x,S.vx,S.ts,K(S.r),zT,dt);
       /* the lens stays lifted while it travels to a tapped item, and lands when it gets there */
       const up=S.press||S.hold;
-      [S.p,S.vp]=up?spring(S.p,S.vp,1,K(.3),.72,dt):spring(S.p,S.vp,0,K(.4),.58,dt);
+      [S.p,S.vp]=up?spring(S.p,S.vp,1,K(.4),.75,dt):spring(S.p,S.vp,0,K(.55),.62,dt);
       [S.s,S.vs]=spring(S.s,S.vs,Math.min(.13,Math.abs(S.vx)/3200),650,.42,dt);
       }
       paint();
