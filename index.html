@@ -346,6 +346,7 @@ dt{color:var(--muted);font-size:14px}
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none">
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
+<div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Bought</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Bought</button></div></div></div>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
 
 <style>
@@ -721,6 +722,14 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 
 /* nothing can be added straight to Sold */
 body.on-sold #addBtn{opacity:.35}
+
+/* bottom of the watch page: Sold / Bought, then Delete watch */
+.wacts{margin:24px 0 calc(110px + env(safe-area-inset-bottom,0px))}
+.wacts .wact,.wacts .delwatch{margin:0 0 12px}
+#priceask .okb,#confirm .okb{color:light-dark(#007AFF,#0A84FF);font-weight:600}
+.pin{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:0 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.pin input{flex:1;min-width:0;height:44px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:right;outline:none}
+#pcur{color:var(--muted);font-size:17px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -732,7 +741,15 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined)}; // the device's own date format
 const daysSince=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return Infinity;const[y,m,d]=s.split('-').map(Number);const t=new Date();return Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,d))/864e5)};
-const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
+/* numbers typed by people: "145 000", "145,000", "1.234,50", "40,5" */
+const num=v=>{
+  if(typeof v==='number')return isFinite(v)?v:null;
+  let s=String(v??'').replace(/[\s  ']/g,'');
+  const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
+  if(c>=0&&d>=0)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(c>=0)s=/^\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
+  else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');
+  const n=parseFloat(s);return isFinite(n)?n:null};
 const goodColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#2b3440';
 /* Storage on this device: IndexedDB holds the watches, the photos (as image blobs) and the settings. Nothing leaves the phone. */
 const IDB=(()=>{
@@ -1113,7 +1130,7 @@ function showDetail(id,keep){
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${picHtml(w)}</div></div></div>
   ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}${(w.specNote||(Array.isArray(w.specSources)&&w.specSources.length))?`<div class="bub"><h3>Sources</h3><div class="grp">${w.specNote?`<p class="bp">${esc(w.specNote)}</p>`:''}${(Array.isArray(w.specSources)?w.specSources:[]).filter(u=>/^https:\/\//.test(String(u))).map(u=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(u).replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a>`).join('')}${w.specCheckedAt?`<p class="bp" style="margin:10px 0 0">Checked ${esc(fmtDate(String(w.specCheckedAt).slice(0,10)))}</p>`:''}</div></div>`:''}
-  ${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':''}
+  <div class="wacts">${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':''}<button type="button" class="delwatch" data-del>Delete watch</button></div>
 `,keep);
 }
 
@@ -1139,21 +1156,32 @@ function paidVis(){const r=$('#f_paid')?.closest('label'),s=$('#f_status');if(r&
 /* Collection watches get a Sold button, wishlist watches a Bought button (bottom of the watch page). */
 async function markSold(id){
   const w=watches.find(x=>x.id===id);if(!w)return;
+  const name=[w.brand,w.model].filter(Boolean).join(' ')||'this watch';
+  if(!await askConfirm('Mark as sold?',`${name} will move to Sold.`,'Sold',true))return;
   const {id:_,...body}=w;body.status='sold';body.updated=new Date().toISOString();
   try{await write(id,body);toast('Moved to Sold',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
+/* Bought: a popup asks what was paid (it is also the confirmation), then the watch moves to Collection. */
+function askPrice(name){
+  return new Promise(res=>{
+    const c=$('#priceask'),i=$('#pricein');i.value='';$('#pMsg').textContent=`${name} will move to your collection. What did you pay?`;$('#pcur').textContent=prefs.currency||'CZK';
+    c.classList.add('open');setTimeout(()=>i.focus(),60);
+    const done=v=>{c.classList.remove('open');$('#pOk').onclick=$('#pCancel').onclick=c.onclick=i.onkeydown=null;i.blur();res(v)};
+    $('#pOk').onclick=e=>{e.stopPropagation();const s=i.value.trim();if(s&&num(s)==null){i.focus();return}done({paid:s?num(s):null})};
+    $('#pCancel').onclick=e=>{e.stopPropagation();done(null)};
+    c.onclick=e=>{if(e.target===c)done(null)};
+    i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#pOk').click()}};
+  });
+}
 async function markBought(id){
   const w=watches.find(x=>x.id===id);if(!w)return;
+  const r=await askPrice([w.brand,w.model].filter(Boolean).join(' ')||'This watch');if(!r)return;
   const {id:_,...body}=w;body.status='collection';body.updated=new Date().toISOString();
+  if(r.paid!=null)body.paid=r.paid;
   if(!body.acquired)body.acquired=new Date().toISOString().slice(0,10);
-  try{
-    await write(id,body);
-    const nw=watches.find(x=>x.id===id)||{...body,id};
-    showEditor(nw);
-    setTimeout(()=>{const p=$('#f_paid');if(p){p.scrollIntoView({block:'center',behavior:'smooth'});p.focus()}},350);
-    toast('Moved to Collection. Add what you paid.',async()=>{closeSheet();const {id:__,...b}=w;await write(id,b)});
-  }catch(e){toast('Could not move it. Try again.')}
+  try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
+  catch(e){toast('Could not move it. Try again.')}
 }
 function showEditor(w){lastVariants=[];
   editing=w?{...w}:{status:tab==='wishlist'?'wishlist':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
@@ -1486,9 +1514,9 @@ async function changeCurrency(sel){
   }catch(err){sel.value=prefs.currency;toast('Could not change the currency.')}
   finally{sel.disabled=false}
 }
-function askConfirm(title,msg,ok){
+function askConfirm(title,msg,ok,safe){
   return new Promise(res=>{
-    const c=$('#confirm');$('#cTitle').textContent=title;$('#cMsg').textContent=msg;$('#cOk').textContent=ok;
+    const c=$('#confirm');$('#cTitle').textContent=title;$('#cMsg').textContent=msg;$('#cOk').textContent=ok;$('#cOk').className=safe?'okb':'del';
     c.classList.add('open');setTimeout(()=>$('#cCancel').focus(),30);
     const done=v=>{c.classList.remove('open');$('#cOk').onclick=$('#cCancel').onclick=c.onclick=null;res(v)};
     $('#cOk').onclick=e=>{e.stopPropagation();done(true)};$('#cCancel').onclick=e=>{e.stopPropagation();done(false)};
