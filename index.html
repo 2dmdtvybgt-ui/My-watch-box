@@ -695,6 +695,10 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .dock .sbtn:active{transform:scale(1.12);filter:brightness(1.08)}
 .dock .sfield{background:var(--gbg);-webkit-backdrop-filter:var(--gfx);backdrop-filter:var(--gfx);box-shadow:var(--gsh);border:0}
 .dock{transition:bottom .25s ease-out}
+
+/* Sold / Bought: full-width blue button at the bottom of the watch page */
+.wact{display:block;width:100%;margin:24px 0 calc(110px + env(safe-area-inset-bottom,0px));min-height:50px;padding:0 16px;border:0;border-radius:20px;background:light-dark(#007AFF,#0A84FF);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer}
+.wact:active{background:light-dark(#0062CC,#0071E3)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1075,16 +1079,18 @@ function showDetail(id,keep){
   for(const[k,l,t]of F){
     if(k==='h'){cur={h:l,rows:[]};groups.push(cur);continue}
     if(['brand','model','status'].includes(k))continue;
+    if(k==='paid'&&w.status==='wishlist')continue; // nothing paid yet for a wishlist watch
     /* every field is listed, also the empty ones (shown as a grey dash) */
     let v=w[k];
     if(v==null||v==='')v='';
-    else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
+    else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value'||k==='retail')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
     (cur||(cur={h:'',rows:[]})).rows.push([k==='frequency'||k==='hz'?l:LABELS[k],v||'']);
   }
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${picHtml(w)}</div></div></div>
   ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}${(w.specNote||(Array.isArray(w.specSources)&&w.specSources.length))?`<div class="bub"><h3>Sources</h3><div class="grp">${w.specNote?`<p class="bp">${esc(w.specNote)}</p>`:''}${(Array.isArray(w.specSources)?w.specSources:[]).filter(u=>/^https:\/\//.test(String(u))).map(u=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(String(u).replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a>`).join('')}${w.specCheckedAt?`<p class="bp" style="margin:10px 0 0">Checked ${esc(fmtDate(String(w.specCheckedAt).slice(0,10)))}</p>`:''}</div></div>`:''}
+  ${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':''}
 `,keep);
 }
 
@@ -1098,10 +1104,31 @@ const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],[
 ['h','Case'],['caseSize','Diameter (mm)','num'],['thickness','Thickness (mm)','num'],['lugWidth','Lug width (mm)','num'],['material','Case material'],['bezel','Bezel'],['crystal','Crystal'],['caseBack','Case back'],['waterResistance','Water resistance (m)','num'],
 ['h','Strap / bracelet'],['strap','Type'],['clasp','Clasp'],
 ['h','My piece'],['year','Year made','num'],['serial','Serial number'],['condition','Condition','sel',0,['','Unworn','Excellent','Very good','Good','Fair']],['boxPapers','Box & papers','sel',0,['','Full set','Box only','Papers only','Watch only']],['lastService','Last service','date'],
-['h','Purchase'],['acquired','Date acquired','date'],['source','Bought from'],['paid','Price paid','num'],['retail','Retail price now'],
+['h','Purchase'],['acquired','Date acquired','date'],['source','Bought from'],['paid','Price paid','num'],['retail','Retail price now','num'],
 ['h','Notes'],['notes','Your notes','area']];
 const F=F0;for(const[k,l]of F)if(k!=='h')LABELS[k]=l.replace(/ \(.*\)$/,'');
 
+/* Price paid is hidden for wishlist watches (nothing paid yet); it shows again when the status changes. */
+function paidVis(){const r=$('#f_paid')?.closest('label'),s=$('#f_status');if(r&&s)r.style.display=s.value==='wishlist'?'none':''}
+/* Collection watches get a Sold button, wishlist watches a Bought button (bottom of the watch page). */
+async function markSold(id){
+  const w=watches.find(x=>x.id===id);if(!w)return;
+  const {id:_,...body}=w;body.status='sold';body.updated=new Date().toISOString();
+  try{await write(id,body);toast('Moved to Sold',async()=>{const {id:__,...b}=w;await write(id,b)})}
+  catch(e){toast('Could not move it. Try again.')}
+}
+async function markBought(id){
+  const w=watches.find(x=>x.id===id);if(!w)return;
+  const {id:_,...body}=w;body.status='collection';body.updated=new Date().toISOString();
+  if(!body.acquired)body.acquired=new Date().toISOString().slice(0,10);
+  try{
+    await write(id,body);
+    const nw=watches.find(x=>x.id===id)||{...body,id};
+    showEditor(nw);
+    setTimeout(()=>{const p=$('#f_paid');if(p){p.scrollIntoView({block:'center',behavior:'smooth'});p.focus()}},350);
+    toast('Moved to Collection. Add what you paid.',async()=>{closeSheet();const {id:__,...b}=w;await write(id,b)});
+  }catch(e){toast('Could not move it. Try again.')}
+}
 function showEditor(w){lastVariants=[];
   editing=w?{...w}:{status:tab,dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
   const v=k=>editing[k]??'';
@@ -1120,7 +1147,7 @@ function showEditor(w){lastVariants=[];
   <form class="wf" id="wform" novalidate>
     ${fields}
   </form>${w?'<button type="button" class="delwatch" data-del>Delete watch</button>':''}`);
-  $('#f_photo')?.addEventListener('change',e=>{uploadPhoto(e.target.files[0]);e.target.value=''});photoCtl();
+  $('#f_photo')?.addEventListener('change',e=>{uploadPhoto(e.target.files[0]);e.target.value=''});photoCtl();paidVis();
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
 
@@ -1208,8 +1235,15 @@ function applyLookup(j){
     if(!has)continue;
     if(!cur||verified.has(f))put(f,data[f]);
   }
+  // retail price: always a number in the app's currency (converted at today's rate when the shop shows another currency)
   const rp=data.retailPrice,rel=$('#f_retail');let price='';
-  if(rel&&typeof rp==='number'&&rp>0){price=(new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(rp).replace(/,/g,' ')+' '+(data.retailCurrency||'')).trim();if(mine('retail')){if(!same('retail',rel.value,price))kept.push('retail')}else put('retail',price)}
+  if(rel&&typeof rp==='number'&&rp>0){
+    const to=prefs.currency||'CZK',from=String(data.retailCurrency||to).toUpperCase(),v=convert(rp,from,to);
+    if(v!=null){
+      price=money(v)+(from!==to?` (${rp.toLocaleString()} ${from})`:'');
+      if(mine('retail')){if(num(rel.value)!==v)kept.push('retail')}else put('retail',String(v));
+    }else price=`${rp.toLocaleString()} ${from} (couldn’t convert it to ${to} without today’s exchange rate, so it wasn’t filled in)`;
+  }
   const fq=$('#f_frequency'),hz=$('#f_hz');
   if(fq&&hz){
     if(fq.classList.contains('filled')&&fq.value&&!mine('hz')){syncFreq('frequency');if(hz.value.trim())auto.hz=hz.value.trim()}
@@ -1369,20 +1403,40 @@ async function startAdd(mode,x){
 }
 /* Changing the currency converts every price at today's rate (European Central Bank, via the lookup service).
    The last rates are kept so it also works offline for a while. */
+let RATES_NOW=null;
+function convert(v,from,to){
+  if(typeof v!=='number'||!isFinite(v))return null;
+  if(from===to)return v;
+  const r=RATES_NOW&&RATES_NOW.rates;if(!r||!r[from]||!r[to])return null;
+  const dp=to==='JPY'?0:2;return Math.round(v*r[to]/r[from]*10**dp)/10**dp;
+}
+/* Older retail prices were saved as text like "1 250 EUR": turn them into numbers in the app's currency. */
+async function migrateRetail(){
+  const to=prefs.currency||'CZK';
+  for(const w of watches.filter(x=>typeof x.retail==='string'&&x.retail.trim())){
+    const s=w.retail.trim(),cur=(s.match(/\b([A-Z]{3})\b/)||[])[1]||to;
+    const n=parseFloat(s.replace(/[^\d.,]/g,'').replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'));
+    const v=isFinite(n)&&n>0?convert(n,cur,to):null;
+    if(v==null)continue;
+    const {id,...b}=w;b.retail=v;
+    if(b.specAuto&&typeof b.specAuto.retail==='string')b.specAuto={...b.specAuto,retail:String(v)};
+    try{await write(id,b)}catch(e){}
+  }
+}
 async function getRates(){
   let saved=null;try{saved=await IDB.get('kv','rates')||null}catch(e){}
   if(SPECS_API){try{
     const r=await fetch(SPECS_API.replace(/\/specs$/,'/')+'?rates',{cache:'no-store',signal:AbortSignal.timeout(8000)});
     const j=await r.json();
-    if(j.ok&&j.rates){const v={rates:j.rates,date:j.date,at:Date.now()};try{await IDB.put('kv','rates',v)}catch(e){}return v}
+    if(j.ok&&j.rates){const v={rates:j.rates,date:j.date,at:Date.now()};RATES_NOW=v;try{await IDB.put('kv','rates',v)}catch(e){}return v}
   }catch(e){}}
-  return saved&&Date.now()-saved.at<45*864e5?saved:null;
+  const ok=saved&&Date.now()-saved.at<45*864e5?saved:null;if(ok)RATES_NOW=ok;return ok;
 }
 async function changeCurrency(sel){
   const from=prefs.currency||'CZK',to=sel.value;
   if(from===to)return;
   sel.disabled=true;
-  const priced=watches.filter(w=>typeof w.paid==='number'&&w.paid>0);
+  const priced=watches.filter(w=>(typeof w.paid==='number'&&w.paid>0)||(typeof w.retail==='number'&&w.retail>0));
   try{
     let note='';
     if(priced.length){
@@ -1390,8 +1444,8 @@ async function changeCurrency(sel){
       if(!r||!r[from]||!r[to]){sel.value=from;toast('Couldn’t get today’s exchange rate, so the prices weren’t converted. Check your connection and try again.');return}
       const f=r[to]/r[from],dp=to==='JPY'?0:2;
       for(const w of priced){
-        const paid=Math.round(w.paid*f*10**dp)/10**dp;
-        const o={...w,paid};delete o.id;
+        const o={...w};delete o.id;
+        for(const k of ['paid','retail'])if(typeof w[k]==='number'&&w[k]>0){o[k]=Math.round(w[k]*f*10**dp)/10**dp;if(o.specAuto&&o.specAuto[k]!=null)o.specAuto={...o.specAuto,[k]:String(o[k])}}
         await db.collection('watches').doc(w.id).set(o);
       }
       const one=f>=1?`1 ${from} = ${(+f.toPrecision(4)).toLocaleString()} ${to}`:`1 ${to} = ${(+(1/f).toPrecision(4)).toLocaleString()} ${from}`;
@@ -1439,8 +1493,9 @@ let cmp=null; // {a,b,pick:null|0|1,diff:false}
 const cmpBack=label=>`<button class="back" data-cmpback aria-label="${esc(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${esc(label)}</span></button>`;
 function cmpVal(w,k,t){
   let v=w[k];if(v==null||v==='')return '';
+  if(k==='paid'&&w.status==='wishlist')return '';
   if(k==='status')return (STATUSES.find(s=>s[0]===v)||[,''])[1];
-  if(t==='date')return fmtDate(v);if(k==='paid')return money(num(v));if(UNITS[k])return v+UNITS[k];
+  if(t==='date')return fmtDate(v);if(k==='paid'||k==='retail')return money(num(v));if(UNITS[k])return v+UNITS[k];
   return String(v);
 }
 function showComparePick(slot,keep){
@@ -1563,6 +1618,8 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-close'))closeSheet();
   else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
+  else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
+  else if(t.hasAttribute('data-bought')){if(detailId)markBought(detailId)}
   else if(t.hasAttribute('data-del'))del(editing?.id||detailId);
   else if(t.hasAttribute('data-compare')){if(detailId){cmp={a:detailId,b:null,pick:1,diff:false};showComparePick(1)}}
   else if(t.dataset.cmppick&&cmp){if(cmp.pick===0)cmp.a=t.dataset.cmppick;else cmp.b=t.dataset.cmppick;if(!cmp.b)showComparePick(1);else showCompare()}
@@ -1590,7 +1647,7 @@ function dockKb(){
   dk.style.bottom=(kb>80?kb+10:24)+'px';
 }
 window.visualViewport?.addEventListener('resize',dockKb);window.visualViewport?.addEventListener('scroll',dockKb);
-document.addEventListener('change',e=>{if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
+document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
 $('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('photo',f)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
@@ -1615,7 +1672,7 @@ renderMenu();render();
     render();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
     else if(cmp&&$('#sheet').classList.contains('open'))cmp.pick!=null?showComparePick(cmp.pick,true):showCompare(true);
-    if(first){first=false;cleanPhotos().catch(()=>{})}
+    if(first){first=false;cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{})}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render()});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
