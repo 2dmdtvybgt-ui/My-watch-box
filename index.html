@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -829,6 +829,10 @@ body.in-profile .navbar,body.in-settings .navbar{height:calc(var(--tg) + 44px + 
 .sw:active{transform:scale(1.15)}
 .sw[aria-checked=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid light-dark(var(--c1),var(--c2))}
 .sw[aria-checked=true]::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+
+/* no zooming like a native app: no double-tap zoom, and text fields are at least 16 px so iOS doesn't zoom in when one is tapped */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{font-size:max(16px,1em)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1843,6 +1847,9 @@ function dockKb(){
 }
 window.visualViewport?.addEventListener('resize',dockKb);window.visualViewport?.addEventListener('scroll',dockKb);
 document.addEventListener('click',e=>{const d=e.target.closest?.('.dfield input');if(d&&d.showPicker){try{d.showPicker()}catch(_){}}},true);
+/* Safari ignores user-scalable=no, so pinch gestures are stopped here (iOS sends gesture* events for pinches) */
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
 $('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('photo',f)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
