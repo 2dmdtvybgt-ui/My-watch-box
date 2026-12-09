@@ -834,24 +834,6 @@ body.in-profile .navbar,body.in-settings .navbar{height:calc(var(--tg) + 44px + 
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:max(16px,1em)}
 
-/* Liquid Glass "lens" rim on every glass element. Safari can't bend what is behind an element (no backdrop-filter:url()),
-   so the edge is imitated: a narrow ring where the content behind is brighter, more saturated and slightly softened,
-   with a faint red/blue light fringe and a crisp rim highlight. The icon stays above it. */
-.bar .morebtn,.bar .seg,.bar .addc,.panel>.phead .back,.panel>.phead .editbtn,.panel>.phead .cmpbtn,.panel>.phead .hacts button,.eph .pcenter,.eph #pbtns button{position:relative}
-.bar .morebtn::after,.bar .seg::after,.bar .addc::after,.panel>.phead .back::after,.panel>.phead .editbtn::after,.panel>.phead .cmpbtn::after,.panel>.phead .hacts button::after,.eph .pcenter::after,.eph #pbtns button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:6px;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  -webkit-backdrop-filter:blur(1.2px) saturate(2.4) brightness(1.18) contrast(1.06);backdrop-filter:blur(1.2px) saturate(2.4) brightness(1.18) contrast(1.06);
-  background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14));
-  box-shadow:inset 1.2px 0 0 rgba(255,70,120,.22),inset -1.2px 0 0 rgba(70,150,255,.24),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.12);z-index:0}
-.bar .morebtn>svg,.bar .seg>svg,.bar .addc>svg,.panel>.phead .back>svg,.panel>.phead .editbtn>svg,.panel>.phead .cmpbtn>svg,.panel>.phead .hacts button>svg,.eph .pcenter>svg,.eph #pbtns button>svg{position:relative;z-index:1}
-#dock .tabs::before,#dock .sbtn::before,#dock .sfield::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:6px;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  -webkit-backdrop-filter:blur(1.2px) saturate(2.4) brightness(1.18) contrast(1.06);backdrop-filter:blur(1.2px) saturate(2.4) brightness(1.18) contrast(1.06);
-  background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14));
-  box-shadow:inset 1.2px 0 0 rgba(255,70,120,.22),inset -1.2px 0 0 rgba(70,150,255,.24),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.12);z-index:0;display:block!important;opacity:1!important}
-
-/* coloured glass (the + and ✓): keep the rim and fringe, but don't push the colour around */
-.bar .addc::after,.panel>.phead .hacts button.pri::after{-webkit-backdrop-filter:blur(1px) brightness(1.06)!important;backdrop-filter:blur(1px) brightness(1.06)!important;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.12))!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 

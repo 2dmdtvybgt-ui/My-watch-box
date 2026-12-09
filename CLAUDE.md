@@ -54,11 +54,10 @@ The owner wants the app to look and behave like a native iOS app (iOS 26, Liquid
 - **Sold only via the button:** nothing can be added straight to Sold: no ghost card on the Sold tab, the + is dimmed there and only shows a toast, new watches default to Collection (Wishlist on that tab), and the editor's status list offers Sold only for a watch that is already sold.
 - **Dates:** shown in the device's own format (`fmtDate` = `toLocaleDateString(undefined)`). In the editor a date row (`.dfield`) has the native date picker invisible over the whole row; the row shows the date, or a blue calendar icon when empty (`CALIC`, `dateShow`).
 - Deleting asks in an iOS-style alert; deleted watches go to Recently deleted (restore, or delete forever with a second confirmation).
-- **Glass lens rim everywhere:** Safari can't refract what is behind an element, so every glass element (top buttons, view switcher, +, sheet buttons, photo buttons in the editor, tab bar, search button/field) gets an imitation: a 6 px ring (`::after`, `::before` on the dock) masked to the edge with `backdrop-filter: blur(1.2px) saturate(2.4) brightness(1.18)`, a diagonal sheen, a faint red/blue fringe and a crisp rim highlight. The tab-bar droplet keeps its real refraction (cloned bar + SVG filter). `.sbtn.on::after` (search dot) stays on `::after`, hence `::before` for the dock.
 - **No zooming** (owner's rule, like a native app): viewport `maximum-scale=1, user-scalable=no`; because Safari ignores that, pinch gestures are blocked in script (`gesturestart/change/end` and two-finger `touchmove` → preventDefault); `touch-action:manipulation` stops double-tap zoom; text fields are ≥ 16 px so iOS never zooms in on focus.
 - iOS quirk: don't combine CSS masks or filters on cards inside the horizontal slider (Safari draws black blocks). Squircle masks only on the price cell, the hero photo and the alert.
 
-**Tried and removed at the owner's request (don't re-add):** wear tracking, background removal on photos, estimated value, the "Based on" calibre field, dial description and colour fields, a background scheduled task that looked up specs.
+**Tried and removed at the owner's request (don't re-add):** a fake lens rim on all glass elements (saturated/brightened ring with red/blue fringe), wear tracking, background removal on photos, estimated value, the "Based on" calibre field, dial description and colour fields, a background scheduled task that looked up specs.
 
 ## Working on it
 
