@@ -100,13 +100,7 @@ body.in-settings .addc{display:none}
 .lid .ghost{background:transparent;color:var(--lidink);border-color:#3a404a}
 
 </style>
-<header class="lid band"><div class="wrap">
-  <div class="top">
-    <div class="ttl"><h1>My Watch Box</h1><div class="sync" id="sync">Opening your collection…</div></div>
-  </div>
-  <div class="stats" id="stats"></div>
-</div></header>
-<div class="navbar" id="navbar" aria-hidden="true">My Watch Box</div>
+<div class="navbar" id="navbar" aria-hidden="true"></div>
 
 <style>
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
@@ -194,12 +188,16 @@ body.in-settings .addc{display:none}
     <button class="addc" id="addBtn" aria-label="Add watch" title="Add watch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="vwrap">
       <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
+      <button class="morebtn" id="sOpen" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="morebtn" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>
       <div class="vmenu" id="vmenu" role="menu"></div>
     </div>
+    <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference…" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
   </div>
+  <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
   <div class="grid" id="grid"></div>
+  <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box</h2><div class="stats" id="stats"></div><div class="bub"><h3>Watches</h3><div class="form" id="pcounts"></div></div></section>
   <section id="settingsView" aria-label="Settings"></section>
   <div id="empty"></div>
 </div></main>
@@ -234,8 +232,6 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 </style>
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
-  <button class="sbtn glass" id="sOpen" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-  <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference…" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
 </nav>
 
 <style>
@@ -560,6 +556,29 @@ body.in-settings #notice{display:none}
 :is(.tabs,.seg,.hacts) .ind,:is(.tabs,.seg,.hacts) .lens{transition:none!important}
 /* the toolbar (+, view switcher, sort) stays at the top while scrolling, just under the compact title bar */
 .bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:5}
+/* layout without the big header: toolbar at the very top (with search), Profile tab holds the title and price */
+main.band{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+body.in-settings main.band,body.in-profile main.band{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.bar{top:calc(env(safe-area-inset-top,0px) + 10px)!important}
+#profileView{display:none}
+body.in-profile #profileView{display:block;animation:fadeUp .4s var(--ease) both}
+body.in-profile .bar,body.in-profile #grid,body.in-profile #empty,body.in-profile #notice,body.in-profile #settingsView{display:none}
+#profileView .stitle{font-size:34px;line-height:41px;font-weight:700;margin:8px 0 14px}
+#profileView .stats{margin:0}
+#profileView .bub{margin-top:26px}
+#pcounts .pcount{color:var(--muted);font-size:17px}
+.navbar{height:calc(76px + env(safe-area-inset-top,0px));align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 11px);font-size:17px}
+body.in-settings .navbar,body.in-profile .navbar{height:calc(44px + env(safe-area-inset-top,0px));align-items:center;padding-top:env(safe-area-inset-top,0px)}
+.navbar:empty{border-bottom:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 85%,transparent) 55%,transparent);-webkit-mask-image:none}
+/* search in the toolbar */
+.bar .sfield{display:none;flex:1;height:52px;padding:0 6px 0 16px;border-radius:999px}
+.bar.searching .sfield{display:flex;animation:popIn .4s var(--spring) both}
+.bar.searching .addc,.bar.searching .vwrap{display:none}
+.bar .sfield button{width:40px;height:40px;background:var(--fill);color:var(--ink)}
+#sOpen{position:relative}
+#sOpen.on::after{content:"";position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.bar .vwrap{gap:8px}
+.sync{margin:0 4px 10px}
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 html{min-height:100%}
 body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
@@ -646,7 +665,7 @@ const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload
 
 let viewMode='grid',sortBy='value',trashOpen=false,db=null,assets=null,watches=[],prefs={currency:'CZK'},tab='collection',loaded=false,editing=null,detailId=null,lastDeleted=null,toastT=0;
 const STATUSES=[['collection','Collection'],['wishlist','Wishlist'],['sold','Sold']];
-const NAV=[...STATUSES,['settings','Settings']];
+const NAV=[...STATUSES,['profile','Profile'],['settings','Settings']];
 const navLabel=k=>(NAV.find(x=>x[0]===k)||NAV[0])[1];
 const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
 const money=v=>v==null?'—':new Intl.NumberFormat(undefined,{style:'currency',currency:prefs.currency||'CZK',maximumFractionDigits:0}).format(v);
@@ -665,6 +684,10 @@ function toast(msg,undo){
 function hideToast(){$('#toast').classList.remove('show')}
 
 let priceOpen=false;
+function renderProfile(){
+  const c=k=>watches.filter(w=>(w.status||'collection')===k).length;
+  $('#pcounts').innerHTML=STATUSES.map(([k,l])=>`<div class="full"><button data-goto="${k}">${l}</button><span class="pcount">${c(k)}</span></div>`).join('');
+}
 function renderStats(){
   const own=watches.filter(w=>(w.status||'collection')==='collection');
   const total=own.reduce((s,w)=>s+(num(w.paid)||0),0);
@@ -877,7 +900,7 @@ function setMini(on){
   let lastY=scrollY,acc=0;
   addEventListener('scroll',()=>{
     const y=scrollY,d=y-lastY;lastY=y;
-    const nb=$('#navbar');if(nb){nb.textContent=tab==='settings'?'Settings':'My Watch Box';nb.classList.toggle('on',y>(tab==='settings'?40:44))}
+    const nb=$('#navbar');if(nb){const ttl=tab==='settings'?'Settings':tab==='profile'?'My Watch Box':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
 }
@@ -907,13 +930,14 @@ function setMini(on){
 }document.fonts?.ready?.then(()=>moveInd());
 function render(){
   renderStats();
-  const ICON={collection:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg>',wishlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/></svg>',settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+  const ICON={profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.4 18.4c1.3-2.1 3.2-3.2 5.6-3.2s4.3 1.1 5.6 3.2"/></svg>',collection:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg>',wishlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/></svg>',settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
   const tb=$('#tabs');
   if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
   for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(tab===k));}
   moveInd();
-  const inSet=tab==='settings';document.body.classList.toggle('in-settings',inSet);
+  const inSet=tab==='settings',inProf=tab==='profile';document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);
   if(inSet){renderSettings();return}
+  if(inProf){renderProfile();return}
   $('#sOpen').classList.toggle('on',!!$('#q').value.trim());
   renderNotice();
   if(!loaded){$('#grid').innerHTML='';return}
@@ -1201,6 +1225,7 @@ async function shareApp(){
 document.addEventListener('click',e=>{
   if(!e.target.closest('.vwrap')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
+  if(t.dataset.goto){tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
@@ -1210,8 +1235,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add'))db&&showEditor();
-  else if(t.id==='sOpen'){if(tab==='settings'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus()}
-  else if(t.id==='sClose'){$('#q').value='';$('#dock').classList.remove('searching');render();setTimeout(moveInd,20)}
+  else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
+  else if(t.id==='sClose'){$('#q').value='';$('.bar').classList.remove('searching');render()}
   else if(t.hasAttribute('data-close'))closeSheet();
   else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
@@ -1231,7 +1256,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
-  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('#dock').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
+  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
 document.addEventListener('input',e=>{if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
