@@ -1691,7 +1691,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.cmptog&&cmp){const id=t.dataset.cmptog,i=cmp.sel.indexOf(id);if(i>=0)cmp.sel.splice(i,1);else if(cmp.sel.length<2)cmp.sel.push(id);cmpList()}
   else if(t.hasAttribute('data-cmpgo')&&cmp){if(cmp.sel.length===2){[cmp.a,cmp.b]=cmp.sel;$('#cmpq')?.blur();showCompare()}}
   else if(t.dataset.cmpchange!=null&&cmp)showComparePick();
-  else if(t.hasAttribute('data-cmpback')&&cmp){if(cmp.view==='cmp')showComparePick();else if(cmp.from){const id=cmp.from;cmp=null;showDetail(id)}else closeSheet()}
+  else if(t.hasAttribute('data-cmpback')&&cmp){/* back ends the comparison and returns where it started: that watch, or the list */const id=cmp.from;cmp=null;if(id&&watches.some(w=>w.id===id))showDetail(id);else closeSheet()}
   else if(t.dataset.restorew)restoreW(t.dataset.restorew);
   else if(t.dataset.purge)purge(t.dataset.purge);
   else if(t.hasAttribute('data-trash'))showTrash();
