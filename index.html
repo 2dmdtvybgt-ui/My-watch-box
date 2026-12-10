@@ -922,6 +922,15 @@ input,select,textarea{font-size:max(16px,1em)}
   #grid.v-grid .card .pics{-webkit-mask-box-image:var(--sq) 100 / 34px 34px 0 34px}
   #grid.v-photos .tile .pics{-webkit-mask-box-image:var(--sq) 100 / 21px}
 }
+
+/* dashed "add" cards (owner's request): no background, the outline is the svg.dash squircle */
+.ghost-card,.pgrid .pt.padd{position:relative;background:transparent!important;-webkit-mask-box-image:none!important;border:0!important;box-shadow:none!important;--dr:22px}
+.ghost-card.gtile,.pgrid .pt.padd{--dr:14px}
+.pgrid.pgempty .pt.padd{--dr:20px}
+svg.dash,.pgrid .pt.padd svg.dash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:1.5;stroke-dasharray:7 5;stroke-linecap:round}
+.ghost-card>:not(svg),.pgrid .pt.padd>:not(svg.dash){position:relative;z-index:1}
+.ghost-card .gplus{background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1023,6 +1032,30 @@ function dial(){
   for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?27.5:26,r2=29.5;t+=`<line x1="${(50+r1*Math.sin(a)).toFixed(2)}" y1="${(50-r1*Math.cos(a)).toFixed(2)}" x2="${(50+r2*Math.sin(a)).toFixed(2)}" y2="${(50-r2*Math.cos(a)).toFixed(2)}"/>`}
   const hand=(deg,len,tail=0)=>{const a=deg*Math.PI/180;return `x1="${(50-tail*Math.sin(a)).toFixed(2)}" y1="${(50+tail*Math.cos(a)).toFixed(2)}" x2="${(50+len*Math.sin(a)).toFixed(2)}" y2="${(50-len*Math.cos(a)).toFixed(2)}"`};
   return `<svg class="dial" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="34"/><rect x="84" y="46.5" width="4" height="7" rx="1"/><g stroke-width=".8">${t}</g><line ${hand(-55,16)} stroke-width="1.6"/><line ${hand(60,23)} stroke-width="1.2"/><line ${hand(170,25,7)} style="stroke:var(--acc)" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
+}
+
+/* "Add watch" and "Add photo" cards: no background, a dashed outline drawn as an SVG squircle (Apple's corner curve) so the dashes follow the same corners as every other card. */
+const SQC=[[1.52866483,0],[1.08849323,0,.86840689,.0201044,.66993427,.065496],[.63149399,.074911],[.37282392,.16905899,.16905899,.37282392,.074911,.63149399],[.065496,.66993427],[.0201044,.86840689,0,1.08849323,0,1.52866483]];
+function sqPath(w,h,r,o){
+  r=Math.min(r,Math.min(w,h)/2/1.52866483);const f=n=>(+n).toFixed(2);
+  const maps=[(a,b)=>[w-a,b],(a,b)=>[w-b,h-a],(a,b)=>[a,h-b],(a,b)=>[b,a]];
+  let d='';
+  maps.forEach((m,ci)=>{SQC.forEach((seg,si)=>{const pts=[];for(let i=0;i<seg.length;i+=2){const[x,y]=m(seg[i]*r,seg[i+1]*r);pts.push(f(x+o)+','+f(y+o))}
+    d+=(ci===0&&si===0?'M':seg.length===2?'L':'C')+pts.join(' ')+' '})});
+  return d+'Z';
+}
+function drawDash(el){
+  const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+  const r=parseFloat(getComputedStyle(el).getPropertyValue('--dr'))||20;
+  let sv=el.querySelector(':scope>svg.dash');
+  if(!sv){el.insertAdjacentHTML('afterbegin','<svg class="dash" aria-hidden="true" focusable="false"><path/></svg>');sv=el.querySelector(':scope>svg.dash')}
+  sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.firstChild.setAttribute('d',sqPath(w-1.5,h-1.5,r,.75));
+}
+{
+  const ro=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es)drawDash(e.target)}):null;
+  let q=0;const scan=()=>{q=0;for(const el of document.querySelectorAll('.ghost-card,.pt.padd'))if(!el._dash){el._dash=1;ro?ro.observe(el):drawDash(el)}};
+  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document.documentElement,{childList:true,subtree:true});
+  addEventListener('resize',()=>document.querySelectorAll('.ghost-card,.pt.padd').forEach(drawDash));
 }
 /* several photos per watch: w.photos = [ids] in order, w.photo = the first one (cover, used by cards, compare and Fill in specs) */
 const pics=w=>!w?[]:Array.isArray(w.photos)&&w.photos.length?w.photos.filter(Boolean):(w.photo?[w.photo]:[]);
