@@ -13,7 +13,7 @@
  *   3. Whatever no page gave is filled from Gemini's own knowledge and listed as not checked.
  * Everything uses Gemini's free tier (no billing, so it can never cost money).
  *
- * It also looks for the current official retail price (retailPrice + retailCurrency), only on real pages.
+ * It also gives the current official retail price (retailPrice + retailCurrency): from a real page when one shows it, otherwise the AI's own figure from the first quick call (no extra time).
  *
  * Setup: secret GEMINI_KEY (https://aistudio.google.com/apikey); optional KV binding CACHE.
  * Open the worker's address with ?check to see which models and tools the key can use.
@@ -170,7 +170,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     };
 
     // 1. One quick call: which watch it is (from the photo / reference), pages to read, and the AI's own figures.
-    const first = await call(quickPrompt(w, !!photo, byRef), !!photo);
+    const first = await call(quickPrompt(w, !!photo, byRef, cur), !!photo);
     const found = first.ok ? parseJson(textOf(first)) || {} : {};
     if ((photo || byRef) && found.identity) {
       const id = found.identity;
@@ -192,6 +192,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const ab = typeof found.about === 'string' ? found.about.replace(/[\u0000-\u001f]/g, ' ').replace(/\s{2,}/g, ' ').trim() : '';
     if (ab.length > 20 && !/^(unknown|n\/a)/i.test(ab)) { st.data.about = ab.slice(0, 280); st.memory.add('about'); }
     if (typeof found.note === 'string' && found.note) st.notes.push(found.note.slice(0, 300));
+    // the AI's own idea of the current list price: used only when no page shows a price (owner wants the retail price always filled)
+    const memPrice = { p: val('retailPrice', found.price?.retailPrice), c: val('retailCurrency', found.price?.retailCurrency) };
 
     // 2. The worker downloads the suggested pages itself (fast), then one quick call takes the figures from their text.
     //    Figures found on a page replace the AI's own ones.
@@ -217,6 +219,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       }
     }
 
+    if (!('retailPrice' in st.data) && typeof memPrice.p === 'number' && memPrice.c) { st.data.retailPrice = memPrice.p; st.data.retailCurrency = memPrice.c; st.memory.add('retailPrice'); }
     if (!Object.keys(st.data).length) return json({ ok: false, error: st.limited ? 'limit' : 'ai_error', detail: String(st.lastErr || '').slice(0, 200) }, 502);
     const sources = [...new Set(st.sources)].slice(0, 8);
     const result = {
@@ -458,7 +461,7 @@ Reply with only one JSON object in a code block.${price} Numbers without units: 
 {${keys}${fromMemory ? '' : ',"sources":["https://…"]'},"note":"which exact version this is, and anything uncertain"}`;
 }
 
-function quickPrompt(w, hasPhoto, byRef) {
+function quickPrompt(w, hasPhoto, byRef, cur) {
   const keys = FIELDS.filter(f => !['brand', 'model', 'ref'].includes(f)).map(f => `"${f}":null`).join(',');
   return `${hasPhoto ? 'Look at the photo and identify this wristwatch yourself, then compare it with what the owner typed.' : byRef ? `Work out which wristwatch has the reference number "${w.ref}".` : 'About this wristwatch:'}
 ${about(w, hasPhoto)}
@@ -467,8 +470,9 @@ Reply quickly with only one JSON object:
 - urls: up to 4 real https pages with its specifications, each on a different site: the brand's official product page first, then ${TRUSTED}.
 - styles: 1 to 3 words for the watch's style or purpose, only from this list: ${STYLES.join(', ')}.
 - about: one or two short sentences (at most 220 characters, in English) describing this watch for its owner: what it is known for, its character and what it is made for. Plain facts, no marketing words, no prices.
+- price: the current official retail (list) price of a new one as you know it (the brand's own price list or authorised retailers, never second-hand or auction prices), as a number in retailPrice with its ISO code in retailCurrency; prefer the price for a country that uses ${cur || 'EUR'}, else EUR, else USD; for a discontinued model its last official list price; null only when you have no idea.
 - specs: the manufacturer's specifications from what you know, only figures you are confident of for this exact reference (null when unsure: a wrong figure is worse than none; "n/a" when a field does not apply). caseSize is the diameter without the crown. Numbers without units: powerReserve hours, frequency vibrations per hour, caseSize, thickness and lugWidth mm, waterResistance metres. movement is one of: ${MOVES.join(', ')}. origin is the country where the watch is made, as a plain country name (e.g. Switzerland, Japan, Germany). baseMovement is the base calibre it is built on (e.g. ETA 2824-2), if any. accuracy is only the rate the manufacturer officially states for this watch or its calibre, written as the maker writes it (e.g. "-2/+2 s/day" for Rolex, "-15/+25 s/day" for Seiko 6R35, "±15 s/month" for quartz); never figures measured by owners, reviewers or timegraphers, and never a guess; if the maker states none, use the certification standard only when the watch is certified (COSC "-4/+6 s/day", METAS "0/+5 s/day"), else null. functions are the complications only, beyond hours, minutes and seconds (e.g. Date, Day-date, Chronograph, GMT, Moon phase, Power reserve indicator), as a list; [] when it only tells the time. hacking and handWinding are "Yes" or "No". certification e.g. COSC chronometer, METAS Master Chronometer, Geneva Seal.
-{"identity":{"brand":"","model":"","ref":"","confidence":""${hasPhoto ? ',"matches_typed":true' : ''}},"urls":[],"styles":[],"about":"","specs":{${keys}},"note":""}`;
+{"identity":{"brand":"","model":"","ref":"","confidence":""${hasPhoto ? ',"matches_typed":true' : ''}},"urls":[],"styles":[],"about":"","price":{"retailPrice":null,"retailCurrency":null},"specs":{${keys}},"note":""}`;
 }
 
 function extractPrompt(w, cur, pages) {
