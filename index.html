@@ -343,7 +343,7 @@ dt{color:var(--muted);font-size:14px}
 .tinfo{flex:1 1 140px}.tinfo .model{font-weight:600}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
-<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
+<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none">
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Bought</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Bought</button></div></div></div>
@@ -943,6 +943,11 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .pic .pics img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 
 .pics>div:not(.cur){visibility:hidden}
+
+#findlist{margin-top:12px}
+#findlist .findmsg{text-align:center;margin:14px 0}
+#findlist .cprow{min-height:56px}
+#findlist .findown .model{color:var(--acc)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1836,7 +1841,7 @@ async function write(id,o){
 function addMenu(anchor){
   const m=$('#addmenu');
   if(!anchor){m.classList.remove('open');return}
-  const r=anchor.getBoundingClientRect(),W=Math.min(260,innerWidth-32),H=112;
+  const r=anchor.getBoundingClientRect(),W=Math.min(260,innerWidth-32),H=m.offsetHeight||164;
   let x=Math.min(Math.max(16,r.left),innerWidth-16-W),y=r.bottom+8;
   if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
   m.style.cssText=`left:${x}px;top:${y}px;width:${W}px;transform-origin:${r.left+r.width/2-x}px ${y>r.top?0:H}px`;
@@ -1852,13 +1857,45 @@ function askRef(){
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#rOk').click()}};
   });
 }
+
+/* Search by name (owner's request): type what you know ("Garmin Fenix 7"), pick the right watch from a short list made by the lookup service,
+   then the editor opens with brand, model and reference filled in and Fill in specs runs. Nothing else is sent. */
+const FIND={q:'',res:[],seq:0,t:0};
+function showFind(){
+  FIND.q='';FIND.res=[];
+  openSheet(`<div class="phead nav"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="titlerow"><h2>Find a watch</h2></div></div>
+  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="findq" type="search" placeholder="Brand and model, e.g. Garmin Fenix 7" aria-label="Watch name" autocomplete="off" autocapitalize="words" enterkeyhint="search"></label>
+  <div id="findlist"></div>`);
+  setTimeout(()=>$('#findq')?.focus(),350);
+}
+function findDraw(state){
+  const box=$('#findlist');if(!box)return;
+  const q=FIND.q.trim();
+  if(!q){box.innerHTML='';return}
+  const own=`<button class="cprow findown" data-findown><span class="tinfo"><span class="model">Add “${esc(q)}” myself</span><span class="brand">Fill in the details by hand</span></span></button>`;
+  if(state==='busy'){box.innerHTML=`<p class="brand findmsg">Searching…</p>`;return}
+  const rows=FIND.res.map((x,i)=>`<button class="cprow" data-findpick="${i}"><span class="tinfo"><span class="brand">${esc(x.brand)}</span><span class="model">${esc(x.model)}</span></span><span class="cstat">${esc([x.ref,x.years].filter(Boolean).join(' · '))}</span></button>`).join('');
+  box.innerHTML=(state==='err'?`<p class="brand findmsg">The search didn’t answer. Check the connection and try again.</p>`:!FIND.res.length?`<p class="brand findmsg">No watch found for “${esc(q)}”.</p>`:'')+`<div class="cpick">${rows}${own}</div>`;
+}
+async function findRun(){
+  const q=FIND.q.trim();if(q.length<2){findDraw();return}
+  const n=++FIND.seq;findDraw('busy');
+  try{
+    const r=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({suggest:q}),signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+    const d=await r.json();if(n!==FIND.seq)return;
+    FIND.res=Array.isArray(d.results)?d.results:[];findDraw(d.ok||FIND.res.length?'':'err');
+  }catch(e){if(n===FIND.seq){FIND.res=[];findDraw('err')}}
+}
+document.addEventListener('input',e=>{if(e.target.id!=='findq')return;FIND.q=e.target.value;clearTimeout(FIND.t);FIND.res=[];if(FIND.q.trim().length<2){FIND.seq++;findDraw();return}FIND.t=setTimeout(findRun,700)});
+document.addEventListener('keydown',e=>{if(e.target.id==='findq'&&e.key==='Enter'){e.preventDefault();clearTimeout(FIND.t);findRun();e.target.blur()}});
 let fillMode=null;
 async function startAdd(mode,x){
   if(!db)return;
   showEditor();const ed=editing;
   if(mode==='photo'){await uploadPhoto(x);if(editing!==ed||!ed.photo)return}
+  else if(mode==='name'){for(const k of ['brand','model','ref']){const f=$('#f_'+k);if(f&&x[k])f.value=x[k]}if(!x.brand&&!x.ref){setTimeout(()=>$('#f_brand')?.focus(),80);return}}
   else{const f=$('#f_ref');if(f)f.value=x}
-  fillMode=mode;autoFill();
+  fillMode=mode==='name'?null:mode;autoFill();
 }
 /* Changing the currency converts every price at today's rate (European Central Bank, via the lookup service).
    The last rates are kept so it also works offline for a while. */
@@ -2078,7 +2115,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(tab==='sold'){toast('Watches get to Sold only with the Sold button on a watch in your collection.');return}if(db)addMenu(t);}
-  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')$('#addphoto').click();else askRef().then(r=>r&&startAdd('ref',r))}
+  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')$('#addphoto').click();else if(t.dataset.addby==='name')showFind();else askRef().then(r=>r&&startAdd('ref',r))}
+  else if(t.dataset.findpick!=null){const x=FIND.res[+t.dataset.findpick];if(x)startAdd('name',x)}
+  else if(t.hasAttribute('data-findown')){startAdd('name',{brand:'',model:FIND.q,ref:''})}
   else if(t.id==='sOpen'){toggleMenu(false);if(tab==='profile'||tab==='settings'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus();dockKb()}
   else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('#dock').classList.remove('searching');dockKb();render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}

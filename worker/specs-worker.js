@@ -66,6 +66,11 @@ export default {
         const r = await rates();
         return r ? json({ ok: true, ...r }) : json({ ok: false, error: 'rates' }, 502);
       }
+      // Test the name search in the browser: ?find=garmin fenix
+      if (url.searchParams.has('find') && env.GEMINI_KEY) {
+        const t = Date.now(), r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' }, body: JSON.stringify({ suggest: url.searchParams.get('find') || '' }) }), env);
+        return json({ seconds: (Date.now() - t) / 1000, ...(await r.json()) });
+      }
       if (url.searchParams.has('check') && env.GEMINI_KEY) out.check = await check(env.GEMINI_KEY);
       // Test a lookup in the browser: ?try&ref=SRPB43J1 (or &brand=…&model=…); shows every AI call and how long it took.
       if (url.searchParams.has('try') && env.GEMINI_KEY) {
@@ -94,6 +99,20 @@ export default {
 
     let body;
     try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
+    // Search by name (owner's request: add a watch without a photo or reference): a quick list of real models matching the words.
+    if (typeof body.suggest === 'string') {
+      const q = clean(body.suggest).slice(0, 80);
+      if (q.length < 2) return json({ ok: false, error: 'empty' }, 400);
+      const m = await models(env.GEMINI_KEY);
+      if (m.badKey) return json({ ok: false, error: 'bad_key' }, 500);
+      const prompt = `The owner of a watch collection app searched for a wristwatch by name: "${q}".
+List up to 8 real wristwatch models that best match it, the most likely first. If the words name a model family with several versions (sizes, generations, editions), list the main versions separately. Only watches that really exist; never invent references.
+Answer with JSON only: {"results":[{"brand":"official brand name","model":"model name without the brand","ref":"the reference / model number if you are sure of it, else empty","years":"production years, e.g. 2022– or 2018–2021, else empty"}]}`;
+      const r = await genRace(env.GEMINI_KEY, m.text, [prompt], null, Date.now() + 8000);
+      const out = r.ok ? parseJson(textOf(r)) : null;
+      const results = Array.isArray(out?.results) ? out.results.slice(0, 8).map(x => ({ brand: clean(x.brand), model: cleanModel(clean(x.model).replace(new RegExp('^' + clean(x.brand).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), ''), clean(x.ref)), ref: /^unknown$/i.test(clean(x.ref)) ? '' : clean(x.ref), years: clean(x.years) })).filter(x => x.brand && x.model) : [];
+      return json({ ok: r.ok, results, error: r.ok ? undefined : (r.status === 429 ? 'busy' : 'failed') });
+    }
     const typed = { brand: clean(body.brand), model: clean(body.model), ref: clean(body.ref) };
     const cur = /^[A-Z]{3}$/.test(body.currency || '') ? body.currency : 'EUR';
     if (/^unknown$/i.test(typed.ref)) typed.ref = '';
