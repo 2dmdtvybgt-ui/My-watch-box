@@ -938,10 +938,11 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .card:has(.pics) .cbody{background:var(--card);flex:1 1 auto;align-self:stretch}
 
 /* card photos swipe by transform (see the script); no scrolling box inside a card */
-.card .pics{overflow:hidden!important;scroll-snap-type:none!important;touch-action:pan-y}
+.pic .pics{overflow:hidden!important;scroll-snap-type:none!important;touch-action:pan-y}
+.pic .pics>div{position:absolute!important;inset:0}
+.pic .pics img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 
-.pics>div{visibility:hidden}
-.pics>div.cur,.pics.moving>div{visibility:visible}
+.pics>div:not(.cur){visibility:hidden}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1072,31 +1073,6 @@ function drawDash(el){
   addEventListener('resize',()=>document.querySelectorAll('.ghost-card,.pt.padd').forEach(drawDash));
 }
 
-/* Photo swiping on the small cards: done with transforms, not a scrolling box. iPhone Safari draws a scroller inside a card (a button) outside the card's corners and clip, so the photos spilled out (owner's screenshot). The slides move with the finger, snap with a spring-like ease, and a swipe never opens the watch. */
-{
-  let sw=null,justSwiped=0;
-  const setX=(p,i,dx,anim)=>{for(const d of p.children){d.style.transition=anim?'transform .38s cubic-bezier(.2,.9,.25,1)':'none';d.style.transform=`translate3d(calc(${-i*100}% + ${dx}px),0,0)`}};
-  const dots=(p,i)=>p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
-  document.addEventListener('pointerdown',e=>{
-    const p=e.target.closest?.('.card .pics');if(!p||e.button>0)return;
-    sw={p,x:e.clientX,y:e.clientY,t:performance.now(),i:+(p.dataset.i||0),n:p.children.length,w:p.clientWidth,on:false,off:false};
-  },true);
-  document.addEventListener('pointermove',e=>{
-    if(!sw||sw.off)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
-    if(!sw.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){sw.off=true;return}if(Math.abs(dx)<8)return;sw.on=true;clearTimeout(sw.p._rt);sw.p.classList.add('moving')}
-    let d=dx;if((sw.i===0&&d>0)||(sw.i===sw.n-1&&d<0))d*=.35;
-    setX(sw.p,sw.i,d,false);
-  },true);
-  const end=e=>{
-    if(!sw)return;const s=sw;sw=null;if(!s.on)return;
-    const dx=(e&&e.clientX!=null?e.clientX:s.x)-s.x,v=dx/Math.max(1,performance.now()-s.t);
-    let i=s.i;if(dx<-s.w*.2||v<-.4)i++;else if(dx>s.w*.2||v>.4)i--;
-    i=Math.max(0,Math.min(s.n-1,i));s.p.dataset.i=i;setX(s.p,i,0,true);dots(s.p,i);justSwiped=performance.now();clearTimeout(s.p._rt);s.p._rt=setTimeout(()=>picsRest(s.p,i),400);
-  };
-  document.addEventListener('pointerup',end,true);
-  document.addEventListener('pointercancel',end,true);
-  document.addEventListener('click',e=>{if(performance.now()-justSwiped<350&&e.target.closest?.('.card')){e.stopPropagation();e.preventDefault()}},true);
-}
 /* several photos per watch: w.photos = [ids] in order, w.photo = the first one (cover, used by cards, compare and Fill in specs) */
 const pics=w=>!w?[]:Array.isArray(w.photos)&&w.photos.length?w.photos.filter(Boolean):(w.photo?[w.photo]:[]);
 const setPics=(w,a)=>{w.photos=a;w.photo=a[0]||''};
@@ -1104,13 +1080,50 @@ const setPics=(w,a)=>{w.photos=a;w.photo=a[0]||''};
 function heroPics(w){
   const a=pics(w).filter(photoSrc);
   if(a.length<2)return picHtml({...w,photo:a[0]||''});
-  return `<div class="pics">${a.map((id,k)=>`<div${k?'':' class="cur"'}><img alt="" decoding="async" src="${esc(photoSrc(id))}"></div>`).join('')}</div><div class="pdots" aria-hidden="true">${a.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
+  return `<div class="pics">${a.map((id,k)=>`<div${k?'':' class="cur"'}><img alt="" decoding="async" draggable="false" src="${esc(photoSrc(id))}"></div>`).join('')}</div><div class="pdots" aria-hidden="true">${a.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`;
 }
-const picIdx=root=>{const p=root?.querySelector('.pics');return p?Math.round(p.scrollLeft/Math.max(1,p.clientWidth)):0};
-/* only the photo in view is drawn when the slider rests: at fractional widths the neighbours showed as thin strips at the edges (owner's screenshot); all are shown while it moves */
-const picsRest=(p,i)=>{p.classList.remove('moving');[...p.children].forEach((d,k)=>d.classList.toggle('cur',k===i))};
-document.addEventListener('scroll',e=>{const p=e.target;if(!p.classList||!p.classList.contains('pics'))return;const i=Math.round(p.scrollLeft/Math.max(1,p.clientWidth));p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===i));p.classList.add('moving');clearTimeout(p._rt);p._rt=setTimeout(()=>picsRest(p,Math.round(p.scrollLeft/Math.max(1,p.clientWidth))),160)},true);
-document.addEventListener('touchend',e=>{const p=e.target.closest?.('.pics');if(p&&!p.closest('.card')){clearTimeout(p._rt);p._rt=setTimeout(()=>picsRest(p,Math.round(p.scrollLeft/Math.max(1,p.clientWidth))),400)}},{passive:true,capture:true});
+const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i||0):0};
+/* Photo slider (watch page and cards), endless: swiping past the last photo shows the first and back (owner's request).
+   Built with transforms, not a scrolling box: iPhone Safari drew a scroller inside a card outside the card's corners, and
+   fractional widths showed thin strips of the neighbours. Only the photo in view is drawn when the slider rests
+   (`.moving` shows the two neighbours, and only once a swipe has really started: Safari swallows a tap whose touch makes hidden content visible). */
+{
+  let sw=null,justSwiped=0;
+  const place=(p,i,dx,anim,dir)=>{
+    const n=p.children.length,w=p.clientWidth,mv=p.classList.contains('moving');
+    [...p.children].forEach((d,k)=>{
+      let r=((k-i)%n+n)%n;if(r>n/2)r-=n;if(n===2&&r!==0)r=dir<0?1:-1;
+      const jump=anim&&d._r!=null&&Math.abs(r-d._r)>1;
+      d.style.transition=anim&&!jump?'transform .38s cubic-bezier(.2,.9,.25,1)':'none';
+      d.style.transform=`translate3d(${r*w+dx}px,0,0)`;
+      d.style.visibility=r===0||(mv&&!jump&&Math.abs(r)<=1)?'visible':'hidden';
+      d._r=r;
+    });
+  };
+  const dots=(p,i)=>p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+  const rest=(p,i)=>{p.classList.remove('moving');place(p,i,0,false,1)};
+  document.addEventListener('pointerdown',e=>{
+    const p=e.target.closest?.('.pics');if(!p||e.button>0||p.closest('#pgrid'))return;
+    if(!p.closest('.card')&&e.clientX<24)return; /* the left edge is the swipe-back gesture */
+    sw={p,x:e.clientX,y:e.clientY,t:performance.now(),i:+(p.dataset.i||0),n:p.children.length,w:p.clientWidth,on:false,off:false,raf:0,dx:0};
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(!sw||sw.off)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+    if(!sw.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){sw.off=true;return}if(Math.abs(dx)<8)return;sw.on=true;clearTimeout(sw.p._rt);sw.p.classList.add('moving')}
+    sw.dx=dx;if(!sw.raf)sw.raf=requestAnimationFrame(()=>{if(!sw)return;sw.raf=0;place(sw.p,sw.i,sw.dx,false,sw.dx)});
+  },true);
+  const end=e=>{
+    if(!sw)return;const s=sw;sw=null;if(s.raf)cancelAnimationFrame(s.raf);if(!s.on)return;
+    const dx=e&&e.type==='pointerup'?e.clientX-s.x:s.dx,v=dx/Math.max(1,performance.now()-s.t);
+    let step=0;if(dx<-s.w*.2||v<-.4)step=1;else if(dx>s.w*.2||v>.4)step=-1;
+    const i=((s.i+step)%s.n+s.n)%s.n;s.p.dataset.i=i;
+    place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?-step:dx);dots(s.p,i);justSwiped=performance.now();
+    clearTimeout(s.p._rt);s.p._rt=setTimeout(()=>rest(s.p,i),400);
+  };
+  document.addEventListener('pointerup',end,true);
+  document.addEventListener('pointercancel',end,true);
+  document.addEventListener('click',e=>{if(performance.now()-justSwiped<350&&e.target.closest?.('.card')){e.stopPropagation();e.preventDefault()}},true);
+}
 const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
 
 function toast(msg,undo){
