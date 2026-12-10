@@ -380,6 +380,9 @@ h1,h2,h3{letter-spacing:-.01em}
 .prow span{color:var(--ink);font-size:17px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0}.prow b{text-align:right}
 .prow b{color:var(--muted);font-weight:400}
+button.prow{width:100%;background:transparent;border:0;border-top:.5px solid var(--line);border-radius:0!important;-webkit-mask-box-image:none!important;margin:0;color:inherit;font:inherit;font-size:17px;text-align:left;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.prow:first-child{border-top:0}
+button.prow:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 @supports (-webkit-mask-box-image: none){.stat.main{--sqe:37px}}
 /* Collapsing navigation bar */
 .navbar{position:fixed;left:0;right:0;top:0;z-index:4;padding-top:env(safe-area-inset-top,0px);height:calc(44px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--line);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -1193,7 +1196,7 @@ function renderStats(){
   const rows=own.slice().sort((a,b)=>(num(b.paid)??-1)-(num(a.paid)??-1));
   const ch='<svg class="pchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   $('#stats').innerHTML=`<button class="stat main${priceOpen?' open':''}" id="priceBtn" aria-expanded="${priceOpen}" aria-controls="plist"><span>Collection price</span><b>${esc(money(total))}</b>${ch}</button>
-    <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<div class="prow"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w.paid)!=null?esc(money(num(w.paid))):'—'}</b></div>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
+    <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<button class="prow" data-pw="${esc(w.id)}"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w.paid)!=null?esc(money(num(w.paid))):'—'}</b></button>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
 }
 
 let lastKey='',sortOpen=false;
@@ -2167,6 +2170,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
   if(t.dataset.goto){tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
+  if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
   if(t.dataset.view){if(SEG.suppressed)return;viewMode=t.dataset.view;renderMenu();render();return}
