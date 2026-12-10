@@ -24,6 +24,8 @@ const FIELDS = ['brand', 'model', 'ref', 'produced', 'caliber', 'movement', 'pow
   'caseSize', 'thickness', 'lugWidth', 'material', 'bezel', 'crystal', 'caseBack', 'waterResistance', 'strap', 'clasp'];
 const PRICE = ['retailPrice', 'retailCurrency'];
 const ALL = [...FIELDS, ...PRICE];
+// Style / purpose chips the app shows (owner's request); the AI picks 1–3 of these.
+const STYLES = ['Dress', 'Everyday', 'Diver', 'Pilot', 'Field', 'Racing', 'Chronograph', 'GMT / Travel', 'Sport', 'Tool', 'Smartwatch', 'Vintage', 'Luxury'];
 const MOVES = ['Automatic', 'Manual wind', 'Quartz', 'Solar', 'Spring Drive', 'Kinetic', 'Smartwatch'];
 const CACHE_DAYS = 180;
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
@@ -182,6 +184,11 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       }
     }
     take(found.specs || {}, 'memory');
+    // style / purpose chips and a short description (from the AI's own knowledge; the owner can edit both)
+    const sty = (Array.isArray(found.styles) ? found.styles : String(found.styles || '').split(',')).map(x => STYLES.find(y => y.toLowerCase() === String(x).trim().toLowerCase())).filter(Boolean);
+    if (sty.length) { st.data.styles = [...new Set(sty)].slice(0, 3).join(', '); st.memory.add('styles'); }
+    const ab = typeof found.about === 'string' ? found.about.replace(/[\u0000-\u001f]/g, ' ').replace(/\s{2,}/g, ' ').trim() : '';
+    if (ab.length > 20 && !/^(unknown|n\/a)/i.test(ab)) { st.data.about = ab.slice(0, 280); st.memory.add('about'); }
     if (typeof found.note === 'string' && found.note) st.notes.push(found.note.slice(0, 300));
 
     // 2. The worker downloads the suggested pages itself (fast), then one quick call takes the figures from their text.
@@ -455,8 +462,10 @@ ${about(w, hasPhoto)}
 Reply quickly with only one JSON object:
 - identity: the watch's brand, model (the model name only, no reference number, no brackets), ref, and confidence ("high" only when you are sure${hasPhoto ? '; for a photo, when the brand and model are clearly visible' : ''})${hasPhoto ? '; matches_typed is false when the photo clearly shows a different watch from the typed one' : ''}.
 - urls: up to 4 real https pages with its specifications, each on a different site: the brand's official product page first, then ${TRUSTED}.
+- styles: 1 to 3 words for the watch's style or purpose, only from this list: ${STYLES.join(', ')}.
+- about: one or two short sentences (at most 220 characters, in English) describing this watch for its owner: what it is known for, its character and what it is made for. Plain facts, no marketing words, no prices.
 - specs: the manufacturer's specifications from what you know, only figures you are confident of for this exact reference (null when unsure: a wrong figure is worse than none; "n/a" when a field does not apply). caseSize is the diameter without the crown. Numbers without units: powerReserve hours, frequency vibrations per hour, caseSize, thickness and lugWidth mm, waterResistance metres. movement is one of: ${MOVES.join(', ')}.
-{"identity":{"brand":"","model":"","ref":"","confidence":""${hasPhoto ? ',"matches_typed":true' : ''}},"urls":[],"specs":{${keys}},"note":""}`;
+{"identity":{"brand":"","model":"","ref":"","confidence":""${hasPhoto ? ',"matches_typed":true' : ''}},"urls":[],"styles":[],"about":"","specs":{${keys}},"note":""}`;
 }
 
 function extractPrompt(w, cur, pages) {
