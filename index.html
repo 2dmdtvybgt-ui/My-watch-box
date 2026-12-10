@@ -1470,7 +1470,7 @@ function showDetail(id,keep){
     /* every field is listed, also the empty ones (shown as a grey dash) */
     let v=w[k];
     if(v==null||v==='')v='';
-    else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value'||k==='retail')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
+    else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value'||k==='retail')v=money(num(v));else if(k==='mvDiameter'&&num(v))v=`${v} mm (${String(Math.round(num(v)/2.256*4)/4).replace('.25','¼').replace('.5','½').replace('.75','¾')} lignes)`;else if(UNITS[k])v=v+UNITS[k];
     (cur||(cur={h:'',rows:[]})).rows.push([k==='frequency'||k==='hz'?l:LABELS[k],v||'']);
   }
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
@@ -1485,12 +1485,12 @@ function showDetail(id,keep){
 const MOVES=['','Automatic','Manual wind','Quartz','Solar','Spring Drive','Kinetic','Smartwatch'];
 const STYLES=['Dress','Everyday','Diver','Pilot','Field','Racing','Chronograph','GMT / Travel','Sport','Tool','Smartwatch','Vintage','Luxury'];
 const stylesOf=w=>String(w?.styles||'').split(',').map(x=>x.trim()).filter(Boolean);
-const SPECS=['brand','model','ref','produced','origin','styles','about','caliber','movement','powerReserve','frequency','jewels','functions','caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance','strap','clasp'];
-const NUMS=['powerReserve','frequency','hz','jewels','caseSize','thickness','lugWidth','waterResistance'];
-const UNITS={powerReserve:' h',frequency:' vph',hz:' Hz',caseSize:' mm',thickness:' mm',lugWidth:' mm',waterResistance:' m'};
+const SPECS=['brand','model','ref','produced','origin','styles','about','caliber','baseMovement','movement','powerReserve','frequency','jewels','mvDiameter','mvHeight','functions','accuracy','hacking','handWinding','certification','hairspring','shockProtection','escapement','rotor','finishing','serviceInterval','caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance','strap','clasp'];
+const NUMS=['powerReserve','frequency','hz','jewels','mvDiameter','mvHeight','caseSize','thickness','lugWidth','waterResistance'];
+const UNITS={mvDiameter:' mm',mvHeight:' mm',powerReserve:' h',frequency:' vph',hz:' Hz',caseSize:' mm',thickness:' mm',lugWidth:' mm',waterResistance:' m'};
 let LABELS={},lastVariants=[],sampler=null,pickedBlob=null,fillCtl=null;
 const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],['ref','Reference number'],['status','Status','sel',0,STATUSES.map(s=>s[0])],['produced','Production years'],['origin','Country of origin'],['styles','Style','chips'],['about','About','area'],
-['h','Movement'],['caliber','Calibre'],['movement','Movement type','sel',0,MOVES],['powerReserve','Power reserve (h)','num'],['frequency','Frequency (vph)','num'],['hz','Frequency (Hz)','num'],['jewels','Jewels','num'],['functions','Functions'],
+['h','Movement'],['caliber','Calibre'],['baseMovement','Base movement'],['movement','Movement type','sel',0,MOVES],['frequency','Frequency (vph)','num'],['hz','Frequency (Hz)','num'],['powerReserve','Power reserve (h)','num'],['jewels','Jewels','num'],['mvDiameter','Movement diameter (mm)','num'],['mvHeight','Movement height (mm)','num'],['functions','Functions'],['accuracy','Accuracy'],['hacking','Hacking seconds','sel',0,['','Yes','No']],['handWinding','Hand-winding','sel',0,['','Yes','No']],['certification','Certification'],['hairspring','Hairspring'],['shockProtection','Shock protection'],['escapement','Escapement'],['rotor','Rotor'],['finishing','Finishing'],['serviceInterval','Service interval'],
 ['h','Case'],['caseSize','Diameter (mm)','num'],['thickness','Thickness (mm)','num'],['lugWidth','Lug width (mm)','num'],['material','Case material'],['bezel','Bezel'],['crystal','Crystal'],['caseBack','Case back'],['waterResistance','Water resistance (m)','num'],
 ['h','Strap / bracelet'],['strap','Type'],['clasp','Clasp'],
 ['h','My piece'],['year','Year made','num'],['serial','Serial number'],['condition','Condition','sel',0,['','Unworn','Excellent','Very good','Good','Fair']],['boxPapers','Box & papers','sel',0,['','Full set','Box only','Papers only','Watch only']],['lastService','Last service','date'],

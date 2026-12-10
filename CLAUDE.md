@@ -26,7 +26,7 @@ A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.
 ## Data fields per watch
 
 - Basics: brand, model, ref, status (`collection` | `wishlist` | `sold` | `deleted`), produced, origin (country of origin, e.g. Switzerland; a normal spec filled by Fill in specs), styles (style / purpose chips as "Diver, Sport", from the fixed `STYLES` list: Dress, Everyday, Diver, Pilot, Field, Racing, Chronograph, GMT / Travel, Sport, Tool, Smartwatch, Vintage, Luxury), about (a short description, ≤ 280 characters)
-- Movement: caliber, movement (Automatic, Manual wind, Quartz, Solar, Spring Drive, Kinetic, Smartwatch), powerReserve (h), frequency (vph), hz (kept in sync: vph = Hz × 7200), jewels, functions
+- Movement (owner's full list): caliber, baseMovement (the base calibre it is built on), movement (Automatic, Manual wind, Quartz, Solar, Spring Drive, Kinetic, Smartwatch), frequency (vph), hz (kept in sync: vph = Hz × 7200), powerReserve (h), jewels, mvDiameter and mvHeight (movement size in mm; the watch page also shows the diameter in lignes, 1 ligne = 2.256 mm), functions, accuracy (text, e.g. -4/+6 s/day), hacking and handWinding (Yes / No; `YESNO` in the worker), certification, hairspring, shockProtection, escapement, rotor, finishing, serviceInterval. All are filled by Fill in specs like the other specs.
 - Case: caseSize, thickness, lugWidth (mm), material, bezel, crystal, caseBack, waterResistance (m)
 - Strap / bracelet: strap, clasp
 - My piece: year, serial, condition, boxPapers, lastService
@@ -60,7 +60,7 @@ The owner wants the app to look and behave like a native iOS app (iOS 26, Liquid
 - **Squircle corners everywhere** (owner's request, Apple continuous corners): `--sq` is Apple's real iOS corner curve (the PaintCode bezier, corner span 1.528 × radius) used as a 9-sliced `-webkit-mask-box-image`, with `--sqe` = 1.53 × the iOS radius and `border-radius:0`. It's on every rounded rectangle without backdrop blur: cards (not in the slider), grouped lists, notice, buttons (Sold/Bought/Delete/Fill), search fields, thumbnails, menu rows, price cell, hero photo, alert (the block at the end of the native theme). Circles and capsules stay true circles/capsules like iOS. Glass with backdrop blur (menus) and slider cards can't take a mask, so they get `corner-shape:squircle` (Safari doesn't support it yet; plain rounded corners until it does). Masks clip shadows.
 - iOS quirk: don't combine CSS masks or filters on cards inside the horizontal slider (Safari draws black blocks). Safari doesn't clip a scrolling child with its parent's mask, so the watch-page photo slider (`.hero .pics`) carries the squircle mask itself.
 
-**Tried and removed at the owner's request (don't re-add):** the Slider view (horizontal row of big cards), a fake lens rim on all glass elements (saturated/brightened ring with red/blue fringe), wear tracking, background removal on photos, estimated value, the "Based on" calibre field, dial description and colour fields, a background scheduled task that looked up specs.
+**Tried and removed at the owner's request (don't re-add):** the Slider view (horizontal row of big cards), a fake lens rim on all glass elements (saturated/brightened ring with red/blue fringe), wear tracking, background removal on photos, estimated value, the old "Based on" calibre field (`baseCaliber`; a base movement field was later re-added as `baseMovement` at the owner's explicit request), dial description and colour fields, a background scheduled task that looked up specs.
 
 ## Working on it
 
