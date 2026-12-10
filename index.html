@@ -948,6 +948,10 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 #findlist .findmsg{text-align:center;margin:14px 0}
 #findlist .cprow{min-height:56px}
 #findlist .findown .model{color:var(--acc)}
+/* full names, never cut with an ellipsis (owner's request) */
+#findlist .tinfo>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+#findlist .fsub{color:var(--muted);font-size:14px;margin-top:2px}
+#findlist .cprow{padding-top:11px;padding-bottom:11px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1874,7 +1878,7 @@ function findDraw(state){
   if(!q){box.innerHTML='';return}
   const own=`<button class="cprow findown" data-findown><span class="tinfo"><span class="model">Add “${esc(q)}” myself</span><span class="brand">Fill in the details by hand</span></span></button>`;
   if(state==='busy'){box.innerHTML=`<p class="brand findmsg">Searching…</p>`;return}
-  const rows=FIND.res.map((x,i)=>`<button class="cprow" data-findpick="${i}"><span class="tinfo"><span class="brand">${esc(x.brand)}</span><span class="model">${esc(x.model)}</span></span><span class="cstat">${esc([x.ref,x.years].filter(Boolean).join(' · '))}</span></button>`).join('');
+  const rows=FIND.res.map((x,i)=>{const sub=[x.ref,x.years].filter(Boolean).join(' · ');return `<button class="cprow" data-findpick="${i}"><span class="tinfo"><span class="brand">${esc(x.brand)}</span><span class="model">${esc(x.model)}</span>${sub?`<span class="fsub">${esc(sub)}</span>`:''}</span></button>`}).join('');
   box.innerHTML=(state==='err'?`<p class="brand findmsg">The search didn’t answer. Check the connection and try again.</p>`:!FIND.res.length?`<p class="brand findmsg">No watch found for “${esc(q)}”.</p>`:'')+`<div class="cpick">${rows}${own}</div>`;
 }
 async function findRun(){
