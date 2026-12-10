@@ -964,6 +964,9 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .stchip{height:32px;min-height:0;padding:0 13px;margin:0;border:0;border-radius:999px;background:var(--slot);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .15s}
 .stchip:active{transform:scale(.94)}
 .stchip.on{background:var(--accv);color:var(--accink);font-weight:600}
+
+.ptitle.under{margin-top:16px;margin-bottom:0}
+.ptitle.under+.wchips{margin-top:12px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1444,6 +1447,8 @@ function openSheet(html,keep){
     for(const n of [...head.children])if(!n.matches('.back,.titlerow'))tt.appendChild(n);
     if(!head.classList.contains('nav'))tt.classList.add('modal');
     body.prepend(tt);
+    /* watch page: brand and model sit under the photo (owner's request) */
+    const hero=body.querySelector(':scope>.sqs');if(hero&&body.querySelector(':scope>.wacts')){hero.after(tt);tt.classList.add('under')}
     const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
     const pad=()=>{body.style.paddingTop=(head.offsetHeight+16)+'px'}/* +16: the blurred band reaches 12 px below the buttons; the brand starts 4 px further down (owner) */;pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
     const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
