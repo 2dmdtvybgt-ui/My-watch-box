@@ -1429,6 +1429,14 @@ function photoCtl(go){
   $('#pbtns').innerHTML=add+del;$('#ppic').insertAdjacentHTML('beforeend',chg);
   const p=$('#ppic .pics');if(p&&at>0){const x=Math.min(at,n-1);p.scrollLeft=x*p.clientWidth;p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===x))}
 }
+/* removing a photo always asks first (owner's rule) */
+async function rmPhoto(){
+  const ed=editing;if(!ed)return;const at0=picIdx($('#ppic'));
+  if(!await askConfirm('Delete this photo?','The photo will be removed from this watch.','Delete'))return;
+  if(editing!==ed)return;
+  const a=pics(ed);if(!a.length)return;const at=Math.min(at0,a.length-1);a.splice(at,1);const cov=at===0;setPics(ed,a);
+  if(cov){delete ed.photoOrig;delete ed.photoClean;pickedBlob=null}photoCtl(Math.max(0,at-1));
+}
 /* photoMode: 'add' appends the chosen photos, 'replace' swaps the photo that is showing */
 let photoMode='add';
 async function uploadPhoto(files,mode='add'){
@@ -1918,7 +1926,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-ask'))askAI(t.dataset.ask);
   else if(t.hasAttribute('data-paste'))pasteAnswer();
   else if(t.dataset.variant!=null){const v=lastVariants[+t.dataset.variant];if(v){const n=applySpecs(v,true);for(const b of document.querySelectorAll('[data-variant]'))b.classList.toggle('pri',b===t);$('#fillstat').textContent=`Filled ${n} field${n===1?'':'s'} for ${v.label||'this version'}. Review, then tap Save.`}}
-  else if(t.hasAttribute('data-rmphoto')){const a=pics(editing),at=Math.min(picIdx($('#ppic')),a.length-1);a.splice(at,1);const cov=at===0;setPics(editing,a);if(cov){delete editing.photoOrig;delete editing.photoClean;pickedBlob=null}photoCtl(Math.max(0,at-1))}
+  else if(t.hasAttribute('data-rmphoto')){rmPhoto()}
   else if(t.hasAttribute('data-export'))exportBackup();
   else if(t.hasAttribute('data-import'))$('#impfile').click();
   else if(t.hasAttribute('data-shareapp'))shareApp();
