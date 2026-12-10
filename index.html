@@ -967,7 +967,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 
 .ptitle.under{margin-top:16px;margin-bottom:0}
 .ptitle.under+.wchips{margin-top:12px}
-.dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(var(--ds,170deg))}
+.dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(calc(var(--ds0,170deg)))}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1072,14 +1072,25 @@ function dial(){
   return `<svg class="dial" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="34"/><g stroke-width=".8">${t}</g><line class="dh" ${hand(0,16)} stroke-width="1.6"/><line class="dm" ${hand(0,23)} stroke-width="1.2"/><line class="ds" ${hand(0,25,7)} style="stroke:var(--accv)" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
 }
 
-/* The placeholder dial shows the real time: one CSS variable per hand on <html>, updated once a second (the seconds hand ticks like quartz); stops while the app is hidden. */
+/* The placeholder dial shows the real time. Hours and minutes: CSS variables on <html>, set once a second; paused while the app is hidden. The seconds hand sweeps smoothly (owner's request) with a Web Animation per hand, its start aligned to the clock so every dial shows the same second; new dials are picked up by a MutationObserver. */
 function dialTick(){
-  const d=new Date(),sec=d.getSeconds(),m=d.getMinutes()+sec/60,h=d.getHours()%12+m/60,r=document.documentElement.style;
-  r.setProperty('--dh',h*30+'deg');r.setProperty('--dm',m*6+'deg');r.setProperty('--ds',sec*6+'deg');
+  const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=d.getHours()%12+m/60,r=document.documentElement.style;
+  r.setProperty('--dh',h*30+'deg');r.setProperty('--dm',m*6+'deg');
+}
+function dialSweep(resync){
+  const t0=document.timeline.currentTime-(Date.now()%60000);
+  document.querySelectorAll('svg.dial .ds').forEach(el=>{
+    let a=el._sw;
+    if(!a){if(!el.animate)return;a=el._sw=el.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:60000,iterations:Infinity})}
+    else if(!resync)return;
+    a.startTime=t0;
+  });
 }
 let dialT=0;
 function dialRun(){clearTimeout(dialT);if(document.hidden)return;dialTick();dialT=setTimeout(dialRun,1000-new Date().getMilliseconds()+5)}
-document.addEventListener('visibilitychange',dialRun);dialRun();
+document.addEventListener('visibilitychange',()=>{dialRun();if(!document.hidden)dialSweep(true)});dialRun();
+let dialQ=0;new MutationObserver(()=>{if(!dialQ)dialQ=requestAnimationFrame(()=>{dialQ=0;dialSweep()})}).observe(document.documentElement,{childList:true,subtree:true});
+requestAnimationFrame(()=>dialSweep());
 
 /* "Add watch" and "Add photo" cards: no background, a dashed outline drawn as an SVG squircle (Apple's corner curve) so the dashes follow the same corners as every other card. */
 const SQC=[[1.52866483,0],[1.08849323,0,.86840689,.0201044,.66993427,.065496],[.63149399,.074911],[.37282392,.16905899,.16905899,.37282392,.074911,.63149399],[.065496,.66993427],[.0201044,.86840689,0,1.08849323,0,1.52866483]];
