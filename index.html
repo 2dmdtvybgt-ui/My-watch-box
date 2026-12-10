@@ -1079,16 +1079,16 @@ function drawDash(el){
   const dots=(p,i)=>p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
   document.addEventListener('pointerdown',e=>{
     const p=e.target.closest?.('.card .pics');if(!p||e.button>0)return;
-    sw={p,x:e.clientX,y:e.clientY,t:performance.now(),i:+(p.dataset.i||0),n:p.children.length,w:p.clientWidth,on:false,off:false};clearTimeout(p._rt);p.classList.add('moving');
+    sw={p,x:e.clientX,y:e.clientY,t:performance.now(),i:+(p.dataset.i||0),n:p.children.length,w:p.clientWidth,on:false,off:false};
   },true);
   document.addEventListener('pointermove',e=>{
     if(!sw||sw.off)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
-    if(!sw.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){sw.off=true;return}if(Math.abs(dx)<8)return;sw.on=true}
+    if(!sw.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){sw.off=true;return}if(Math.abs(dx)<8)return;sw.on=true;clearTimeout(sw.p._rt);sw.p.classList.add('moving')}
     let d=dx;if((sw.i===0&&d>0)||(sw.i===sw.n-1&&d<0))d*=.35;
     setX(sw.p,sw.i,d,false);
   },true);
   const end=e=>{
-    if(!sw)return;const s=sw;sw=null;if(!s.on){s.p._rt=setTimeout(()=>picsRest(s.p,+(s.p.dataset.i||0)),50);return}
+    if(!sw)return;const s=sw;sw=null;if(!s.on)return;
     const dx=(e&&e.clientX!=null?e.clientX:s.x)-s.x,v=dx/Math.max(1,performance.now()-s.t);
     let i=s.i;if(dx<-s.w*.2||v<-.4)i++;else if(dx>s.w*.2||v>.4)i--;
     i=Math.max(0,Math.min(s.n-1,i));s.p.dataset.i=i;setX(s.p,i,0,true);dots(s.p,i);justSwiped=performance.now();clearTimeout(s.p._rt);s.p._rt=setTimeout(()=>picsRest(s.p,i),400);
@@ -1110,7 +1110,6 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?Math.round(p.s
 /* only the photo in view is drawn when the slider rests: at fractional widths the neighbours showed as thin strips at the edges (owner's screenshot); all are shown while it moves */
 const picsRest=(p,i)=>{p.classList.remove('moving');[...p.children].forEach((d,k)=>d.classList.toggle('cur',k===i))};
 document.addEventListener('scroll',e=>{const p=e.target;if(!p.classList||!p.classList.contains('pics'))return;const i=Math.round(p.scrollLeft/Math.max(1,p.clientWidth));p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===i));p.classList.add('moving');clearTimeout(p._rt);p._rt=setTimeout(()=>picsRest(p,Math.round(p.scrollLeft/Math.max(1,p.clientWidth))),160)},true);
-document.addEventListener('touchstart',e=>{const p=e.target.closest?.('.pics');if(p)p.classList.add('moving')},{passive:true,capture:true});
 document.addEventListener('touchend',e=>{const p=e.target.closest?.('.pics');if(p&&!p.closest('.card')){clearTimeout(p._rt);p._rt=setTimeout(()=>picsRest(p,Math.round(p.scrollLeft/Math.max(1,p.clientWidth))),400)}},{passive:true,capture:true});
 const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
 
