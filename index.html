@@ -837,7 +837,7 @@ body.in-profile .navbar,body.in-settings .navbar{height:calc(var(--tg) + 44px + 
 .cgo,.fill.top [data-fill],.bar .addc,.panel>.phead .hacts button.pri,.cprow.on .ccheck,.tacts .pri{color:var(--accink)!important}
 /* accent colour picker */
 .accrow{flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding-top:12px;padding-bottom:14px}
-.swatches{display:grid;grid-template-columns:repeat(6,1fr);row-gap:12px;justify-items:center;padding:0 4px}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);row-gap:12px;justify-items:center;padding:0 4px}
 .sw{flex:none!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:50%;background:light-dark(var(--c1),var(--c2));position:relative;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
 .sw:active{transform:scale(1.15)}
 .sw[aria-checked=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid light-dark(var(--c1),var(--c2))}
@@ -1021,7 +1021,7 @@ const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
 /* Accent colour (Settings): 12 colours (one neutral, Graphite). Each has a light- and a dark-mode shade chosen to meet WCAG AA:
    at least 4.5:1 as text on #fff/#F2F2F7/#E5E5EA (light) and #000/#1C1C1E/#2C2C2E/#3A3A3C (dark), also on its own 14 % tint;
    filled buttons use white text in light mode and black text in dark mode (both ≥ 5.6:1). */
-const ACCENTS=[['blue','Blue','#0063CF','#51A8FF'],['indigo','Indigo','#5856D6','#9D9CF0'],['purple','Purple','#9C29D6','#D087F6'],['pink','Pink','#CB0027','#FF7994'],['red','Red','#CC0B00','#FF7C75'],['orange','Orange','#965800','#FF9F0A'],['yellow','Yellow','#7D6400','#FFD60A'],['green','Green','#1F7635','#30D158'],['mint','Mint','#00736E','#63E6E2'],['teal','Teal','#1F707F','#40C8E0'],['cyan','Cyan','#136E98','#64D2FF'],['graphite','Graphite','#67676B','#A4A4A8']];
+const ACCENTS=[['blue','Blue','#0063CF','#51A8FF'],['purple','Purple','#9C29D6','#D087F6'],['pink','Pink','#C70A49','#FF7994'],['red','Red','#CC0B00','#FF7C75'],['orange','Orange','#965800','#FF9F0A'],['yellow','Yellow','#7D6400','#FFD60A'],['green','Green','#1F7635','#30D158'],['graphite','Graphite','#67676B','#A4A4A8']];
 function applyAccent(k){
   const a=ACCENTS.find(x=>x[0]===k)||ACCENTS[0],r=document.documentElement.style;
   r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accink','light-dark(#fff,#000)');
