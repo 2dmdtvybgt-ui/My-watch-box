@@ -1054,7 +1054,9 @@ function drawDash(el){
   const r=parseFloat(getComputedStyle(el).getPropertyValue('--dr'))||20;
   let sv=el.querySelector(':scope>svg.dash');
   if(!sv){el.insertAdjacentHTML('afterbegin','<svg class="dash" aria-hidden="true" focusable="false"><path/></svg>');sv=el.querySelector(':scope>svg.dash')}
-  sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.firstChild.setAttribute('d',sqPath(w-1.5,h-1.5,r,.75));
+  sv.setAttribute('viewBox',`0 0 ${w} ${h}`);const pa=sv.firstChild;pa.setAttribute('d',sqPath(w-1.5,h-1.5,r,.75));
+  /* the outline length is split into a whole number of dash+gap units, so the dashes meet evenly where the path starts and ends */
+  try{const L=pa.getTotalLength(),n=Math.max(4,Math.round(L/12)),u=L/n;pa.style.strokeDasharray=`${(u*7/12).toFixed(3)} ${(u*5/12).toFixed(3)}`;pa.style.strokeDashoffset=(u*7/24).toFixed(3)}catch(_){}
 }
 {
   const ro=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es)drawDash(e.target)}):null;
