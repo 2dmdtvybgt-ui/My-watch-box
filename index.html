@@ -936,6 +936,9 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .pic:has(>.pics){background:transparent!important}
 .card:has(.pics){background:transparent!important}
 .card:has(.pics) .cbody{background:var(--card);flex:1 1 auto;align-self:stretch}
+
+/* card photos swipe by transform (see the script); no scrolling box inside a card */
+.card .pics{overflow:hidden!important;scroll-snap-type:none!important;touch-action:pan-y}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1064,6 +1067,32 @@ function drawDash(el){
   let q=0;const scan=()=>{q=0;for(const el of document.querySelectorAll('.ghost-card,.pt.padd'))if(!el._dash){el._dash=1;ro?ro.observe(el):drawDash(el)}};
   new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener('resize',()=>document.querySelectorAll('.ghost-card,.pt.padd').forEach(drawDash));
+}
+
+/* Photo swiping on the small cards: done with transforms, not a scrolling box. iPhone Safari draws a scroller inside a card (a button) outside the card's corners and clip, so the photos spilled out (owner's screenshot). The slides move with the finger, snap with a spring-like ease, and a swipe never opens the watch. */
+{
+  let sw=null,justSwiped=0;
+  const setX=(p,i,dx,anim)=>{for(const d of p.children){d.style.transition=anim?'transform .38s cubic-bezier(.2,.9,.25,1)':'none';d.style.transform=`translate3d(calc(${-i*100}% + ${dx}px),0,0)`}};
+  const dots=(p,i)=>p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+  document.addEventListener('pointerdown',e=>{
+    const p=e.target.closest?.('.card .pics');if(!p||e.button>0)return;
+    sw={p,x:e.clientX,y:e.clientY,t:performance.now(),i:+(p.dataset.i||0),n:p.children.length,w:p.clientWidth,on:false,off:false};
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(!sw||sw.off)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+    if(!sw.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){sw.off=true;return}if(Math.abs(dx)<8)return;sw.on=true}
+    let d=dx;if((sw.i===0&&d>0)||(sw.i===sw.n-1&&d<0))d*=.35;
+    setX(sw.p,sw.i,d,false);
+  },true);
+  const end=e=>{
+    if(!sw)return;const s=sw;sw=null;if(!s.on)return;
+    const dx=(e&&e.clientX!=null?e.clientX:s.x)-s.x,v=dx/Math.max(1,performance.now()-s.t);
+    let i=s.i;if(dx<-s.w*.2||v<-.4)i++;else if(dx>s.w*.2||v>.4)i--;
+    i=Math.max(0,Math.min(s.n-1,i));s.p.dataset.i=i;setX(s.p,i,0,true);dots(s.p,i);justSwiped=performance.now();
+  };
+  document.addEventListener('pointerup',end,true);
+  document.addEventListener('pointercancel',end,true);
+  document.addEventListener('click',e=>{if(performance.now()-justSwiped<350&&e.target.closest?.('.card')){e.stopPropagation();e.preventDefault()}},true);
 }
 /* several photos per watch: w.photos = [ids] in order, w.photo = the first one (cover, used by cards, compare and Fill in specs) */
 const pics=w=>!w?[]:Array.isArray(w.photos)&&w.photos.length?w.photos.filter(Boolean):(w.photo?[w.photo]:[]);
