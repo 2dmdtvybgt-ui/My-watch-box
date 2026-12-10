@@ -1170,7 +1170,7 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
     const dx=e&&e.type==='pointerup'?e.clientX-s.x:s.dx,v=dx/Math.max(1,performance.now()-s.t);
     let step=0;if(dx<-s.w*.2||v<-.4)step=1;else if(dx>s.w*.2||v>.4)step=-1;
     const i=((s.i+step)%s.n+s.n)%s.n;s.p.dataset.i=i;
-    place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?-step:dx);dots(s.p,i);justSwiped=performance.now();
+    place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?step:dx);dots(s.p,i);justSwiped=performance.now();
     clearTimeout(s.p._rt);s.p._rt=setTimeout(()=>rest(s.p,i),400);
   };
   document.addEventListener('pointerup',end,true);
