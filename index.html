@@ -888,7 +888,10 @@ input,select,textarea{font-size:max(16px,1em)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pt{position:relative;aspect-ratio:1/1;width:100%;padding:0;margin:0;border:0;min-height:0;background:#fff;border-radius:14px;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;cursor:grab}
 .pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none;transition:opacity .2s}
-.pt.lift{z-index:5;transition:none!important;opacity:.92}
+.pgrid.dragging .pt{will-change:transform;transition:transform .3s cubic-bezier(.25,1.1,.4,1)}
+.pgrid.dragging .pt img{transition:none}
+.pt.lift{z-index:5;transition:none!important;box-shadow:0 10px 28px rgba(0,0,0,.25);-webkit-mask-box-image:none!important;border-radius:16px!important}
+.pt.lift.drop{transition:transform .25s cubic-bezier(.25,1.1,.4,1)!important}
 .pt.padd{background:var(--card);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;cursor:pointer}
 .pt.padd svg{width:28px;height:28px}
 .pgrid.pgempty .padd{grid-column:1/-1;aspect-ratio:5/2}
@@ -1464,37 +1467,49 @@ async function pgDelete(){
   if(editing!==ed||!pgSel)return;
   const old=ed.photo;setPics(ed,pics(ed).filter(id=>!pgSel.has(id)));coverCheck(ed,old);pgSel=null;photoCtl();
 }
-/* press and hold (0.3 s), then drag to move a photo; neighbours slide out of the way */
+/* press and hold (0.3 s), then drag to move a photo. Smooth on iPhone: the grid's slots are measured once when the drag starts,
+   nothing is moved in the page while dragging (only GPU transforms, written once per frame), the slot under the finger is the
+   nearest slot centre (no flip-flopping), neighbours glide to their new slots, and the new order is saved on release. */
 {
   let dr=null;
   const tiles=()=>[...document.querySelectorAll('#pgrid .pt[data-pt]')];
-  const end=commit=>{
-    if(!dr)return;clearTimeout(dr.timer);const d=dr;dr=null;if(!d.on)return;
-    d.t.classList.remove('lift');d.t.style.transform='';
-    const ed=editing;if(!ed||!commit){photoCtl();return}
-    const old=ed.photo;setPics(ed,tiles().map(t=>t.dataset.pt));coverCheck(ed,old);photoCtl();
+  const place=(n,dx,dy,extra='')=>{n.style.transform=`translate3d(${dx}px,${dy}px,0)${extra}`};
+  const frame=()=>{if(!dr)return;dr.raf=0;place(dr.t,dr.fx-dr.x,dr.fy-dr.y,' scale(1.08)');
+    let best=dr.cur,bd=1e9;dr.slots.forEach((r,k)=>{const d=Math.hypot(dr.fx-r.cx,dr.fy-r.cy);if(d<bd){bd=d;best=k}});
+    if(best===dr.cur)return;dr.cur=best;
+    const ord=dr.all.map((_,k)=>k).filter(k=>k!==dr.from);ord.splice(best,0,dr.from);
+    ord.forEach((k,pos)=>{if(k===dr.from)return;const a=dr.slots[k],b=dr.slots[pos];place(dr.all[k],b.l-a.l,b.t-a.t)});
+    dr.ord=ord;
+  };
+  const start=t=>{
+    const all=tiles(),from=all.indexOf(t);if(from<0)return;
+    const slots=all.map(n=>{const r=n.getBoundingClientRect();return{l:r.left,t:r.top,cx:r.left+r.width/2,cy:r.top+r.height/2}});
+    Object.assign(dr,{on:true,all,from,cur:from,slots,ord:all.map((_,k)=>k)});
+    document.getElementById('pgrid').classList.add('dragging');t.classList.add('lift');place(t,0,0,' scale(1.08)');
+    try{navigator.vibrate?.(8)}catch(_){}
+  };
+  const end=()=>{
+    if(!dr)return;clearTimeout(dr.timer);if(dr.raf)cancelAnimationFrame(dr.raf);const d=dr;dr=null;if(!d.on)return;
+    const a=d.slots[d.from],b=d.slots[d.cur];d.t.classList.add('drop');place(d.t,b.l-a.l,b.t-a.t);
+    setTimeout(()=>{
+      const g=document.getElementById('pgrid');if(g)g.classList.remove('dragging');
+      const ed=editing;if(!ed)return;
+      if(d.cur!==d.from){const ids=d.all.map(n=>n.dataset.pt),old=ed.photo;setPics(ed,d.ord.map(k=>ids[k]));coverCheck(ed,old)}
+      photoCtl();
+    },260);
   };
   document.addEventListener('pointerdown',e=>{
-    const t=e.target.closest?.('#pgrid .pt[data-pt]');if(!t||pgSel||e.button>0)return;
-    dr={t,x:e.clientX,y:e.clientY,on:false,timer:setTimeout(()=>{if(dr&&dr.t===t){dr.on=true;t.classList.add('lift');t.style.transform='scale(1.08)';try{navigator.vibrate?.(8)}catch(_){}}},300)};
+    const t=e.target.closest?.('#pgrid .pt[data-pt]');if(!t||pgSel||e.button>0||dr)return;
+    dr={t,x:e.clientX,y:e.clientY,fx:e.clientX,fy:e.clientY,on:false,raf:0};
+    dr.timer=setTimeout(()=>{if(dr&&dr.t===t&&!dr.on)start(t)},300);
   });
   document.addEventListener('pointermove',e=>{
-    if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
-    if(!dr.on){if(Math.hypot(dx,dy)>8){clearTimeout(dr.timer);dr=null}return}
-    const t=dr.t;t.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`;
-    const over=tiles().find(n=>{if(n===t)return false;const r=n.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
-    if(!over)return;
-    const all=tiles(),ia=all.indexOf(t),ib=all.indexOf(over);
-    const first=new Map(all.map(n=>[n,n.getBoundingClientRect()]));
-    const ox=t.offsetLeft,oy=t.offsetTop;
-    over.parentNode.insertBefore(t,ia<ib?over.nextSibling:over);
-    dr.x+=t.offsetLeft-ox;dr.y+=t.offsetTop-oy;
-    t.style.transform=`translate(${e.clientX-dr.x}px,${e.clientY-dr.y}px) scale(1.08)`;
-    for(const n of all){if(n===t)continue;const a=first.get(n),b=n.getBoundingClientRect();const mx=a.left-b.left,my=a.top-b.top;if(!mx&&!my)continue;
-      n.style.transition='none';n.style.transform=`translate(${mx}px,${my}px)`;n.getBoundingClientRect();n.style.transition='transform .28s cubic-bezier(.3,1.2,.5,1)';n.style.transform=''}
+    if(!dr)return;dr.fx=e.clientX;dr.fy=e.clientY;
+    if(!dr.on){if(Math.hypot(dr.fx-dr.x,dr.fy-dr.y)>8){clearTimeout(dr.timer);dr=null}return}
+    if(!dr.raf)dr.raf=requestAnimationFrame(frame);
   });
-  document.addEventListener('pointerup',()=>end(true));
-  document.addEventListener('pointercancel',()=>end(true));
+  document.addEventListener('pointerup',end);
+  document.addEventListener('pointercancel',end);
   document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
   document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#pgrid'))e.preventDefault()});
 }
