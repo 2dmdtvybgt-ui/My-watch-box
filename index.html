@@ -931,6 +931,11 @@ svg.dash,.pgrid .pt.padd svg.dash{position:absolute;inset:0;width:100%;height:10
 svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:1.5;stroke-dasharray:7 5;stroke-linecap:round}
 .ghost-card>:not(svg),.pgrid .pt.padd>:not(svg.dash){position:relative;z-index:1}
 .ghost-card .gplus{background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
+
+/* under a photo slider nothing may be white: the slider's own squircle mask antialiases its corners and a white layer beneath showed through as thin white arcs */
+.pic:has(>.pics){background:transparent!important}
+.card:has(.pics){background:transparent!important}
+.card:has(.pics) .cbody{background:var(--card);flex:1 1 auto;align-self:stretch}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
