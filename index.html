@@ -1966,7 +1966,7 @@ function renderSettings(){
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button class="pri" data-export>Save backup (<span class="nW"></span>)</button></div>
       <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
     <div class="bub"><h3>Share</h3><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div></div>
-    <div class="bub"><h3>Recently deleted</h3><p class="bp">Deleted watches stay here until you restore them or delete them forever.</p><div class="form"><div class="full"><button data-trash>Open Recently deleted (<span class="nD"></span>)</button></div></div></div>`;
+    <div class="bub"><h3>Recently deleted</h3><div class="form"><div class="full"><button data-trash>Open Recently deleted (<span class="nD"></span>)</button></div></div></div>`;
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(await f.text())});
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
   }
