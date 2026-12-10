@@ -967,6 +967,8 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 
 .ptitle.under{margin-top:16px;margin-bottom:0}
 .ptitle.under+.wchips{margin-top:12px}
+.ptitle.under::after{content:'';display:block;height:0;border-bottom:.5px solid var(--line);margin:16px calc(-1 * max(4vw,16px)) 0}
+.ptitle.under+.wchips{margin-top:16px}
 .ptitle .pref{font-size:15px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(calc(var(--ds0,170deg)))}
 </style>
@@ -1495,7 +1497,7 @@ function showDetail(id,keep){
     else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value'||k==='retail')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
     (cur||(cur={h:'',rows:[]})).rows.push([k==='frequency'||k==='hz'?l:LABELS[k],v||'']);
   }
-  const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
+  const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub">${g.h==='Basics'?'':`<h3>${esc(g.h)}</h3>`}<dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2>${w.ref?`<div class="pref">${esc(w.ref)}</div>`:''}</div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${heroPics(w)}</div></div></div>
   ${(()=>{const c=[w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean);return c.length?`<div class="wchips">${[...new Set(c)].map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''})()}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
