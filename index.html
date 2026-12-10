@@ -1591,7 +1591,7 @@ function showEditor(w){lastVariants=[];
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
   openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow"><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
-  ${assets?`<div class="pgal"><div class="pghead"><h3>Photos</h3><button type="button" class="pgsel" data-pgsel>Select</button></div><div class="pgrid" id="pgrid"></div><button type="button" class="pgdel" id="pgdel" data-pgdel hidden>Delete</button></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
+  ${assets?`<div class="pgal"><div class="pghead"><h3>Photos</h3><button type="button" class="pgsel" data-pgsel>Select all</button></div><div class="pgrid" id="pgrid"></div><button type="button" class="pgdel" id="pgdel" data-pgdel hidden>Delete</button></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
   <form class="wf" id="wform" novalidate>
     ${fields}
   </form>${w?'<button type="button" class="delwatch" data-del>Delete watch</button>':''}`);
@@ -1612,17 +1612,18 @@ async function shrink(file){
 }
 /* Edit mode shows the photo at the same size as the watch page: a big round glass change (round arrows) / add (+) button in the middle,
    and the red remove (trash) button in the bottom-right corner. */
-/* Editor photos: a grid, 3 per row (owner's request). The first photo is the cover. "Select" lets you tick several and delete them at once (asks first);
-   press and hold a photo, then drag it to move it. pgSel = Set of ticked ids while selecting, else null. */
-let pgSel=null;
+/* Editor photos: a grid, 3 per row (owner's request). The first photo is the cover. A tap ticks a photo straight away and "Select all" ticks them all (owner's request);
+   ticked photos are deleted together (asks first); press and hold a photo, then drag it to move it. pgSel = Set of ticked ids. */
+let pgSel=null,pgDragAt=0; /* pgDragAt: when a photo drag ended, so the click that follows doesn't tick it */
 function photoCtl(){
   const e=editing,g=$('#pgrid');if(!e||!g)return;
-  const a=pics(e),sel=pgSel;
-  g.classList.toggle('selecting',!!sel);g.classList.toggle('pgempty',!a.length);
+  if(!pgSel)pgSel=new Set();
+  const a=pics(e);for(const id of [...pgSel])if(!a.includes(id))pgSel.delete(id);const sel=pgSel;
+  g.classList.toggle('selecting',a.length>0);g.classList.toggle('pgempty',!a.length);
   g.innerHTML=a.map((id,i)=>`<button type="button" class="pt${sel&&sel.has(id)?' on':''}" data-pt="${esc(id)}" aria-label="Photo ${i+1}${i?'':', cover'}"${sel?` aria-pressed="${sel.has(id)}"`:''}><img alt="" decoding="async" draggable="false" src="${esc(photoSrc(id))}">${i?'':'<span class="pcov">Cover</span>'}<span class="pchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span></button>`).join('')
-    +(sel?'':`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add photo</span></button>`);
-  const b=$('[data-pgsel]');if(b){b.hidden=!a.length;b.textContent=sel?'Done':'Select'}
-  const d=$('#pgdel');if(d){d.hidden=!sel;const n=sel?sel.size:0;d.disabled=!n;d.textContent=n?`Delete ${n} photo${n>1?'s':''}`:'Delete'}
+    +(`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add photo</span></button>`);
+  const b=$('[data-pgsel]');if(b){b.hidden=!a.length;b.textContent=a.length&&sel.size===a.length?'Deselect all':'Select all'}
+  const d=$('#pgdel');if(d){const n=sel.size;d.hidden=!n;d.disabled=!n;d.textContent=n?`Delete ${n} photo${n>1?'s':''}`:'Delete'}
 }
 function coverCheck(ed,old){if(ed.photo!==old){delete ed.photoOrig;delete ed.photoClean;pickedBlob=null}}
 /* deleting photos always asks first (owner's rule) */
@@ -1630,7 +1631,7 @@ async function pgDelete(){
   const ed=editing;if(!ed||!pgSel||!pgSel.size)return;const n=pgSel.size;
   if(!await askConfirm(n>1?`Delete ${n} photos?`:'Delete this photo?',n>1?'The photos will be removed from this watch.':'The photo will be removed from this watch.','Delete'))return;
   if(editing!==ed||!pgSel)return;
-  const old=ed.photo;setPics(ed,pics(ed).filter(id=>!pgSel.has(id)));coverCheck(ed,old);pgSel=null;photoCtl();
+  const old=ed.photo;setPics(ed,pics(ed).filter(id=>!pgSel.has(id)));coverCheck(ed,old);pgSel=new Set();photoCtl();
 }
 /* press and hold (0.3 s), then drag to move a photo. Smooth on iPhone: the grid's slots are measured once when the drag starts,
    nothing is moved in the page while dragging (only GPU transforms, written once per frame), the slot under the finger is the
@@ -1654,7 +1655,7 @@ async function pgDelete(){
     try{navigator.vibrate?.(8)}catch(_){}
   };
   const end=()=>{
-    if(!dr)return;clearTimeout(dr.timer);if(dr.raf)cancelAnimationFrame(dr.raf);const d=dr;dr=null;if(!d.on)return;
+    if(!dr)return;clearTimeout(dr.timer);if(dr.raf)cancelAnimationFrame(dr.raf);const d=dr;dr=null;if(!d.on)return;pgDragAt=performance.now();
     const a=d.slots[d.from],b=d.slots[d.cur];d.t.classList.add('drop');place(d.t,b.l-a.l,b.t-a.t);
     setTimeout(()=>{
       const g=document.getElementById('pgrid');if(g)g.classList.remove('dragging');
@@ -1664,7 +1665,7 @@ async function pgDelete(){
     },260);
   };
   document.addEventListener('pointerdown',e=>{
-    const t=e.target.closest?.('#pgrid .pt[data-pt]');if(!t||pgSel||e.button>0||dr)return;
+    const t=e.target.closest?.('#pgrid .pt[data-pt]');if(!t||e.button>0||dr)return;
     dr={t,x:e.clientX,y:e.clientY,fx:e.clientX,fy:e.clientY,on:false,raf:0};
     dr.timer=setTimeout(()=>{if(dr&&dr.t===t&&!dr.on)start(t)},300);
   });
@@ -1690,7 +1691,7 @@ async function uploadPhoto(files,mode='add'){
     if(editing!==ed)return;
     const a=pics(ed);let go;
     if(mode==='replace'&&a.length){a.splice(at,1,...ids);go=at}else{go=a.length;a.push(...ids)}
-    const coverChanged=a[0]!==ed.photo;setPics(ed,a);pgSel=null;
+    const coverChanged=a[0]!==ed.photo;setPics(ed,a);
     if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;delete ed.photoOrig;delete ed.photoClean}
     photoCtl();st.textContent=''
   }
@@ -2211,9 +2212,9 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-ask'))askAI(t.dataset.ask);
   else if(t.hasAttribute('data-paste'))pasteAnswer();
   else if(t.dataset.variant!=null){const v=lastVariants[+t.dataset.variant];if(v){const n=applySpecs(v,true);for(const b of document.querySelectorAll('[data-variant]'))b.classList.toggle('pri',b===t);$('#fillstat').textContent=`Filled ${n} field${n===1?'':'s'} for ${v.label||'this version'}. Review, then tap Save.`}}
-  else if(t.hasAttribute('data-pgsel')){pgSel=pgSel?null:new Set();photoCtl()}
+  else if(t.hasAttribute('data-pgsel')){const a=editing?pics(editing):[];pgSel=pgSel&&pgSel.size===a.length?new Set():new Set(a);photoCtl()}
   else if(t.hasAttribute('data-pgdel')){pgDelete()}
-  else if(t.dataset.pt!=null){if(pgSel){const id=t.dataset.pt;pgSel.has(id)?pgSel.delete(id):pgSel.add(id);photoCtl()}}
+  else if(t.dataset.pt!=null){if(pgSel&&performance.now()-pgDragAt>400){const id=t.dataset.pt;pgSel.has(id)?pgSel.delete(id):pgSel.add(id);photoCtl()}}
   else if(t.hasAttribute('data-export'))exportBackup();
   else if(t.hasAttribute('data-import'))$('#impfile').click();
   else if(t.hasAttribute('data-shareapp'))shareApp();
