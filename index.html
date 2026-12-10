@@ -67,6 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .stat.main.open .pchev{transform:rotate(180deg)}
 .plist{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
 .plist.open{grid-template-rows:1fr}
+.plist{grid-template-columns:minmax(0,1fr)}.plist>div{min-width:0}
 .plist>div{overflow:hidden;padding:0 24px}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-top:1px solid #2e333b;font-size:15px}
 .prow:first-child{border-top:0;margin-top:6px}
@@ -377,6 +378,7 @@ h1,h2,h3{letter-spacing:-.01em}
 .plist:not(.open)>div{margin-top:0}
 .prow{border-top:.5px solid var(--line);padding:12px 20px 12px 0;font-size:17px}
 .prow span{color:var(--ink);font-size:17px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0}.prow b{text-align:right}
 .prow b{color:var(--muted);font-weight:400}
 @supports (-webkit-mask-box-image: none){.stat.main{--sqe:37px}}
 /* Collapsing navigation bar */
