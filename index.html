@@ -1366,6 +1366,7 @@ function GlassBar(el,o){
   const end=(e,cancel)=>{
     if(S.ptr!==e.pointerId)return;S.ptr=null;S.press=false;S.track=false;S.hold=!cancel;S.sup=performance.now();
     const nb=cancel?null:nearest(S.tx+S.w/2);
+    if(nb&&!o.momentary&&nb===o.active())o.reselect?.(nb);
     const after=nb&&(o.momentary||nb!==o.active())?o.select(nb):null;
     sync();
     /* heavy page redraws wait until the lens is nearly there, so the glide never drops a frame */
@@ -1378,7 +1379,8 @@ function GlassBar(el,o){
   return{sync,get suppressed(){return performance.now()-S.sup<500}};
 }
 GlassBar.bad=0;
-const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return render},disabled:()=>$('#dock').classList.contains('mini')});
+let tabAtDown=null; /* the tab that was open when the finger went down: tapping it again scrolls to the top */
+const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),reselect:b=>{if(b.dataset.tab===tabAtDown&&scrollY>0)window.scrollTo({top:0,behavior:'smooth'})},select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return render},disabled:()=>$('#dock').classList.contains('mini')});
 const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;for(const x of $('#seg').querySelectorAll('[data-view]'))x.setAttribute('aria-checked',String(x===b));return()=>{renderMenu();render()}}});
 function moveInd(instant){TABBAR.sync(instant)}
 function onTabButton(t){
@@ -1387,6 +1389,7 @@ function onTabButton(t){
   if(TABBAR.suppressed)return;
   tab=t.dataset.tab;render();
 }
+$('#tabs').addEventListener('pointerdown',()=>{tabAtDown=tab},true);
 let miniBusy=false;
 function setMini(on){
   const dk=$('#dock'),tb=$('#tabs');
