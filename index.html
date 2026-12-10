@@ -967,6 +967,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 
 .ptitle.under{margin-top:16px;margin-bottom:0}
 .ptitle.under+.wchips{margin-top:12px}
+.dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(var(--ds,170deg))}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1068,8 +1069,17 @@ function dial(){
   const g='#8E8E93';let t='';
   for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?27.5:26,r2=29.5;t+=`<line x1="${(50+r1*Math.sin(a)).toFixed(2)}" y1="${(50-r1*Math.cos(a)).toFixed(2)}" x2="${(50+r2*Math.sin(a)).toFixed(2)}" y2="${(50-r2*Math.cos(a)).toFixed(2)}"/>`}
   const hand=(deg,len,tail=0)=>{const a=deg*Math.PI/180;return `x1="${(50-tail*Math.sin(a)).toFixed(2)}" y1="${(50+tail*Math.cos(a)).toFixed(2)}" x2="${(50+len*Math.sin(a)).toFixed(2)}" y2="${(50-len*Math.cos(a)).toFixed(2)}"`};
-  return `<svg class="dial" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="34"/><g stroke-width=".8">${t}</g><line ${hand(-55,16)} stroke-width="1.6"/><line ${hand(60,23)} stroke-width="1.2"/><line ${hand(170,25,7)} style="stroke:var(--accv)" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
+  return `<svg class="dial" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="34"/><g stroke-width=".8">${t}</g><line class="dh" ${hand(0,16)} stroke-width="1.6"/><line class="dm" ${hand(0,23)} stroke-width="1.2"/><line class="ds" ${hand(0,25,7)} style="stroke:var(--accv)" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
 }
+
+/* The placeholder dial shows the real time: one CSS variable per hand on <html>, updated once a second (the seconds hand ticks like quartz); stops while the app is hidden. */
+function dialTick(){
+  const d=new Date(),sec=d.getSeconds(),m=d.getMinutes()+sec/60,h=d.getHours()%12+m/60,r=document.documentElement.style;
+  r.setProperty('--dh',h*30+'deg');r.setProperty('--dm',m*6+'deg');r.setProperty('--ds',sec*6+'deg');
+}
+let dialT=0;
+function dialRun(){clearTimeout(dialT);if(document.hidden)return;dialTick();dialT=setTimeout(dialRun,1000-new Date().getMilliseconds()+5)}
+document.addEventListener('visibilitychange',dialRun);dialRun();
 
 /* "Add watch" and "Add photo" cards: no background, a dashed outline drawn as an SVG squircle (Apple's corner curve) so the dashes follow the same corners as every other card. */
 const SQC=[[1.52866483,0],[1.08849323,0,.86840689,.0201044,.66993427,.065496],[.63149399,.074911],[.37282392,.16905899,.16905899,.37282392,.074911,.63149399],[.065496,.66993427],[.0201044,.86840689,0,1.08849323,0,1.52866483]];
