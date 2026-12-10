@@ -890,7 +890,7 @@ input,select,textarea{font-size:max(16px,1em)}
 .pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none;transition:opacity .2s}
 .pgrid.dragging .pt{will-change:transform;transition:transform .3s cubic-bezier(.25,1.1,.4,1)}
 .pgrid.dragging .pt img{transition:none}
-.pt.lift{z-index:5;transition:none!important;box-shadow:0 10px 28px rgba(0,0,0,.25);-webkit-mask-box-image:none!important;border-radius:16px!important}
+.pt.lift{z-index:5;transition:none!important}
 .pt.lift.drop{transition:transform .25s cubic-bezier(.25,1.1,.4,1)!important}
 .pt.padd{background:var(--card);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;cursor:pointer}
 .pt.padd svg{width:28px;height:28px}
@@ -908,6 +908,9 @@ input,select,textarea{font-size:max(16px,1em)}
 .pgdel[hidden],.pgsel[hidden]{display:none!important}
 .pgrid .pt{margin:0!important;width:100%!important;max-width:none!important}
 @supports (-webkit-mask-box-image: none){.pt{-webkit-mask-box-image:var(--sq) 100 / 21px;border-radius:0!important}.pgrid.pgempty .padd{-webkit-mask-box-image:var(--sq) 100 / 31px}}
+
+/* Safari doesn't clip a scrolling layer with its parent's mask, so the photo slider gets the squircle mask itself */
+@supports (-webkit-mask-box-image: none){.hero .pics{-webkit-mask-box-image:var(--sq) 100 / 40px}}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
