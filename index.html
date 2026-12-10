@@ -1868,7 +1868,7 @@ const FIND={q:'',res:[],seq:0,t:0};
 function showFind(){
   FIND.q='';FIND.res=[];
   openSheet(`<div class="phead nav"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="titlerow"><h2>Find a watch</h2></div></div>
-  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="findq" type="search" placeholder="Brand and model, e.g. Garmin Fenix 7" aria-label="Watch name" autocomplete="off" autocapitalize="words" enterkeyhint="search"></label>
+  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="findq" type="search" placeholder="Brand and model, e.g. Garmin Fenix 7" aria-label="Search watches" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="search"></label>
   <div id="findlist"></div>`);
   setTimeout(()=>$('#findq')?.focus(),350);
 }
@@ -1890,6 +1890,12 @@ async function findRun(){
     FIND.res=Array.isArray(d.results)?d.results:[];findDraw(d.ok||FIND.res.length?'':'err');
   }catch(e){if(n===FIND.seq){FIND.res=[];findDraw('err')}}
 }
+/* with the keyboard up the list gets room at the bottom so every result can be scrolled into view, and scrolling the results puts the keyboard away (like iOS) */
+function findKb(){const l=$('#findlist');if(!l)return;const vv=window.visualViewport,kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;l.style.paddingBottom=(document.activeElement?.id==='findq'?kb:0)+120+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',findKb);visualViewport.addEventListener('scroll',findKb)}
+document.addEventListener('focusin',e=>{if(e.target.id==='findq')setTimeout(findKb,350)});
+document.addEventListener('focusout',e=>{if(e.target.id==='findq')setTimeout(findKb,350)});
+document.addEventListener('touchmove',e=>{if(e.target.closest?.('#findlist')&&document.activeElement?.id==='findq')document.activeElement.blur()},{passive:true});
 document.addEventListener('input',e=>{if(e.target.id!=='findq')return;FIND.q=e.target.value;clearTimeout(FIND.t);FIND.res=[];if(FIND.q.trim().length<2){FIND.seq++;findDraw();return}FIND.t=setTimeout(findRun,700)});
 document.addEventListener('keydown',e=>{if(e.target.id==='findq'&&e.key==='Enter'){e.preventDefault();clearTimeout(FIND.t);findRun();e.target.blur()}});
 let fillMode=null;
