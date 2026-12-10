@@ -1486,7 +1486,7 @@ function showDetail(id,keep){
   const groups=[];let cur=null;
   for(const[k,l,t]of F){
     if(k==='h'){cur={h:l,rows:[]};groups.push(cur);continue}
-    if(['brand','model','status','styles','about'].includes(k))continue; // shown under the photo
+    if(['brand','model','status','styles','about','origin'].includes(k))continue; // shown under the photo
     if(k==='paid'&&w.status==='wishlist')continue; // nothing paid yet for a wishlist watch
     /* every field is listed, also the empty ones (shown as a grey dash) */
     let v=w[k];
