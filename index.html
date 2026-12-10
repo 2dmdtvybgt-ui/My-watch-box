@@ -1011,7 +1011,7 @@ function dial(){
   const g='#8E8E93';let t='';
   for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?27.5:26,r2=29.5;t+=`<line x1="${(50+r1*Math.sin(a)).toFixed(2)}" y1="${(50-r1*Math.cos(a)).toFixed(2)}" x2="${(50+r2*Math.sin(a)).toFixed(2)}" y2="${(50-r2*Math.cos(a)).toFixed(2)}"/>`}
   const hand=(deg,len,tail=0)=>{const a=deg*Math.PI/180;return `x1="${(50-tail*Math.sin(a)).toFixed(2)}" y1="${(50+tail*Math.cos(a)).toFixed(2)}" x2="${(50+len*Math.sin(a)).toFixed(2)}" y2="${(50-len*Math.cos(a)).toFixed(2)}"`};
-  return `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><path d="M39 17.5V4.5h22v13M39 82.5v13h22v-13"/><circle cx="50" cy="50" r="34"/><rect x="84" y="46.5" width="4" height="7" rx="1"/><g stroke-width=".8">${t}</g><line ${hand(-55,16)} stroke-width="1.6"/><line ${hand(60,23)} stroke-width="1.2"/><line ${hand(170,25,7)} stroke="#E0483E" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="34"/><rect x="84" y="46.5" width="4" height="7" rx="1"/><g stroke-width=".8">${t}</g><line ${hand(-55,16)} stroke-width="1.6"/><line ${hand(60,23)} stroke-width="1.2"/><line ${hand(170,25,7)} stroke="#E0483E" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
 }
 /* several photos per watch: w.photos = [ids] in order, w.photo = the first one (cover, used by cards, compare and Fill in specs) */
 const pics=w=>!w?[]:Array.isArray(w.photos)&&w.photos.length?w.photos.filter(Boolean):(w.photo?[w.photo]:[]);
