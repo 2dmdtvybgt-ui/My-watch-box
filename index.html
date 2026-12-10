@@ -1267,7 +1267,7 @@ function openSheet(html,keep){
     if(!head.classList.contains('nav'))tt.classList.add('modal');
     body.prepend(tt);
     const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
-    const pad=()=>{body.style.paddingTop=head.offsetHeight+'px'};pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
+    const pad=()=>{body.style.paddingTop=(head.offsetHeight+12)+'px'}/* +12: the blurred band reaches 12 px below the buttons; the brand must start below it */;pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
     const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
     body.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(onScroll);
   }
