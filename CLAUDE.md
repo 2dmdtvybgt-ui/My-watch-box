@@ -8,7 +8,7 @@ A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.
 
 - `index.html`: the whole app (styles, layout, script). The UI text is in English.
 - `sw.js`: offline support. Same-origin files are network-first, so updates show on the next open; bump `V` only if the cached file list changes.
-- `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: Home Screen app.
+- `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: Home Screen app. The icon is the app's clock drawing in white at 10:10 on the accent colour (owner's request; the owner wanted it animated, which iOS can't do). `icons/apple-touch-icon-<accent>.png` exist for all 8 accents and `applyAccent` points the `apple-touch-icon` link at the current one, but iOS only reads the icon when the app is added to the Home Screen, so an installed icon doesn't change by itself (re-adding it means backup → remove → add → restore, because removing the app deletes its data). The root icons are the blue version.
 
 ## How it works
 

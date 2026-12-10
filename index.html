@@ -1067,6 +1067,8 @@ function applyAccent(k){
   const a=ACCENTS.find(x=>x[0]===k)||ACCENTS[0],r=document.documentElement.style;
   r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accv',`light-dark(${a[5]},${a[3]})`);r.setProperty('--accink',`light-dark(${a[6]},#000)`);
   try{localStorage.setItem('wb-accent',a[0])}catch(e){}
+  /* the Home Screen icon in the same colour: iOS takes the icon when the app is added to the Home Screen */
+  const ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href='icons/apple-touch-icon-'+a[0]+'.png';
   for(const b of document.querySelectorAll('[data-accent]'))b.setAttribute('aria-checked',String(b.dataset.accent===a[0]));
 }
 try{applyAccent(localStorage.getItem('wb-accent')||'blue')}catch(e){}
