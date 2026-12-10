@@ -1470,7 +1470,7 @@ function showDetail(id,keep){
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub"><h3>${esc(g.h)}</h3><dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${heroPics(w)}</div></div></div>
-  ${stylesOf(w).length?`<div class="wchips">${stylesOf(w).map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
+  ${(()=>{const c=[w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean);return c.length?`<div class="wchips">${[...new Set(c)].map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''})()}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
   ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}
   <div class="wacts">${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':w.status==='sold'?'<button type="button" class="wact" data-unsold>Move to Collection</button>':''}<button type="button" class="delwatch" data-del>Delete watch</button></div>
 `,keep);
@@ -1479,11 +1479,11 @@ function showDetail(id,keep){
 const MOVES=['','Automatic','Manual wind','Quartz','Solar','Spring Drive','Kinetic','Smartwatch'];
 const STYLES=['Dress','Everyday','Diver','Pilot','Field','Racing','Chronograph','GMT / Travel','Sport','Tool','Smartwatch','Vintage','Luxury'];
 const stylesOf=w=>String(w?.styles||'').split(',').map(x=>x.trim()).filter(Boolean);
-const SPECS=['brand','model','ref','produced','styles','about','caliber','movement','powerReserve','frequency','jewels','functions','caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance','strap','clasp'];
+const SPECS=['brand','model','ref','produced','origin','styles','about','caliber','movement','powerReserve','frequency','jewels','functions','caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance','strap','clasp'];
 const NUMS=['powerReserve','frequency','hz','jewels','caseSize','thickness','lugWidth','waterResistance'];
 const UNITS={powerReserve:' h',frequency:' vph',hz:' Hz',caseSize:' mm',thickness:' mm',lugWidth:' mm',waterResistance:' m'};
 let LABELS={},lastVariants=[],sampler=null,pickedBlob=null,fillCtl=null;
-const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],['ref','Reference number'],['status','Status','sel',0,STATUSES.map(s=>s[0])],['produced','Production years'],['styles','Style','chips'],['about','About','area'],
+const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],['ref','Reference number'],['status','Status','sel',0,STATUSES.map(s=>s[0])],['produced','Production years'],['origin','Country of origin'],['styles','Style','chips'],['about','About','area'],
 ['h','Movement'],['caliber','Calibre'],['movement','Movement type','sel',0,MOVES],['powerReserve','Power reserve (h)','num'],['frequency','Frequency (vph)','num'],['hz','Frequency (Hz)','num'],['jewels','Jewels','num'],['functions','Functions'],
 ['h','Case'],['caseSize','Diameter (mm)','num'],['thickness','Thickness (mm)','num'],['lugWidth','Lug width (mm)','num'],['material','Case material'],['bezel','Bezel'],['crystal','Crystal'],['caseBack','Case back'],['waterResistance','Water resistance (m)','num'],
 ['h','Strap / bracelet'],['strap','Type'],['clasp','Clasp'],
