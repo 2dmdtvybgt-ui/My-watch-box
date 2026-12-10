@@ -914,6 +914,14 @@ input,select,textarea{font-size:max(16px,1em)}
 
 /* placeholder watch: background follows light/dark mode (photos keep their white), seconds hand in the accent colour */
 .pic:has(>svg.dial){background:var(--card)!important}
+
+/* swipe a watch's photos right on its card (Grid and Photos views; the Slider view already scrolls sideways). The scroller carries its own squircle mask because Safari doesn't clip it with the card's. */
+.card .pdots{bottom:6px;gap:5px;padding:4px 6px}
+.card .pdots i{width:5px;height:5px}
+@supports (-webkit-mask-box-image: none){
+  #grid.v-grid .card .pics{-webkit-mask-box-image:var(--sq) 100 / 34px 34px 0 34px}
+  #grid.v-photos .tile .pics{-webkit-mask-box-image:var(--sq) 100 / 21px}
+}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1303,8 +1311,8 @@ function render(){
   const g=$('#grid');g.className='grid v-'+view;if(anim&&view==='slider')g.scrollLeft=0;
   g.innerHTML=list.map((w,i)=>{
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
-    if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${picHtml(w)}</div></button>`;
-    return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${picHtml(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
+    if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${heroPics(w)}</div></button>`;
+    return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
   }).join('')+(db&&tab!=='sold'?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
   const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches get here only when you tap Sold on a watch in your collection.']}[tab];
   $('#empty').innerHTML=list.length?'':(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:`<div class="empty">${dial('#24324a')}<h2>${msg[0]}</h2><p>${msg[1]}</p></div>`);
