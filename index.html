@@ -879,6 +879,32 @@ input,select,textarea{font-size:max(16px,1em)}
 .pdots i.on{background:#fff}
 .eph .pdots{bottom:24px}
 .eph #pbtns button.padd{color:var(--ink)}
+
+/* editor photo grid: 3 per row, cover first, Select for bulk delete, hold and drag to move */
+.pgal{margin:4px 0 16px}
+.pghead{display:flex;align-items:center;justify-content:space-between;margin:0 16px 7px;min-height:24px}
+.pghead h3{font-size:13px;line-height:18px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin:0}
+.pgsel{background:none!important;border:0;box-shadow:none;color:var(--acc);font:inherit;font-size:17px;padding:0;min-height:0}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pt{position:relative;aspect-ratio:1/1;width:100%;padding:0;margin:0;border:0;min-height:0;background:#fff;border-radius:14px;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;cursor:grab}
+.pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none;transition:opacity .2s}
+.pt.lift{z-index:5;transition:none!important;opacity:.92}
+.pt.padd{background:var(--card);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;cursor:pointer}
+.pt.padd svg{width:28px;height:28px}
+.pgrid.pgempty .padd{grid-column:1/-1;aspect-ratio:5/2}
+.pcov{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff}
+.pchk{display:none;position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.22);box-sizing:border-box;place-items:center}
+.pchk svg{width:14px;height:14px;opacity:0}
+.pgrid.selecting .pchk{display:grid}
+.pgrid.selecting .pt{cursor:pointer}
+.pt.on .pchk{background:var(--acc)}
+.pt.on .pchk svg{opacity:1}
+.pgrid.selecting .pt.on img{opacity:.7}
+.pgdel{display:block;width:100%;margin:8px 0 0;min-height:44px;background:none!important;border:0;box-shadow:none;color:light-dark(#FF3B30,#FF453A);font:inherit;font-size:17px;font-weight:600}
+.pgdel:disabled{opacity:.35}
+.pgdel[hidden],.pgsel[hidden]{display:none!important}
+.pgrid .pt{margin:0!important;width:100%!important;max-width:none!important}
+@supports (-webkit-mask-box-image: none){.pt{-webkit-mask-box-image:var(--sq) 100 / 21px;border-radius:0!important}.pgrid.pgempty .padd{-webkit-mask-box-image:var(--sq) 100 / 31px}}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1397,11 +1423,11 @@ function showEditor(w){lastVariants=[];
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
   openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow"><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
-  ${assets?`<div class="sqs eph"><div class="hero"><div class="pic" id="ppic">${picHtml(editing)}</div><div id="pbtns"></div></div></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
+  ${assets?`<div class="pgal"><div class="pghead"><h3>Photos</h3><button type="button" class="pgsel" data-pgsel>Select</button></div><div class="pgrid" id="pgrid"></div><button type="button" class="pgdel" id="pgdel" data-pgdel hidden>Delete</button></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
   <form class="wf" id="wform" novalidate>
     ${fields}
   </form>${w?'<button type="button" class="delwatch" data-del>Delete watch</button>':''}`);
-  $('#f_photo')?.addEventListener('change',e=>{uploadPhoto([...e.target.files],photoMode);e.target.value=''});photoCtl();paidVis();
+  $('#f_photo')?.addEventListener('change',e=>{uploadPhoto([...e.target.files],photoMode);e.target.value=''});pgSel=null;photoCtl();paidVis();
   {const fb=$('#panel .fill');if(fb){fb.classList.add('top');const ps=$('#panel #pstat');if(ps)ps.after(fb);else $('#panel #wform')?.before(fb)}}
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
@@ -1418,24 +1444,59 @@ async function shrink(file){
 }
 /* Edit mode shows the photo at the same size as the watch page: a big round glass change (round arrows) / add (+) button in the middle,
    and the red remove (trash) button in the bottom-right corner. */
-function photoCtl(go){
-  const e=editing;if(!e||!$('#pbtns'))return;
-  const at=go!=null?go:picIdx($('#ppic'));
-  $('#ppic').innerHTML=heroPics(e);
-  const n=pics(e).length;
-  const add=n?`<button type="button" class="padd" data-addphoto aria-label="Add more photos" title="Add more photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`:'';
-  const del=n?`<button type="button" class="pdel" data-rmphoto aria-label="Remove this photo" title="Remove this photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:'';
-  const chg=`<button type="button" class="pcenter" data-pickphoto aria-label="${n?'Change this photo':'Add photo'}" title="${n?'Change this photo':'Add photo'}">${n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11a7.5 7.5 0 0 1 13.1-4.4M19.5 13a7.5 7.5 0 0 1-13.1 4.4"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}</button>`;
-  $('#pbtns').innerHTML=add+del;$('#ppic').insertAdjacentHTML('beforeend',chg);
-  const p=$('#ppic .pics');if(p&&at>0){const x=Math.min(at,n-1);p.scrollLeft=x*p.clientWidth;p.parentNode.querySelectorAll('.pdots i').forEach((d,k)=>d.classList.toggle('on',k===x))}
+/* Editor photos: a grid, 3 per row (owner's request). The first photo is the cover. "Select" lets you tick several and delete them at once (asks first);
+   press and hold a photo, then drag it to move it. pgSel = Set of ticked ids while selecting, else null. */
+let pgSel=null;
+function photoCtl(){
+  const e=editing,g=$('#pgrid');if(!e||!g)return;
+  const a=pics(e),sel=pgSel;
+  g.classList.toggle('selecting',!!sel);g.classList.toggle('pgempty',!a.length);
+  g.innerHTML=a.map((id,i)=>`<button type="button" class="pt${sel&&sel.has(id)?' on':''}" data-pt="${esc(id)}" aria-label="Photo ${i+1}${i?'':', cover'}"${sel?` aria-pressed="${sel.has(id)}"`:''}><img alt="" decoding="async" draggable="false" src="${esc(photoSrc(id))}">${i?'':'<span class="pcov">Cover</span>'}<span class="pchk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span></button>`).join('')
+    +(sel?'':`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add photo</span></button>`);
+  const b=$('[data-pgsel]');if(b){b.hidden=!a.length;b.textContent=sel?'Done':'Select'}
+  const d=$('#pgdel');if(d){d.hidden=!sel;const n=sel?sel.size:0;d.disabled=!n;d.textContent=n?`Delete ${n} photo${n>1?'s':''}`:'Delete'}
 }
-/* removing a photo always asks first (owner's rule) */
-async function rmPhoto(){
-  const ed=editing;if(!ed)return;const at0=picIdx($('#ppic'));
-  if(!await askConfirm('Delete this photo?','The photo will be removed from this watch.','Delete'))return;
-  if(editing!==ed)return;
-  const a=pics(ed);if(!a.length)return;const at=Math.min(at0,a.length-1);a.splice(at,1);const cov=at===0;setPics(ed,a);
-  if(cov){delete ed.photoOrig;delete ed.photoClean;pickedBlob=null}photoCtl(Math.max(0,at-1));
+function coverCheck(ed,old){if(ed.photo!==old){delete ed.photoOrig;delete ed.photoClean;pickedBlob=null}}
+/* deleting photos always asks first (owner's rule) */
+async function pgDelete(){
+  const ed=editing;if(!ed||!pgSel||!pgSel.size)return;const n=pgSel.size;
+  if(!await askConfirm(n>1?`Delete ${n} photos?`:'Delete this photo?',n>1?'The photos will be removed from this watch.':'The photo will be removed from this watch.','Delete'))return;
+  if(editing!==ed||!pgSel)return;
+  const old=ed.photo;setPics(ed,pics(ed).filter(id=>!pgSel.has(id)));coverCheck(ed,old);pgSel=null;photoCtl();
+}
+/* press and hold (0.3 s), then drag to move a photo; neighbours slide out of the way */
+{
+  let dr=null;
+  const tiles=()=>[...document.querySelectorAll('#pgrid .pt[data-pt]')];
+  const end=commit=>{
+    if(!dr)return;clearTimeout(dr.timer);const d=dr;dr=null;if(!d.on)return;
+    d.t.classList.remove('lift');d.t.style.transform='';
+    const ed=editing;if(!ed||!commit){photoCtl();return}
+    const old=ed.photo;setPics(ed,tiles().map(t=>t.dataset.pt));coverCheck(ed,old);photoCtl();
+  };
+  document.addEventListener('pointerdown',e=>{
+    const t=e.target.closest?.('#pgrid .pt[data-pt]');if(!t||pgSel||e.button>0)return;
+    dr={t,x:e.clientX,y:e.clientY,on:false,timer:setTimeout(()=>{if(dr&&dr.t===t){dr.on=true;t.classList.add('lift');t.style.transform='scale(1.08)';try{navigator.vibrate?.(8)}catch(_){}}},300)};
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
+    if(!dr.on){if(Math.hypot(dx,dy)>8){clearTimeout(dr.timer);dr=null}return}
+    const t=dr.t;t.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`;
+    const over=tiles().find(n=>{if(n===t)return false;const r=n.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
+    if(!over)return;
+    const all=tiles(),ia=all.indexOf(t),ib=all.indexOf(over);
+    const first=new Map(all.map(n=>[n,n.getBoundingClientRect()]));
+    const ox=t.offsetLeft,oy=t.offsetTop;
+    over.parentNode.insertBefore(t,ia<ib?over.nextSibling:over);
+    dr.x+=t.offsetLeft-ox;dr.y+=t.offsetTop-oy;
+    t.style.transform=`translate(${e.clientX-dr.x}px,${e.clientY-dr.y}px) scale(1.08)`;
+    for(const n of all){if(n===t)continue;const a=first.get(n),b=n.getBoundingClientRect();const mx=a.left-b.left,my=a.top-b.top;if(!mx&&!my)continue;
+      n.style.transition='none';n.style.transform=`translate(${mx}px,${my}px)`;n.getBoundingClientRect();n.style.transition='transform .28s cubic-bezier(.3,1.2,.5,1)';n.style.transform=''}
+  });
+  document.addEventListener('pointerup',()=>end(true));
+  document.addEventListener('pointercancel',()=>end(true));
+  document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
+  document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#pgrid'))e.preventDefault()});
 }
 /* photoMode: 'add' appends the chosen photos, 'replace' swaps the photo that is showing */
 let photoMode='add';
@@ -1449,9 +1510,9 @@ async function uploadPhoto(files,mode='add'){
     if(editing!==ed)return;
     const a=pics(ed);let go;
     if(mode==='replace'&&a.length){a.splice(at,1,...ids);go=at}else{go=a.length;a.push(...ids)}
-    const coverChanged=a[0]!==ed.photo;setPics(ed,a);
+    const coverChanged=a[0]!==ed.photo;setPics(ed,a);pgSel=null;
     if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;delete ed.photoOrig;delete ed.photoClean}
-    photoCtl(go);st.textContent=''
+    photoCtl();st.textContent=''
   }
   catch(e){st.textContent='The photo could not be uploaded. Try a smaller image.'}
   finally{const b=$('[data-save]');if(b)b.disabled=false}
@@ -1926,7 +1987,9 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-ask'))askAI(t.dataset.ask);
   else if(t.hasAttribute('data-paste'))pasteAnswer();
   else if(t.dataset.variant!=null){const v=lastVariants[+t.dataset.variant];if(v){const n=applySpecs(v,true);for(const b of document.querySelectorAll('[data-variant]'))b.classList.toggle('pri',b===t);$('#fillstat').textContent=`Filled ${n} field${n===1?'':'s'} for ${v.label||'this version'}. Review, then tap Save.`}}
-  else if(t.hasAttribute('data-rmphoto')){rmPhoto()}
+  else if(t.hasAttribute('data-pgsel')){pgSel=pgSel?null:new Set();photoCtl()}
+  else if(t.hasAttribute('data-pgdel')){pgDelete()}
+  else if(t.dataset.pt!=null){if(pgSel){const id=t.dataset.pt;pgSel.has(id)?pgSel.delete(id):pgSel.add(id);photoCtl()}}
   else if(t.hasAttribute('data-export'))exportBackup();
   else if(t.hasAttribute('data-import'))$('#impfile').click();
   else if(t.hasAttribute('data-shareapp'))shareApp();
