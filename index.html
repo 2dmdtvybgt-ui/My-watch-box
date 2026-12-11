@@ -792,6 +792,11 @@ body.on-sold #addBtn{opacity:.35}
 .fill.top [data-fill]{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:20px;background:var(--accv);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center}
 .fill.top [data-fill]:active{background:color-mix(in srgb,var(--accv) 82%,#000)}
 .fill.top [data-fill]:disabled{opacity:.6}
+.urlfill{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;margin:10px 0 0;border-radius:12px;background:var(--card);flex:1 1 100%}
+.urlfill input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none;padding:0}
+.urlfill input::placeholder{color:var(--muted)}
+.urlfill button{border:0;background:none;color:var(--acc);font:inherit;font-size:17px;font-weight:600;padding:0 10px;height:100%}
+.urlfill button:disabled{opacity:.4}
 .fill.top #fillstat{margin:8px 4px 0}
 
 /* no small title in the middle of the top bar (owner's choice) */
@@ -857,7 +862,7 @@ input,select,textarea{font-size:max(16px,1em)}
 @supports (-webkit-mask-box-image: none){
   #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,#grid:not(.v-slider) .tile,
   .plist>div,.bub dl,.bub .form,#pcounts .pcard,.bub .grp,.notice,.fill:not(.top),.cgrp,.cpick,.specbanner,.chead .pic,
-  .wact,.delwatch,.fill.top [data-fill],.csearch,#refin,.pin,.cprow .pic,.trow .pic,.photo .pic,.addmenu button,.vmenu button
+  .wact,.delwatch,.fill.top [data-fill],.csearch,.urlfill,#refin,.pin,.cprow .pic,.trow .pic,.photo .pic,.addmenu button,.vmenu button
   {-webkit-mask-box-image:var(--sq) 100 / var(--sqe,30px);border-radius:0!important}
   #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,.plist>div,.bub dl,.bub .form,.bub .grp,.notice,.fill:not(.top){--sqe:34px}
   .cgrp,.cpick,.specbanner,.chead .pic,#pcounts .pcard{--sqe:31px}
@@ -1581,7 +1586,7 @@ function showEditor(w){lastVariants=[];
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
-    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<button type="button" class="pri" data-fill>Fill in specs</button><div class="brand" id="fillstat">Looks up the official specs on the web from the photo, brand, model and reference. Only empty fields are filled.</div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div><details class="other"${SPECS_API?'':' open'}><summary>${SPECS_API?'Other ways':'Find specs with a free AI'}</summary><div class="askrow">${AIS.map(([k,l])=>`<button type="button" data-ask="${k}"${(META.ai||'claude')===k?' class="last"':''}>${l}</button>`).join('')}</div><button type="button" class="pri" data-paste>Paste answer</button><p class="brand">Opens the AI with a ready question; copy its reply, come back and tap Paste answer.</p></details><textarea id="pastebox" hidden placeholder="Paste the AI’s answer here"></textarea></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
+    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<button type="button" class="pri" data-fill>Fill in specs</button><div class="brand" id="fillstat">Looks up the official specs on the web from the photo, brand, model and reference. Only empty fields are filled.</div><div class="urlfill"><input type="url" id="specurl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Or paste a link to a web page"><button type="button" data-fillurl>Fill</button></div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div><details class="other"${SPECS_API?'':' open'}><summary>${SPECS_API?'Other ways':'Find specs with a free AI'}</summary><div class="askrow">${AIS.map(([k,l])=>`<button type="button" data-ask="${k}"${(META.ai||'claude')===k?' class="last"':''}>${l}</button>`).join('')}</div><button type="button" class="pri" data-paste>Paste answer</button><p class="brand">Opens the AI with a ready question; copy its reply, come back and tap Paste answer.</p></details><textarea id="pastebox" hidden placeholder="Paste the AI’s answer here"></textarea></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
     const id='f_'+k,full=t==='area'?' full':'';
     let input;
     if(k==='status')opts=opts.filter(o=>o!=='sold'||editing.status==='sold'); // Sold only via the Sold button
@@ -1792,15 +1797,17 @@ function applyLookup(j){
   msg.push('Review, then tap ✓ to save.');
   fillSay(msg.join(' '));
 }
-async function autoFill(){
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='specurl'){e.preventDefault();e.target.blur();const v=e.target.value.trim();if(v)autoFill(v)}});
+async function autoFill(link){
   if(fillBusy||!editing)return;
-  const o=readForm(),ed=editing,mode=fillMode;fillMode=null;
-  if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
+  const o=readForm(),ed=editing,mode=link?null:fillMode;fillMode=null;
+  if(link){link=link.trim();if(!/^https?:\/\//i.test(link))link='https://'+link;try{new URL(link)}catch(e){fillSay('That doesn’t look like a web address.');return}}
+  else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
   const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
-  fillSay((mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
+  if(link)fillSay('Reading the page… a few seconds.');else fillSay((mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
   try{
-    const image=mode==='ref'?null:await smallPhoto();
-    const payload=JSON.stringify({mode:mode||undefined,brand:mode==='photo'?'':o.brand||'',model:mode==='photo'?'':o.model||'',ref:mode==='photo'?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg',currency:prefs.currency||'EUR'});
+    const image=mode==='ref'||link?null:await smallPhoto();
+    const payload=JSON.stringify({url:link||undefined,mode:mode||undefined,brand:mode==='photo'?'':o.brand||'',model:mode==='photo'?'':o.model||'',ref:mode==='photo'?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg',currency:prefs.currency||'EUR'});
     let j=null,res=null,lastErr=null;
     /* one attempt: the lookup service answers within about 10 s */
     for(let attempt=0;attempt<1;attempt++){
@@ -1818,8 +1825,8 @@ async function autoFill(){
     if(editing!==ed)return;
     if(!j||!j.ok){
       const why=lastErr?(lastErr.name==='AbortError'?'The lookup took too long. Try again, or use Other ways below.':'No connection to the lookup service. Check the internet and try again.')
-        :({limit:'Today’s free lookups are used up. Try again tomorrow, or use Other ways below.',bad_key:'The lookup service isn’t set up correctly (the Google key). Use Other ways below for now.',not_set_up:'The lookup service isn’t set up yet. Use Other ways below for now.',empty:'Enter the brand and model (or add a photo) first.'}[j&&j.error]||'The lookup didn’t work this time. Try again, or use Other ways below.');
-      fillSay(why);const d=$('details.other');if(d&&!(j&&j.error==='empty'))d.open=true;return;
+        :({limit:'Today’s free lookups are used up. Try again tomorrow, or use Other ways below.',bad_key:'The lookup service isn’t set up correctly (the Google key). Use Other ways below for now.',not_set_up:'The lookup service isn’t set up yet. Use Other ways below for now.',empty:'Enter the brand and model (or add a photo) first.',bad_url:'That doesn’t look like a web address.',page:'Couldn’t read that page: the site blocks apps or loads its content later. Try another link, for example the watch on watchbase.com or a shop’s page.',page_empty:'That page doesn’t show the watch’s specs. Try another link.'}[j&&j.error]||'The lookup didn’t work this time. Try again, or use Other ways below.');
+      fillSay(why);const d=$('details.other');if(d&&!(j&&['empty','bad_url','page','page_empty'].includes(j.error)))d.open=true;return;
     }
     applyLookup(j);
   }finally{fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}
@@ -2211,6 +2218,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-pickphoto')){photoMode=pics(editing).length?'replace':'add';const f=$('#f_photo');f.multiple=photoMode==='add';f.click()}
   else if(t.hasAttribute('data-addphoto')){photoMode='add';const f=$('#f_photo');f.multiple=true;f.click()}
   else if(t.hasAttribute('data-fill'))autoFill();
+  else if(t.hasAttribute('data-fillurl')){const v=$('#specurl')?.value||'';if(v.trim())autoFill(v);else{$('#specurl')?.focus();fillSay('Paste a link to a page about this watch, for example the brand’s page.')}}
   else if(t.hasAttribute('data-ask'))askAI(t.dataset.ask);
   else if(t.hasAttribute('data-paste'))pasteAnswer();
   else if(t.dataset.variant!=null){const v=lastVariants[+t.dataset.variant];if(v){const n=applySpecs(v,true);for(const b of document.querySelectorAll('[data-variant]'))b.classList.toggle('pri',b===t);$('#fillstat').textContent=`Filled ${n} field${n===1?'':'s'} for ${v.label||'this version'}. Review, then tap Save.`}}
