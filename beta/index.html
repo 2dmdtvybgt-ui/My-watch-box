@@ -1584,12 +1584,12 @@ async function markBought(id){
   try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
-function showEditor(w){lastVariants=[];
+function showEditor(w){lastVariants=[];autoPending=!w;
   editing=w?{...w}:{status:tab==='wishlist'?'wishlist':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
-    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<button type="button" class="pri" data-fill>Fill in specs</button><div class="brand" id="fillstat">Looks up the official specs on the web from the photo, brand, model and reference. Only empty fields are filled.</div><div class="urlfill"><input type="url" id="specurl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Or paste a link to a web page"><button type="button" data-fillurl>Fill</button></div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div><details class="other"${SPECS_API?'':' open'}><summary>${SPECS_API?'Other ways':'Find specs with a free AI'}</summary><div class="askrow">${AIS.map(([k,l])=>`<button type="button" data-ask="${k}"${(META.ai||'claude')===k?' class="last"':''}>${l}</button>`).join('')}</div><button type="button" class="pri" data-paste>Paste answer</button><p class="brand">Opens the AI with a ready question; copy its reply, come back and tap Paste answer.</p></details><textarea id="pastebox" hidden placeholder="Paste the AI’s answer here"></textarea></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
+    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<div class="brand" id="fillstat">${editing.id?'Specs were looked up when the watch was added. To fill more, paste a link to a page about the watch.':'Specs are looked up automatically as soon as you add a photo, or the brand and model. Only empty fields are filled.'}</div><div class="urlfill"><input type="url" id="specurl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Or paste a link to a web page"><button type="button" data-fillurl>Fill</button></div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div><details class="other"${SPECS_API?'':' open'}><summary>${SPECS_API?'Other ways':'Find specs with a free AI'}</summary><div class="askrow">${AIS.map(([k,l])=>`<button type="button" data-ask="${k}"${(META.ai||'claude')===k?' class="last"':''}>${l}</button>`).join('')}</div><button type="button" class="pri" data-paste>Paste answer</button><p class="brand">Opens the AI with a ready question; copy its reply, come back and tap Paste answer.</p></details><textarea id="pastebox" hidden placeholder="Paste the AI’s answer here"></textarea></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
     const id='f_'+k,full=t==='area'?' full':'';
     let input;
     if(k==='status')opts=opts.filter(o=>o!=='sold'||editing.status==='sold'); // Sold only via the Sold button
@@ -1703,7 +1703,7 @@ async function uploadPhoto(files,mode='add'){
     if(mode==='replace'&&a.length){a.splice(at,1,...ids);go=at}else{go=a.length;a.push(...ids)}
     const coverChanged=a[0]!==ed.photo;setPics(ed,a);
     if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;delete ed.photoOrig;delete ed.photoClean}
-    photoCtl();st.textContent=''
+    photoCtl();st.textContent='';setTimeout(autoMaybe,0)
   }
   catch(e){st.textContent='The photo could not be uploaded. Try a smaller image.'}
   finally{const b=$('[data-save]');if(b)b.disabled=false}
@@ -1804,6 +1804,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='specu
 async function autoFill(link){
   if(fillBusy||!editing)return;
   const o=readForm(),ed=editing,mode=link?null:fillMode;fillMode=null;
+  if(!link)autoPending=false;
   if(link){link=link.trim();if(!/^https?:\/\//i.test(link))link='https://'+link;try{new URL(link)}catch(e){fillSay('That doesn’t look like a web address.');return}}
   else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
   const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
@@ -1968,9 +1969,19 @@ document.addEventListener('keydown',e=>{if(e.target.id==='findq'&&e.key==='Enter
 function stylesSync(){const el=$('#f_styles');if(!el)return;const on=el.value.split(',').map(x=>x.trim()).filter(Boolean);document.querySelectorAll('.stchip').forEach(b=>{const x=on.includes(b.dataset.style);b.classList.toggle('on',x);b.setAttribute('aria-pressed',x)})}
 document.addEventListener('click',e=>{const b=e.target.closest?.('.stchip');if(!b)return;e.preventDefault();const el=$('#f_styles');if(!el)return;let on=el.value.split(',').map(x=>x.trim()).filter(Boolean);const x=b.dataset.style;on=on.includes(x)?on.filter(y=>y!==x):[...on,x];el.value=STYLES.filter(y=>on.includes(y)).join(', ');stylesSync()},true);
 let fillMode=null;
+/* Beta (owner's request): Fill in specs has no button any more; it runs by itself once when a watch is added:
+   right away for Photo / Reference / Search by name, and for a watch typed by hand as soon as the brand and model (or a photo) are in. */
+let autoPending=false;
+function autoMaybe(){
+  if(!autoPending||fillBusy||!editing||editing.id)return;
+  const o=readForm();
+  if(o.brand&&(o.model||o.ref))autoFill();
+  else if(o.photo&&!o.brand){fillMode='photo';autoFill()}
+}
+document.addEventListener('change',e=>{if(['f_brand','f_model','f_ref'].includes(e.target.id))autoMaybe()});
 async function startAdd(mode,x){
   if(!db)return;
-  showEditor();const ed=editing;
+  showEditor();const ed=editing;autoPending=mode==='name'&&!x.brand&&!x.ref;
   if(mode==='photo'){await uploadPhoto(x);if(editing!==ed||!ed.photo)return}
   else if(mode==='name'){for(const k of ['brand','model','ref']){const f=$('#f_'+k);if(f&&x[k])f.value=x[k]}if(!x.brand&&!x.ref){setTimeout(()=>$('#f_brand')?.focus(),80);return}}
   else{const f=$('#f_ref');if(f)f.value=x}
