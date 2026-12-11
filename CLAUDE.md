@@ -10,6 +10,13 @@ A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.
 - `sw.js`: offline support. Same-origin files are network-first, so updates show on the next open; bump `V` only if the cached file list changes.
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: Home Screen app. The icon is the app's clock drawing in white at 10:10 on the accent colour (owner's request; the owner wanted it animated, which iOS can't do). `icons/apple-touch-icon-<accent>.png` exist for all 8 accents and `applyAccent` points the `apple-touch-icon` link at the current one, but iOS only reads the icon when the app is added to the Home Screen, so an installed icon doesn't change by itself (re-adding it means backup → remove → add → restore, because removing the app deletes its data). The root icons are the blue version.
 
+## Beta (`beta/`, owner's request)
+
+A separate working copy of the app at https://2dmdtvybgt-ui.github.io/My-watch-box/beta/ where the owner's new screens and user flows are built first. **Work on the beta never touches the main app** (`index.html`, `sw.js`, manifest): the owner wants the current app to look and work exactly as it does. Only when the owner says to move something to the main app is it ported over by hand (the two files are separate copies and drift apart; port only what was asked).
+- `beta/index.html`: a copy of the main app with its own data (IndexedDB `watchbox-beta`, `localStorage` `wb-beta-accent`), so nothing it does can reach the owner's real collection; a backup of the main app can be restored into it. Name on the Home Screen "WB Beta", title "My Watch Box" with an orange BETA capsule (`.betatag`), backups named `watch-box-beta-backup-…`. Icons are taken from the root (`../`).
+- `beta/sw.js`: its own offline cache (`watchbox-beta-*`, deletes only those); the main `sw.js` leaves `watchbox-beta-*` caches alone. Both use the same worker (same origin).
+- The rest of this file describes the main app; the beta starts identical and then gets the owner's new flows (note them here under the beta as they are added).
+
 ## How it works
 
 - **Storage is on the phone only:** IndexedDB database `watchbox` with stores `watches` (key = watch id), `photos` (key = photo id, value = image Blob) and `kv` (`prefs` = `{currency}`). A small shim (`localDb`, `localAssets`) mimics the old Claude artifact API, so the rest of the code calls `db.collection('watches').doc(id).set(...)` and `assets.upload(blob)`. Unused photos are removed by `cleanPhotos()`.
