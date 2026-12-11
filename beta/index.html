@@ -984,6 +984,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(calc(var(--ds0,170deg)))}
 #profileView .stitle:has(.betatag){display:flex;align-items:center;gap:8px;overflow:visible}
 .betatag{flex:none;display:flex;align-items:center;height:22px;font-size:12px;line-height:1;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:0 9px;border-radius:11px;background:#FF9500;color:#000;-webkit-mask-box-image:none!important}
+.fill.top:has(#fillstat:empty):not(:has(#variants *)){display:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1589,7 +1590,7 @@ function showEditor(w){lastVariants=[];autoPending=!w;
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
-    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<div class="brand" id="fillstat">${editing.id?'Specs were looked up when the watch was added.':'Specs are looked up automatically as soon as you add a photo, or the brand and model. Only empty fields are filled.'}</div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
+    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<div class="brand" id="fillstat">${editing.id?'':'Specs are looked up automatically as soon as you add a photo, or the brand and model. Only empty fields are filled.'}</div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
     const id='f_'+k,full=t==='area'?' full':'';
     let input;
     if(k==='status')opts=opts.filter(o=>o!=='sold'||editing.status==='sold'); // Sold only via the Sold button
