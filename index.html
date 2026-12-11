@@ -1382,7 +1382,7 @@ function GlassBar(el,o){
 }
 GlassBar.bad=0;
 let tabAtDown=null; /* the tab that was open when the finger went down: tapping it again scrolls to the top */
-const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),reselect:b=>{if(b.dataset.tab===tabAtDown&&scrollY>0)window.scrollTo({top:0,behavior:'smooth'})},select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return render},disabled:()=>$('#dock').classList.contains('mini')});
+const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),reselect:b=>{if(b.dataset.tab===tabAtDown&&scrollY>0)window.scrollTo({top:0,behavior:'smooth'})},select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return ()=>{window.scrollTo(0,0);render()}},disabled:()=>$('#dock').classList.contains('mini')});
 const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;for(const x of $('#seg').querySelectorAll('[data-view]'))x.setAttribute('aria-checked',String(x===b));return()=>{renderMenu();render()}}});
 function moveInd(instant){TABBAR.sync(instant)}
 function onTabButton(t){
