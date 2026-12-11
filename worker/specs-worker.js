@@ -138,7 +138,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       const obj = r.ok ? parseJson(textOf(r)) : null;
       if (!obj) return json({ ok: false, error: r.status === 429 ? 'limit' : 'ai_error' }, 502);
       const data = {};
-      for (const f of ALL) { const v = val(f, obj[f]); if (v != null && v !== 'n/a') data[f] = v; }
+      for (const f of ALL) { const v = val(f, obj[f]); if (v != null && v !== 'n/a' && v !== '') data[f] = v; }
       if (!PRICE.every(f => f in data)) PRICE.forEach(f => delete data[f]);
       const sty = (Array.isArray(obj.styles) ? obj.styles : String(obj.styles || '').split(',')).map(x => STYLES.find(y => y.toLowerCase() === String(x).trim().toLowerCase())).filter(Boolean);
       if (sty.length) data.styles = [...new Set(sty)].slice(0, 3).join(', ');
