@@ -93,6 +93,7 @@ export default {
         (async () => {
           try {
             ID_MODELS = p('idmodels') ? p('idmodels').split(',') : null;
+            SEARCH_MODELS = p('smodels') ? p('smodels').split(',') : null;
             // &img=https://… : test a photo lookup with a picture from the web
             const b64 = async u => { const ir = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); if (!/^image\//.test(ir.headers.get('content-type') || '')) throw new Error('not an image: ' + ir.status + ' ' + u); const b = new Uint8Array(await ir.arrayBuffer()); let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(bin); };
             let image, mime, image2;
@@ -424,11 +425,12 @@ async function check(key) {
 /* ---------- Google Search (paid key) ---------- */
 // Sites whose figures are not trusted: forums, marketplaces, social media.
 const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
+let SEARCH_MODELS = null; // test only: ?try&smodels=a,b
 async function searchSpecs(key, m, w, cur, until) {
   const prompt = extractPrompt(w, cur, [], false)
     .replace(/^Below is text copied[^\n]*\n/, `Search Google for the manufacturer's specifications of this exact wristwatch (this reference, not a similar one). Use the brand's official website first, then only these trusted sites: ${TRUSTED}. Never use forums, Reddit, marketplaces (eBay, Amazon, Chrono24 listings) or social media. Take a figure only when a page you found states it for this exact watch; null otherwise. Never guess.\n`)
     .replace(/\s+$/, '');
-  for (const n of m.search) {
+  for (const n of SEARCH_MODELS || m.search) {
     const ms = until - Date.now();
     if (ms < 2000) break;
     const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms);
