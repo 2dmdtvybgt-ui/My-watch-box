@@ -92,11 +92,13 @@ export default {
         say({ start: true, padding: ' '.repeat(2048) });
         (async () => {
           try {
+            ID_MODELS = p('idmodels') ? p('idmodels').split(',') : null;
             // &img=https://… : test a photo lookup with a picture from the web
             let image, mime;
             if (p('img')) { const ir = await fetch(p('img'), { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); const b = new Uint8Array(await ir.arrayBuffer()); mime = ir.headers.get('content-type') || 'image/jpeg'; let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); image = btoa(bin); }
             const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
               body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, idWait: +p('idwait') || undefined }) }), env);
+            ID_MODELS = null;
             await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
           } catch (e) { await say({ error: String(e) }); }
           TRACE = null; wr.close();
@@ -356,7 +358,7 @@ async function check(key) {
   MODELS = null;
   const m = await models(key);
   if (m.badKey) return { key_works: false };
-  const out = { key_works: true, models_found: m.all.length, order: { search: m.search, pages_and_memory: m.text }, tests: {} };
+  const out = { key_works: true, models_found: m.all.length, all: m.all, order: { search: m.search, pages_and_memory: m.text }, tests: {} };
   const test = async (label, name, tools) => {
     const q = tools && tools[0].url_context ? 'Read https://example.com and reply with its main heading only.' : 'Reply with the single word OK.';
     const r = await gen(key, name, [q], null, tools);
@@ -384,9 +386,11 @@ confidence: "high" only when the brand is readable on the watch and you are sure
 Reply with only one JSON object:
 {"dialText":"","brand":"","model":"","ref":"","confidence":"","matches_typed":null}`;
 }
+let ID_MODELS = null; // test only: ?try&idmodels=a,b
 async function identifyPhoto(key, m, photo, w, until, waitStrong) {
-  const strong = (m.smart || []).filter(n => /flash(?!-lite)/.test(n));
-  const names = [...new Set([...strong.slice(0, 1), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
+  const flashes = (m.all || []).filter(n => /^gemini-[\d.]+-flash(?!-lite)/.test(n) && !/preview|exp|image|tts|live/.test(n));
+  const strong = [...new Set([...(m.smart || []).filter(n => /flash(?!-lite)/.test(n)), ...flashes, 'gemini-flash-latest'])].filter(n => !(DOWN.get(n) > Date.now()));
+  const names = [...new Set([...(ID_MODELS || strong.slice(0, 1)), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
   if (!names.length) names.push('gemini-flash-latest', 'gemini-flash-lite-latest');
   const res = {};
   await new Promise(resolve => {
