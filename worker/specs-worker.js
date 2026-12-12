@@ -256,6 +256,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     }
 
     if (!('retailPrice' in st.data) && typeof memPrice.p === 'number' && memPrice.c) { st.data.retailPrice = memPrice.p; st.data.retailCurrency = memPrice.c; st.memory.add('retailPrice'); }
+    // From a photo without a readable reference, don't invent one: a page about a newer version must not set the reference.
+    if (photoId && !photoId.ref && !typed.ref && 'ref' in st.data) { delete st.data.ref; st.verified.delete('ref'); st.memory.delete('ref'); }
     if (!Object.keys(st.data).length) return json({ ok: false, error: st.limited ? 'limit' : 'ai_error', detail: String(st.lastErr || '').slice(0, 200) }, 502);
     const sources = [...new Set(st.sources)].slice(0, 8);
     const result = {
@@ -390,14 +392,16 @@ async function identifyPhoto(key, m, photo, w, until) {
   await new Promise(resolve => {
     let left = names.length;
     const ms = Math.max(1000, until - Date.now());
+    let quick = names.filter(n => !/flash(?!-lite)/.test(n)).length;
     const done = () => { if (--left === 0) resolve(); };
-    // stop waiting once the strong model has answered (or at the deadline)
+    // stop waiting once the strong model has answered, 1.2 s after the quick ones have all answered, or at the deadline
     setTimeout(resolve, ms);
     for (const n of names) gen(key, n, [identifyPrompt(w)], photo, null, ms).then(r => {
       const o = r.ok ? parseJson(textOf(r)) : null;
       if (o && (o.brand || o.model)) res[n] = o;
       if (!r.ok && r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000);
       if (o && /flash(?!-lite)/.test(n)) resolve();
+      if (!/flash(?!-lite)/.test(n) && --quick === 0) setTimeout(resolve, 1200);
       done();
     });
   });
