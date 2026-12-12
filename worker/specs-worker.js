@@ -94,7 +94,7 @@ export default {
           try {
             ID_MODELS = p('idmodels') ? p('idmodels').split(',') : null;
             // &img=https://… : test a photo lookup with a picture from the web
-            const b64 = async u => { const ir = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); const b = new Uint8Array(await ir.arrayBuffer()); let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(bin); };
+            const b64 = async u => { const ir = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); if (!/^image\//.test(ir.headers.get('content-type') || '')) throw new Error('not an image: ' + ir.status + ' ' + u); const b = new Uint8Array(await ir.arrayBuffer()); let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(bin); };
             let image, mime, image2;
             if (p('img')) { image = await b64(p('img')); mime = 'image/jpeg'; }
             if (p('img2')) image2 = await b64(p('img2'));
