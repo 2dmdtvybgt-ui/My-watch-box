@@ -434,18 +434,22 @@ async function check(key) {
 const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
 let SEARCH_MODELS = null, SEARCH_THINK = undefined; // test only: ?try&smodels=a,b
 async function searchSpecs(key, m, w, cur, until) {
-  // Short prompt: with the long one Gemini answered from memory without searching.
+  // Gemini skips the search when asked straight for a JSON form, so: 1) a plain question that it answers by
+  // searching Google, 2) a quick call turns that answer into the fields (like the text of a page).
   const name = [w.brand, w.model, w.ref && '(reference ' + w.ref + ')'].filter(Boolean).join(' ');
-  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch, on the brand's website first, then watchbase.com, hodinkee.com, ablogtowatch.com, monochrome-watches.com, fratellowatches.com, wornandwound.com or an authorised retailer. Not forums, Reddit, eBay, Amazon or Chrono24 listings.
-Then reply with only one JSON object for this exact reference. Use null for anything the pages don't state; never guess. Numbers without units (mm, metres, hours, vibrations per hour). movement: ${MOVES.join(' / ')}. functions: complications only, beyond hours/minutes/seconds. accuracy: only the maker's official rate. hacking, handWinding: "Yes" or "No". retailPrice: current new price from the brand or an authorised retailer (prefer ${cur || 'EUR'}), with retailCurrency as ISO code.
-{${ALL.map(f => `"${f}":null`).join(',')},"sources":[],"note":""}`;
+  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch. Prefer the brand's own website, then watchbase.com, hodinkee.com, ablogtowatch.com, monochrome-watches.com, fratellowatches.com, wornandwound.com or an authorised retailer; not forums, Reddit, eBay, Amazon or Chrono24 listings. List every specification you find for this exact reference: calibre and the base movement it is built on, movement type, power reserve, frequency, jewels, complications, the maker's official accuracy, hacking, hand-winding, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced, and the current official retail price of a new one (with currency; ${cur || 'EUR'} if available). Say which site each figure is from.`;
   for (const n of SEARCH_MODELS || m.search) {
     const ms = until - Date.now();
-    if (ms < 2000) break;
-    const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms, SEARCH_THINK);
+    if (ms < 2500) break;
+    const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms - 1000, SEARCH_THINK);
     if (!r.ok) { if (r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000); continue; }
-    const obj = parseJson(textOf(r));
-    if (!obj) continue;
+    const text = textOf(r);
+    if (text.length < 80) continue;
+    const ms2 = until - Date.now();
+    if (ms2 < 600) return null;
+    const r2 = await genRace(key, m.text.slice(0, 2), [extractPrompt(w, cur, [{ url: 'Google search results', text }], false)], null, Date.now() + ms2);
+    const obj = r2.ok ? parseJson(textOf(r2)) : null;
+    if (!obj) return null;
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
     const chunks = (r.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
     const domains = [...new Set(chunks.map(x => (x.title || '').toLowerCase().replace(/^www\./, '')).filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)))];
