@@ -4,5 +4,7 @@
   "name": "watchbox-specs",
   "main": "specs-worker.js",
   "compatibility_date": "2025-06-01",
-  "workers_dev": true
+  "workers_dev": true,
+  // memory of watches already looked up (KV namespace "watchbox-cache"; the id is not a secret)
+  "kv_namespaces": [{ "binding": "CACHE", "id": "0be5121da7134804baec6117d635b4d2" }]
 }
