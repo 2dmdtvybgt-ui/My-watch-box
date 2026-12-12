@@ -347,7 +347,7 @@ dt{color:var(--muted);font-size:14px}
 </style>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="label"><span>Box, papers or case back</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14M7 5v14M10.5 5v14M13 5v14M17 5v14M20 5v14"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
-<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><div class="camring" id="camring"></div><p class="camhint" id="camhint">Fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
+<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Bought</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Bought</button></div></div></div>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
@@ -2027,7 +2027,7 @@ async function startAdd(mode,x){
 let camStream=null;
 async function showCam(){
   const c=$('#cam'),v=$('#camv'),shot=$('[data-camshot]');
-  c.classList.add('open');camLayout();$('#camhint').textContent='Fit the dial inside the circle';shot.disabled=true;
+  c.classList.add('open');camLayout();$('#camhint').textContent='Hold the phone a bit further away and fit the dial inside the circle';shot.disabled=true;
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
     camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
@@ -2036,7 +2036,7 @@ async function showCam(){
   }catch(e){$('#camhint').textContent='The camera isn’t available. Tap Library to choose a photo, or allow the camera for this app in Settings.'}
 }
 function camLayout(){
-  const r=$('#camring'),d=Math.round(Math.min(innerWidth*.82,innerHeight*.5));
+  const r=$('#camring'),d=Math.round(Math.min(innerWidth*.58,innerHeight*.36));
   r.style.width=r.style.height=d+'px';r.style.top=Math.round(innerHeight*.46)+'px';
 }
 addEventListener('resize',()=>{if($('#cam').classList.contains('open'))camLayout()});
