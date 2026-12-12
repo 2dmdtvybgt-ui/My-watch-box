@@ -345,8 +345,9 @@ dt{color:var(--muted);font-size:14px}
 .tinfo{flex:1 1 140px}.tinfo .model{font-weight:600}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
-<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
-<input type="file" id="addphoto" accept="image/*" style="display:none">
+<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="label"><span>Box, papers or case back</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14M7 5v14M10.5 5v14M13 5v14M17 5v14M20 5v14"/></svg></button></div>
+<input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
+<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><div class="camring" id="camring"></div><p class="camhint" id="camhint">Fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Bought</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Bought</button></div></div></div>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
@@ -985,6 +986,27 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 #profileView .stitle:has(.betatag){display:flex;align-items:center;gap:8px;overflow:visible}
 .betatag{flex:none;display:flex;align-items:center;height:22px;font-size:12px;line-height:1;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:0 9px;border-radius:11px;background:#FF9500;color:#000;-webkit-mask-box-image:none!important}
 .fill.top:has(#fillstat:empty):not(:has(#variants *)){display:none}
+
+/* Beta: camera screen with a circle to line up the dial (the photo is cropped to it at full resolution) */
+.cam{position:fixed;inset:0;z-index:80;background:#000;display:none;color:#fff}
+.cam.open{display:block}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camring{position:absolute;left:50%;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
+.camhint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 28px);margin:0;text-align:center;font-size:17px;font-weight:600;text-shadow:0 1px 6px #000a;padding:0 24px}
+.cambar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px}
+.cambar button{background:none;border:0;color:#fff;font:inherit;font-size:17px;padding:12px 4px}
+.cambar [data-camclose]{justify-self:start}.cambar [data-camlib]{justify-self:end}
+.cambar .shutter{width:74px;height:74px;border-radius:50%;padding:0;background:#fff;box-shadow:0 0 0 4px #000,0 0 0 7px #fff}
+.cambar .shutter:active{transform:scale(.92)}
+.cambar .shutter:disabled{opacity:.4}
+/* Beta: "Which one is it?" after an unsure photo lookup */
+.cands{margin-top:12px;display:grid;gap:8px}
+.cands .ch{font-size:15px;color:var(--muted);margin:0}
+.cands button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-align:left}
+.cands button .cn{flex:1;min-width:0}.cands button small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.cands button.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.cands button.on::after{content:"✓";color:var(--acc);font-weight:700}
+.cands .clink{background:none;color:var(--acc);min-height:40px;padding:6px 2px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1703,7 +1725,7 @@ async function uploadPhoto(files,mode='add'){
     const a=pics(ed);let go;
     if(mode==='replace'&&a.length){a.splice(at,1,...ids);go=at}else{go=a.length;a.push(...ids)}
     const coverChanged=a[0]!==ed.photo;setPics(ed,a);
-    if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;delete ed.photoOrig;delete ed.photoClean}
+    if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;pickedOrig=a[0]===ids[0]&&files[0] instanceof Blob?files[0]:null;delete ed.photoOrig;delete ed.photoClean}
     photoCtl();st.textContent='';setTimeout(autoMaybe,0)
   }
   catch(e){st.textContent='The photo could not be uploaded. Try a smaller image.'}
@@ -1727,18 +1749,20 @@ Reply with only this JSON in one code block, filled in, so I can paste it into m
    (worker/specs-worker.js), which asks Google Gemini with Google Search and returns the specs with their sources.
    Empty = not set up yet: the manual "free AI" hand-off below is shown instead. */
 const SPECS_API='https://watchbox-specs.dapacut.workers.dev/specs';
-async function smallPhoto(){
-  let b=pickedBlob;
+/* Beta: the photo sent for recognition is sharper (1600 px, from the original picture, not the saved 1400 px copy),
+   so small print on the dial, a case back or a box label can be read. */
+async function smallPhoto(blob){
+  let b=blob||pickedOrig||pickedBlob;
   if(!b&&editing?.photo)b=await IDB.get('photos',editing.photo).catch(()=>null);
   if(!(b instanceof Blob))return null;
   try{
-    const bm=await createImageBitmap(b),k=Math.min(1,1024/Math.max(bm.width,bm.height));
+    const bm=await createImageBitmap(b),k=Math.min(1,1600/Math.max(bm.width,bm.height));
     const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
-    const url=c.toDataURL('image/jpeg',.82);return url.slice(url.indexOf(',')+1);
+    const url=c.toDataURL('image/jpeg',.86);return url.slice(url.indexOf(',')+1);
   }catch(e){return null}
 }
-let fillBusy=false;
+let fillBusy=false,pickedOrig=null,labelBlob=null,backBlob=null;
 /* Write the lookup result into the form. Empty fields are filled; when the photo shows a different watch, brand,
    model, reference and all specs are replaced (old ones cleared); figures read on real pages replace different ones.
    Strap and clasp are only filled when empty (the owner may have changed them); personal fields are never touched. */
@@ -1792,6 +1816,7 @@ function applyLookup(j){
   const miss=SPECS.filter(k=>$('#f_'+k)&&!$('#f_'+k).value.trim()).map(lab);
   const msg=[];
   if(changed)msg.push(`The photo looks like ${[j.identity.brand,j.identity.model].filter(Boolean).join(' ')}.`);
+  else if(j.identity&&(fillMode0==='photo'||fillMode0==='label')&&(j.identity.brand||j.identity.model))msg.push(`Recognised as ${[j.identity.brand,j.identity.model,j.identity.ref].filter(Boolean).join(' ')}${j.identity.confidence==='high'?'':' (not completely sure)'}.`);
   msg.push(filled||fixed?`Filled ${filled}${fixed?`, corrected ${fixed}`:''} field${filled+fixed===1?'':'s'} (highlighted).`:'Everything was already filled in correctly.');
   if(price)msg.push(`Current retail price: ${price}.`);
   if(srcs.length)msg.push(`Checked on ${srcs.length} web page${srcs.length>1?'s':''}.`);
@@ -1804,15 +1829,19 @@ function applyLookup(j){
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='specurl'){e.preventDefault();e.target.blur();const v=e.target.value.trim();if(v)autoFill(v)}});
 async function autoFill(link){
   if(fillBusy||!editing)return;
-  const o=readForm(),ed=editing,mode=link?null:fillMode;fillMode=null;
+  const o=readForm(),ed=editing,mode=link?null:fillMode;fillMode=null;fillMode0=mode;
   if(!link)autoPending=false;
   if(link){link=link.trim();if(!/^https?:\/\//i.test(link))link='https://'+link;try{new URL(link)}catch(e){fillSay('That doesn’t look like a web address.');return}}
-  else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
+  else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob&&!(mode==='label'&&labelBlob)){fillSay('Enter the brand and model (or add a photo) first.');return}
   const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
-  if(link)fillSay('Reading the page… a few seconds.');else fillSay((mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
+  if(link)fillSay('Reading the page… a few seconds.');else fillSay((mode==='label'?'Reading the box, papers or case back, then searching':mode==='photo'&&backBlob?'Recognising the watch from both photos, then searching':mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
   try{
-    const image=mode==='ref'||link?null:await smallPhoto();
-    const payload=JSON.stringify({url:link||undefined,mode:mode||undefined,brand:mode==='photo'?'':o.brand||'',model:mode==='photo'?'':o.model||'',ref:mode==='photo'?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg',currency:prefs.currency||'EUR'});
+    // label: only the box / papers / case-back photo is sent; pick: a model chosen from the list, text only;
+    // a case-back photo (backBlob) goes along with the cover photo as a second picture
+    const blank=mode==='photo'||mode==='label';
+    const image=mode==='ref'||mode==='pick'||link?null:mode==='label'?await smallPhoto(labelBlob):await smallPhoto();
+    const image2=mode==='photo'&&backBlob?await smallPhoto(backBlob):undefined;
+    const payload=JSON.stringify({url:link||undefined,mode:mode==='pick'?undefined:mode||undefined,brand:blank?'':o.brand||'',model:blank?'':o.model||'',ref:blank?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,image2,mime:'image/jpeg',currency:prefs.currency||'EUR'});
     let j=null,res=null,lastErr=null;
     /* one attempt: the lookup service answers within about 10 s */
     for(let attempt=0;attempt<1;attempt++){
@@ -1835,6 +1864,7 @@ async function autoFill(link){
       fillSay(why);const d=$('details.other');if(d&&!(j&&['empty','bad_url','page','page_empty'].includes(j.error)))d.open=true;return;
     }
     applyLookup(j);
+    showCands(j,mode);
   }finally{fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}
 }
 /* Free spec lookup: hand the question to the AI the person already uses (Claude, ChatGPT, Gemini or Perplexity, all with free accounts).
@@ -1970,7 +2000,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='findq'&&e.key==='Enter
 /* style / purpose chips in the editor: tap to switch one on or off; the value is kept as "Diver, Sport" in #f_styles */
 function stylesSync(){const el=$('#f_styles');if(!el)return;const on=el.value.split(',').map(x=>x.trim()).filter(Boolean);document.querySelectorAll('.stchip').forEach(b=>{const x=on.includes(b.dataset.style);b.classList.toggle('on',x);b.setAttribute('aria-pressed',x)})}
 document.addEventListener('click',e=>{const b=e.target.closest?.('.stchip');if(!b)return;e.preventDefault();const el=$('#f_styles');if(!el)return;let on=el.value.split(',').map(x=>x.trim()).filter(Boolean);const x=b.dataset.style;on=on.includes(x)?on.filter(y=>y!==x):[...on,x];el.value=STYLES.filter(y=>on.includes(y)).join(', ');stylesSync()},true);
-let fillMode=null;
+let fillMode=null,fillMode0=null;
 /* Beta (owner's request): Fill in specs has no button any more; it runs by itself once when a watch is added:
    right away for Photo / Reference / Search by name, and for a watch typed by hand as soon as the brand and model (or a photo) are in. */
 let autoPending=false;
@@ -1983,11 +2013,72 @@ function autoMaybe(){
 document.addEventListener('change',e=>{if(['f_brand','f_model','f_ref'].includes(e.target.id))autoMaybe()});
 async function startAdd(mode,x){
   if(!db)return;
-  showEditor();const ed=editing;autoPending=mode==='name'&&!x.brand&&!x.ref;
+  showEditor();const ed=editing;autoPending=mode==='name'&&!x.brand&&!x.ref;labelBlob=backBlob=pickedOrig=null;
   if(mode==='photo'){await uploadPhoto(x);if(editing!==ed||!ed.photo)return}
+  else if(mode==='label'){labelBlob=x}
   else if(mode==='name'){for(const k of ['brand','model','ref']){const f=$('#f_'+k);if(f&&x[k])f.value=x[k]}if(!x.brand&&!x.ref){setTimeout(()=>$('#f_brand')?.focus(),80);return}}
   else{const f=$('#f_ref');if(f)f.value=x}
   fillMode=mode==='name'?null:mode;autoFill();
+}
+
+/* Beta: camera screen for "Photo". A circle shows where to put the dial; the picture is cropped to the circle
+   (with a little room around it) at the camera's full resolution, so the dial is big and sharp for recognition.
+   Library picks a photo instead. If the camera can't start (no permission), only Library works. */
+let camStream=null;
+async function showCam(){
+  const c=$('#cam'),v=$('#camv'),shot=$('[data-camshot]');
+  c.classList.add('open');camLayout();$('#camhint').textContent='Fit the dial inside the circle';shot.disabled=true;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
+    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+    if(!c.classList.contains('open')){camStop();return}
+    v.srcObject=camStream;await v.play().catch(()=>{});shot.disabled=false;
+  }catch(e){$('#camhint').textContent='The camera isn’t available. Tap Library to choose a photo, or allow the camera for this app in Settings.'}
+}
+function camLayout(){
+  const r=$('#camring'),d=Math.round(Math.min(innerWidth*.82,innerHeight*.5));
+  r.style.width=r.style.height=d+'px';r.style.top=Math.round(innerHeight*.46)+'px';
+}
+addEventListener('resize',()=>{if($('#cam').classList.contains('open'))camLayout()});
+function camStop(){if(camStream){for(const t of camStream.getTracks())t.stop();camStream=null}const v=$('#camv');if(v)v.srcObject=null}
+function camClose(){camStop();$('#cam').classList.remove('open')}
+async function camShot(){
+  const v=$('#camv'),r=$('#camring').getBoundingClientRect();
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;
+  // the video fills the screen like object-fit:cover: map the circle from screen points to camera pixels
+  const sc=Math.max(innerWidth/vw,innerHeight/vh),ox=(innerWidth-vw*sc)/2,oy=(innerHeight-vh*sc)/2;
+  const cx=(r.left+r.width/2-ox)/sc,cy=(r.top+r.height/2-oy)/sc;
+  let half=r.width/2/sc*1.12;half=Math.min(half,cx,cy,vw-cx,vh-cy);
+  const side=Math.round(half*2),out=Math.min(side,2048),c=document.createElement('canvas');c.width=c.height=out;
+  c.getContext('2d').drawImage(v,Math.round(cx-half),Math.round(cy-half),side,side,0,0,out,out);
+  const b=await new Promise(res=>c.toBlob(res,'image/jpeg',.92));
+  camClose();if(b)startAdd('photo',b);
+}
+/* Beta: when the photo lookup isn't sure, the editor lists the 2–3 watches it could be. Tapping another one
+   swaps everything the lookup filled for that watch; "Add a photo of the case back" runs the recognition
+   again with a second picture; "Keep as it is" closes the list. Nothing the owner typed is changed. */
+let CANDS=null;
+function showCands(j,mode){
+  const box=$('#variants');if(!box)return;
+  if(j&&Array.isArray(j.candidates)&&j.candidates.length>1&&(mode==='photo'||mode==='label'))CANDS={list:j.candidates,at:0,mode};
+  else if(mode!=='pick')CANDS=null;
+  if(!CANDS){box.innerHTML='';return}
+  const nm=c=>[c.brand,c.model].filter(Boolean).join(' ');
+  box.innerHTML=`<div class="cands"><p class="ch">Not completely sure which one it is. Tap the right one:</p>${CANDS.list.map((c,i)=>`<button type="button" data-cand="${i}" class="${i===CANDS.at?'on':''}"><span class="cn">${esc(nm(c))}${c.ref?`<small>${esc(c.ref)}</small>`:''}</span></button>`).join('')}${CANDS.mode==='photo'&&!backBlob?'<button type="button" class="clink" data-candback>Add a photo of the case back</button>':''}<button type="button" class="clink" data-candok>Keep as it is</button></div>`;
+}
+function clearAuto(){
+  const auto=editing.specAuto||{};
+  for(const f of Object.keys(auto)){const el=$('#f_'+f);if(el&&el.value.trim()===String(auto[f])){el.value='';el.classList.remove('filled');if(f==='styles')stylesSync()}}
+  editing.specAuto={};
+}
+function pickCand(i){
+  if(!CANDS||fillBusy||!editing)return;const c=CANDS.list[i];if(!c)return;
+  if(i===CANDS.at)return;
+  const mine=f=>{const el=$('#f_'+f),v=el?el.value.trim():'',a=editing.specAuto||{};return !!v&&!(f in a&&String(a[f])===v)};
+  if(['brand','model','ref'].some(mine)){fillSay('You changed the brand, model or reference yourself, so it’s kept.');return}
+  CANDS.at=i;clearAuto();const auto={};
+  for(const k of ['brand','model','ref']){const el=$('#f_'+k);if(el){el.value=c[k]||'';if(c[k]){el.classList.add('filled');auto[k]=c[k]}}}
+  editing.specAuto=auto;showCands(null,'pick');fillMode='pick';autoFill();
 }
 /* Changing the currency converts every price at today's rate (European Central Bank, via the lookup service).
    The last rates are kept so it also works offline for a while. */
@@ -2208,7 +2299,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(tab==='sold'){toast('Watches get to Sold only with the Sold button on a watch in your collection.');return}if(db)addMenu(t);}
-  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')$('#addphoto').click();else if(t.dataset.addby==='name')showFind();else askRef().then(r=>r&&startAdd('ref',r))}
+  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='name')showFind();else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.dataset.findpick!=null){const x=FIND.res[+t.dataset.findpick];if(x)startAdd('name',x)}
   else if(t.hasAttribute('data-findown')){startAdd('name',{brand:'',model:FIND.q,ref:''})}
   else if(t.id==='sOpen'){toggleMenu(false);if(tab==='profile'||tab==='settings'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus();dockKb()}
@@ -2258,7 +2349,12 @@ document.addEventListener('click',e=>{const d=e.target.closest?.('.dfield input'
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
-$('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('photo',f)});
+$('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){camClose();startAdd('photo',f)}});
+$('#labelphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('label',f)});
+$('#backphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!editing||fillBusy)return;backBlob=f;CANDS=null;showCands(null,'photo');clearAuto();fillMode='photo';autoFill()});
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose],[data-camshot],[data-camlib],[data-cand],[data-candback],[data-candok]');if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.hasAttribute('data-camclose'))camClose();else if(t.hasAttribute('data-camshot'))camShot();else if(t.hasAttribute('data-camlib'))$('#addphoto').click();
+  else if(t.hasAttribute('data-cand'))pickCand(+t.dataset.cand);else if(t.hasAttribute('data-candback'))$('#backphoto').click();else{CANDS=null;showCands(null,'')}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
   if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('#dock').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
