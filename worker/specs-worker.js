@@ -94,10 +94,12 @@ export default {
           try {
             ID_MODELS = p('idmodels') ? p('idmodels').split(',') : null;
             // &img=https://… : test a photo lookup with a picture from the web
-            let image, mime;
-            if (p('img')) { const ir = await fetch(p('img'), { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); const b = new Uint8Array(await ir.arrayBuffer()); mime = ir.headers.get('content-type') || 'image/jpeg'; let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); image = btoa(bin); }
+            const b64 = async u => { const ir = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); const b = new Uint8Array(await ir.arrayBuffer()); let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(bin); };
+            let image, mime, image2;
+            if (p('img')) { image = await b64(p('img')); mime = 'image/jpeg'; }
+            if (p('img2')) image2 = await b64(p('img2'));
             const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, idWait: +p('idwait') || undefined }) }), env);
+              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, image2, idWait: +p('idwait') || undefined }) }), env);
             ID_MODELS = null;
             await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
           } catch (e) { await say({ error: String(e) }); }
@@ -152,13 +154,16 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       if (!Object.keys(data).length) return json({ ok: false, error: 'page_empty' }, 502);
       return json({ ok: true, data, verified: Object.keys(data), memory: [], missing: FIELDS.filter(f => !(f in data)), sources: [pages[0].url], note: typeof obj.note === 'string' ? obj.note.slice(0, 300) : '', identity: null, grounded: true, fromUrl: true });
     }
-    const mode = body.mode === 'photo' || body.mode === 'ref' ? body.mode : '';
-    if (mode === 'photo') typed.brand = typed.model = typed.ref = '';
+    const mode = ['photo', 'ref', 'label'].includes(body.mode) ? body.mode : '';
+    if (mode === 'photo' || mode === 'label') typed.brand = typed.model = typed.ref = '';
     if (mode === 'ref') typed.brand = typed.model = '';
     const image = mode !== 'ref' && typeof body.image === 'string' && body.image.length < 2_000_000 && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : null;
     const mime = /^image\/(jpeg|png|webp)$/.test(body.mime || '') ? body.mime : 'image/jpeg';
     if (!typed.brand && !typed.model && !typed.ref && !image) return json({ ok: false, error: 'empty' }, 400);
+    // a second photo (case back, box label, papers) helps to tell close models apart
+    const image2 = typeof body.image2 === 'string' && body.image2.length < 2_000_000 && /^[A-Za-z0-9+/=]+$/.test(body.image2) ? body.image2 : null;
     const photo = image ? { mime, data: image } : null;
+    const photos = photo ? [photo, ...(image2 ? [{ mime: 'image/jpeg', data: image2 }] : [])] : null;
     // Added by reference number only: the first call works out which watch it is from the reference.
     const byRef = !photo && !typed.brand && !!typed.ref;
 
@@ -202,14 +207,22 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     };
 
     // 0. A photo is identified first, in its own careful call (see identifyPhoto).
-    let photoId = null;
-    if (photo) photoId = await identifyPhoto(K, m, photo, typed, t0 + Math.min(9000, Math.max(2000, +body.idWait || 4200)), +body.idWait > 0);
+    let photoId = null, candidates = null;
+    if (photo) photoId = await identifyPhoto(K, m, photos, typed, t0 + Math.min(9000, Math.max(2000, +body.idWait || (photos.length > 1 ? 5000 : 4200))), +body.idWait > 0, mode === 'label');
+    // a box label with only a barcode: look the barcode up in a free product database
+    if (photoId && photoId.ean && !photoId.ref) {
+      const u = await upcLookup(photoId.ean);
+      if (u) { photoId.dialText = (photoId.dialText || '') + ' | product database: ' + u; if (!photoId.model) photoId.model = u; }
+    }
+    // a reference that doesn't fit the brand's numbering is a guess: drop it
+    if (photoId && photoId.ref && !refFits(photoId.brand, photoId.ref)) { photoId.ref = ''; if (photoId.confidence === 'high') photoId.confidence = 'medium'; }
     // 1. One quick call: which watch it is (from the reference), pages to read, and the AI's own figures.
     //    With a photo this call is text only and starts from the watch the photo showed.
     const qw = photoId && photoId.brand ? { brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || (photoId.matches_typed === false ? '' : typed.ref) } : w;
     const first = await call(quickPrompt(photo && !photoId ? w : qw, !!photo && !photoId, byRef, cur), !!photo && !photoId);
     const found = first.ok ? parseJson(textOf(first)) || {} : {};
     if (photoId) found.identity = { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: photoId.confidence, matches_typed: photoId.matches_typed };
+    if (photoId && photoId.confidence !== 'high' && photoId.alternatives?.length) candidates = [{ brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || '' }, ...photoId.alternatives.filter(a => !a.ref || refFits(a.brand, a.ref))];
     if ((photo || byRef) && found.identity) {
       const id = found.identity;
       const conf = String(id.confidence || '').toLowerCase();
@@ -271,6 +284,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       sources,
       note: st.notes.join(' ').slice(0, 600),
       identity,
+      candidates: candidates && candidates.length > 1 ? candidates.slice(0, 3) : undefined,
       grounded: st.verified.size > 0 && sources.length > 0,
       reason: st.limited ? 'limit' : undefined,
     };
@@ -371,23 +385,61 @@ async function check(key) {
   return out;
 }
 
+/* ---------- Reference numbers ---------- */
+// How the big brands number their watches. A reference the AI gives that doesn't fit is a guess and is dropped
+// (brands not listed are not checked). Typed references are never checked.
+const REF_FORMATS = {
+  rolex: /^M?\d{4,6}[A-Z]{0,4}(-\d{4})?$/,
+  omega: /^(\d{3}\.\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{3}|\d{4}\.\d{2}(\.\d{2})?|\d{3}\.\d{3}(-\d{2})?|ST ?\d{3}\.\d{3}|\d{3}\.\d{4})$/,
+  tudor: /^M?\d{5}[A-Z0-9]{0,6}(-\d{4})?$/,
+  seiko: /^(S[A-Z]{2,3}\d{3}[A-Z]?\d?|\d[A-Z0-9]{3}-[A-Z0-9]{4,5}|SARB\d{3}|SRP[A-Z]?\d{2,3}[A-Z]?\d?)$/,
+  'grand seiko': /^(S[A-Z]{3}\d{3}[A-Z]?\d?|\d[A-Z0-9]{3}-[A-Z0-9]{4})$/,
+  hamilton: /^H\d{8}$/,
+  tissot: /^T\d{3}\.\d{3}\.\d{2}\.\d{3}\.\d{2}$/,
+  longines: /^L\d\.\d{3}\.\d\.\d{2}\.\d$/,
+  citizen: /^[A-Z]{2}\d{4}-\d{2}[A-Z]{1,2}$/,
+  'tag heuer': /^[A-Z]{3}\d{4}\.[A-Z]{2}\d{4}$|^[A-Z]{3}\d{4}$/,
+  breitling: /^[A-Z]{1,2}\d{5}[A-Z0-9]{0,8}$/,
+  casio: /^[A-Z]{1,5}-?[A-Z]?\d{2,5}[A-Z]{0,4}(-\d{0,2}[A-Z0-9]{0,6})?$/,
+};
+function refFits(brand, ref) {
+  const f = REF_FORMATS[String(brand || '').toLowerCase().trim()];
+  if (!f || !ref) return true;
+  return f.test(String(ref).toUpperCase().replace(/\s+/g, ' ').trim());
+}
+// Barcode (EAN/UPC) to product name, free trial API (about 100 look-ups a day), 2.5 s limit.
+async function upcLookup(ean) {
+  try {
+    const r = await fetch('https://api.upcitemdb.com/prod/trial/lookup?upc=' + encodeURIComponent(ean), { signal: AbortSignal.timeout(2500), headers: { Accept: 'application/json' } });
+    if (!r.ok) return '';
+    const j = await r.json();
+    const it = (j.items || [])[0];
+    return it ? String([it.brand, it.title, it.model].filter(Boolean).join(' ')).slice(0, 200) : '';
+  } catch { return ''; }
+}
+
 /* ---------- Who is in the photo ---------- */
 // The photo is identified in its own careful call (it used to be one part of a big quick answer, and the fastest,
 // weakest model won the race: the owner found the results "completely off"). Several models look at the photo at
 // once; the strongest (Flash) counts most, and only an answer that is readable on the dial or agreed on is "high".
-function identifyPrompt(w) {
+function identifyPrompt(w, label, n) {
   const t = [w.brand && 'Brand: ' + w.brand, w.model && 'Model: ' + w.model, w.ref && 'Reference: ' + w.ref].filter(Boolean).join('\n');
-  return `Identify the wristwatch in this photo, carefully.
-First read every word and number printed on the dial, bezel, case back and strap (brand logo, collection or model name, words like Automatic, Chronometer, Diver's 200m, depth ratings, calibre).
+  const what = label
+    ? `${n > 1 ? 'These photos show' : 'This photo shows'} a watch's box label, warranty card / papers or case back. Read every printed or engraved word and number: brand, model or collection name, the reference number (often labelled Ref., Model No., Style or Art.-Nr.; on Seiko and Casio case backs a code like 7S26-0020 is the calibre-case number), and the barcode digits (EAN / UPC, 12 or 13 digits) if there is a barcode. Ignore serial numbers.`
+    : `Identify the wristwatch in ${n > 1 ? 'these photos (the first shows the dial; the others may show the case back, side or papers)' : 'this photo'}, carefully.
+First read every word and number printed on the dial, bezel, case back and strap (brand logo, collection or model name, words like Automatic, Chronometer, Diver's 200m, depth ratings, calibre, a reference engraved on the case back).`;
+  return `${what}
 Then use the case and bezel shape, hands, indices, date window and colours to decide the exact model.
 ${t ? 'The owner typed:\n' + t + '\nSay whether the photo shows that watch (matches_typed).' : 'The owner typed nothing yet.'}
 ref: only a reference number you can read or are certain of for this exact version; otherwise empty. Never invent one.
 confidence: "high" only when the brand is readable on the watch and you are sure of the model; "medium" when you are fairly sure; "low" when guessing.
+alternatives: when you are not sure, up to 2 other models it could be (brand, model, ref), most likely first; otherwise [].${label ? '\nean: the barcode digits if you can read them, else "".' : ''}
 Reply with only one JSON object:
-{"dialText":"","brand":"","model":"","ref":"","confidence":"","matches_typed":null}`;
+{"dialText":"","brand":"","model":"","ref":"","confidence":"","matches_typed":null,"alternatives":[]${label ? ',"ean":""' : ''}}`;
 }
 let ID_MODELS = null; // test only: ?try&idmodels=a,b
-async function identifyPhoto(key, m, photo, w, until, waitStrong) {
+async function identifyPhoto(key, m, photo, w, until, waitStrong, label) {
+  const photos = Array.isArray(photo) ? photo : [photo];
   const flashes = (m.all || []).filter(n => /^gemini-[\d.]+-flash(?!-lite)/.test(n) && !/preview|exp|image|tts|live/.test(n));
   const strong = [...new Set([...(m.smart || []).filter(n => /flash(?!-lite)/.test(n)), ...flashes, 'gemini-flash-latest'])].filter(n => !(DOWN.get(n) > Date.now()));
   // Tests (Dec 2026): gemini-3.5-flash read the photos right in ~1.5 s (Casio W-96H, Seiko SBBN007, Omega Speedmaster);
@@ -403,7 +455,7 @@ async function identifyPhoto(key, m, photo, w, until, waitStrong) {
     const done = () => { if (--left === 0) resolve(); };
     // stop waiting once the strong model has answered, 1.2 s after the quick ones have all answered, or at the deadline
     setTimeout(resolve, ms);
-    for (const n of names) gen(key, n, [identifyPrompt(w)], photo, null, ms).then(r => {
+    for (const n of names) gen(key, n, [identifyPrompt(w, label, photos.length)], photos, null, ms, { hi: true }).then(r => {
       const o = r.ok ? parseJson(textOf(r)) : null;
       if (o && (o.brand || o.model)) res[n] = o;
       if (!r.ok && r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000);
@@ -426,7 +478,14 @@ async function identifyPhoto(key, m, photo, w, until, waitStrong) {
   let conf = String(pick.confidence || '').toLowerCase();
   if (conf === 'high' && !strongAns && !agree) conf = 'medium';
   if (conf === 'high' && strongAns && !agree && !onDial && got.length > 1) conf = 'medium';
-  return { ...pick, confidence: conf, voters: got.length, agree };
+  // other models it could be: the pick's own alternatives, then the other models' different answers
+  const alts = [];
+  const seen = new Set([key2(pick)]);
+  const addAlt = o => { if (!o || !(o.brand || o.model)) return; const k = key2(o); if (seen.has(k)) return; seen.add(k); alts.push({ brand: clean(o.brand) || pick.brand, model: cleanModel(o.model, o.ref || ''), ref: clean(o.ref) }); };
+  for (const a of Array.isArray(pick.alternatives) ? pick.alternatives : []) addAlt(a);
+  for (const [, o] of got) if (o !== pick) addAlt(o);
+  const ean = got.map(([, o]) => String(o.ean || '').replace(/\D/g, '')).find(x => x.length >= 12 && x.length <= 14) || '';
+  return { ...pick, confidence: conf, voters: got.length, agree, alternatives: alts.slice(0, 2), ean };
 }
 
 /* ---------- Gemini ---------- */
@@ -479,18 +538,22 @@ async function gen(key, model, texts, photo, tools, ms, think) {
   return gen0(key, model, texts, photo, tools, ms, think);
 }
 
+const NO_HIRES = new Set();
 async function gen0(key, model, texts, photo, tools, ms, think) {
   const parts = texts.map(t => ({ text: t }));
-  if (photo) parts.push({ inline_data: { mime_type: photo.mime, data: photo.data } });
+  for (const ph of Array.isArray(photo) ? photo : photo ? [photo] : []) parts.push({ inline_data: { mime_type: ph.mime, data: ph.data } });
   const req = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } };
   // quick answers: no long "thinking" first (Gemini 3 uses thinkingLevel, older models thinkingBudget)
-  if (ms && !NO_THINK_CFG.has(model)) req.generationConfig.thinkingConfig = /gemini-[3-9]/.test(model) ? { thinkingLevel: think ? 'low' : 'minimal' } : { thinkingBudget: think ? 1024 : 0 };
+  if (ms && !NO_THINK_CFG.has(model)) req.generationConfig.thinkingConfig = /gemini-[3-9]/.test(model) ? { thinkingLevel: think === true ? 'low' : 'minimal' } : { thinkingBudget: think === true ? 1024 : 0 };
+  // photos: read small print on dials, labels and case backs (if a model refuses the setting it is dropped)
+  if (think && think.hi && !NO_HIRES.has(model)) req.generationConfig.mediaResolution = 'MEDIA_RESOLUTION_HIGH';
   if (tools) req.tools = tools;
   try {
     const res = await fetch(BASE + 'models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(ms || (tools ? 20000 : 12000)),
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 400 && req.generationConfig.mediaResolution) { NO_HIRES.add(model); return gen0(key, model, texts, photo, tools, ms, think); }
     if (res.status === 400 && req.generationConfig.thinkingConfig) { NO_THINK_CFG.add(model); return gen0(key, model, texts, photo, tools, ms, think); }
     if (!res.ok) return { ok: false, status: res.status, error: data?.error?.message || res.statusText };
     return { ok: true, data };
