@@ -92,8 +92,11 @@ export default {
         say({ start: true, padding: ' '.repeat(2048) });
         (async () => {
           try {
+            // &img=https://… : test a photo lookup with a picture from the web
+            let image, mime;
+            if (p('img')) { const ir = await fetch(p('img'), { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); const b = new Uint8Array(await ir.arrayBuffer()); mime = ir.headers.get('content-type') || 'image/jpeg'; let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); image = btoa(bin); }
             const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR' }) }), env);
+              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime }) }), env);
             await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
           } catch (e) { await say({ error: String(e) }); }
           TRACE = null; wr.close();
