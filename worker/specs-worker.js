@@ -201,7 +201,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
 
     // 0. A photo is identified first, in its own careful call (see identifyPhoto).
     let photoId = null;
-    if (photo) photoId = await identifyPhoto(K, m, photo, typed, t0 + 5000);
+    if (photo) photoId = await identifyPhoto(K, m, photo, typed, t0 + 4200);
     // 1. One quick call: which watch it is (from the reference), pages to read, and the AI's own figures.
     //    With a photo this call is text only and starts from the watch the photo showed.
     const qw = photoId && photoId.brand ? { brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || (photoId.matches_typed === false ? '' : typed.ref) } : w;
@@ -393,7 +393,7 @@ async function identifyPhoto(key, m, photo, w, until) {
     const done = () => { if (--left === 0) resolve(); };
     // stop waiting once the strong model has answered (or at the deadline)
     setTimeout(resolve, ms);
-    for (const n of names) gen(key, n, [identifyPrompt(w)], photo, null, ms, /flash(?!-lite)/.test(n)).then(r => {
+    for (const n of names) gen(key, n, [identifyPrompt(w)], photo, null, ms).then(r => {
       const o = r.ok ? parseJson(textOf(r)) : null;
       if (o && (o.brand || o.model)) res[n] = o;
       if (!r.ok && r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000);
@@ -405,11 +405,11 @@ async function identifyPhoto(key, m, photo, w, until) {
   const got = Object.entries(res);
   if (!got.length) return null;
   const strongAns = got.find(([n]) => /flash(?!-lite)/.test(n));
-  let pick = strongAns ? strongAns[1] : null;
-  if (!pick) { // no strong answer: take the one most models agree on
-    const votes = {}; for (const [, o] of got) votes[key2(o)] = (votes[key2(o)] || 0) + 1;
-    pick = got.map(([, o]) => o).sort((a, b) => votes[key2(b)] - votes[key2(a)])[0];
-  }
+  // the strong model wins; otherwise the answer most models agree on, then the one whose model name is printed on the dial
+  const votes = {}; for (const [, o] of got) votes[key2(o)] = (votes[key2(o)] || 0) + 1;
+  const printed = o => !!o.model && String(o.dialText || '').toLowerCase().includes(String(o.model).toLowerCase().split(/\s+/)[0]);
+  const score = ([n, o]) => (/flash(?!-lite)/.test(n) ? 100 : 0) + votes[key2(o)] * 10 + (printed(o) ? 5 : 0) + (o.ref ? 0 : 1);
+  let pick = got.slice().sort((a, b) => score(b) - score(a))[0][1];
   const agree = got.filter(([, o]) => o !== pick && key2(o) === key2(pick)).length;
   const onDial = pick.model && String(pick.dialText || '').toLowerCase().includes(String(pick.model).toLowerCase().split(' ')[0]);
   let conf = String(pick.confidence || '').toLowerCase();
