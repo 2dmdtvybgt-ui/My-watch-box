@@ -403,7 +403,8 @@ async function models(key) {
   const aliases = ['gemini-flash-lite-latest', 'gemini-flash-latest'].filter(a => !names.length || names.includes(a));
   MODELS = {
     all: usable,
-    search: [...new Set([...flash.slice(0, 1), ...lite.slice(0, 1)])],
+    // Google Search: the newest Lite searched and answered in ~1.5–2.5 s (Dec 2026 tests); the newest Flash took > 6 s
+    search: [...new Set([...lite.slice(0, 1), ...flash.filter(n => /^gemini-3\.5-flash$/.test(n)), ...flash.slice(0, 1)])],
     text: [...new Set([...lite.slice(0, 2), ...aliases, ...flash.slice(0, 1)])],
     smart: [...new Set([...flash.slice(0, 1), ...lite.slice(0, 2), 'gemini-flash-lite-latest'])],
   };
