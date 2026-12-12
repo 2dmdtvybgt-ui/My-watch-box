@@ -285,13 +285,13 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const confirmed = new Set();
     if (gSearch) {
       const g = await gSearch;
-      if (g && g.obj) {
+      if (g && g.obj && g.trusted) { // only when Google really searched (sources listed); otherwise it is just more memory
         const same = (a, b) => typeof a === 'number' || typeof b === 'number' ? Math.abs(parseFloat(a) - parseFloat(b)) < 0.15 : norm(a) === norm(b) || norm(a).includes(norm(b)) || norm(b).includes(norm(a));
         const gv = {};
         for (const f of ALL) { const v = val(f, g.obj[f]); if (v != null && v !== 'n/a') gv[f] = v; }
         if (!(gv.retailPrice && gv.retailCurrency)) { delete gv.retailPrice; delete gv.retailCurrency; }
         for (const [f, v] of Object.entries(gv)) {
-          if (['brand', 'model', 'ref'].includes(f)) { if (st.data[f]) { if (same(st.data[f], v)) confirmed.add(f); continue; } if (f === 'ref' && photoId && !photoId.ref && !typed.ref) continue; }
+          if (['brand', 'model', 'ref'].includes(f)) { if (f === 'model' && byRef && st.data.model && !same(st.data.model, v)) { st.data.model = cleanModel(v, st.data.ref || ''); continue; } if (st.data[f]) { if (same(st.data[f], v)) confirmed.add(f); continue; } if (f === 'ref' && photoId && !photoId.ref && !typed.ref) continue; }
           if (f === 'ref' && !refFits(st.data.brand || gw.brand, v)) continue;
           const p = pageVals[f];
           if (p != null) {
@@ -300,9 +300,9 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
           }
           if (st.memory.has(f) && same(st.data[f], v)) confirmed.add(f);
           st.data[f] = v;
-          if (g.trusted) { st.memory.delete(f); st.verified.add(f); } else if (!st.verified.has(f)) st.memory.add(f);
+          st.memory.delete(f); st.verified.add(f);
         }
-        if (g.trusted) st.sources.push(...g.sources);
+        st.sources.push(...g.sources);
         if (g.obj.note && st.notes.length < 3) st.notes.push(String(g.obj.note).slice(0, 200));
       }
     }
