@@ -390,7 +390,10 @@ let ID_MODELS = null; // test only: ?try&idmodels=a,b
 async function identifyPhoto(key, m, photo, w, until, waitStrong) {
   const flashes = (m.all || []).filter(n => /^gemini-[\d.]+-flash(?!-lite)/.test(n) && !/preview|exp|image|tts|live/.test(n));
   const strong = [...new Set([...(m.smart || []).filter(n => /flash(?!-lite)/.test(n)), ...flashes, 'gemini-flash-latest'])].filter(n => !(DOWN.get(n) > Date.now()));
-  const names = [...new Set([...(ID_MODELS || strong.slice(0, 1)), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
+  // Tests (Dec 2026): gemini-3.5-flash read the photos right in ~1.5 s (Casio W-96H, Seiko SBBN007, Omega Speedmaster);
+  // the newest Flash was often busy (503) or took > 4 s; the Lite models answered fast but often with the wrong model.
+  const fast = strong.filter(n => /^gemini-3\.5-flash$/.test(n));
+  const names = [...new Set([...(ID_MODELS || [...fast, ...strong].slice(0, 2)), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
   if (!names.length) names.push('gemini-flash-latest', 'gemini-flash-lite-latest');
   const res = {};
   await new Promise(resolve => {
