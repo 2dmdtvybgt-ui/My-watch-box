@@ -199,9 +199,15 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       return r;
     };
 
-    // 1. One quick call: which watch it is (from the photo / reference), pages to read, and the AI's own figures.
-    const first = await call(quickPrompt(w, !!photo, byRef, cur), !!photo);
+    // 0. A photo is identified first, in its own careful call (see identifyPhoto).
+    let photoId = null;
+    if (photo) photoId = await identifyPhoto(K, m, photo, typed, t0 + 5000);
+    // 1. One quick call: which watch it is (from the reference), pages to read, and the AI's own figures.
+    //    With a photo this call is text only and starts from the watch the photo showed.
+    const qw = photoId && photoId.brand ? { brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || (photoId.matches_typed === false ? '' : typed.ref) } : w;
+    const first = await call(quickPrompt(photo && !photoId ? w : qw, !!photo && !photoId, byRef, cur), !!photo && !photoId);
     const found = first.ok ? parseJson(textOf(first)) || {} : {};
+    if (photoId) found.identity = { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: photoId.confidence, matches_typed: photoId.matches_typed };
     if ((photo || byRef) && found.identity) {
       const id = found.identity;
       const conf = String(id.confidence || '').toLowerCase();
@@ -361,6 +367,57 @@ async function check(key) {
   return out;
 }
 
+/* ---------- Who is in the photo ---------- */
+// The photo is identified in its own careful call (it used to be one part of a big quick answer, and the fastest,
+// weakest model won the race: the owner found the results "completely off"). Several models look at the photo at
+// once; the strongest (Flash) counts most, and only an answer that is readable on the dial or agreed on is "high".
+function identifyPrompt(w) {
+  const t = [w.brand && 'Brand: ' + w.brand, w.model && 'Model: ' + w.model, w.ref && 'Reference: ' + w.ref].filter(Boolean).join('\n');
+  return `Identify the wristwatch in this photo, carefully.
+First read every word and number printed on the dial, bezel, case back and strap (brand logo, collection or model name, words like Automatic, Chronometer, Diver's 200m, depth ratings, calibre).
+Then use the case and bezel shape, hands, indices, date window and colours to decide the exact model.
+${t ? 'The owner typed:\n' + t + '\nSay whether the photo shows that watch (matches_typed).' : 'The owner typed nothing yet.'}
+ref: only a reference number you can read or are certain of for this exact version; otherwise empty. Never invent one.
+confidence: "high" only when the brand is readable on the watch and you are sure of the model; "medium" when you are fairly sure; "low" when guessing.
+Reply with only one JSON object:
+{"dialText":"","brand":"","model":"","ref":"","confidence":"","matches_typed":null}`;
+}
+async function identifyPhoto(key, m, photo, w, until) {
+  const strong = (m.smart || []).filter(n => /flash(?!-lite)/.test(n));
+  const names = [...new Set([...strong.slice(0, 1), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
+  if (!names.length) names.push('gemini-flash-latest', 'gemini-flash-lite-latest');
+  const res = {};
+  await new Promise(resolve => {
+    let left = names.length;
+    const ms = Math.max(1000, until - Date.now());
+    const done = () => { if (--left === 0) resolve(); };
+    // stop waiting once the strong model has answered (or at the deadline)
+    setTimeout(resolve, ms);
+    for (const n of names) gen(key, n, [identifyPrompt(w)], photo, null, ms, /flash(?!-lite)/.test(n)).then(r => {
+      const o = r.ok ? parseJson(textOf(r)) : null;
+      if (o && (o.brand || o.model)) res[n] = o;
+      if (!r.ok && r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000);
+      if (o && /flash(?!-lite)/.test(n)) resolve();
+      done();
+    });
+  });
+  const key2 = o => norm(o.brand) + '|' + String(cleanModel(o.model, '') || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).join(' ');
+  const got = Object.entries(res);
+  if (!got.length) return null;
+  const strongAns = got.find(([n]) => /flash(?!-lite)/.test(n));
+  let pick = strongAns ? strongAns[1] : null;
+  if (!pick) { // no strong answer: take the one most models agree on
+    const votes = {}; for (const [, o] of got) votes[key2(o)] = (votes[key2(o)] || 0) + 1;
+    pick = got.map(([, o]) => o).sort((a, b) => votes[key2(b)] - votes[key2(a)])[0];
+  }
+  const agree = got.filter(([, o]) => o !== pick && key2(o) === key2(pick)).length;
+  const onDial = pick.model && String(pick.dialText || '').toLowerCase().includes(String(pick.model).toLowerCase().split(' ')[0]);
+  let conf = String(pick.confidence || '').toLowerCase();
+  if (conf === 'high' && !strongAns && !agree) conf = 'medium';
+  if (conf === 'high' && strongAns && !agree && !onDial && got.length > 1) conf = 'medium';
+  return { ...pick, confidence: conf, voters: got.length, agree };
+}
+
 /* ---------- Gemini ---------- */
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -399,31 +456,31 @@ async function genAny(key, names, texts, photo, tools, until) {
   return last;
 }
 
-async function gen(key, model, texts, photo, tools, ms) {
+async function gen(key, model, texts, photo, tools, ms, think) {
   if (TRACE) {
-    const t = Date.now(), r = await gen0(key, model, texts, photo, tools, ms);
+    const t = Date.now(), r = await gen0(key, model, texts, photo, tools, ms, think);
     const cand = r.data?.candidates?.[0];
     TRACE.push({ model, tools: (tools || []).map(x => Object.keys(x)[0]).join(','), ms: Date.now() - t, status: r.ok ? 200 : r.status, error: r.error,
       prompt: texts.join('\n').slice(0, 160), answer: r.ok ? textOf(r).slice(0, 900) : undefined,
       pages: (cand?.urlContextMetadata?.urlMetadata || cand?.url_context_metadata?.url_metadata || []).map(x => (x.retrievedUrl || x.retrieved_url) + ' ' + (x.urlRetrievalStatus || x.url_retrieval_status || '').replace('URL_RETRIEVAL_STATUS_', '')) });
     return r;
   }
-  return gen0(key, model, texts, photo, tools, ms);
+  return gen0(key, model, texts, photo, tools, ms, think);
 }
 
-async function gen0(key, model, texts, photo, tools, ms) {
+async function gen0(key, model, texts, photo, tools, ms, think) {
   const parts = texts.map(t => ({ text: t }));
   if (photo) parts.push({ inline_data: { mime_type: photo.mime, data: photo.data } });
   const req = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } };
   // quick answers: no long "thinking" first (Gemini 3 uses thinkingLevel, older models thinkingBudget)
-  if (ms && !NO_THINK_CFG.has(model)) req.generationConfig.thinkingConfig = /gemini-[3-9]/.test(model) ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
+  if (ms && !NO_THINK_CFG.has(model)) req.generationConfig.thinkingConfig = /gemini-[3-9]/.test(model) ? { thinkingLevel: think ? 'low' : 'minimal' } : { thinkingBudget: think ? 1024 : 0 };
   if (tools) req.tools = tools;
   try {
     const res = await fetch(BASE + 'models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(ms || (tools ? 20000 : 12000)),
     });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 400 && req.generationConfig.thinkingConfig) { NO_THINK_CFG.add(model); return gen0(key, model, texts, photo, tools, ms); }
+    if (res.status === 400 && req.generationConfig.thinkingConfig) { NO_THINK_CFG.add(model); return gen0(key, model, texts, photo, tools, ms, think); }
     if (!res.ok) return { ok: false, status: res.status, error: data?.error?.message || res.statusText };
     return { ok: true, data };
   } catch (e) {
