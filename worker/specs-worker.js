@@ -96,7 +96,7 @@ export default {
             let image, mime;
             if (p('img')) { const ir = await fetch(p('img'), { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); const b = new Uint8Array(await ir.arrayBuffer()); mime = ir.headers.get('content-type') || 'image/jpeg'; let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); image = btoa(bin); }
             const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime }) }), env);
+              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, idWait: +p('idwait') || undefined }) }), env);
             await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
           } catch (e) { await say({ error: String(e) }); }
           TRACE = null; wr.close();
@@ -201,7 +201,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
 
     // 0. A photo is identified first, in its own careful call (see identifyPhoto).
     let photoId = null;
-    if (photo) photoId = await identifyPhoto(K, m, photo, typed, t0 + 4200);
+    if (photo) photoId = await identifyPhoto(K, m, photo, typed, t0 + Math.min(9000, Math.max(2000, +body.idWait || 4200)), +body.idWait > 0);
     // 1. One quick call: which watch it is (from the reference), pages to read, and the AI's own figures.
     //    With a photo this call is text only and starts from the watch the photo showed.
     const qw = photoId && photoId.brand ? { brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || (photoId.matches_typed === false ? '' : typed.ref) } : w;
@@ -384,7 +384,7 @@ confidence: "high" only when the brand is readable on the watch and you are sure
 Reply with only one JSON object:
 {"dialText":"","brand":"","model":"","ref":"","confidence":"","matches_typed":null}`;
 }
-async function identifyPhoto(key, m, photo, w, until) {
+async function identifyPhoto(key, m, photo, w, until, waitStrong) {
   const strong = (m.smart || []).filter(n => /flash(?!-lite)/.test(n));
   const names = [...new Set([...strong.slice(0, 1), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
   if (!names.length) names.push('gemini-flash-latest', 'gemini-flash-lite-latest');
@@ -401,7 +401,7 @@ async function identifyPhoto(key, m, photo, w, until) {
       if (o && (o.brand || o.model)) res[n] = o;
       if (!r.ok && r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000);
       if (o && /flash(?!-lite)/.test(n)) resolve();
-      if (!/flash(?!-lite)/.test(n) && --quick === 0) setTimeout(resolve, 1200);
+      if (!/flash(?!-lite)/.test(n) && --quick === 0 && !waitStrong) setTimeout(resolve, 1200);
       done();
     });
   });
