@@ -80,6 +80,13 @@ export default {
         const t = Date.now(), r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' }, body: JSON.stringify({ url: url.searchParams.get('link') || '', currency: 'EUR' }) }), env);
         return json({ seconds: (Date.now() - t) / 1000, ...(await r.json()) });
       }
+      // Test Google Search grounding: ?gtest&q=…&model=…&think=1
+      if (url.searchParams.has('gtest') && env.GEMINI_KEY) {
+        const t = Date.now(), q = url.searchParams.get('q') || 'What is the official case diameter of the Seiko SBDX011? Search the web.';
+        const r = await gen0(env.GEMINI_KEY, url.searchParams.get('model') || 'gemini-3.5-flash', [q], null, [{ google_search: {} }], 20000, url.searchParams.get('think') ? true : undefined);
+        const c = r.data?.candidates?.[0];
+        return json({ seconds: (Date.now() - t) / 1000, ok: r.ok, status: r.status, error: r.error, answer: textOf(r).slice(0, 600), grounding: c?.groundingMetadata || null, usage: r.data?.usageMetadata, finish: c?.finishReason });
+      }
       if (url.searchParams.has('check') && env.GEMINI_KEY) out.check = await check(env.GEMINI_KEY);
       // Test a lookup in the browser: ?try&ref=SRPB43J1 (or &brand=…&model=…); shows every AI call and how long it took.
       if (url.searchParams.has('try') && env.GEMINI_KEY) {
