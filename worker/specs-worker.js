@@ -434,9 +434,11 @@ async function check(key) {
 const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
 let SEARCH_MODELS = null, SEARCH_THINK = undefined; // test only: ?try&smodels=a,b
 async function searchSpecs(key, m, w, cur, until) {
-  const prompt = extractPrompt(w, cur, [], false)
-    .replace(/^Below is text copied[^\n]*\n/, `Search Google for the manufacturer's specifications of this exact wristwatch (this reference, not a similar one). Use the brand's official website first, then only these trusted sites: ${TRUSTED}. Never use forums, Reddit, marketplaces (eBay, Amazon, Chrono24 listings) or social media. Take a figure only when a page you found states it for this exact watch; null otherwise. Never guess.\n`)
-    .replace(/\s+$/, '');
+  // Short prompt: with the long one Gemini answered from memory without searching.
+  const name = [w.brand, w.model, w.ref && '(reference ' + w.ref + ')'].filter(Boolean).join(' ');
+  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch, on the brand's website first, then watchbase.com, hodinkee.com, ablogtowatch.com, monochrome-watches.com, fratellowatches.com, wornandwound.com or an authorised retailer. Not forums, Reddit, eBay, Amazon or Chrono24 listings.
+Then reply with only one JSON object for this exact reference. Use null for anything the pages don't state; never guess. Numbers without units (mm, metres, hours, vibrations per hour). movement: ${MOVES.join(' / ')}. functions: complications only, beyond hours/minutes/seconds. accuracy: only the maker's official rate. hacking, handWinding: "Yes" or "No". retailPrice: current new price from the brand or an authorised retailer (prefer ${cur || 'EUR'}), with retailCurrency as ISO code.
+{${ALL.map(f => `"${f}":null`).join(',')},"sources":[],"note":""}`;
   for (const n of SEARCH_MODELS || m.search) {
     const ms = until - Date.now();
     if (ms < 2000) break;
