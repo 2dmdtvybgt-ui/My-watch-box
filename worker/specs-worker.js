@@ -433,7 +433,7 @@ async function check(key) {
 
 /* ---------- Google Search (paid key) ---------- */
 // Sites whose figures are not trusted: forums, marketplaces, social media.
-const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
+const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|scribd|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
 let SEARCH_MODELS = null, SEARCH_THINK = undefined; // test only: ?try&smodels=a,b
 async function searchSpecs(key, m, w, cur, until) {
   // Gemini skips the search when asked straight for a JSON form, so: 1) a plain question that it answers by
