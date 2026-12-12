@@ -168,7 +168,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const byRef = !photo && !typed.brand && !!typed.ref;
 
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
-    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v3:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
+    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v4:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
     if (!photo && env.CACHE && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
@@ -219,6 +219,14 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     // 1. One quick call: which watch it is (from the reference), pages to read, and the AI's own figures.
     //    With a photo this call is text only and starts from the watch the photo showed.
     const qw = photoId && photoId.brand ? { brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || (photoId.matches_typed === false ? '' : typed.ref) } : w;
+    // A watch already looked up and checked before: answer at once from the memory (KV).
+    if (env.CACHE && photoId && photoId.confidence === 'high' && cacheKey(qw)) {
+      try { const hit = await env.CACHE.get(cacheKey(qw), 'json'); if (hit) return json({ ...hit, identity: { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: 'high', changed: !!typed.brand && norm(typed.brand) !== norm(photoId.brand) }, cached: true }); } catch {}
+    }
+    // 1b. Paid key (Dec 2026): Google Search runs at the same time as the quick call and checks the figures on the
+    //     brand's site and trusted watch sites (see searchSpecs). Not with a photo that couldn't be identified.
+    const gw = photo && !photoId ? null : qw;
+    const gSearch = gw && (gw.brand || gw.ref) && m.search.length ? searchSpecs(K, m, gw, cur, D - 500) : null;
     const first = await call(quickPrompt(photo && !photoId ? w : qw, !!photo && !photoId, byRef, cur), !!photo && !photoId);
     const found = first.ok ? parseJson(textOf(first)) || {} : {};
     if (photoId) found.identity = { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: photoId.confidence, matches_typed: photoId.matches_typed };
@@ -249,6 +257,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     // 2. The worker downloads the suggested pages itself (fast), then one quick call takes the figures from their text.
     //    Figures found on a page replace the AI's own ones.
     const urls = [...new Set((Array.isArray(found.urls) ? found.urls : []).map(String).filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u)))].slice(0, 5);
+    const pageVals = {};
     if (urls.length && left() > 3000) {
       const pages = await fetchPages(urls, w, Math.min(2500, left() - 2000));
       if (pages.length && left() > 1500) {
@@ -260,7 +269,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
             const v = val(f, obj[f]);
             if (v == null || v === 'n/a') continue;
             if (['brand', 'model', 'ref'].includes(f) && st.data[f]) continue;
-            st.data[f] = v; st.memory.delete(f); st.verified.add(f); n++;
+            st.data[f] = v; st.memory.delete(f); st.verified.add(f); pageVals[f] = v; n++;
           }
           if (!PRICE.every(f => f in st.data)) PRICE.forEach(f => { if (!st.memory.has(f)) delete st.data[f]; st.verified.delete(f); });
           const used = (Array.isArray(obj.sources) ? obj.sources : []).map(String).filter(u => pages.some(p => p.url === u));
@@ -270,6 +279,32 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       }
     }
 
+    // 3. Cross-check with the Google search: a figure that two sources give the same way is "confirmed"; when they
+    //    disagree, the brand's own website wins, otherwise the page text the worker read itself.
+    const confirmed = new Set();
+    if (gSearch) {
+      const g = await gSearch;
+      if (g && g.obj) {
+        const same = (a, b) => typeof a === 'number' || typeof b === 'number' ? Math.abs(parseFloat(a) - parseFloat(b)) < 0.15 : norm(a) === norm(b) || norm(a).includes(norm(b)) || norm(b).includes(norm(a));
+        const gv = {};
+        for (const f of ALL) { const v = val(f, g.obj[f]); if (v != null && v !== 'n/a') gv[f] = v; }
+        if (!(gv.retailPrice && gv.retailCurrency)) { delete gv.retailPrice; delete gv.retailCurrency; }
+        for (const [f, v] of Object.entries(gv)) {
+          if (['brand', 'model', 'ref'].includes(f)) { if (st.data[f]) { if (same(st.data[f], v)) confirmed.add(f); continue; } if (f === 'ref' && photoId && !photoId.ref && !typed.ref) continue; }
+          if (f === 'ref' && !refFits(st.data.brand || gw.brand, v)) continue;
+          const p = pageVals[f];
+          if (p != null) {
+            if (same(p, v)) { confirmed.add(f); continue; }
+            if (!g.official(st.data.brand || gw.brand)) continue; // pages read by the worker win unless Google found it on the brand's site
+          }
+          if (st.memory.has(f) && same(st.data[f], v)) confirmed.add(f);
+          st.data[f] = v;
+          if (g.trusted) { st.memory.delete(f); st.verified.add(f); } else if (!st.verified.has(f)) st.memory.add(f);
+        }
+        if (g.trusted) st.sources.push(...g.sources);
+        if (g.obj.note && st.notes.length < 3) st.notes.push(String(g.obj.note).slice(0, 200));
+      }
+    }
     if (!('retailPrice' in st.data) && typeof memPrice.p === 'number' && memPrice.c) { st.data.retailPrice = memPrice.p; st.data.retailCurrency = memPrice.c; st.memory.add('retailPrice'); }
     // From a photo without a readable reference, don't invent one: a page about a newer version must not set the reference.
     if (photoId && !photoId.ref && !typed.ref && 'ref' in st.data) { delete st.data.ref; st.verified.delete('ref'); st.memory.delete('ref'); }
@@ -285,10 +320,11 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       note: st.notes.join(' ').slice(0, 600),
       identity,
       candidates: candidates && candidates.length > 1 ? candidates.slice(0, 3) : undefined,
+      confirmed: [...confirmed],
       grounded: st.verified.size > 0 && sources.length > 0,
       reason: st.limited ? 'limit' : undefined,
     };
-    if (env.CACHE && result.grounded && !result.missing.length && cacheKey(w) && !photo) {
+    if (env.CACHE && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && cacheKey(w) && (!photo || (photoId && photoId.confidence === 'high'))) {
       try { await env.CACHE.put(cacheKey(w), JSON.stringify(result), { expirationTtl: CACHE_DAYS * 86400 }); } catch {}
     }
     return json(result);
@@ -383,6 +419,32 @@ async function check(key) {
   for (const n of m.text.slice(0, 3)) if (await test('Read pages', n, [{ url_context: {} }])) break;
   for (const n of m.text.slice(0, 3)) if (await test('Plain', n, null)) break;
   return out;
+}
+
+/* ---------- Google Search (paid key) ---------- */
+// Sites whose figures are not trusted: forums, marketplaces, social media.
+const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
+async function searchSpecs(key, m, w, cur, until) {
+  const prompt = extractPrompt(w, cur, [], false)
+    .replace(/^Below is text copied[^\n]*\n/, `Search Google for the manufacturer's specifications of this exact wristwatch (this reference, not a similar one). Use the brand's official website first, then only these trusted sites: ${TRUSTED}. Never use forums, Reddit, marketplaces (eBay, Amazon, Chrono24 listings) or social media. Take a figure only when a page you found states it for this exact watch; null otherwise. Never guess.\n`)
+    .replace(/\s+$/, '');
+  for (const n of m.search) {
+    const ms = until - Date.now();
+    if (ms < 2000) break;
+    const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms);
+    if (!r.ok) { if (r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000); continue; }
+    const obj = parseJson(textOf(r));
+    if (!obj) continue;
+    const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+    const chunks = (r.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
+    const domains = [...new Set(chunks.map(x => (x.title || '').toLowerCase().replace(/^www\./, '')).filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)))];
+    const good = domains.filter(d => !UNTRUSTED.test(d));
+    const sources = searchSources(r, obj).filter(u => !UNTRUSTED.test(host(u)));
+    // official: Google found it on the brand's own site (decided once the brand is known)
+    const official = brand => { const b = norm(brand).slice(0, 6); return !!b && good.some(d => norm(d.split('.').slice(0, -1).join('')).includes(b)); };
+    return { obj, trusted: good.length > 0, official, sources, model: n };
+  }
+  return null;
 }
 
 /* ---------- Reference numbers ---------- */
@@ -532,6 +594,7 @@ async function gen(key, model, texts, photo, tools, ms, think) {
     const cand = r.data?.candidates?.[0];
     TRACE.push({ model, tools: (tools || []).map(x => Object.keys(x)[0]).join(','), ms: Date.now() - t, status: r.ok ? 200 : r.status, error: r.error,
       prompt: texts.join('\n').slice(0, 160), answer: r.ok ? textOf(r).slice(0, 900) : undefined,
+      searched: (cand?.groundingMetadata?.groundingChunks || []).map(c => c.web?.title).filter(Boolean).join(' ') || undefined,
       pages: (cand?.urlContextMetadata?.urlMetadata || cand?.url_context_metadata?.url_metadata || []).map(x => (x.retrievedUrl || x.retrieved_url) + ' ' + (x.urlRetrievalStatus || x.url_retrieval_status || '').replace('URL_RETRIEVAL_STATUS_', '')) });
     return r;
   }
