@@ -234,7 +234,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     // 1b. Paid key (Dec 2026): Google Search runs at the same time as the quick call and checks the figures on the
     //     brand's site and trusted watch sites (see searchSpecs). Not with a photo that couldn't be identified.
     const gw = photo && !photoId ? null : qw;
-    const gSearch = gw && (gw.brand || gw.ref) && m.search.length ? searchSpecs(K, m, gw, cur, D - 500) : null;
+    let gSearch = gw && gw.brand && m.search.length ? searchSpecs(K, m, gw, cur, D - 500) : null;
     const first = await call(quickPrompt(photo && !photoId ? w : qw, !!photo && !photoId, byRef, cur), !!photo && !photoId);
     const found = first.ok ? parseJson(textOf(first)) || {} : {};
     if (photoId) found.identity = { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: photoId.confidence, matches_typed: photoId.matches_typed };
@@ -252,6 +252,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
         for (const f of ['brand', 'model', 'ref']) if (w[f]) { st.data[f] = w[f]; st.verified.add(f); }
       }
     }
+    if (!gSearch && gw && m.search.length && (w.brand || st.data.brand)) gSearch = searchSpecs(K, m, { brand: st.data.brand || w.brand, model: st.data.model || w.model, ref: st.data.ref || w.ref }, cur, D - 500);
     take(found.specs || {}, 'memory');
     // style / purpose chips and a short description (from the AI's own knowledge; the owner can edit both)
     const sty = (Array.isArray(found.styles) ? found.styles : String(found.styles || '').split(',')).map(x => STYLES.find(y => y.toLowerCase() === String(x).trim().toLowerCase())).filter(Boolean);
@@ -437,7 +438,7 @@ async function searchSpecs(key, m, w, cur, until) {
   // Gemini skips the search when asked straight for a JSON form, so: 1) a plain question that it answers by
   // searching Google, 2) a quick call turns that answer into the fields (like the text of a page).
   const name = [w.brand, w.model, w.ref && '(reference ' + w.ref + ')'].filter(Boolean).join(' ');
-  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch. Prefer the brand's own website, then watchbase.com, hodinkee.com, ablogtowatch.com, monochrome-watches.com, fratellowatches.com, wornandwound.com or an authorised retailer; not forums, Reddit, eBay, Amazon or Chrono24 listings. List every specification you find for this exact reference: calibre and the base movement it is built on, movement type, power reserve, frequency, jewels, complications, the maker's official accuracy, hacking, hand-winding, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced, and the current official retail price of a new one (with currency; ${cur || 'EUR'} if available). Answer only with short lines "specification: value (site)", no other text.`;
+  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch (the brand's own site first, then trusted watch sites and authorised retailers; not forums or marketplaces). Include calibre, base movement, power reserve, frequency, jewels, complications, official accuracy, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced and the current official price (with currency). Answer only with short lines "specification: value (site)".`;
   for (const n of SEARCH_MODELS || m.search) {
     const ms = until - Date.now();
     if (ms < 2500) break;
