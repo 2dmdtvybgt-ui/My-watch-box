@@ -800,7 +800,13 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .addmenu{position:fixed;z-index:60;min-width:236px;padding:6px;border-radius:24px;background:light-dark(rgba(250,250,252,.86),rgba(40,40,44,.86));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:0 18px 50px #0000003d,inset 0 0 0 .5px var(--gedge),inset 0 1px 0 var(--grim2);opacity:0;transform:scale(.25);pointer-events:none;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
 .addmenu.open{opacity:1;transform:none;pointer-events:auto}
 .daypop{max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain}
-.daypop .dphead{padding:8px 14px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.daypop .dphead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 4px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.daypop .dphead .dpedit{width:auto;min-height:32px;padding:0 10px;border-radius:999px;color:var(--acc);font-size:15px;font-weight:600;box-shadow:none!important}
+.daypop .dpbox{width:24px;height:24px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center}
+.daypop .dpbox.on{background:var(--accv);color:var(--accink);box-shadow:none}
+.daypop .dpbox svg{width:15px;height:15px}
+.daypop .dpdel{justify-content:center!important;margin-top:6px;background:light-dark(#FF3B30,#FF453A)!important;color:#fff!important;font-weight:600;box-shadow:none!important}
+.daypop .dpdel:disabled{opacity:.4}
 .daypop .dpck{width:22px;height:22px;color:var(--acc);flex:none}
 .daypop button[aria-checked=true] span:first-child{font-weight:600}
 .daypop .dpnote{margin:4px 14px 12px;font-size:15px;color:var(--muted)}
@@ -1535,15 +1541,35 @@ function dayPop(k){
   if(!k||!cell){m.classList.remove('open');return}
   const today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted');
   const onDay=new Set(all.filter(w=>wornOf(w).includes(k)).map(w=>w.id));
-  const list=all.filter(w=>(w.status||'collection')==='collection'||onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  if(HOME.popDay!==k){HOME.popDay=k;HOME.popEdit=false;HOME.popSel=new Set()}
+  if(!onDay.size)HOME.popEdit=false;
   const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const head=`<div class="dphead">${esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))}</div>`;
-  m.innerHTML=head+(k>today?'<p class="dpnote">Future days can’t be logged.</p>':list.length?list.map(w=>`<button role="menuitemcheckbox" aria-checked="${onDay.has(w.id)}" data-dwpick="${esc(w.id)}"><span>${esc(wname(w))}</span><span class="dpck">${onDay.has(w.id)?ck:''}</span></button>`).join(''):'<p class="dpnote">Add a watch to your collection first.</p>');
+  const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
+  let html;
+  if(k>today)html=`<div class="dphead"><span>${date}</span></div><p class="dpnote">Future days can’t be logged.</p>`;
+  else if(HOME.popEdit){
+    /* Edit: only the logged watches, with round checkboxes, and a red Delete button (owner) */
+    const logged=all.filter(w=>onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b))),n=HOME.popSel.size;
+    html=`<div class="dphead"><span>${date}</span><button class="dpedit" data-dpdone>Done</button></div>`+logged.map(w=>{const on=HOME.popSel.has(w.id);return `<button role="menuitemcheckbox" aria-checked="${on}" data-dpsel="${esc(w.id)}"><span>${esc(wname(w))}</span><span class="dpbox${on?' on':''}">${on?ck:''}</span></button>`}).join('')
+      +`<button class="dpdel" data-dpdel${n?'':' disabled'}>${n?`Delete ${n}`:'Delete'}</button>`;
+  }else{
+    /* every tap on a day opens this list; a tap adds that watch to the day's log; removing is only done in Edit (owner) */
+    const list=all.filter(w=>(w.status||'collection')==='collection'||onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+    html=`<div class="dphead"><span>${date}</span>${onDay.size?'<button class="dpedit" data-dpedit>Edit</button>':''}</div>`+(list.length?list.map(w=>`<button role="menuitemcheckbox" aria-checked="${onDay.has(w.id)}" data-dwpick="${esc(w.id)}"><span>${esc(wname(w))}</span><span class="dpck">${onDay.has(w.id)?ck:''}</span></button>`).join(''):'<p class="dpnote">Add a watch to your collection first.</p>');
+  }
+  m.innerHTML=html;
   const r=cell.getBoundingClientRect(),W=Math.min(280,innerWidth-32),H=m.offsetHeight||200;
   let x=Math.min(Math.max(16,r.left+r.width/2-W/2),innerWidth-16-W),y=r.bottom+8;
   if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
   m.style.cssText=`left:${x}px;top:${y}px;width:${W}px;transform-origin:${r.left+r.width/2-x}px ${y>r.top?0:H}px`;
   requestAnimationFrame(()=>m.classList.add('open'));
+}
+/* remove the day from the chosen watches' logs, with Undo */
+async function unlogDay(ids,k){
+  const before=watches.filter(w=>ids.includes(w.id)).map(w=>({...w}));
+  try{for(const w of before){const {id,...b}=w;b.worn=wornOf(w).filter(d=>d!==k);await write(id,b)}
+    toast(before.length===1?'Wrist check deleted':`${before.length} wrist checks deleted`,async()=>{for(const w of before){const {id,...b}=w;await write(id,b)}})}
+  catch(e){toast('Could not delete it. Try again.')}
 }
 function wristChart(all,y,mo,m){
   const WC=wcolMap(all);
@@ -2703,7 +2729,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
   if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
-  if(t.dataset.dwpick){if(HOME.day)wristCheck(t.dataset.dwpick,HOME.day);return}
+  if(t.dataset.dwpick){const w=watches.find(x=>x.id===t.dataset.dwpick);if(HOME.day&&w&&!wornOf(w).includes(HOME.day))wristCheck(w.id,HOME.day);return} /* adds only; removing is in Edit */
+  if(t.hasAttribute('data-dpedit')){HOME.popEdit=true;HOME.popSel=new Set();dayPop(HOME.day);return}
+  if(t.hasAttribute('data-dpdone')){HOME.popEdit=false;HOME.popSel=new Set();dayPop(HOME.day);return}
+  if(t.dataset.dpsel){const id=t.dataset.dpsel;HOME.popSel.has(id)?HOME.popSel.delete(id):HOME.popSel.add(id);dayPop(HOME.day);return}
+  if(t.hasAttribute('data-dpdel')){const ids=[...HOME.popSel];if(ids.length&&HOME.day){HOME.popEdit=false;HOME.popSel=new Set();unlogDay(ids,HOME.day)}return}
   if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
