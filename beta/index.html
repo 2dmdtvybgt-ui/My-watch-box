@@ -1624,7 +1624,7 @@ function calHtml(all){
   const dayList=dayLogged(!yearV&&HOME.day?HOME.day:dkey(new Date())); /* nothing picked: today's watches (owner) */
 
   const hint=''; /* the hint lines were removed by the owner */
-  return `<div class="hbox hcal"><div class="hchead"><h3>Wrist log</h3></div>${head}${body}${dayList}${legend}${hint}</div>`;
+  return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
 }
 /* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
    the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
