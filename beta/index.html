@@ -1415,7 +1415,7 @@ function renderAnalytics(){
   const paid=own.map(w=>num(w.paid)).filter(v=>v!=null&&v>0),tot=paid.reduce((a,b)=>a+b,0);
   const top=own.filter(w=>num(w.paid)>0).sort((a,b)=>num(b.paid)-num(a.paid))[0];
   const tile=(l,v,sub)=>`<div class="atile"><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
-  const tiles=`<div class="atiles">${tile('Average price',paid.length?money(tot/paid.length):'—','')}${tile('Most expensive',top?money(num(top.paid)):'—',top?wname(top):'')}</div>`;
+  const tiles=''; /* Average price and Most expensive were removed by the owner */
   /* donut charts (owner's reference picture): one ring per breakdown, segments with a small gap and slightly rounded corners,
      the total in the middle (Apple style: thin ring with fully rounded segment ends, owner's request), a legend with count and share under it. Colours: the validated 8-colour categorical palette
      (dataviz skill; light and dark steps) in fixed order; more than 8 values fold the rest into "Other" (grey). */
