@@ -729,6 +729,7 @@ button:active{transform:scale(.97)}
 .sbtn{width:64px;height:64px;color:var(--ink)}
 .dock.mini .tabs button:not([aria-pressed=true]){display:none}
 .dock.mini .tabs .ind{opacity:0}
+.tabs.noact .ind{opacity:0!important}
 .dock.mini .tabs{cursor:pointer}
 </style>
 <style>
@@ -1979,8 +1980,9 @@ function render(){
   renderStats();if(WS.open)queueMicrotask(renderWS); /* the Wrist check sheet can be open over any tab (Home's Wrist log) */
   const ICON=TABICON;
   const tb=$('#tabs');
-  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
+  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.filter(([k])=>!STATUSES.some(x=>x[0]===k)).map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
   for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(tab===k));}
+  tb.classList.toggle('noact',!tb.querySelector(`[data-tab="${tab}"]`)); /* on a list page no tab is lit */
   moveInd();
   document.body.classList.toggle('on-sold',tab==='sold');
   const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inAn=tab==='analytics';document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
