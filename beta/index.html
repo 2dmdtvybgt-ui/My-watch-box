@@ -311,12 +311,13 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hday.future{opacity:.35}
 .hday.worn .hnum{font-weight:700}
 /* today: an accent squircle ring (two masked layers; a border would be cut by the mask) */
-.hday.today::before,.hday.today::after{content:"";position:absolute;-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px);z-index:1;pointer-events:none}
+.hday.today::before,.hday.today::after{content:"";position:absolute;-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px);z-index:0;pointer-events:none}
 .hday.today::before{inset:0;background:var(--acc)}
 .hday.today::after{inset:2px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 14px}
-.hday.today.worn::after{background:transparent}
-.hday.today.worn::before{background:transparent;box-shadow:inset 0 0 0 2px var(--acc)}
-.hcols{position:absolute;inset:0;display:flex;z-index:0}
+/* today with a wrist check: the same squircle ring, the watch colours inside it (the owner saw a square-cornered frame
+   from an inset shadow cut by the mask) */
+.hday.today.worn .hcols{inset:2px;-webkit-mask-box-image:var(--sq) 100 / 14px}
+.hcols{position:absolute;inset:0;display:flex;z-index:1}
 .hcols i{flex:1;background:color-mix(in srgb,currentColor 28%,transparent)}
 .hpills{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;z-index:2}
 .hpills i{width:9px;height:5px;border-radius:3px}
