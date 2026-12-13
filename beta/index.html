@@ -199,6 +199,7 @@ body.in-settings .addc{display:none}
   </div>
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
+  <h2 class="ltitle atitle ltl" id="listTitle"></h2>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
   <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box <span class="betatag">Beta</span></h2></section>
@@ -266,6 +267,8 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
 .sfilter button:active{transform:scale(.95)}
 body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
+body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl{display:none}
+.ltl{margin:4px 0 12px!important}
 .hwrist{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;margin:0 0 16px;padding:8px 44px;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--accv) 35%,transparent),inset 0 1px 0 #fff5}
 .hwrist small{font-size:13px;font-weight:500;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hwrist .hwchev{position:absolute;right:18px;top:50%;width:20px;height:20px;margin-top:-10px;transition:transform .3s var(--ease)}
@@ -1998,6 +2001,7 @@ function render(){
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model].join(' ').toLowerCase().includes(q)); // search: brand or model only (owner's choice)
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
   {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
+   {const lt=$('#listTitle');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(lt.textContent!==n)lt.textContent=n}} /* large list title (owner) */
    $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
    if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
   const s=sortBy,view=viewMode;
