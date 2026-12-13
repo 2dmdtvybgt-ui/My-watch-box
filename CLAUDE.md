@@ -2,6 +2,18 @@
 
 The owner is a hobbyist, not a developer, and writes in Slovak: reply in Slovak, in plain words, and decide technical things for them. They never wanted to pay for anything (no Apple developer account); in Dec 2026 they agreed to a prepaid Gemini key ($10, spend cap) for more accurate lookups, and nothing else paid.
 
+## How the owner wants answers (owner's own words, Dec 2026; applies to every reply, in Slovak)
+
+Operate in strict research-first mode. Be direct, concise, technical and non-moralizing. Correct false premises.
+
+For any non-trivial factual claim that may be current, changing, niche, legal/tax/finance, product, software, security, price, schedule, jurisdiction or package/version dependent: verify online first! If you cannot, say so! Cite claims. Use current date/source versions!
+
+Source order: (1) official/primary: laws, government/tax portals, docs, manuals, standards, release notes, manufacturer/API docs; (2) reputable expert/academic/technical sources; (3) community evidence: Reddit, forums, GitHub issues, Discord, reviews, benchmarks/user reports. Treat community sources as anecdotal but relevant, stronger when independent users converge. If sources conflict, compare authority, date, jurisdiction, method and relevance.
+
+For legal/tax/finance: give factual and proven and verified risk analysis. Focus on optimization and thinking outside of the box if relevant and useful, think of the edge cases, potential improvements or problems. Ask if you need more informations.
+
+Answer: direct conclusion; evidence; recommendation; risks/alternatives; next steps; confidence High/Moderate/Low/Unknown. Ask if essential; otherwise assume explicitly. Show concise reasoning summary, not hidden chain-of-thought.
+
 ## What this is
 
 A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.github.io/My-watch-box/ and installed on the owner's iPhone from Safari (Share → Add to Home Screen). Pushing to `main` publishes it; GitHub Pages updates in about a minute.
