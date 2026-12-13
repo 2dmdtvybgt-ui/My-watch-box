@@ -1026,6 +1026,10 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .pview .pdots{bottom:calc(env(safe-area-inset-bottom) + 28px)}
 .pview .pvx{position:absolute;top:calc(env(safe-area-inset-top) + var(--tg,28px));right:16px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:20px;display:grid;place-items:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
 .pview .pvx:active{transform:scale(1.12)}
+
+/* Beta: previews fill their square (cropped, never stretched); the full-screen viewer shows the whole photo (owner's request) */
+.pic img,.pt img{object-fit:cover!important}
+.pview .pic img{object-fit:contain!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
