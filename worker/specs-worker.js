@@ -282,7 +282,9 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
         const r = await fetch(`https://${d}/search/suggest.json?q=${encodeURIComponent([w.model, w.ref].filter(Boolean).join(' '))}&resources[type]=product&resources[limit]=3`, { signal: AbortSignal.timeout(2000), headers: { Accept: 'application/json' } });
         if (!r.ok) return;
         const j = await r.json();
-        for (const pr of (j?.resources?.results?.products || []).slice(0, 2)) if (pr.url) shopPages.push(new URL(pr.url.split('?')[0], 'https://' + d).href);
+        const want = String(w.model || w.ref).toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3 || /\d/.test(t));
+        // Shopify's search is fuzzy (asked Lorier for "Hydra", it offered Hyperion, Falcon, Astra): keep only products whose name shares a word with the model
+        for (const pr of (j?.resources?.results?.products || []).filter(pr => want.some(t => String(pr.title || '').toLowerCase().includes(t))).slice(0, 2)) if (pr.url) shopPages.push(new URL(pr.url.split('?')[0], 'https://' + d).href);
       } catch {}
     }));
     const urls = [...new Set([...shopPages, ...(sr ? sr.links.map(l => l.uri) : []), ...(Array.isArray(found.urls) ? found.urls : []).map(String).filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u))])].slice(0, 10);
