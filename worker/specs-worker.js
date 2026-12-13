@@ -109,7 +109,7 @@ export default {
             if (p('img')) { image = await b64(p('img')); mime = 'image/jpeg'; }
             if (p('img2')) image2 = await b64(p('img2'));
             const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, image2, idWait: +p('idwait') || undefined, noCache: url.searchParams.has('nocache') }) }), env);
+              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, image2, idWait: +p('idwait') || undefined, noCache: url.searchParams.has('nocache'), debug: url.searchParams.has('debug') }) }), env);
             ID_MODELS = null;
             await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
           } catch (e) { await say({ error: String(e) }); }
@@ -188,6 +188,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const m = await models(K);
     if (m.badKey) return json({ ok: false, error: 'bad_key' }, 500);
 
+    DEBUG = null;
     const st = { data: {}, verified: new Set(), memory: new Set(), na: new Set(), sources: [], tried: new Set(), notes: [], limited: false, lastErr: '' };
     let w = { ...typed }, identity = null;
     const take = (obj, how) => {
@@ -283,6 +284,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       let r = await gen(K, (X_MODELS || (m.reader.length ? m.reader : m.smart))[0], xp, null, null, Math.max(1500, left() - 3000));
       if (!r.ok && left() > 1500) r = await genRace(K, m.text.slice(0, 2), xp, null, D);
       const obj = r.ok ? parseJson(textOf(r)) : null;
+      if (body.debug) DEBUG = { answers: answers.map(t => t.slice(0, 2500)), pages: pages.map(p => [p.url, p.text.length, p.text.slice(0, 300)]), read: obj, dropped: [] };
       if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
       if (obj) {
         const ok = (f, v, text) => NUMF.includes(f) ? hasNum(text, f, v) : hasText(text, f, v);
@@ -299,7 +301,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
           }
           const onPage = pageText && ok(f, v, pageText);
           const inBoth = answers.length > 1 && answers.every(a => ok(f, v, a));
-          if (!onPage && !inBoth) continue; // not written anywhere we can check: leave it empty
+          if (!onPage && !inBoth) { if (DEBUG) DEBUG.dropped.push(f + '=' + v); continue; } // not written anywhere we can check: leave it empty
           if (f === 'retailPrice') { // a price needs its currency, and a price for one version is wrong for the others
             const c = val('retailCurrency', obj.retailCurrency);
             if (!c || variants || /estimat|approx|convert/i.test(answers.join(' ').match(/price[^\n]*/i)?.[0] || '')) continue;
@@ -334,6 +336,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       confirmed: [...confirmed],
       grounded: st.verified.size > 0 && sources.length > 0,
       reason: st.limited ? 'limit' : undefined,
+      debug: body.debug ? DEBUG : undefined,
     };
     if (env.CACHE && !body.noCache && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && cacheKey(w) && (!photo || (photoId && photoId.confidence === 'high'))) {
       try { await env.CACHE.put(cacheKey(w), JSON.stringify(result), { expirationTtl: CACHE_DAYS * 86400 }); } catch {}
@@ -439,6 +442,7 @@ async function check(key) {
 /* ---------- Google Search (paid key) ---------- */
 // Sites whose figures are not trusted: forums, marketplaces, social media.
 const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|scribd|picclick|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
+let DEBUG = null; // test only: &debug shows what was read and what the checks dropped
 let SEARCH_MODELS = null, SEARCH_THINK = undefined, X_MODELS = null; // test only: ?try&smodels=a,b&xmodels=a,b
 // Reliable mode (Dec 2026, owner: "may take 20 s, but must be right"): the same plain question goes to Google Search
 // twice at once. The answers are kept as text (each figure is later checked against them and against the real pages),
