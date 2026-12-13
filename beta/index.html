@@ -201,7 +201,7 @@ body.in-settings .addc{display:none}
   <div id="notice"></div>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
-  <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box <span class="betatag">Beta</span></h2><div class="stats" id="stats"></div><div class="bub"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div></section>
+  <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box <span class="betatag">Beta</span></h2></section>
   <section id="homeView" aria-label="Home"></section>
   <section id="analyticsView" aria-label="Analytics"></section>
   <section id="settingsView" aria-label="Settings"></section>
@@ -712,6 +712,8 @@ body.in-profile #settingsView{display:block;animation:fadeUp .4s var(--ease) bot
 #settingsView .stitle{display:none}
 #profileView .stitle{font-size:34px;line-height:41px;font-weight:700;margin:8px 0 14px}
 #profileView .stats{margin:0}
+#analyticsView .stats{margin:0 0 16px}
+#analyticsView .bub.awatch{margin:0 0 16px}
 #profileView .bub{margin-top:26px}
 #pcounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #pcounts .pcard{aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;margin:0;padding:14px 14px 12px;min-height:0;background:var(--card);color:var(--ink);border:0;border-radius:20px;box-shadow:none;text-align:left;font:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
@@ -1371,6 +1373,7 @@ function hideToast(){$('#toast').classList.remove('show')}
 
 let priceOpen=false;
 function renderProfile(){
+  if(!$('#pcounts'))return; /* the Watches cards live in Analytics now (owner) */
   const c=k=>watches.filter(w=>(w.status||'collection')===k).length;
   $('#pcounts').innerHTML=STATUSES.map(([k,l])=>`<button class="pcard" data-goto="${k}" aria-label="${l}: ${c(k)}"><span class="pic2">${TABICON[k]}</span><b>${c(k)}</b><span class="plbl">${l}</span></button>`).join('');
 }
@@ -1412,7 +1415,7 @@ function renderAnalytics(){
   const paid=own.map(w=>num(w.paid)).filter(v=>v!=null&&v>0),tot=paid.reduce((a,b)=>a+b,0);
   const top=own.filter(w=>num(w.paid)>0).sort((a,b)=>num(b.paid)-num(a.paid))[0];
   const tile=(l,v,sub)=>`<div class="atile"><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
-  const tiles=`<div class="atiles">${tile('In collection',String(own.length),`${all.filter(w=>w.status==='wishlist').length} wishlist · ${all.filter(w=>w.status==='sold').length} sold`)}${tile('Spent',money(tot),paid.length<own.length?`${own.length-paid.length} without a price`:'')}${tile('Average price',paid.length?money(tot/paid.length):'—','')}${tile('Most expensive',top?money(num(top.paid)):'—',top?wname(top):'')}</div>`;
+  const tiles=`<div class="atiles">${tile('Average price',paid.length?money(tot/paid.length):'—','')}${tile('Most expensive',top?money(num(top.paid)):'—',top?wname(top):'')}</div>`;
   /* donut charts (owner's reference picture): one ring per breakdown, segments with a small gap and slightly rounded corners,
      the total in the middle (Apple style: thin ring with fully rounded segment ends, owner's request), a legend with count and share under it. Colours: the validated 8-colour categorical palette
      (dataviz skill; light and dark steps) in fixed order; more than 8 values fold the rest into "Other" (grey). */
@@ -1433,7 +1436,8 @@ function renderAnalytics(){
   const bought=all.filter(w=>w.status!=='wishlist'&&/^\d{4}-\d{2}-\d{2}/.test(String(w.acquired||''))).sort((a,b)=>String(b.acquired).localeCompare(String(a.acquired)));
   const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
   const since=`<div class="hbox asince">${lastW?`<span class="aslbl">Days since your last purchase</span><b class="asnum">${days}</b><span class="assub">${esc(wname(lastW))} · ${esc(fmtDate(String(lastW.acquired).slice(0,10)))}</span>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
-  const body=since+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]));
+  /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
+  const body=since+`<div class="stats" id="stats"></div><div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]));
   el.innerHTML=`<h2 class="ltitle atitle">Analytics</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to see your analytics.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
@@ -1483,6 +1487,7 @@ async function wristCheck(id){
   catch(e){toast('Could not save it. Try again.')}
 }
 function renderStats(){
+  if(!$('#stats'))return; /* Collection price lives in Analytics now (owner) */
   const own=watches.filter(w=>(w.status||'collection')==='collection');
   const total=own.reduce((s,w)=>s+(num(w.paid)||0),0);
   const rows=own.slice().sort((a,b)=>(num(b.paid)??-1)-(num(a.paid)??-1));
@@ -1736,7 +1741,7 @@ function render(){
   const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inAn=tab==='analytics';document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
   {const n=$('#notice');if(!inHome&&n.nextElementSibling?.id!=='grid')$('#grid').before(n)} /* on Home the notice sits under the calendar (renderHome) */
   if(inHome){renderNotice();renderHome();return}
-  if(inAn){renderAnalytics();return}
+  if(inAn){renderAnalytics();renderStats();renderProfile();return}
   if(inSet){renderSettings();return}
   if(inProf){renderProfile();renderSettings();return}
   $('#sOpen').classList.toggle('on',!!$('#q').value.trim());
