@@ -347,6 +347,7 @@ dt{color:var(--muted);font-size:14px}
 </style>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="label"><span>Box, papers or case back</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14M7 5v14M10.5 5v14M13 5v14M17 5v14M20 5v14"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
+<div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close">✕</button><div class="pic" id="pvpic"></div></div>
 <div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Bought</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Bought</button></div></div></div>
@@ -1007,6 +1008,21 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .cands button.on{box-shadow:inset 0 0 0 2px var(--acc)}
 .cands button.on::after{content:"✓";color:var(--acc);font-weight:700}
 .cands .clink{background:none;color:var(--acc);min-height:40px;padding:6px 2px}
+
+/* Beta: watch page photo 30 % smaller, brand / model / reference centred under it (owner's request) */
+.pbody>.sqs:has(+.ptitle.under){width:70%;max-width:294px;margin-inline:auto}
+.ptitle.under{text-align:center}
+.ptitle.under .pref{margin-top:2px}
+.pbody>.sqs:has(+.ptitle.under) .hero{cursor:zoom-in}
+/* Beta: full-screen photo viewer, swiped like the small slider */
+.pview{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none}
+.pview.open{display:block}
+.pview .pic{position:absolute!important;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;z-index:1;background:#000!important}
+.pview .pic img,.pview .pics>div{background:#000!important}
+.pview .pics{-webkit-mask-box-image:none!important}
+.pview .pdots{bottom:calc(env(safe-area-inset-bottom) + 28px)}
+.pview .pvx{position:absolute;top:calc(env(safe-area-inset-top) + var(--tg,28px));right:16px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:20px;display:grid;place-items:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
+.pview .pvx:active{transform:scale(1.12)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1190,7 +1206,7 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
   const rest=(p,i)=>{p.classList.remove('moving');place(p,i,0,false,1)};
   document.addEventListener('pointerdown',e=>{
     const p=e.target.closest?.('.pics');if(!p||e.button>0||p.closest('#pgrid'))return;
-    if(!p.closest('.card')&&e.clientX<24)return; /* the left edge is the swipe-back gesture */
+    if(!p.closest('.card')&&!p.closest('#pview')&&e.clientX<24)return; /* the left edge is the swipe-back gesture */
     sw={p,x:e.clientX,y:e.clientY,t:performance.now(),i:+(p.dataset.i||0),n:p.children.length,w:p.clientWidth,on:false,off:false,raf:0,dx:0};
   },true);
   document.addEventListener('pointermove',e=>{
@@ -1203,11 +1219,12 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
     const dx=e&&e.type==='pointerup'?e.clientX-s.x:s.dx,v=dx/Math.max(1,performance.now()-s.t);
     let step=0;if(dx<-s.w*.2||v<-.4)step=1;else if(dx>s.w*.2||v>.4)step=-1;
     const i=((s.i+step)%s.n+s.n)%s.n;s.p.dataset.i=i;
-    place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?step:dx);dots(s.p,i);justSwiped=performance.now();
+    place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?step:dx);dots(s.p,i);justSwiped=window.picSwipedAt=performance.now();
     clearTimeout(s.p._rt);s.p._rt=setTimeout(()=>rest(s.p,i),400);
   };
   document.addEventListener('pointerup',end,true);
   document.addEventListener('pointercancel',end,true);
+  window.picsShow=(p,i)=>{p.dataset.i=i;dots(p,i);rest(p,i)};
   document.addEventListener('click',e=>{if(performance.now()-justSwiped<350&&e.target.closest?.('.card')){e.stopPropagation();e.preventDefault()}},true);
 }
 const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
@@ -2021,6 +2038,29 @@ async function startAdd(mode,x){
   fillMode=mode==='name'?null:mode;autoFill();
 }
 
+
+/* Beta: tap the photo on the watch page to see it full screen; swipe there like on the small slider,
+   ✕ closes it and the small slider shows the photo you ended on. */
+function openPview(){
+  const src=document.querySelector('#panel .pbody>.sqs .hero .pic');if(!src)return;
+  const box=$('#pvpic'),sp=src.querySelector('.pics'),i=sp?+(sp.dataset.i||0):0;
+  box.innerHTML=src.innerHTML;
+  $('#pview').classList.add('open');
+  const p=box.querySelector('.pics');if(p)requestAnimationFrame(()=>window.picsShow(p,i));
+}
+function closePview(){
+  const p=$('#pvpic .pics'),sp=document.querySelector('#panel .pbody>.sqs .hero .pics');
+  if(p&&sp)window.picsShow(sp,+(p.dataset.i||0));
+  $('#pview').classList.remove('open');$('#pvpic').innerHTML='';
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest?.('[data-pvclose]')){e.preventDefault();closePview();return}
+  const h=e.target.closest?.('#panel .pbody>.sqs .hero');
+  if(!h||!h.closest('.pbody')?.querySelector(':scope>.ptitle.under'))return;
+  if(performance.now()-(window.picSwipedAt||0)<350)return;
+  openPview();
+});
+addEventListener('resize',()=>{const p=$('#pvpic .pics');if(p&&$('#pview').classList.contains('open'))window.picsShow(p,+(p.dataset.i||0))});
 /* Beta: camera screen for "Photo". A circle shows where to put the dial; the picture is cropped to the circle
    (with a little room around it) at the camera's full resolution, so the dial is big and sharp for recognition.
    Library picks a photo instead. If the camera can't start (no permission), only Library works. */
