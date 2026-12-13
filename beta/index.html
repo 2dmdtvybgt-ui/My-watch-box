@@ -199,6 +199,7 @@ body.in-settings .addc{display:none}
   </div>
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
+  <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
   <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box <span class="betatag">Beta</span></h2><div class="stats" id="stats"></div><div class="bub"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div></section>
   <section id="homeView" aria-label="Home"></section>
@@ -256,6 +257,13 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .aslbl{font-size:15px;font-weight:600;color:var(--muted)}
 .asnum{font-size:64px;line-height:1.05;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:var(--acc)}
 .assub{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.sfilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1*max(5vw,16px)) 14px;padding:2px max(5vw,16px)}
+.sfilter:empty{display:none}
+.sfilter::-webkit-scrollbar{display:none}
+.sfilter button{flex:none;min-height:0;height:34px;padding:0 14px;margin:0;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
+.sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
+.sfilter button:active{transform:scale(.95)}
+body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
 .atiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
 .atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .atile span{font-size:13px;color:var(--muted);font-weight:500}
@@ -1459,7 +1467,7 @@ function renderStats(){
     <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<button class="prow" data-pw="${esc(w.id)}"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w.paid)!=null?esc(money(num(w.paid))):'—'}</b></button>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
 }
 
-let lastKey='',sortOpen=false;
+let lastKey='',sortOpen=false,styleF='';
 const VIEWS=[['grid','Grid','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'],['photos','Photos','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="15" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="8.5" cy="11" r="1.5"/><path d="M4 18l4-4 3 3 3-3 4 4"/></svg>']];
 const SORTS=[['value','Highest price'],['added','Newest first'],['brand','Brand A–Z']];
 function renderMenu(){
@@ -1712,10 +1720,14 @@ function render(){
   if(!loaded){$('#grid').innerHTML='';return}
   const q=$('#q').value.trim().toLowerCase();
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model].join(' ').toLowerCase().includes(q)); // search: brand or model only (owner's choice)
+  /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
+  {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
+   $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
+   if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
   const s=sortBy,view=viewMode;
   const by={added:(a,b)=>(b.created||'').localeCompare(a.created||''),brand:(a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||''),value:(a,b)=>((num(b.paid)??0)-(num(a.paid)??0))||(b.created||'').localeCompare(a.created||'')};
   list.sort(by[s]);
-  const key=tab+'|'+s+'|'+q+'|'+view,anim=key!==lastKey||!lastKey;lastKey=key;
+  const key=tab+'|'+s+'|'+q+'|'+view+'|'+styleF,anim=key!==lastKey||!lastKey;lastKey=key;
   const g=$('#grid');g.className='grid v-'+view;if(anim&&view==='slider')g.scrollLeft=0;
   g.innerHTML=list.map((w,i)=>{
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
@@ -2576,6 +2588,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.goto){tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
+  if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);HOME.day=null;render();return}
   if(t.dataset.hday){HOME.day=HOME.day===t.dataset.hday?null:t.dataset.hday;render();return}
