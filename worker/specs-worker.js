@@ -97,7 +97,8 @@ export default {
         const t0 = Date.now();
         // &brief: only model, time and status of each call (short enough to read many tests); &nocache: ignore the memory
         const brief = url.searchParams.has('brief');
-        TRACE = { push: x => say(brief ? { t: (Date.now() - t0) / 1000, m: x.model, tools: x.tools || undefined, ms: x.ms, st: x.status, err: x.error ? String(x.error).slice(0, 80) : undefined, n: x.searched ? (x.searched.chunks || '').split(' ').filter(Boolean).length : undefined } : { t: (Date.now() - t0) / 1000, ...x }) };
+        const line = url.searchParams.has('line');
+        TRACE = line ? null : { push: x => say(brief ? { t: (Date.now() - t0) / 1000, m: x.model, tools: x.tools || undefined, ms: x.ms, st: x.status, err: x.error ? String(x.error).slice(0, 80) : undefined, n: x.searched ? (x.searched.chunks || '').split(' ').filter(Boolean).length : undefined } : { t: (Date.now() - t0) / 1000, ...x }) };
         say({ start: true, padding: ' '.repeat(2048) });
         (async () => {
           try {
@@ -111,7 +112,10 @@ export default {
             const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
               body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, image2, idWait: +p('idwait') || undefined, noCache: url.searchParams.has('nocache'), debug: url.searchParams.has('debug') }) }), env);
             ID_MODELS = null;
-            await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
+            const res = await r.json();
+            // &line: one short line per test (many watches in a row)
+            if (line) { const d = res.data || {}; await say({ q: [p('brand'), p('model'), p('ref')].filter(Boolean).join(' '), s: (Date.now() - t0) / 1000, ok: res.ok, err: res.error, id: [d.brand, d.model, d.ref].filter(Boolean).join(' '), v: (res.verified || []).length, miss: (res.missing || []).length, d: [d.caliber, d.movement, d.caseSize && d.caseSize + 'mm', d.thickness && d.thickness + 't', d.lugWidth && d.lugWidth + 'L', d.waterResistance && d.waterResistance + 'm', d.powerReserve && d.powerReserve + 'h', d.crystal, d.retailPrice && d.retailPrice + ' ' + d.retailCurrency].filter(Boolean).join(' | '), src: (res.sources || []).map(u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } }).slice(0, 4).join(','), var: (res.variants || []).length || undefined }); }
+            else await say({ seconds: (Date.now() - t0) / 1000, result: res });
           } catch (e) { await say({ error: String(e) }); }
           TRACE = null; wr.close();
         })();
