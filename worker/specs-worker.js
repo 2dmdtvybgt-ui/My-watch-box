@@ -483,7 +483,11 @@ async function searchSpecs(key, m, w, cur, until) {
       const ref = mm[1].trim().replace(/\s+/g, ''), d = mm[2].replace(/\s*\(.*$/, '').trim();
       if (/\d/.test(ref) && refFits(w.brand, ref) && !variants.some(v => norm(v.ref) === norm(ref))) variants.push({ ref, note: d.slice(0, 50) });
     }
-    return { obj, trusted: good.length > 0, official, sources, model: n, variants: variants.slice(0, 6) };
+    // Gemini sometimes leaves out the list of searched pages (seen when the same question repeats), though its
+    // answer is clearly from the web: each line names a site. Then it still counts, but never as the brand's site.
+    const cited = (text.match(/^[^\n:]{2,40}:[^\n]*\(([a-z0-9-]+\.)+[a-z]{2,}[^)]*\)\s*$/gim) || []).filter(l => !UNTRUSTED.test(l)).length;
+    const noMeta = !chunks.length && cited >= 5;
+    return { obj, trusted: good.length > 0 || noMeta, official: noMeta ? () => false : official, sources, model: n, variants: variants.slice(0, 6) };
   }
   return null;
 }
