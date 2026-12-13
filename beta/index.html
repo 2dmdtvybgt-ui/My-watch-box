@@ -397,6 +397,10 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hday.worn::before{inset:0;background:var(--accv);-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px)}
 .hday.worn::after{inset:2px;background:color-mix(in srgb,var(--ink) 6%,var(--card));-webkit-mask-box-image:var(--sq) 100 / 14px}
 .hday.worn .hnum{color:var(--acc)}
+/* today: filled with the accent (owner), with or without a wrist check */
+.hday.today{background:var(--accv)}
+.hday.today .hnum{color:var(--accink)!important}
+.hday.today::before,.hday.today::after{display:none!important}
 /* a picked day (with or without a check): accent fill with a + (first tap) */
 .hday.sel{background:var(--accv)}
 .hday.sel .hnum{color:var(--accink)!important}
