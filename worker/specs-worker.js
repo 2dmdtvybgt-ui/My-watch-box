@@ -274,7 +274,11 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const docs = [...pages, ...answers.map((t, i) => ({ url: 'Google search answer ' + (i + 1), text: t }))];
     const confirmed = new Set();
     if (docs.length && left() > 1500) {
-      const r = await genRace(K, X_MODELS || m.smart, [extractPrompt(w, cur, docs, true)], null, D);
+      // the strongest Flash reads the text carefully (a race would let the fastest, weakest model win);
+      // a Lite model only if it fails
+      const xp = [extractPrompt(w, cur, docs, true)];
+      let r = await gen(K, (X_MODELS || m.smart)[0], xp, null, null, Math.max(1500, left() - 3000));
+      if (!r.ok && left() > 1500) r = await genRace(K, m.text.slice(0, 2), xp, null, D);
       const obj = r.ok ? parseJson(textOf(r)) : null;
       if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
       if (obj) {
