@@ -1546,7 +1546,7 @@ function renderAnalytics(){
   const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
   const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
-  const body=`<div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+since+`<div class="stats" id="stats"></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m); /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
+  const body=`<div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+/* Days since your last purchase removed by the owner */`<div class="stats" id="stats"></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m); /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
   el.innerHTML=`<h2 class="ltitle atitle">Wrist log</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
