@@ -176,7 +176,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const byRef = !photo && !typed.brand && !!typed.ref;
 
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
-    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v5:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
+    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v6:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
     if (!photo && env.CACHE && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
