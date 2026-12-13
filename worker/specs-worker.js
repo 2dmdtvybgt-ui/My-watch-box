@@ -176,7 +176,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const byRef = !photo && !typed.brand && !!typed.ref;
 
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
-    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v4:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
+    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v5:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
     if (!photo && env.CACHE && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
@@ -215,7 +215,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     };
 
     // 0. A photo is identified first, in its own careful call (see identifyPhoto).
-    let photoId = null, candidates = null;
+    let photoId = null, candidates = null, variants = null;
     if (photo) photoId = await identifyPhoto(K, m, photos, typed, t0 + Math.min(9000, Math.max(2000, +body.idWait || (photos.length > 1 ? 5000 : 4200))), +body.idWait > 0, mode === 'label');
     // a box label with only a barcode: look the barcode up in a free product database
     if (photoId && photoId.ean && !photoId.ref) {
@@ -293,6 +293,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const confirmed = new Set();
     if (gSearch) {
       const g = await gSearch;
+      if (g && g.trusted && g.variants?.length > 1 && !st.data.ref && !typed.ref) variants = g.variants.map(v => ({ brand: st.data.brand || gw.brand, model: st.data.model || gw.model, ref: v.ref, note: v.note }));
       if (g && g.obj && g.trusted) { // only when Google really searched (sources listed); otherwise it is just more memory
         const same = (a, b) => typeof a === 'number' || typeof b === 'number' ? Math.abs(parseFloat(a) - parseFloat(b)) < 0.15 : norm(a) === norm(b) || norm(a).includes(norm(b)) || norm(b).includes(norm(a));
         const gv = {};
@@ -329,6 +330,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       note: st.notes.join(' ').slice(0, 600),
       identity,
       candidates: candidates && candidates.length > 1 ? candidates.slice(0, 3) : undefined,
+      variants: variants || undefined,
       confirmed: [...confirmed],
       grounded: st.verified.size > 0 && sources.length > 0,
       reason: st.limited ? 'limit' : undefined,
@@ -439,7 +441,7 @@ async function searchSpecs(key, m, w, cur, until) {
   // Gemini skips the search when asked straight for a JSON form, so: 1) a plain question that it answers by
   // searching Google, 2) a quick call turns that answer into the fields (like the text of a page).
   const name = [w.brand, w.model, w.ref && '(reference ' + w.ref + ')'].filter(Boolean).join(' ');
-  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch (the brand's own site first, then trusted watch sites and authorised retailers; not forums or marketplaces). Include calibre, base movement, power reserve, frequency, jewels, complications, official accuracy, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced and the current official price (with currency). Answer only with short lines "specification: value (site)".`;
+  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch (the brand's own site first, then trusted watch sites and authorised retailers; not forums or marketplaces). Include calibre, base movement, power reserve, frequency, jewels, complications, official accuracy, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced and the current official price of a new one in a country that uses ${cur || 'EUR'} (in ${cur || 'EUR'}; otherwise in EUR or USD).${w.ref ? '' : ' If this name covers several references (colour or dial versions), also list each one on its own line as "variant: REFERENCE – short description".'} Answer only with short lines "specification: value (site)".`;
   for (const n of SEARCH_MODELS || m.search) {
     const ms = until - Date.now();
     if (ms < 2500) break;
@@ -459,7 +461,13 @@ async function searchSpecs(key, m, w, cur, until) {
     const sources = searchSources(r, obj).filter(u => !UNTRUSTED.test(host(u)));
     // official: Google found it on the brand's own site (decided once the brand is known)
     const official = brand => { const b = norm(brand).slice(0, 6); return !!b && good.some(d => norm(d.split('.').slice(0, -1).join('')).includes(b)); };
-    return { obj, trusted: good.length > 0, official, sources, model: n };
+    // versions of a model typed without a reference ("variant: SMGG17P1 – yellow bezel")
+    const variants = [];
+    for (const mm of text.matchAll(/^\W*variants?\W*:\s*([A-Z0-9][A-Z0-9.\-\/ ]{3,24}?)\s*(?:[–—-]\s*|\(|:\s*)(.{0,60}?)\)?\s*(?:\([^)]*\))?\s*$/gim)) {
+      const ref = mm[1].trim().replace(/\s+/g, ''), d = mm[2].replace(/\s*\(.*$/, '').trim();
+      if (/\d/.test(ref) && refFits(w.brand, ref) && !variants.some(v => norm(v.ref) === norm(ref))) variants.push({ ref, note: d.slice(0, 50) });
+    }
+    return { obj, trusted: good.length > 0, official, sources, model: n, variants: variants.slice(0, 6) };
   }
   return null;
 }
@@ -471,7 +479,7 @@ const REF_FORMATS = {
   rolex: /^M?\d{4,6}[A-Z]{0,4}(-\d{4})?$/,
   omega: /^(\d{3}\.\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{3}|\d{4}\.\d{2}(\.\d{2})?|\d{3}\.\d{3}(-\d{2})?|ST ?\d{3}\.\d{3}|\d{3}\.\d{4})$/,
   tudor: /^M?\d{5}[A-Z0-9]{0,6}(-\d{4})?$/,
-  seiko: /^(S[A-Z]{2,3}\d{3}[A-Z]?\d?|\d[A-Z0-9]{3}-[A-Z0-9]{4,5}|SARB\d{3}|SRP[A-Z]?\d{2,3}[A-Z]?\d?)$/,
+  seiko: /^(S[A-Z]{2,4}\d{2,3}[A-Z]{0,2}\d?|\d[A-Z0-9]{3}-[A-Z0-9]{4,5}|SARB\d{3}|SRP[A-Z]?\d{2,3}[A-Z]?\d?)$/,
   'grand seiko': /^(S[A-Z]{3}\d{3}[A-Z]?\d?|\d[A-Z0-9]{3}-[A-Z0-9]{4})$/,
   hamilton: /^H\d{8}$/,
   tissot: /^T\d{3}\.\d{3}\.\d{2}\.\d{3}\.\d{2}$/,

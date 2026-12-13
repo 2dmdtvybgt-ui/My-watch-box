@@ -2061,10 +2061,12 @@ let CANDS=null;
 function showCands(j,mode){
   const box=$('#variants');if(!box)return;
   if(j&&Array.isArray(j.candidates)&&j.candidates.length>1&&(mode==='photo'||mode==='label'))CANDS={list:j.candidates,at:0,mode};
+  else if(j&&Array.isArray(j.variants)&&j.variants.length>1&&!$('#f_ref')?.value.trim())CANDS={list:j.variants,at:-1,mode:'variant'};
   else if(mode!=='pick')CANDS=null;
   if(!CANDS){box.innerHTML='';return}
   const nm=c=>[c.brand,c.model].filter(Boolean).join(' ');
-  box.innerHTML=`<div class="cands"><p class="ch">Not completely sure which one it is. Tap the right one:</p>${CANDS.list.map((c,i)=>`<button type="button" data-cand="${i}" class="${i===CANDS.at?'on':''}"><span class="cn">${esc(nm(c))}${c.ref?`<small>${esc(c.ref)}</small>`:''}</span></button>`).join('')}${CANDS.mode==='photo'&&!backBlob?'<button type="button" class="clink" data-candback>Add a photo of the case back</button>':''}<button type="button" class="clink" data-candok>Keep as it is</button></div>`;
+  const vr=CANDS.mode==='variant';
+  box.innerHTML=`<div class="cands"><p class="ch">${vr?'This model comes in several versions. Tap yours:':'Not completely sure which one it is. Tap the right one:'}</p>${CANDS.list.map((c,i)=>`<button type="button" data-cand="${i}" class="${i===CANDS.at?'on':''}"><span class="cn">${esc(vr?c.ref:nm(c))}${vr?(c.note?`<small>${esc(c.note)}</small>`:''):c.ref?`<small>${esc(c.ref)}</small>`:''}</span></button>`).join('')}${CANDS.mode==='photo'&&!backBlob?'<button type="button" class="clink" data-candback>Add a photo of the case back</button>':''}<button type="button" class="clink" data-candok>Keep as it is</button></div>`;
 }
 function clearAuto(){
   const auto=editing.specAuto||{};
@@ -2074,6 +2076,13 @@ function clearAuto(){
 function pickCand(i){
   if(!CANDS||fillBusy||!editing)return;const c=CANDS.list[i];if(!c)return;
   if(i===CANDS.at)return;
+  if(CANDS.mode==='variant'){
+    // a version of the model: only the reference changes, then the lookup runs again for that exact reference
+    const el=$('#f_ref');if(!el||el.value.trim())return;
+    const keep={brand:$('#f_brand').value,model:$('#f_model').value};
+    CANDS.at=i;clearAuto();$('#f_brand').value=keep.brand;$('#f_model').value=keep.model;el.value=c.ref;el.classList.add('filled');editing.specAuto={ref:c.ref};
+    showCands(null,'pick');fillMode='pick';autoFill();return;
+  }
   const mine=f=>{const el=$('#f_'+f),v=el?el.value.trim():'',a=editing.specAuto||{};return !!v&&!(f in a&&String(a[f])===v)};
   if(['brand','model','ref'].some(mine)){fillSay('You changed the brand, model or reference yourself, so it’s kept.');return}
   CANDS.at=i;clearAuto();const auto={};
