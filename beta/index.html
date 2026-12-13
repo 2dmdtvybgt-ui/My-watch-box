@@ -1578,7 +1578,8 @@ function calHtml(all){
   /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
   const legend=nW&&!(!yearV&&HOME.day)?`<div class="dleg hcleg">${all.filter(x=>ws0[x.id]).sort((a,b)=>ws0[b.id]-ws0[a.id]||wname(a).localeCompare(wname(b))).map(x=>`<div class="dl"><i style="background:${WC[x.id]}"></i><span class="hname">${esc(wname(x))}</span><span class="hval">${ws0[x.id]}<small> ${ws0[x.id]===1?'day':'days'}</small></span></div>`).join('')}</div>`:'';
   const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
-  const dayList=''; /* the picked day opens the Wrist check sheet (wsOpen) */
+  /* one tap on a day: the watches logged that day under the calendar, nothing when none (owner); a second tap opens the sheet */
+  const dayList=!yearV&&HOME.day?dayLogged(HOME.day):'';
 
   const hint=''; /* the hint lines were removed by the owner */
   return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
@@ -1586,6 +1587,13 @@ function calHtml(all){
 /* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
    the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
    and Edit (round checkboxes + red Delete) to remove logs */
+function dayLogged(k){
+  const all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
+  const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  if(!logged.length)return '';
+  const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
+  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:${WC[w.id]}"></span><span class="dpname">${esc(wname(w))}</span></button>`).join('')}</div>`;
+}
 function dayPanel(k){
   const today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
   const onDay=new Set(all.filter(w=>wornOf(w).includes(k)).map(w=>w.id));
