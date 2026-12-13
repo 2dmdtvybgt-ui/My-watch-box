@@ -350,6 +350,7 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hwd{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:2px 0 2px;text-transform:uppercase}
 .hday{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;border-radius:0;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);display:grid;place-items:center;font-size:16px;font-weight:500;min-height:0;-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px)}
 .hday .hnum{position:relative;z-index:2;font-variant-numeric:tabular-nums}
+.hday .hplus{display:block;width:16px;height:16px}
 .hday.future{opacity:.35}
 .hday.worn .hnum{font-weight:700}
 /* today: an accent squircle ring (two masked layers; a border would be cut by the mask) */
@@ -1562,7 +1563,7 @@ function calHtml(all){
     let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
     for(let d=1;d<=days;d++){
       const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[];
-      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}">${ws.length?'<span class="hcols"></span>':''}<span class="hnum">${d}</span></button>`;
+      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}">${ws.length?'<span class="hcols"></span>':''}<span class="hnum">${HOME.day===k?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
     }
     body=`<div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>`;
   }else{
@@ -2848,7 +2849,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
-  if(t.dataset.hday){HOME.day=t.dataset.hday;wsOpen();return}
+  if(t.dataset.hday){/* first tap picks the day and shows + on it, a second tap on it opens the sheet (owner) */if(HOME.day===t.dataset.hday)wsOpen();else{HOME.day=t.dataset.hday;render()}return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
