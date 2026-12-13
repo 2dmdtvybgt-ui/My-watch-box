@@ -284,16 +284,21 @@ body.in-home #notice{margin:0 0 16px}
 .hnav svg{width:20px;height:20px}.hnav:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .hgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .hwd{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:2px 0 4px;text-transform:uppercase}
-.hday{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;font-size:15px;font-weight:500;min-height:0}
+.hday{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;border-radius:0;background:transparent;color:var(--ink);display:grid;place-items:center;font-size:15px;font-weight:500;min-height:0}
+/* days are squircles (owner's request): Apple's corner curve as a mask (--sq), like the rest of the app; rings would be cut by the mask, so today and the selected day are shown with fills */
+.hday,.hday .hpic{-webkit-mask-box-image:var(--sq) 100 / var(--dsq,15px)}
 .hday .hnum{position:relative;z-index:2}
+.hday.today:not(.worn){background:color-mix(in srgb,var(--accv) 16%,transparent)}
 .hday.today .hnum{color:var(--acc);font-weight:700}
-.hday.today:not(.worn){box-shadow:inset 0 0 0 1.5px var(--acc)}
-.hday .hpic{position:absolute;inset:2px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center}
+.hday .hpic{position:absolute;inset:0;overflow:hidden;background:#fff;display:grid;place-items:center}
 .hday .hpic img{width:100%;height:100%;object-fit:cover}.hday .hpic svg{width:100%!important;height:100%!important}
-.hday.worn .hnum{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font-size:10px;font-weight:700;background:var(--card);color:var(--ink);border-radius:999px;padding:0 4px;line-height:14px}
+.hday.worn .hnum{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:10px;font-weight:700;background:var(--card);color:var(--ink);border-radius:999px;padding:0 4px;line-height:14px}
 .hday.worn.today .hnum{background:var(--accv);color:var(--accink)}
-.hday .hmore{position:absolute;top:-2px;right:-2px;z-index:2;font-size:10px;font-weight:700;background:var(--accv);color:var(--accink);border-radius:999px;padding:0 4px;line-height:15px}
-.hday.sel{box-shadow:0 0 0 2px var(--acc)}
+.hday .hmore{position:absolute;top:3px;right:3px;z-index:2;font-size:10px;font-weight:700;background:var(--accv);color:var(--accink);border-radius:999px;padding:0 4px;line-height:15px}
+/* selected day: accent squircle; a worn day keeps its photo as a smaller squircle inside, so the accent shows as a frame */
+.hday.sel{background:var(--accv);color:var(--accink)}
+.hday.sel .hnum{color:var(--accink)}
+.hday.sel .hpic{inset:3px;--dsq:12px}
 .hday:active{transform:scale(.92)}
 .hdaylist{border-top:1px solid var(--line);margin:10px -12px 0;padding:10px 12px 0}
 .hdaylist>b{display:block;font-size:15px;margin:0 0 6px;text-transform:capitalize}
@@ -1366,13 +1371,12 @@ function renderHome(){
   const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
   const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   /* how often: days worn per watch in the shown month, this year or all time; collection watches never worn are listed with 0 */
-  const chart=wristChart(all,y,mo,m);
   const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="addc" data-add aria-label="Add watch" title="Add watch"${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p><div class="hdiv"></div>
-  ${chart}${STATUSES.map(([k,l])=>slider(k,l)).join('')}`;
+  ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
   el.querySelector('.hdiv').after($('#notice')); /* the backup / Home Screen notice under the divider */
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
