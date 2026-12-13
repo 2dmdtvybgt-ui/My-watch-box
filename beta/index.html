@@ -287,12 +287,17 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .wshead h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.4px}
 .wsdone{min-height:0;margin:0;padding:6px 2px;border:0;background:transparent;color:var(--acc);font-size:17px;font-weight:600}
 .wsbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px))}
-.wsweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 18px}
-.wsday{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;margin:0;padding:8px 0 7px;border:0;background:var(--card);color:var(--ink);-webkit-mask-box-image:var(--sq) 100 / 14px}
+.wsweeks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1 * max(5vw,16px)) 18px}
+.wsweeks::-webkit-scrollbar{display:none}
+.wsweek{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 max(5vw,16px)}
+.wsday{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;height:84px;margin:0;padding:0;border:0;border-radius:0;background:var(--card);color:var(--ink);-webkit-mask-box-image:var(--sq) 100 / 13px}
 .wsday small{font-size:12px;color:var(--muted);font-weight:500}
 .wsday b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 .wsdots{display:flex;gap:3px;height:6px}.wsdots i{width:6px;height:6px;border-radius:50%;background:var(--accv)}
-.wsday.sel{background:color-mix(in srgb,var(--accv) 18%,var(--card));box-shadow:inset 0 0 0 2px var(--acc)}
+.wsday{position:relative;isolation:isolate}
+.wsday.sel{background:transparent}
+.wsday.sel::before,.wsday.sel::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--acc);-webkit-mask-box-image:var(--sq) 100 / 13px}
+.wsday.sel::after{inset:2px;background:color-mix(in srgb,var(--accv) 18%,var(--card));-webkit-mask-box-image:var(--sq) 100 / 11px}
 .wsday.sel b,.wsday.sel small{color:var(--acc)}
 .wsday.fut{opacity:.35}
 .wsh{margin:6px 2px 8px;font-size:15px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
@@ -1611,15 +1616,20 @@ function dayPanel(k){
    watches (photo, name, brand, ✕ removes, Undo in the toast), then the collection with a search field: photo, name,
    "brand · N wears · last Xd ago", and a + that adds the watch to the day. Done, a tap above the sheet or a swipe down closes it. */
 const WS={open:false,q:''};
-function wsOpen(){WS.open=true;WS.q='';renderWS();const s=$('#wsheet');s.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';requestAnimationFrame(()=>s.classList.add('open'))}
+function wsOpen(){WS.open=true;WS.q='';WS.keepX=false;renderWS();const s=$('#wsheet');s.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';requestAnimationFrame(()=>s.classList.add('open'))}
 function wsClose(){if(!WS.open)return;WS.open=false;const s=$('#wsheet');s.classList.remove('open');s.setAttribute('aria-hidden','true');$('.wspanel').style.transform='';document.body.style.overflow='';$('#wsq')?.blur();HOME.day=null;render()}
 function renderWS(){
   const b=$('#wsbody');if(!b||!HOME.day)return;
   const k=HOME.day,today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted');
-  const d0=new Date(k+'T12:00'),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
-  const week=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+  const d0=new Date(k+'T12:00'),monOf=d=>{const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
+  /* weeks scroll sideways (owner): from the earliest of 52 weeks ago / the first wrist check / the picked day, up to this week */
+  const first=all.flatMap(w=>wornOf(w)).sort()[0],now=monOf(new Date());
+  let start=new Date(now);start.setDate(now.getDate()-7*52);
+  for(const x of [first,k])if(x){const m=monOf(new Date(x+'T12:00'));if(m<start)start=m}
+  const weeks=[];for(let m=new Date(start);m<=now;m.setDate(m.getDate()+7))weeks.push(new Date(m));
+  const kMon=dkey(monOf(d0)),selW=Math.max(0,weeks.findIndex(m=>dkey(m)===kMon));
   const nOn=x=>all.filter(w=>wornOf(w).includes(x)).length;
-  const strip=`<div class="wsweek">${week.map(d=>{const x=dkey(d),n=nOn(x);return `<button class="wsday${x===k?' sel':''}${x>today?' fut':''}" data-wsday="${x}"${x>today?' disabled':''}><small>${esc(d.toLocaleDateString(undefined,{weekday:'short'}))}</small><b>${d.getDate()}</b><span class="wsdots">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('')}</div>`;
+  const strip=`<div class="wsweeks" id="wsweeks">${weeks.map(mon=>`<div class="wsweek">${[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const x=dkey(d),n=nOn(x);return `<button class="wsday${x===k?' sel':''}${x>today?' fut':''}" data-wsday="${x}"${x>today?' disabled':''}><small>${esc(d.toLocaleDateString(undefined,{weekday:'short'}))}</small><b>${d.getDate()}</b><span class="wsdots">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('')}</div>`).join('')}</div>`;
   const label=k===today?'Today':esc(d0.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
   const x='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -1631,23 +1641,26 @@ function renderWS(){
     .sort((a,b)=>(wornOf(b).length-wornOf(a).length)||wname(a).localeCompare(wname(b)));
   const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" placeholder="Search watches" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
     ${rest.length?rest.map(w=>`<div class="wsrow"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><button class="wsplus" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}">${plus}</button></div>`).join(''):`<p class="wsnone">${q?'No watch matches.':'Every watch in your collection is logged for this day.'}</p>`}`;
-  const keepFocus=document.activeElement?.id==='wsq',st=b.scrollTop;
+  const keepFocus=document.activeElement?.id==='wsq',st=b.scrollTop,ow=$('#wsweeks'),sl=ow&&WS.keepX?ow.scrollLeft:null;WS.keepX=true;
   b.innerHTML=strip+(k>today?'<p class="wsnone">Future days can’t be logged.</p>':onw+coll);
   b.scrollTop=st;
+  const ww=$('#wsweeks');if(ww)ww.scrollLeft=sl!=null?sl:selW*ww.clientWidth;
   const qi=$('#wsq');if(qi){qi.oninput=()=>{WS.q=qi.value;renderWS()};if(keepFocus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
 }
 /* swipe down to close (owner): from the grabber/title anywhere, or from the list when it is scrolled to the top */
 {
-  let y0=0,dy=0,drag=false,t0=0;
+  let y0=0,x0=0,lock=0,dy=0,drag=false,t0=0;
   const pan=()=>$('.wspanel');
   document.addEventListener('touchstart',e=>{
     if(!WS.open||!e.target.closest('.wspanel'))return;
     const body=$('#wsbody'),inHead=!!e.target.closest('.wsgrab,.wshead');
-    if(!inHead&&(body.scrollTop>0||e.target.closest('input')))return;
-    drag=true;y0=e.touches[0].clientY;dy=0;t0=performance.now();pan().style.transition='none';
+    if(!inHead&&(body.scrollTop>0||e.target.closest('input,.wsweeks')))return;
+    drag=true;y0=e.touches[0].clientY;x0=e.touches[0].clientX;lock=0;dy=0;t0=performance.now();pan().style.transition='none';
   },{passive:true});
   document.addEventListener('touchmove',e=>{
     if(!drag)return;dy=e.touches[0].clientY-y0;
+    if(!lock){const dx=Math.abs(e.touches[0].clientX-x0);if(dx<8&&Math.abs(dy)<8)return;lock=dx>Math.abs(dy)?2:1}
+    if(lock===2){drag=false;pan().style.transform='';pan().style.transition='';return}
     if(dy<=0){pan().style.transform='';return}
     if(e.cancelable)e.preventDefault();
     pan().style.transform=`translateY(${dy}px)`;
