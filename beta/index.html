@@ -325,10 +325,13 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hday.sel:not(.worn){background:var(--ink)}
 .hday.sel:not(.worn) .hnum{color:var(--card)!important}
 .hday.today.sel:not(.worn)::after{background:var(--ink)}
-/* a picked day with a wrist check stays the accent colour; its number sits in a small capsule (no frame, owner) */
-.hday.sel.worn .hnum{background:var(--accink);color:var(--accv)!important;border-radius:999px;padding:0 7px;line-height:24px;min-width:24px}
 /* a day with a wrist check: only the accent fill, no ring, also today (owner) */
 .hday.today.worn::before,.hday.today.worn::after{display:none}
+/* a picked day with a wrist check: a thin accent squircle outline with a small gap around the accent fill (owner) */
+.hday.sel.worn::before,.hday.sel.worn::after{display:block;content:"";position:absolute;z-index:0;pointer-events:none}
+.hday.sel.worn::before{inset:0;background:var(--accv);-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px)}
+.hday.sel.worn::after{inset:1.5px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 14.5px}
+.hday.sel.worn .hcols{inset:4px;-webkit-mask-box-image:var(--sq) 100 / 12px}
 .hdot{flex:none;width:14px;height:14px;border-radius:50%;margin:0 11px}
 .hcleg{border-top:1px solid var(--line);margin:12px -14px 0;padding:6px 16px 0}
 .hday:active{transform:scale(.92)}
