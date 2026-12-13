@@ -377,6 +377,8 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .cnav{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 18px}
 .cnav svg{width:20px;height:20px}.cnav:active{transform:scale(.92)}
 .cnav:disabled{opacity:.3}
+.csegrow{display:flex;gap:8px;align-items:center;margin:0 0 14px}.csegrow .cseg{flex:1;margin:0;height:40px;box-sizing:border-box}
+.cnav.ctoday{width:40px;height:40px;flex:none;color:var(--acc);-webkit-mask-box-image:var(--sq) 100 / 16px}.cnav.ctoday svg{width:26px;height:26px}
 .cmtitle{text-align:center;min-width:0}
 .cmtitle h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
 .cmtitle h2 span{font-weight:400;color:var(--muted)}
@@ -1611,7 +1613,7 @@ function calHtml(all){
   const head=`<div class="cmhead"><button class="cnav" data-hm="${yearV?-12:-1}" aria-label="${yearV?'Previous year':'Previous month'}">${chev('M15 5l-7 7 7 7')}</button>
     <div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${wears} ${wears===1?'wear':'wears'} · ${nW} ${nW===1?'watch':'watches'}</small></div>
     <button class="cnav" data-hm="${yearV?12:1}" aria-label="${yearV?'Next year':'Next month'}"${atEnd?' disabled':''}>${chev('M9 5l7 7-7 7')}</button></div>
-    <div class="cseg" role="radiogroup"><button role="radio" aria-checked="${!yearV}" data-hcal="month">Month</button><button role="radio" aria-checked="${yearV}" data-hcal="year">Year</button></div>`;
+    <div class="csegrow"><button class="cnav ctoday" data-htoday="1" aria-label="Go to today" title="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/><text x="12" y="18.3" text-anchor="middle" font-size="9.4" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">${now.getDate()}</text></svg></button><div class="cseg" role="radiogroup"><button role="radio" aria-checked="${!yearV}" data-hcal="month">Month</button><button role="radio" aria-checked="${yearV}" data-hcal="year">Year</button></div></div>`;
   const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(loc,{weekday:'narrow'}));
   let body='';
   if(!yearV){
@@ -2945,6 +2947,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.dpsel){const id=t.dataset.dpsel;HOME.popSel.has(id)?HOME.popSel.delete(id):HOME.popSel.add(id);render();return}
   if(t.hasAttribute('data-dpdel')){const ids=[...HOME.popSel];if(ids.length&&HOME.day){HOME.popEdit=false;HOME.popSel=new Set();unlogDay(ids,HOME.day)}return}
   if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
+  if(t.dataset.htoday){const n=new Date();HOME.m=new Date(n.getFullYear(),n.getMonth(),1);pickDay();render();return} /* calendar: back to today (owner) */
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
