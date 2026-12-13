@@ -420,7 +420,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hdaylist{border-top:1px solid var(--line);margin:12px -14px 0;padding:10px 16px 0}
 .hdaylist>b{display:block;font-size:15px;margin:0 0 6px;text-transform:capitalize}
 .hrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:4px 0;margin:0;color:var(--ink);text-align:left;font-weight:500;min-height:0}
-.hthumb{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center}
+.hthumb{flex:none;width:36px;height:36px;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 12px;overflow:hidden;background:#fff;display:grid;place-items:center}
 .hthumb img{width:100%;height:100%;object-fit:cover}.hthumb svg{width:85%;height:85%}
 .hname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hnone{color:var(--muted);font-size:15px;margin:6px 0}
@@ -431,7 +431,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hseg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:999px;padding:2px}
 .hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
-.hbars{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.hbars{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
 .wtop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 12px}
 .wtcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;border:0;margin:0;padding:8px 8px 10px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);text-align:left;font-weight:400;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 22px}
 .wtcard:active{opacity:.7}
@@ -1733,11 +1733,10 @@ function wristChart(all,y,mo,m){
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
   return `<div class="hbox hchart"><div class="hchead"><h3>Wrist time</h3><div class="hseg" role="radiogroup">${['month','year','all'].map(k=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${esc(rl[k])}</button>`).join('')}</div></div>
     ${(()=>{if(!rows.length)return '<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>';
-      /* top 3 as cards, then More / Less opens the whole list (owner's request) */
-      const top=rows.filter(r=>r.n).slice(0,3);
-      const cards=top.length?`<div class="wtop">${top.map((r,k)=>`<button class="wtcard" data-hw="${esc(r.w.id)}"><span class="wtpic">${picHtml(r.w)}<i class="wtrank">${k+1}</i></span><span class="wtname">${esc(wname(r.w))}</span></button>`).join('')}</div>`:'';
+      /* the first 3 rows of the list, then More / Less shows the rest (owner: no cards, the same rows for all) */
+      const row=r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:var(--accv)"></i></span></span></button>`;
       const chev=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOME.wtMore?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
-      return cards+`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`+(HOME.wtMore?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:var(--accv)"></i></span></span></button>`).join('')}</div>`:'');
+      return `<div class="hbars">${rows.slice(0,3).map(row).join('')}${HOME.wtMore?rows.slice(3).map(row).join(''):''}</div>`+(rows.length>3?`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`:'');
     })()}
     ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
 }
