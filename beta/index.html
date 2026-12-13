@@ -434,6 +434,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .hbars{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
+.lwsub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .wtop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 12px}
 .wtcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;border:0;margin:0;padding:8px 8px 10px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);text-align:left;font-weight:400;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 22px}
 .wtcard:active{opacity:.7}
@@ -1569,7 +1570,7 @@ function renderAnalytics(){
   const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
   const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
-  const body=`<div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+/* Days since your last purchase removed by the owner */`<div class="stats" id="stats"></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m); /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
+  const body=`<div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+/* Days since your last purchase removed by the owner */`<div class="stats" id="stats"></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+leastWorn(all,m.getFullYear(),m.getMonth()); /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
   el.innerHTML=`<h2 class="ltitle atitle">Wrist log</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
@@ -1741,6 +1742,16 @@ function wristChart(all,y,mo,m){
       return `<div class="hbars">${rows.slice(0,3).map(row).join('')}${HOME.wtMore?rows.slice(3).map(row).join(''):''}</div>`+(rows.length>3?`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`:'');
     })()}
     ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
+}
+/* Least worn (owner's request): the 5 collection watches worn least in Wrist time's period (month / year / all time),
+   ties broken by the oldest last wear; each row: photo, name, "Last worn <date>" or "Never worn"; tapping opens the watch */
+function leastWorn(all,y,mo){
+  const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
+  const today=dkey(new Date());
+  const rows=all.filter(w=>(w.status||'collection')==='collection').map(w=>{const ds=wornOf(w).filter(d=>d<=today);return {w,n:ds.filter(inR).length,last:ds.sort().pop()||''}})
+    .sort((a,b)=>a.n-b.n||a.last.localeCompare(b.last)||wname(a.w).localeCompare(wname(b.w))).slice(0,5);
+  if(!rows.length)return '';
+  return `<div class="hbox hchart"><div class="hchead"><h3>Least worn</h3></div><div class="hbars">${rows.map(r=>`<button class="hbar lwrow" data-hw="${esc(r.w.id)}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><small class="lwsub">${r.last?'Last worn '+esc(fmtDate(r.last)):'Never worn'}</small></span></button>`).join('')}</div></div>`;
 }
 /* Wrist check: the sticky button at the bottom of a collection watch's page saves today for that watch */
 function wristBtn(w){const on=wornOf(w).includes(dkey(new Date()));return `<button type="button" class="wristbtn${on?' on':''}" data-wrist>${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Worn today':'Wrist check'}</button>`}
@@ -2088,6 +2099,8 @@ function showDetail(id,keep){
     else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value'||k==='retail')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
     (cur||(cur={h:'',rows:[]})).rows.push([k==='frequency'||k==='hz'?l:LABELS[k],v||'']);
   }
+  {/* Last worn (owner): the newest wrist check up to today, empty without one; shown in Notes, not editable */
+   const lw=wornOf(w).filter(d=>d<=dkey(new Date())).sort().pop();const ng=groups.find(g=>g.h==='Notes');if(ng)ng.rows.push(['Last worn',lw?fmtDate(lw):''])}
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub">${g.h==='Basics'?'':`<h3>${esc(g.h)}</h3>`}<dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2>${w.ref?`<div class="pref">${esc(w.ref)}</div>`:''}</div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${heroPics(w)}</div></div></div>
