@@ -365,9 +365,9 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hday.worn .hnum{color:var(--accink)}
 .hpills{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;z-index:2}
 .hpills i{width:9px;height:5px;border-radius:3px}
-.hday.sel:not(.worn){background:var(--ink)}
-.hday.sel:not(.worn) .hnum{color:var(--card)!important}
-.hday.today.sel:not(.worn)::after{background:var(--ink)}
+.hday.sel:not(.worn){background:var(--accv)}
+.hday.sel:not(.worn) .hnum{color:var(--accink)!important}
+.hday.today.sel:not(.worn)::after{background:var(--accv)}
 /* a day with a wrist check: only the accent fill, no ring, also today (owner) */
 .hday.today.worn::before,.hday.today.worn::after{display:none}
 /* a picked day with a wrist check: a thin accent squircle outline with a small gap around the accent fill (owner) */
