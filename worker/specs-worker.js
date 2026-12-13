@@ -307,7 +307,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
           if (!onPage && !inBoth) { if (DEBUG) DEBUG.dropped.push(f + '=' + v); continue; } // not written anywhere we can check: leave it empty
           if (f === 'retailPrice') { // a price needs its currency, and a price for one version is wrong for the others
             const c = val('retailCurrency', obj.retailCurrency);
-            if (!c || variants || /estimat|approx|convert/i.test(answers.join(' ').match(/price[^\n]*/i)?.[0] || '')) continue;
+            // only a price in the app's currency, EUR or USD (an Australian shop's AUD price is not the price here)
+            if (!c || ![cur || 'EUR', 'EUR', 'USD'].includes(c) || variants || /estimat|approx|convert/i.test(answers.join(' ').match(/price[^\n]*/i)?.[0] || '')) continue;
             st.data.retailCurrency = c; st.verified.add('retailCurrency');
           }
           st.data[f] = v; st.verified.add(f);
