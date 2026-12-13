@@ -236,6 +236,11 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 body.in-home #homeView{display:block;animation:fadeUp .4s var(--ease) both}
 body.in-home .bar,body.in-home #grid,body.in-home #empty{display:none}
 body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-inset-top,0px))}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0}
+.hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
+.hcount{margin:2px 0 0;font-size:17px;color:var(--muted)}
+/* hairline across the whole screen width, edge to edge (like the one under the watch page title) */
+.hdiv{height:0;border-top:.5px solid color-mix(in srgb,var(--ink) 22%,transparent);margin:14px calc(-1*max(5vw,16px)) 16px}
 .hbox{background:var(--card);color:var(--ink);border-radius:26px;corner-shape:squircle;margin:0 0 16px}
 .hcal{padding:12px 12px 10px}
 .hchart h3{font-size:20px!important;font-weight:700!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
@@ -1350,7 +1355,10 @@ function renderHome(){
     ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
   const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
-  el.innerHTML=`<div class="hbox hcal"><div class="hmon"><button class="hnav" data-hm="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button><h2>${esc(mname)}</h2><button class="hnav" data-hm="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></div><div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${dayList}</div>
+  const nc=all.filter(w=>(w.status||'collection')==='collection').length;
+  el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="addc" data-add aria-label="Add watch" title="Add watch"${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p><div class="hdiv"></div>
+  <div class="hbox hcal"><div class="hmon"><button class="hnav" data-hm="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button><h2>${esc(mname)}</h2><button class="hnav" data-hm="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></div><div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${dayList}</div>
   ${chart}${STATUSES.map(([k,l])=>slider(k,l)).join('')}`;
   el.querySelector('.hcal').after($('#notice')); /* the calendar is first (owner); the backup / Home Screen notice under it */
 }
@@ -1580,7 +1588,7 @@ function setMini(on){
   let lastY=scrollY,acc=0;
   addEventListener('scroll',()=>{
     const y=scrollY,d=y-lastY;lastY=y;
-    const nb=$('#navbar');if(nb){const ttl=tab==='profile'?'My Watch Box Beta':tab==='home'?'Home':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
+    const nb=$('#navbar');if(nb){const ttl=tab==='profile'||tab==='home'?'My Watch Box Beta':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
 }
