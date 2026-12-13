@@ -464,7 +464,16 @@ async function searchSpecs(key, m, w, cur, until) {
     const chunks = (r.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
     return { text, model: n, links: chunks.filter(c => c.uri && !UNTRUSTED.test(String(c.title || ''))).map(c => ({ uri: c.uri, site: String(c.title || '').toLowerCase().replace(/^www\./, '') })) };
   };
-  const answers = (await Promise.all(runs.map(one))).filter(Boolean);
+  // Don't sit waiting for a slow search: once two answers are in, the others get 2.5 s more.
+  const answers = await new Promise(res => {
+    const got = []; let left = runs.length, timer = null;
+    const done = () => { clearTimeout(timer); res(got.slice()); };
+    for (const n of runs) one(n).then(a => {
+      if (a) got.push(a);
+      if (--left === 0) return done();
+      if (got.length >= 2 && !timer) timer = setTimeout(done, 2500);
+    });
+  });
   if (!answers.length) return null;
   const texts = answers.map(a => a.text);
   const links = [], seen = new Set();
