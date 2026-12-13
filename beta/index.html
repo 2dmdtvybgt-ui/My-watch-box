@@ -1506,7 +1506,7 @@ function calHtml(all){
   const legend=nW&&!(!yearV&&HOME.day)?`<div class="dleg hcleg">${all.filter(x=>ws0[x.id]).sort((a,b)=>ws0[b.id]-ws0[a.id]||wname(a).localeCompare(wname(b))).map(x=>`<div class="dl"><i style="background:${WC[x.id]}"></i><span class="hname">${esc(wname(x))}</span><span class="hval">${ws0[x.id]}<small> ${ws0[x.id]===1?'day':'days'}</small></span></div>`).join('')}</div>`:'';
   const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
   const dayList=!yearV&&HOME.day?`<div class="hdaylist"><b>${esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}))}</b>${sel?sel.map(w=>`<button class="hrow" data-hw="${esc(w.id)}"><span class="hdot" style="background:${WC[w.id]}"></span><span class="hname">${esc(wname(w))}</span></button>`).join(''):'<p class="hnone">No wrist check this day.</p>'}</div>`:'';
-  const hint=`<p class="chint">${yearV?'Tap a month to open it.':'Tap a day to see what you wore.'}</p>`;
+  const hint=''; /* the hint lines were removed by the owner */
   return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
 }
 function wristChart(all,y,mo,m){
