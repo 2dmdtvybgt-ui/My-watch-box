@@ -414,7 +414,17 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hseg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:999px;padding:2px}
 .hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
-.hbars{display:flex;flex-direction:column;gap:2px}
+.hbars{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.wtop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 12px}
+.wtcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;border:0;margin:0;padding:8px 8px 10px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);text-align:left;font-weight:400;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 22px}
+.wtcard:active{opacity:.7}
+.wtpic{position:relative;display:block;aspect-ratio:1;background:#fff;overflow:hidden;-webkit-mask-box-image:var(--sq) 100 / 16px}
+.wtpic img{width:100%;height:100%;object-fit:cover;display:block}.wtpic>svg{width:100%;height:100%}
+.wtrank{position:absolute;left:6px;top:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--accv);color:var(--accink);font:700 13px/22px -apple-system,system-ui,sans-serif;text-align:center;font-style:normal}
+.wtname{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.wtval{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtval b{color:var(--ink);font-weight:700}
+.wtmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;border:0;border-radius:0;background:color-mix(in srgb,var(--accv) 14%,var(--card));color:var(--acc);font-size:16px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.wtmore svg{width:16px;height:16px}
 .hbar{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;border:0;background:transparent;margin:0;padding:6px 0;color:var(--ink);text-align:left;min-height:0;font-weight:400}
 .hbar:active{opacity:.6}
 .hbw{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -1701,7 +1711,13 @@ function wristChart(all,y,mo,m){
   const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
   return `<div class="hbox hchart"><div class="hchead"><h3>Wrist time</h3><div class="hseg" role="radiogroup">${['month','year','all'].map(k=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${esc(rl[k])}</button>`).join('')}</div></div>
-    ${rows.length?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:${WC[r.w.id]||'var(--accv)'}"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>'}
+    ${(()=>{if(!rows.length)return '<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>';
+      /* top 3 as cards, then More / Less opens the whole list (owner's request) */
+      const top=rows.filter(r=>r.n).slice(0,3);
+      const cards=top.length?`<div class="wtop">${top.map((r,k)=>`<button class="wtcard" data-hw="${esc(r.w.id)}"><span class="wtpic">${picHtml(r.w)}<i class="wtrank">${k+1}</i></span><span class="wtname">${esc(wname(r.w))}</span><span class="wtval"><b>${r.n}</b> ${r.n===1?'day':'days'}${tot?` · ${Math.round(r.n/tot*100)} %`:''}</span></button>`).join('')}</div>`:'';
+      const chev=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOME.wtMore?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
+      return cards+`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`+(HOME.wtMore?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:${WC[r.w.id]||'var(--accv)'}"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'');
+    })()}
     ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
 }
 /* Wrist check: the sticky button at the bottom of a collection watch's page saves today for that watch */
@@ -2865,6 +2881,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
   if(t.hasAttribute('data-wlog')){HOME.day=dkey(new Date());wsOpen();return} /* Home's Wrist log button: the sheet for today (owner) */
   if(t.dataset.hday){/* first tap picks the day and shows + on it, a second tap on it opens the sheet (owner) */if(HOME.day===t.dataset.hday)wsOpen();else{HOME.day=t.dataset.hday;render()}return}
+  if(t.hasAttribute('data-wtmore')){HOME.wtMore=!HOME.wtMore;render();return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
