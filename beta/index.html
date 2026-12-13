@@ -190,10 +190,12 @@ body.in-settings .addc{display:none}
     <button class="addc" id="addBtn" aria-label="Add watch" title="Add watch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="vwrap">
       <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
+      <button class="morebtn" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="morebtn" id="cmpTop" aria-label="Compare watches" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button>
       <button class="morebtn" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>
       <div class="vmenu" id="vmenu" role="menu"></div>
     </div>
+    <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand or model" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
   </div>
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
@@ -236,6 +238,16 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 body.in-home #homeView{display:block;animation:fadeUp .4s var(--ease) both}
 body.in-home .bar,body.in-home #grid,body.in-home #empty{display:none}
 body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-inset-top,0px))}
+.atiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.atile span{font-size:13px;color:var(--muted);font-weight:500}
+.atile b{font-size:20px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.atile small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar.abar{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.abar:active{opacity:1}
+/* search sits in the top bar now (owner); the dock's round button is Analytics */
+#sOpen.on::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accv)}
+.bar.searching .seg,.bar.searching #cmpTop,.bar.searching #viewBtn,.bar.searching #sOpen{display:none}
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0}
 .hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
 .hcount{margin:2px 0 0;font-size:17px;color:var(--muted)}
@@ -307,8 +319,7 @@ body.in-home #notice{margin:0 0 16px}
 </style>
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
-  <button class="sbtn glass" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-  <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand or model" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
+  <button class="sbtn glass" id="aOpen" aria-label="Analytics" title="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg></button>
 </nav>
 
 <style>
@@ -1346,13 +1357,7 @@ function renderHome(){
   const sel=HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
   const dayList=HOME.day?`<div class="hdaylist"><b>${esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}))}</b>${sel?sel.map(w=>`<button class="hrow" data-hw="${esc(w.id)}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span></button>`).join(''):'<p class="hnone">No wrist check this day.</p>'}</div>`:'';
   /* how often: days worn per watch in the shown month, this year or all time; collection watches never worn are listed with 0 */
-  const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
-  const rows=all.map(w=>({w,n:wornOf(w).filter(inR).length})).filter(r=>r.n||r.w.status==='collection').sort((a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w)));
-  const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
-  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
-  const chart=`<div class="hbox hchart"><div class="hchead"><h3>Wrist time</h3><div class="hseg" role="radiogroup">${['month','year','all'].map(k=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${esc(rl[k])}</button>`).join('')}</div></div>
-    ${rows.length?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>'}
-    ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
+  const chart=wristChart(all,y,mo,m);
   const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
@@ -1361,6 +1366,35 @@ function renderHome(){
   <div class="hbox hcal"><div class="hmon"><button class="hnav" data-hm="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button><h2>${esc(mname)}</h2><button class="hnav" data-hm="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></div><div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${dayList}</div>
   ${chart}${STATUSES.map(([k,l])=>slider(k,l)).join('')}`;
   el.querySelector('.hcal').after($('#notice')); /* the calendar is first (owner); the backup / Home Screen notice under it */
+}
+/* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
+let anOpen=false;
+function showAnalytics(keep){
+  anOpen=true;
+  const all=watches.filter(w=>w.status!=='deleted'),own=all.filter(w=>(w.status||'collection')==='collection');
+  const now=new Date(),m=HOME.m||now;
+  const paid=own.map(w=>num(w.paid)).filter(v=>v!=null&&v>0),tot=paid.reduce((a,b)=>a+b,0);
+  const top=own.filter(w=>num(w.paid)>0).sort((a,b)=>num(b.paid)-num(a.paid))[0];
+  const tile=(l,v,sub)=>`<div class="atile"><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+  const tiles=`<div class="atiles">${tile('In collection',String(own.length),`${all.filter(w=>w.status==='wishlist').length} wishlist · ${all.filter(w=>w.status==='sold').length} sold`)}${tile('Spent',money(tot),paid.length<own.length?`${own.length-paid.length} without a price`:'')}${tile('Average price',paid.length?money(tot/paid.length):'—','')}${tile('Most expensive',top?money(num(top.paid)):'—',top?wname(top):'')}</div>`;
+  /* breakdowns of the collection: one bar per value, longest first */
+  const bars=(h,pairs)=>{const r=pairs.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])));if(!r.length)return '';const mx=r[0][1],sm=r.reduce((a,x)=>a+x[1],0);
+    return `<div class="hbox hchart"><div class="hchead"><h3>${esc(h)}</h3></div><div class="hbars">${r.map(([k,n])=>`<div class="hbar abar"><span class="hbw"><span class="hname">${esc(k)}</span><span class="htrack"><i style="width:${Math.max(3,n/mx*100)}%"></i></span></span><span class="hval">${n}<small> · ${Math.round(n/sm*100)} %</small></span></div>`).join('')}</div></div>`};
+  const count=f=>{const c={};for(const w of own)for(const v of f(w))if(v)c[v]=(c[v]||0)+1;return Object.entries(c)};
+  const size=w=>{const v=num(w.caseSize);if(!v)return[];const b=v<36?'Under 36 mm':v<39?'36–38 mm':v<41?'39–40 mm':v<43?'41–42 mm':'43 mm and more';return[b]};
+  const yr=w=>[String(w.acquired||'').slice(0,4)].filter(x=>/^\d{4}$/.test(x));
+  const body=tiles+wristChart(all,m.getFullYear(),m.getMonth(),m)+bars('Brands',count(w=>[String(w.brand||'').trim()]))+bars('Movement',count(w=>[w.movement]))+bars('Style',count(stylesOf))+bars('Country of origin',count(w=>[w.origin]))+bars('Case size',count(size))+bars('Bought per year',count(yr));
+  openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><h2>Analytics</h2></div></div></div><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to see your analytics.</p>'}</div>`,keep);
+}
+function wristChart(all,y,mo,m){
+  const loc=undefined;
+  const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
+  const rows=all.map(w=>({w,n:wornOf(w).filter(inR).length})).filter(r=>r.n||r.w.status==='collection').sort((a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w)));
+  const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
+  return `<div class="hbox hchart"><div class="hchead"><h3>Wrist time</h3><div class="hseg" role="radiogroup">${['month','year','all'].map(k=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${esc(rl[k])}</button>`).join('')}</div></div>
+    ${rows.length?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>'}
+    ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
 }
 /* Wrist check: the sticky button at the bottom of a collection watch's page saves today for that watch */
 function wristBtn(w){const on=wornOf(w).includes(dkey(new Date()));return `<button type="button" class="wristbtn${on?' on':''}" data-wrist>${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Worn today':'Wrist check'}</button>`}
@@ -1675,9 +1709,10 @@ function openSheet(html,keep){
   if(!wasOpen){const sh=$('#sheet');sh.dataset.mode=p.querySelector('.phead.nav')?'push':'modal';void p.offsetWidth}
   $('#sheet').classList.add('open');document.body.style.overflow='hidden';body.scrollTop=keep?old:0;
 }
-function closeSheet(){trashOpen=false;cmp=null;fillCtl?.abort();$('#sheet').classList.remove('open');document.body.style.overflow='';editing=null;detailId=null}
+function closeSheet(){trashOpen=false;anOpen=false;cmp=null;fillCtl?.abort();$('#sheet').classList.remove('open');document.body.style.overflow='';editing=null;detailId=null}
 
 function showDetail(id,keep){
+  anOpen=false;
   const w=watches.find(x=>x.id===id);if(!w)return closeSheet();detailId=id;
   const groups=[];let cur=null;
   for(const[k,l,t]of F){
@@ -2501,7 +2536,7 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);HOME.day=null;renderHome();return}
   if(t.dataset.hday){HOME.day=HOME.day===t.dataset.hday?null:t.dataset.hday;renderHome();return}
-  if(t.dataset.hrange){HOME.range=t.dataset.hrange;renderHome();return}
+  if(t.dataset.hrange){HOME.range=t.dataset.hrange;renderHome();if(anOpen)showAnalytics(true);return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
@@ -2514,8 +2549,9 @@ document.addEventListener('click',e=>{
   else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='name')showFind();else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.dataset.findpick!=null){const x=FIND.res[+t.dataset.findpick];if(x)startAdd('name',x)}
   else if(t.hasAttribute('data-findown')){startAdd('name',{brand:'',model:FIND.q,ref:''})}
-  else if(t.id==='sOpen'){toggleMenu(false);if(tab==='profile'||tab==='settings'||tab==='home'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus();dockKb()}
-  else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('#dock').classList.remove('searching');dockKb();render()}
+  else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
+  else if(t.id==='aOpen'){toggleMenu(false);showAnalytics()}
+  else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('.bar').classList.remove('searching');render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
   else if(t.hasAttribute('data-close'))closeSheet();
   else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
@@ -2551,7 +2587,7 @@ document.addEventListener('click',e=>{
 /* search sits at the bottom (iOS 26 style); while typing it stays just above the keyboard */
 function dockKb(){
   const dk=$('#dock'),vv=window.visualViewport;
-  if(!dk.classList.contains('searching')||!vv){dk.style.bottom='';return}
+  dk.style.bottom='';return; /* search moved to the top bar (owner): the dock no longer rises with the keyboard */
   const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);
   dk.style.bottom=(kb>80?kb+10:24)+'px';
 }
@@ -2569,7 +2605,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose
   else if(t.hasAttribute('data-cand'))pickCand(+t.dataset.cand);else if(t.hasAttribute('data-candback'))$('#backphoto').click();else{CANDS=null;showCands(null,'')}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
-  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('#dock').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
+  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
 document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
@@ -2589,6 +2625,7 @@ renderMenu();render();
     watches=snap.docs.map(d=>({...d.data(),id:d.id}));loaded=true;sync.textContent='';
     render();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
+    else if(anOpen&&$('#sheet').classList.contains('open'))showAnalytics(true);
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
     if(first){first=false;cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{})}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render()});
