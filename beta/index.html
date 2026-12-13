@@ -252,6 +252,10 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .dl{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:15px}
 .dl i{width:12px;height:12px;border-radius:50%}
 .dl .hname{font-weight:500}
+.asince{padding:16px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.aslbl{font-size:15px;font-weight:600;color:var(--muted)}
+.asnum{font-size:64px;line-height:1.05;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:var(--acc)}
+.assub{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
 .atiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
 .atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .atile span{font-size:13px;color:var(--muted);font-weight:500}
@@ -1406,9 +1410,11 @@ function renderAnalytics(){
     return `<div class="hbox hchart"><div class="hchead"><h3>${esc(h)}</h3></div><div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(h)}">${paths}<text x="100" y="101" class="dnum">${sm}</text><text x="100" y="126" class="dlbl">${esc(unit||(sm===1?'watch':'watches'))}</text></svg></div>
       <div class="dleg">${r.map(([k,n],i)=>`<div class="dl"><i style="background:${col(i,k)}"></i><span class="hname">${esc(k)}</span><span class="hval">${n}<small> · ${Math.round(n/sm*100)} %</small></span></div>`).join('')}</div></div>`};
   const count=f=>{const c={};for(const w of own)for(const v of f(w))if(v)c[v]=(c[v]||0)+1;return Object.entries(c)};
-  const size=w=>{const v=num(w.caseSize);if(!v)return[];const b=v<36?'Under 36 mm':v<39?'36–38 mm':v<41?'39–40 mm':v<43?'41–42 mm':'43 mm and more';return[b]};
-  const yr=w=>[String(w.acquired||'').slice(0,4)].filter(x=>/^\d{4}$/.test(x));
-  const body=tiles+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]))+donut('Case size',count(size))+donut('Bought per year',count(yr));
+  /* first card (owner): days since the last watch was bought = newest 'Date acquired' of collection and sold watches */
+  const bought=all.filter(w=>w.status!=='wishlist'&&/^\d{4}-\d{2}-\d{2}/.test(String(w.acquired||''))).sort((a,b)=>String(b.acquired).localeCompare(String(a.acquired)));
+  const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
+  const since=`<div class="hbox asince">${lastW?`<span class="aslbl">Days since your last purchase</span><b class="asnum">${days}</b><span class="assub">${esc(wname(lastW))} · ${esc(fmtDate(String(lastW.acquired).slice(0,10)))}</span>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
+  const body=since+tiles+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]));
   el.innerHTML=`<h2 class="ltitle atitle">Analytics</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to see your analytics.</p>'}</div>`;
 }
 function wristChart(all,y,mo,m){
