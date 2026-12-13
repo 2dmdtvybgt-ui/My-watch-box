@@ -714,6 +714,7 @@ body.in-profile #settingsView{display:block;animation:fadeUp .4s var(--ease) bot
 #profileView .stats{margin:0}
 #analyticsView .stats{margin:0 0 16px}
 #analyticsView .bub.awatch{margin:0 0 16px}
+#analyticsView .bub.awatch h3{margin-top:0}
 #profileView .bub{margin-top:26px}
 #pcounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #pcounts .pcard{aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;margin:0;padding:14px 14px 12px;min-height:0;background:var(--card);color:var(--ink);border:0;border-radius:20px;box-shadow:none;text-align:left;font:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
@@ -1437,7 +1438,7 @@ function renderAnalytics(){
   const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
   const since=`<div class="hbox asince">${lastW?`<span class="aslbl">Days since your last purchase</span><b class="asnum">${days}</b><span class="assub">${esc(wname(lastW))} · ${esc(fmtDate(String(lastW.acquired).slice(0,10)))}</span>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
-  const body=since+`<div class="stats" id="stats"></div><div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]));
+  const body=`<div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+since+`<div class="stats" id="stats"></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]));
   el.innerHTML=`<h2 class="ltitle atitle">Analytics</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to see your analytics.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
