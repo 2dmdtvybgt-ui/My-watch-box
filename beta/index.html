@@ -192,8 +192,6 @@ body.in-settings .addc{display:none}
       <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
       <button class="morebtn" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="morebtn" id="cmpTop" aria-label="Compare watches" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button>
-      <button class="morebtn" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>
-      <div class="vmenu" id="vmenu" role="menu"></div>
     </div>
     <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
   </div>
@@ -201,7 +199,7 @@ body.in-settings .addc{display:none}
   <div id="notice"></div>
   <h2 class="ltitle atitle ltl" id="listTitle"></h2>
   <div class="stats lstats" id="stats"></div>
-  <label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" placeholder="Search brand, model, reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+  <div class="lsrow"><label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" placeholder="Search brand, model, reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div class="lsortw"><button class="lsort" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button><div class="vmenu" id="vmenu" role="menu"></div></div></div>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
   <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box <span class="betatag">Beta</span></h2></section>
@@ -281,9 +279,16 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
 .sfilter button:active{transform:scale(.95)}
 body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
-body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl,body.in-home .lsfield,body.in-analytics .lsfield,body.in-profile .lsfield,body.in-settings .lsfield,body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-settings .lstats{display:none}
+body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl,body.in-home .lsfield,body.in-analytics .lsfield,body.in-profile .lsfield,body.in-settings .lsfield,body.in-home .lsrow,body.in-analytics .lsrow,body.in-profile .lsrow,body.in-settings .lsrow,body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-settings .lstats{display:none}
 .lstats{margin:0 0 16px!important}
-.lsfield{margin:0 0 12px!important}
+.lsfield{margin:0!important;flex:1;min-width:0}
+.lsrow{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.lsortw{position:relative;flex:none}
+.lsfield input{font-size:16px}.lsfield input::placeholder{font-size:15px}.lsfield{gap:6px!important;padding:0 10px!important}
+.lsort{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;display:grid;place-items:center;background:var(--card);color:var(--muted);-webkit-mask-box-image:var(--sq) 100 / 18px}
+.lsort svg{width:20px;height:20px}
+.lsort:active{transform:scale(.94)}
+.lsortw .vmenu{top:52px}
 #sOpen{display:none!important} /* list search is the field under the title (owner) */
 .ltl{margin:4px 0 12px!important}
 .hwrist{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;margin:0 0 16px;padding:8px 44px;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--accv) 35%,transparent),inset 0 1px 0 #fff5}
@@ -2919,7 +2924,7 @@ async function shareApp(){
 
 document.addEventListener('click',e=>{
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
-  if(!e.target.closest('.vwrap')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
+  if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
   if(t.dataset.goto){tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
