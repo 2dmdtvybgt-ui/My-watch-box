@@ -473,6 +473,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hsec{margin:22px 0 0}
 #homeView>.hsec:first-of-type{margin-top:8px}
 .hsh{display:flex;align-items:center;gap:6px;border:0;background:transparent;margin:0 0 8px;padding:0;color:var(--ink);font-size:22px;font-weight:700;min-height:0}
+.wth{margin:0 0 8px!important;padding:0!important;color:var(--ink);font-size:22px;font-weight:700;line-height:1.25} /* Wrist time title sits outside its card like Home's section headings (owner) */
 .hsh small{font-size:17px;font-weight:500;color:var(--muted)}
 .hsh svg{width:18px;height:18px;color:var(--muted)}
 .hslider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding:2px max(5vw,16px) 8px;scroll-padding-inline:max(5vw,16px)}
@@ -1754,7 +1755,7 @@ function wristChart(all,y,mo,m){
     .sort(least?(a,b)=>a.n-b.n||a.last.localeCompare(b.last)||wname(a.w).localeCompare(wname(b.w)):(a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w))); /* Most worn / Least worn switch (owner) */
   const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
-  return `<div class="hbox hchart"><div class="hchead"><h3>Wrist time</h3></div>
+  return `<h2 class="wth">Wrist time</h2><div class="hbox hchart">
     <div class="cseg wtseg" role="radiogroup"><button role="radio" aria-checked="${!least}" data-wtsort="most">Most worn</button><button role="radio" aria-checked="${least}" data-wtsort="least">Least worn</button></div><div class="wtchips" role="radiogroup">${[['month','This month'],['year','This year'],['all','All time']].map(([k,l])=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${l}</button>`).join('')}</div>
     ${(()=>{if(!rows.length)return '<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>';
       /* the first 3 rows of the list, then More / Less shows the rest (owner: no cards, the same rows for all) */
