@@ -294,7 +294,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     if (gSearch) {
       const g = await gSearch;
       if (g && g.trusted && g.variants?.length > 1 && !st.data.ref && !typed.ref) variants = g.variants.map(v => ({ brand: st.data.brand || gw.brand, model: st.data.model || gw.model, ref: v.ref, note: v.note }));
-      if (g && g.obj && g.trusted) { // only when Google really searched (sources listed); otherwise it is just more memory
+      if (g && g.obj && !g.trusted) take(g.obj, 'memory'); // Google didn't really search: only fills gaps, marked as not checked
+      if (g && g.obj && g.trusted) { // only when Google really searched (sources listed)
         const same = (a, b) => typeof a === 'number' || typeof b === 'number' ? Math.abs(parseFloat(a) - parseFloat(b)) < 0.15 : norm(a) === norm(b) || norm(a).includes(norm(b)) || norm(b).includes(norm(a));
         const gv = {};
         for (const f of ALL) { const v = val(f, g.obj[f]); if (v != null && v !== 'n/a') gv[f] = v; }
@@ -445,7 +446,17 @@ async function searchSpecs(key, m, w, cur, until) {
   for (const n of SEARCH_MODELS || m.search) {
     const ms = until - Date.now();
     if (ms < 2500) break;
-    const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms - 1000, SEARCH_THINK);
+    // Gemini doesn't always use the search tool, so the same question goes out twice at once: the first answer
+    // that really searched wins; if neither did, the first answer is used as memory only.
+    const grounded = x => (x.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).length > 0;
+    const r = await new Promise(res => {
+      let left = 2, first = null;
+      for (let k = 0; k < 2; k++) gen(key, n, [prompt], null, [{ google_search: {} }], ms - 1000, SEARCH_THINK).then(x => {
+        if (x.ok && grounded(x)) return res(x);
+        if (x.ok && !first) first = x;
+        if (--left === 0) res(first || x);
+      });
+    });
     if (!r.ok) { if (r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000); continue; }
     const text = textOf(r);
     if (text.length < 80) continue;
