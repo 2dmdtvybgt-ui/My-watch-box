@@ -1983,7 +1983,7 @@ function render(){
   renderStats();if(WS.open)queueMicrotask(renderWS); /* the Wrist check sheet can be open over any tab (Home's Wrist log) */
   const ICON=TABICON;
   const tb=$('#tabs');
-  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.filter(([k])=>!STATUSES.some(x=>x[0]===k)).map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
+  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.filter(([k])=>k!=='wishlist'&&k!=='sold').map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
   for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(tab===k));}
   tb.classList.toggle('noact',!tb.querySelector(`[data-tab="${tab}"]`)); /* on a list page no tab is lit */
   moveInd();
