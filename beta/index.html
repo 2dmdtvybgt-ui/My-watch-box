@@ -332,6 +332,7 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 /* search sits in the top bar now (owner); the dock's round button is Analytics */
 #sOpen.on::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accv)}
 .bar.searching .seg,.bar.searching #cmpTop,.bar.searching #viewBtn,.bar.searching #sOpen{display:none}
+.hdial{display:flex;justify-content:center;margin:0 0 -14px}.hdial svg{width:132px;height:132px}
 .hhead{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 0}
 .hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:none;justify-content:center;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
 .hcount{margin:2px 0 0;font-size:17px;color:var(--muted);text-align:center}
@@ -1497,7 +1498,7 @@ function renderHome(){
   const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
-  el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
+  el.innerHTML=`<div class="hdial" aria-hidden="true">${dial()}</div><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
   <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div><div class="hdiv"></div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
