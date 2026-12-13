@@ -183,7 +183,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
 
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
     // remembered by reference alone when there is one (a lookup by reference doesn't know the brand yet), else by brand + model
-    const cacheKey = w => w.ref && norm(w.ref).length >= 4 ? 'v8:ref:' + norm(w.ref) : w.brand && w.model ? 'v8:' + norm(w.brand) + '|' + norm(w.model) : null;
+    const cacheKey = w => w.ref && norm(w.ref).length >= 4 ? 'v9:ref:' + norm(w.ref) : w.brand && w.model ? 'v9:' + norm(w.brand) + '|' + norm(w.model) : null;
     if (!photo && env.CACHE && !body.noCache && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
@@ -275,7 +275,17 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     //    then one careful call reads every figure from that text, and each figure is checked against the text.
     const sr = gSearch ? await gSearch : null;
     if (sr && sr.variants.length > 1 && !st.data.ref && !typed.ref && !w.ref) variants = sr.variants.map(v => ({ brand: st.data.brand || w.brand, model: st.data.model || w.model, ref: v.ref, note: v.note }));
-    const urls = [...new Set([...(sr ? sr.links.map(l => l.uri) : []), ...(Array.isArray(found.urls) ? found.urls : []).map(String).filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u))])].slice(0, 10);
+    // the brand's own shop: ask it for the product page (Shopify's search suggestions), 2 s at most
+    const shopPages = [];
+    if (sr && sr.shops.length && (w.model || w.ref) && left() > 8000) await Promise.all(sr.shops.map(async d => {
+      try {
+        const r = await fetch(`https://${d}/search/suggest.json?q=${encodeURIComponent([w.model, w.ref].filter(Boolean).join(' '))}&resources[type]=product&resources[limit]=3`, { signal: AbortSignal.timeout(2000), headers: { Accept: 'application/json' } });
+        if (!r.ok) return;
+        const j = await r.json();
+        for (const pr of (j?.resources?.results?.products || []).slice(0, 2)) if (pr.url) shopPages.push(new URL(pr.url.split('?')[0], 'https://' + d).href);
+      } catch {}
+    }));
+    const urls = [...new Set([...shopPages, ...(sr ? sr.links.map(l => l.uri) : []), ...(Array.isArray(found.urls) ? found.urls : []).map(String).filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u))])].slice(0, 10);
     const pages = urls.length && left() > 6000 ? (await fetchPages(urls, w, Math.min(3500, left() - 5500), 9000)).filter(p => !UNTRUSTED.test(p.url)) : [];
     const pageText = pages.map(p => p.text).join('\n');
     const answers = sr ? sr.texts : [];
@@ -287,9 +297,17 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       const xp = [extractPrompt(w, cur, docs, true)];
       let r = await gen(K, (X_MODELS || (m.reader.length ? m.reader : m.smart))[0], xp, null, null, Math.max(2500, left() - 1500));
       if (!r.ok && left() > 1500) r = await genRace(K, m.text.slice(0, 2), xp, null, D);
-      const obj = r.ok ? parseJson(textOf(r)) : null;
+      let obj = r.ok ? parseJson(textOf(r)) : null;
       if (body.debug) DEBUG = { answers: answers.map(t => t.slice(0, 2500)), pages: pages.map(p => [p.url, p.text.length, p.text.slice(0, 300)]), read: obj, dropped: [] };
       if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
+      // pages about another watch (asked for a Seestern "Sub 300T", the pages were about its "DOX03"): when the model
+      // the reader found shares no word with the typed model, nothing is taken
+      const fz = x => norm(String(x || '')).replace(/0/g, 'o');
+      const toks = x => String(x || '').toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3 || /\d/.test(t)).map(fz);
+      if (obj && typed.model && !typed.ref && obj.model && !byRef && !photo) {
+        const a = toks(typed.model), b = fz(obj.model), c = toks(obj.model), tm = fz(typed.model);
+        if (a.length && !a.some(t => b.includes(t)) && !c.some(t => tm.includes(t))) { if (DEBUG) DEBUG.dropped.push('all: pages were about ' + obj.model); st.notes.push(`The pages found were about the ${obj.model}, not the ${typed.model}; nothing was filled. Check the model name.`); obj = null; }
+      }
       if (obj) {
         const ok = (f, v, text) => NUMF.includes(f) ? hasNum(text, f, v) : hasText(text, f, v);
         for (const f of ALL) {
@@ -464,14 +482,18 @@ async function searchSpecs(key, m, w, cur, until) {
   // Flash and the Lite model twice; whatever has arrived by the deadline is used. More answers = more cross-checks.
   const names = SEARCH_MODELS || [...new Set([m.search[0], ...(m.search[1] ? [m.search[1]] : [])])];
   const runs = names.length === 1 ? [names[0], names[0]] : [names[0], names[1], names[1]];
-  const one = async n => {
+  const one = async (n, think = SEARCH_THINK) => {
     const ms = until - Date.now();
     if (ms < 2000) return null;
-    const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms, SEARCH_THINK);
+    const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms, think);
     if (!r.ok) { if (r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000); return null; }
     const text = textOf(r);
     if (text.length < 80) return null;
     const chunks = (r.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
+    // "not found" everywhere without having searched (seen with small brands): ask once more, letting it think,
+    // which makes it really use Google Search
+    const lines = text.split('\n').filter(l => l.includes(':')), nf = lines.filter(l => /not found|not specified|n\/a/i.test(l)).length;
+    if (!chunks.length && lines.length && nf / lines.length > 0.7) return think ? null : one(n, true);
     return { text, model: n, links: chunks.filter(c => c.uri && !UNTRUSTED.test(String(c.title || ''))).map(c => ({ uri: c.uri, site: String(c.title || '').toLowerCase().replace(/^www\./, '') })) };
   };
   // Don't sit waiting for a slow search: once two answers are in, the others get 2.5 s more.
@@ -495,7 +517,9 @@ async function searchSpecs(key, m, w, cur, until) {
     const ref = mm[1].trim().replace(/\s+/g, ''), d = mm[2].replace(/\s*\(.*$/, '').trim();
     if (/\d/.test(ref) && refFits(w.brand, ref) && !variants.some(v => norm(v.ref) === norm(ref))) variants.push({ ref, note: d.slice(0, 50) });
   }
-  return { texts, links, variants: variants.slice(0, 6), model: answers[0].model };
+  const bn = norm(w.brand).slice(0, 5);
+  const shops = bn.length >= 3 ? [...new Set([...links.map(l => l.site), ...(texts.join('\n').match(/\((?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?=[,)\s])/gi) || []).map(d => d.replace(/^\((www\.)?/i, '').toLowerCase())])].filter(d => d && norm(d.split('.').slice(0, -1).join('')).includes(bn)).slice(0, 2) : [];
+  return { texts, links, shops, variants: variants.slice(0, 6), model: answers[0].model };
 }
 
 /* ---------- Checking figures against the text they came from ---------- */
