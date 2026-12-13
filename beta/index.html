@@ -1017,6 +1017,9 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 /* Beta: full-screen photo viewer, swiped like the small slider */
 .pview{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none}
 .pview.open{display:block}
+.pview{background:rgba(0,0,0,var(--pva,1))}
+.pview.closing .pic{transition:transform .26s cubic-bezier(.3,.7,.4,1)}
+.pview.closing{transition:background-color .26s}
 .pview .pic{position:absolute!important;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;z-index:1;background:#000!important}
 .pview .pic img,.pview .pics>div{background:#000!important}
 .pview .pics{-webkit-mask-box-image:none!important}
@@ -2047,6 +2050,28 @@ function openPview(){
   box.innerHTML=src.innerHTML;
   $('#pview').classList.add('open');
   const p=box.querySelector('.pics');if(p)requestAnimationFrame(()=>window.picsShow(p,i));
+}
+/* swipe down to close, like the iPhone Photos app: the photo follows the finger, the black fades,
+   and letting go further than 110 px down (or with a quick flick) closes it, otherwise it springs back */
+{
+  let dn=null;
+  document.addEventListener('pointerdown',e=>{const v=e.target.closest?.('#pview');if(!v||!v.classList.contains('open')||e.target.closest('[data-pvclose]'))return;dn={x:e.clientX,y:e.clientY,t:performance.now(),on:false,off:false,dy:0,raf:0}},true);
+  document.addEventListener('pointermove',e=>{
+    if(!dn||dn.off)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;
+    if(!dn.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){dn.off=true;return}if(dy<10||Math.abs(dy)<Math.abs(dx))return;dn.on=true;$('#pview').classList.remove('closing')}
+    dn.dy=Math.max(0,dy);dn.dx=dx;
+    if(!dn.raf)dn.raf=requestAnimationFrame(()=>{if(!dn)return;dn.raf=0;const v=$('#pview'),k=Math.min(1,dn.dy/400);
+      v.querySelector('.pic').style.transform=`translate3d(${dn.dx*.4}px,${dn.dy}px,0) scale(${1-k*.25})`;v.style.setProperty('--pva',String(1-k*.85))});
+  },true);
+  const up=e=>{
+    if(!dn)return;const d=dn;dn=null;if(d.raf)cancelAnimationFrame(d.raf);if(!d.on)return;
+    const v=$('#pview'),pic=v.querySelector('.pic'),vel=d.dy/Math.max(1,performance.now()-d.t);
+    v.classList.add('closing');
+    if(d.dy>110||vel>.5){pic.style.transform=`translate3d(${d.dx*.4}px,${innerHeight}px,0) scale(.7)`;v.style.setProperty('--pva','0');setTimeout(()=>{closePview();v.classList.remove('closing');pic.style.transform='';v.style.removeProperty('--pva')},260)}
+    else{pic.style.transform='';v.style.removeProperty('--pva');setTimeout(()=>v.classList.remove('closing'),280)}
+    window.picSwipedAt=performance.now();
+  };
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
 }
 function closePview(){
   const p=$('#pvpic .pics'),sp=document.querySelector('#panel .pbody>.sqs .hero .pics');
