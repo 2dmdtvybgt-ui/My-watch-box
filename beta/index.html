@@ -316,13 +316,14 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hday.today::after{inset:2px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 14px}
 /* today with a wrist check: the same squircle ring, the watch colours inside it (the owner saw a square-cornered frame
    from an inset shadow cut by the mask) */
-.hday.today.worn .hcols{inset:2px;-webkit-mask-box-image:var(--sq) 100 / 14px}
+.hday.today.worn .hcols{inset:3.5px;-webkit-mask-box-image:var(--sq) 100 / 12px}
 .hcols{position:absolute;inset:0;display:flex;z-index:1}
-.hcols i{flex:1;background:color-mix(in srgb,currentColor 28%,transparent)}
+.hcols{background:var(--accv)}
+.hday.worn .hnum{color:var(--accink)}
 .hpills{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;z-index:2}
 .hpills i{width:9px;height:5px;border-radius:3px}
 .hday.sel{background:var(--ink)}
-.hday.sel .hcols{opacity:.35}
+.hday.sel .hcols{display:none}
 .hday.sel .hnum{color:var(--card)!important}
 .hdot{flex:none;width:14px;height:14px;border-radius:50%;margin:0 11px}
 .hcleg{border-top:1px solid var(--line);margin:12px -14px 0;padding:6px 16px 0}
@@ -1491,7 +1492,7 @@ function calHtml(all){
     let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
     for(let d=1;d<=days;d++){
       const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[];
-      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}">${ws.length?`<span class="hcols">${ws.slice(0,4).map(x=>`<i style="color:${WC[x.id]}"></i>`).join('')}</span>`:''}<span class="hnum">${d}</span>${ws.length?`<span class="hpills">${ws.slice(0,4).map(x=>`<i style="background:${WC[x.id]}"></i>`).join('')}</span>`:''}</button>`;
+      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}">${ws.length?'<span class="hcols"></span>':''}<span class="hnum">${d}</span></button>`;
     }
     body=`<div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>`;
   }else{
@@ -1499,7 +1500,7 @@ function calHtml(all){
     body=`<div class="cyear">${[...Array(12)].map((_,i)=>{const dd=new Date(y,i+1,0).getDate(),ld=(new Date(y,i,1).getDay()+6)%7;let c='';for(let j=0;j<ld;j++)c+='<i class="cx"></i>';
       let n=0;for(let d=1;d<=dd;d++){const k=dkey(new Date(y,i,d)),ws=byDay[k]||[];n+=ws.length;
         /* like the reference: a worn day shows every watch worn that day as equal vertical stripes */
-        const bg=ws.length?`linear-gradient(90deg,${ws.slice(0,4).map((x,j,a)=>`${WC[x.id]} ${j/a.length*100}% ${(j+1)/a.length*100}%`).join(',')})`:'';
+        const bg=ws.length?'var(--accv)':''; /* owner: a wrist-check day is always the app's accent colour, never the watch colours */
         c+=`<i class="${ws.length?'w':''}${k>today?' f':''}"${bg?` style="background:${bg}"`:''}></i>`}
       return `<button class="cym${y===now.getFullYear()&&i===now.getMonth()?' cur':''}" data-hym="${i}" aria-label="${esc(new Date(y,i,1).toLocaleDateString(loc,{month:'long'}))}: ${n} ${n===1?'wear':'wears'}"><span class="cymh"><b>${esc(cap(new Date(y,i,1).toLocaleDateString(loc,{month:'short'})))}</b><small>${n}</small></span><span class="cyg">${c}</span></button>`}).join('')}</div>`;
   }
