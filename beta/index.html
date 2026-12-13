@@ -273,9 +273,11 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .hdiv{height:0;border-top:.5px solid color-mix(in srgb,var(--ink) 22%,transparent);margin:14px calc(-1*max(5vw,16px)) 16px}
 .hbox{background:var(--card);color:var(--ink);border-radius:26px;corner-shape:squircle;margin:0 0 16px}
 .hcal{padding:12px 12px 10px}
+.hcalh{font-size:20px!important;font-weight:700!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important;margin:2px 2px 6px!important;padding:0!important}
 .hchart h3{font-size:20px!important;font-weight:700!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
 /* Home: the calendar is first (owner); the backup / Home Screen notice goes under it */
 body.in-home #notice{margin:0 0 16px}
+.hdiv+#notice{margin-top:0}
 .hmon{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
 .hmon h2{font-size:20px;font-weight:700;margin:0}
 .hnav{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--acc);display:grid;place-items:center;padding:0}
@@ -1360,19 +1362,9 @@ function renderHome(){
   const el=$('#homeView');if(!el)return;
   $('#grid').before($('#notice')); /* take the notice out before the redraw, or it would be destroyed with it */
   if(!loaded){el.innerHTML='';return}
-  const all=watches.filter(w=>w.status!=='deleted'),today=dkey(new Date());
-  const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
-  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth(),days=new Date(y,mo+1,0).getDate(),lead=(new Date(y,mo,1).getDay()+6)%7; /* weeks start on Monday */
-  const loc=undefined,mn=m.toLocaleDateString(loc,{month:'long',year:'numeric'}),mname=mn.charAt(0).toUpperCase()+mn.slice(1);
-  const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(loc,{weekday:'narrow'}));
+  const all=watches.filter(w=>w.status!=='deleted');
+  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
   const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
-  for(let d=1;d<=days;d++){
-    const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[],w=ws[ws.length-1];
-    cells+=`<button class="hday${k===today?' today':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}"><span class="hnum">${d}</span>${w?`<span class="hpic">${picHtml(w)}</span>${ws.length>1?`<span class="hmore">+${ws.length-1}</span>`:''}`:''}</button>`;
-  }
-  const sel=HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
-  const dayList=HOME.day?`<div class="hdaylist"><b>${esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}))}</b>${sel?sel.map(w=>`<button class="hrow" data-hw="${esc(w.id)}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span></button>`).join(''):'<p class="hnone">No wrist check this day.</p>'}</div>`:'';
   /* how often: days worn per watch in the shown month, this year or all time; collection watches never worn are listed with 0 */
   const chart=wristChart(all,y,mo,m);
   const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
@@ -1380,9 +1372,8 @@ function renderHome(){
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="addc" data-add aria-label="Add watch" title="Add watch"${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p><div class="hdiv"></div>
-  <div class="hbox hcal"><div class="hmon"><button class="hnav" data-hm="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button><h2>${esc(mname)}</h2><button class="hnav" data-hm="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></div><div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${dayList}</div>
   ${chart}${STATUSES.map(([k,l])=>slider(k,l)).join('')}`;
-  el.querySelector('.hcal').after($('#notice')); /* the calendar is first (owner); the backup / Home Screen notice under it */
+  el.querySelector('.hdiv').after($('#notice')); /* the backup / Home Screen notice under the divider */
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
 function renderAnalytics(){
@@ -1414,8 +1405,25 @@ function renderAnalytics(){
   const bought=all.filter(w=>w.status!=='wishlist'&&/^\d{4}-\d{2}-\d{2}/.test(String(w.acquired||''))).sort((a,b)=>String(b.acquired).localeCompare(String(a.acquired)));
   const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
   const since=`<div class="hbox asince">${lastW?`<span class="aslbl">Days since your last purchase</span><b class="asnum">${days}</b><span class="assub">${esc(wname(lastW))} · ${esc(fmtDate(String(lastW.acquired).slice(0,10)))}</span>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
-  const body=since+tiles+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]));
+  const body=since+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]));
   el.innerHTML=`<h2 class="ltitle atitle">Analytics</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to see your analytics.</p>'}</div>`;
+}
+/* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
+function calHtml(all){
+  const today=dkey(new Date());
+  const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
+  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth(),days=new Date(y,mo+1,0).getDate(),lead=(new Date(y,mo,1).getDay()+6)%7; /* weeks start on Monday */
+  const loc=undefined,mn=m.toLocaleDateString(loc,{month:'long',year:'numeric'}),mname=mn.charAt(0).toUpperCase()+mn.slice(1);
+  const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(loc,{weekday:'narrow'}));
+  const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
+  for(let d=1;d<=days;d++){
+    const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[],w=ws[ws.length-1];
+    cells+=`<button class="hday${k===today?' today':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}"><span class="hnum">${d}</span>${w?`<span class="hpic">${picHtml(w)}</span>${ws.length>1?`<span class="hmore">+${ws.length-1}</span>`:''}`:''}</button>`;
+  }
+  const sel=HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
+  const dayList=HOME.day?`<div class="hdaylist"><b>${esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}))}</b>${sel?sel.map(w=>`<button class="hrow" data-hw="${esc(w.id)}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span></button>`).join(''):'<p class="hnone">No wrist check this day.</p>'}</div>`:'';
+  return `<div class="hbox hcal"><h3 class="hcalh">Wrist checks</h3><div class="hmon"><button class="hnav" data-hm="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button><h2>${esc(mname)}</h2><button class="hnav" data-hm="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></div><div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${dayList}</div>`;
 }
 function wristChart(all,y,mo,m){
   const loc=undefined;
@@ -2565,8 +2573,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
-  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);HOME.day=null;renderHome();return}
-  if(t.dataset.hday){HOME.day=HOME.day===t.dataset.hday?null:t.dataset.hday;renderHome();return}
+  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);HOME.day=null;render();return}
+  if(t.dataset.hday){HOME.day=HOME.day===t.dataset.hday?null:t.dataset.hday;render();return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
