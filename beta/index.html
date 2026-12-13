@@ -238,6 +238,14 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 body.in-home #homeView{display:block;animation:fadeUp .4s var(--ease) both}
 body.in-home .bar,body.in-home #grid,body.in-home #empty{display:none}
 body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-inset-top,0px))}
+.donut{display:grid;place-items:center;margin:4px 0 10px}
+.donut svg{width:min(62vw,240px);height:auto;overflow:visible}
+.donut .dnum{text-anchor:middle;font-size:40px;font-weight:700;fill:var(--ink);letter-spacing:-1px}
+.donut .dlbl{text-anchor:middle;font-size:15px;fill:var(--muted)}
+.dleg{display:flex;flex-direction:column;gap:2px}
+.dl{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:15px}
+.dl i{width:12px;height:12px;border-radius:4px}
+.dl .hname{font-weight:500}
 .atiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
 .atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .atile span{font-size:13px;color:var(--muted);font-weight:500}
@@ -1377,13 +1385,27 @@ function showAnalytics(keep){
   const top=own.filter(w=>num(w.paid)>0).sort((a,b)=>num(b.paid)-num(a.paid))[0];
   const tile=(l,v,sub)=>`<div class="atile"><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
   const tiles=`<div class="atiles">${tile('In collection',String(own.length),`${all.filter(w=>w.status==='wishlist').length} wishlist · ${all.filter(w=>w.status==='sold').length} sold`)}${tile('Spent',money(tot),paid.length<own.length?`${own.length-paid.length} without a price`:'')}${tile('Average price',paid.length?money(tot/paid.length):'—','')}${tile('Most expensive',top?money(num(top.paid)):'—',top?wname(top):'')}</div>`;
-  /* breakdowns of the collection: one bar per value, longest first */
-  const bars=(h,pairs)=>{const r=pairs.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])));if(!r.length)return '';const mx=r[0][1],sm=r.reduce((a,x)=>a+x[1],0);
-    return `<div class="hbox hchart"><div class="hchead"><h3>${esc(h)}</h3></div><div class="hbars">${r.map(([k,n])=>`<div class="hbar abar"><span class="hbw"><span class="hname">${esc(k)}</span><span class="htrack"><i style="width:${Math.max(3,n/mx*100)}%"></i></span></span><span class="hval">${n}<small> · ${Math.round(n/sm*100)} %</small></span></div>`).join('')}</div></div>`};
+  /* donut charts (owner's reference picture): one ring per breakdown, segments with a small gap and slightly rounded corners,
+     the total in the middle, a legend with count and share under it. Colours: the validated 8-colour categorical palette
+     (dataviz skill; light and dark steps) in fixed order; more than 8 values fold the rest into "Other" (grey). */
+  const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
+  const pt=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];
+  const seg=(a0,a1,ri,ro,c)=>{ /* annular sector, inset by c so a stroke of width 2c rounds its corners */
+    const R=ro-c,r=ri+c,m=(ro+ri)/2,d=c/m;a0+=d;a1-=d;if(a1<=a0)a1=a0+.001;const L=a1-a0>Math.PI?1:0;
+    return `M${pt(R,a0)}A${R} ${R} 0 ${L} 1 ${pt(R,a1)}L${pt(r,a1)}A${r} ${r} 0 ${L} 0 ${pt(r,a0)}Z`};
+  const donut=(h,pairs,unit)=>{let r=pairs.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])));if(!r.length)return '';
+    if(r.length>8){const o=r.slice(7).reduce((a,x)=>a+x[1],0);r=[...r.slice(0,7),['Other',o]]}
+    const sm=r.reduce((a,x)=>a+x[1],0),col=(i,k)=>k==='Other'&&i===7?'light-dark(#8e8e93,#8e8e93)':`light-dark(${PAL[i][0]},${PAL[i][1]})`;
+    const ro=96,ri=64,c=4,gap=r.length>1?.045:0;let a=0;
+    const paths=r.map(([k,n],i)=>{const a0=a,a1=a+n/sm*2*Math.PI;a=a1;const t=`<title>${esc(k)}: ${n} (${Math.round(n/sm*100)} %)</title>`;
+      if(r.length===1)return `<circle cx="100" cy="100" r="${(ro+ri)/2}" fill="none" stroke-width="${ro-ri}" style="stroke:${col(i,k)}">${t}</circle>`;
+      return `<path d="${seg(a0+gap/2,a1-gap/2,ri,ro,c)}" stroke-width="${2*c}" stroke-linejoin="round" style="fill:${col(i,k)};stroke:${col(i,k)}">${t}</path>`}).join('');
+    return `<div class="hbox hchart"><div class="hchead"><h3>${esc(h)}</h3></div><div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(h)}">${paths}<text x="100" y="101" class="dnum">${sm}</text><text x="100" y="126" class="dlbl">${esc(unit||(sm===1?'watch':'watches'))}</text></svg></div>
+      <div class="dleg">${r.map(([k,n],i)=>`<div class="dl"><i style="background:${col(i,k)}"></i><span class="hname">${esc(k)}</span><span class="hval">${n}<small> · ${Math.round(n/sm*100)} %</small></span></div>`).join('')}</div></div>`};
   const count=f=>{const c={};for(const w of own)for(const v of f(w))if(v)c[v]=(c[v]||0)+1;return Object.entries(c)};
   const size=w=>{const v=num(w.caseSize);if(!v)return[];const b=v<36?'Under 36 mm':v<39?'36–38 mm':v<41?'39–40 mm':v<43?'41–42 mm':'43 mm and more';return[b]};
   const yr=w=>[String(w.acquired||'').slice(0,4)].filter(x=>/^\d{4}$/.test(x));
-  const body=tiles+wristChart(all,m.getFullYear(),m.getMonth(),m)+bars('Brands',count(w=>[String(w.brand||'').trim()]))+bars('Movement',count(w=>[w.movement]))+bars('Style',count(stylesOf))+bars('Country of origin',count(w=>[w.origin]))+bars('Case size',count(size))+bars('Bought per year',count(yr));
+  const body=tiles+wristChart(all,m.getFullYear(),m.getMonth(),m)+donut('Brands',count(w=>[String(w.brand||'').trim()]))+donut('Movement',count(w=>[w.movement]))+donut('Style',count(stylesOf),'style tags')+donut('Country of origin',count(w=>[w.origin]))+donut('Case size',count(size))+donut('Bought per year',count(yr));
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><h2>Analytics</h2></div></div></div><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to see your analytics.</p>'}</div>`,keep);
 }
 function wristChart(all,y,mo,m){
