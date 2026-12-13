@@ -1554,7 +1554,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
 (function(){
   let st=null,an=null;
   const tr=el=>el.querySelector('.ctrack');
-  const RESP=.36,K=(2*Math.PI/RESP)**2,C=2*Math.sqrt(K); /* stiffness and critical damping for a 0.36 s response */
+  const RESP=.32,K=(2*Math.PI/RESP)**2,C=2*Math.sqrt(K); /* stiffness and critical damping for a 0.36 s response */
   const rubber=(x,W)=>{const s=Math.sign(x),a=Math.abs(x);return s*(1-1/(a*.55/W+1))*W};
   const prep=card=>{const bv=card.querySelector('.cmbv'),tv=card.querySelector('.cmtv');if(!bv||!tv)return null;
     const ps=[...bv.querySelectorAll('.cpane')],h=ps.map(p=>p.offsetHeight);
@@ -1572,7 +1572,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
     const a={g,x,v,T,dir,raf:0};an=a;
     const step=now=>{if(an!==a)return;if(!g.card.isConnected){an=null;return} /* the calendar was redrawn (‹ ›, Today) */acc+=Math.min(.05,(now-last)/1000);last=now;const h=1/240;
       while(acc>=h){const f=-K*(a.x-a.T)-C*a.v;a.v+=f*h;a.x+=a.v*h;acc-=h}
-      if(Math.abs(a.x-a.T)<.4&&Math.abs(a.v)<20){an=null;paint(g,a.T);
+      if(Math.abs(a.x-a.T)<.5&&Math.abs(a.v)<30){an=null;paint(g,a.T);
         if(a.dir){const n=swap(g,a.dir);void n}else cleanup(g);return}
       paint(g,a.x);a.raf=requestAnimationFrame(step)};
     a.raf=requestAnimationFrame(step)};
@@ -1609,9 +1609,11 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
     let v=l[0]-f[0]>8?(l[1]-f[1])/(l[0]-f[0])*1000:0;if(performance.now()-l[0]>80)v=0; /* finger held still: no fling */
     v=Math.max(-4000,Math.min(4000,v));
     const proj=x+v*.2; /* where the speed would carry it */
-    let dir=0;if(proj<-g.W/2||(v<-350&&x<0))dir=1;else if(proj>g.W/2||(v>350&&x>0))dir=-1;
+    let dir=0;if(v<-300||(v<=300&&proj<-g.W/2))dir=1;else if(v>300||proj>g.W/2)dir=-1; /* a flick goes the way the finger moved, wherever the months were (fast swipes in a row) */
     if(dir>0&&g.noNext)dir=0;
-    paint(g,x);animate(g,x,dir?v:v*.5,dir?-dir*g.W:0,dir);
+    if(dir){ /* commit the new month at once (owner: fast swipes one after another): the fresh card starts where the old one was */
+      const n=swap(g,dir),g2=prep(n);if(g2){const x2=x+dir*g.W;paint(g2,x2);animate(g2,x2,v,0,0)}return}
+    paint(g,x);animate(g,x,v*.5,0,0);
   };
   document.addEventListener('touchend',end,{passive:true});
   document.addEventListener('touchcancel',end,{passive:true});
