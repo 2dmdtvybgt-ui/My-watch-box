@@ -500,6 +500,7 @@ dt{color:var(--muted);font-size:14px}
 .tinfo{flex:1 1 140px}.tinfo .model{font-weight:600}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
+<div class="addmenu daypop" id="daypop" role="menu" aria-label="Wrist check for this day"></div>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close">✕</button><div class="pic" id="pvpic"></div></div>
@@ -798,6 +799,11 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 /* Add menu (blue +): iOS context menu in glass, two ways to add a watch */
 .addmenu{position:fixed;z-index:60;min-width:236px;padding:6px;border-radius:24px;background:light-dark(rgba(250,250,252,.86),rgba(40,40,44,.86));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:0 18px 50px #0000003d,inset 0 0 0 .5px var(--gedge),inset 0 1px 0 var(--grim2);opacity:0;transform:scale(.25);pointer-events:none;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
 .addmenu.open{opacity:1;transform:none;pointer-events:auto}
+.daypop{max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain}
+.daypop .dphead{padding:8px 14px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.daypop .dpck{width:22px;height:22px;color:var(--acc);flex:none}
+.daypop button[aria-checked=true] span:first-child{font-weight:600}
+.daypop .dpnote{margin:4px 14px 12px;font-size:15px;color:var(--muted)}
 .addmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left}
 .addmenu button+button{box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
 .addmenu button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -1440,6 +1446,7 @@ function renderHome(){
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
 function renderAnalytics(){
+  const popOpen=$('#daypop')?.classList.contains('open');queueMicrotask(()=>{if(popOpen&&HOME.day&&tab==='analytics')dayPop(HOME.day);else if(popOpen)$('#daypop').classList.remove('open')});
   const el=$('#analyticsView');if(!el)return;if(!loaded){el.innerHTML='';return}
   const all=watches.filter(w=>w.status!=='deleted'),own=all.filter(w=>(w.status||'collection')==='collection');
   const now=new Date(),m=HOME.m||now;
@@ -1516,20 +1523,27 @@ function calHtml(all){
   /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
   const legend=nW&&!(!yearV&&HOME.day)?`<div class="dleg hcleg">${all.filter(x=>ws0[x.id]).sort((a,b)=>ws0[b.id]-ws0[a.id]||wname(a).localeCompare(wname(b))).map(x=>`<div class="dl"><i style="background:${WC[x.id]}"></i><span class="hname">${esc(wname(x))}</span><span class="hval">${ws0[x.id]}<small> ${ws0[x.id]===1?'day':'days'}</small></span></div>`).join('')}</div>`:'';
   const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
-  /* tapping a day opens the list of collection watches (plus any other watch already logged that day): tap one to log or unlog it for that day (owner) */
-  let dayList='';
-  if(!yearV&&HOME.day){
-    const dname=esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}));
-    if(HOME.day>today)dayList=`<div class="hdaylist"><b>${dname}</b><p class="hnone">Wrist checks can't be logged for future days.</p></div>`;
-    else{
-      const onDay=new Set((byDay[HOME.day]||[]).map(w=>w.id));
-      const list=all.filter(w=>(w.status||'collection')==='collection'||onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
-      const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      dayList=`<div class="hdaylist"><b>${dname}</b>${list.length?list.map(w=>{const on=onDay.has(w.id);return `<button class="hrow hwrow${on?' on':''}" data-dwpick="${esc(w.id)}" aria-pressed="${on}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span><span class="hwck">${on?ck:''}</span></button>`}).join(''):'<p class="hnone">Add a watch to your collection first.</p>'}</div>`;
-    }
-  }
+  const dayList=''; /* the day's watches are in a popover now (dayPop) */
+
   const hint=''; /* the hint lines were removed by the owner */
   return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
+}
+/* Tapping a day opens a small glass popover that grows out of that day (owner): the collection watches by name only,
+   a checkmark on those logged that day; a tap logs or unlogs one and the popover stays open; a tap outside closes it */
+function dayPop(k){
+  const m=$('#daypop'),cell=document.querySelector(`[data-hday="${k}"]`);if(!m)return;
+  if(!k||!cell){m.classList.remove('open');return}
+  const today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted');
+  const onDay=new Set(all.filter(w=>wornOf(w).includes(k)).map(w=>w.id));
+  const list=all.filter(w=>(w.status||'collection')==='collection'||onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const head=`<div class="dphead">${esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))}</div>`;
+  m.innerHTML=head+(k>today?'<p class="dpnote">Future days can’t be logged.</p>':list.length?list.map(w=>`<button role="menuitemcheckbox" aria-checked="${onDay.has(w.id)}" data-dwpick="${esc(w.id)}"><span>${esc(wname(w))}</span><span class="dpck">${onDay.has(w.id)?ck:''}</span></button>`).join(''):'<p class="dpnote">Add a watch to your collection first.</p>');
+  const r=cell.getBoundingClientRect(),W=Math.min(280,innerWidth-32),H=m.offsetHeight||200;
+  let x=Math.min(Math.max(16,r.left+r.width/2-W/2),innerWidth-16-W),y=r.bottom+8;
+  if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
+  m.style.cssText=`left:${x}px;top:${y}px;width:${W}px;transform-origin:${r.left+r.width/2-x}px ${y>r.top?0:H}px`;
+  requestAnimationFrame(()=>m.classList.add('open'));
 }
 function wristChart(all,y,mo,m){
   const WC=wcolMap(all);
@@ -1768,6 +1782,7 @@ function setMini(on){
 {
   let lastY=scrollY,acc=0;
   addEventListener('scroll',()=>{
+    $('#daypop')?.classList.remove('open');
     const y=scrollY,d=y-lastY;lastY=y;
     const nb=$('#navbar');if(nb){const ttl=tab==='profile'||tab==='home'?'My Watch Box Beta':tab==='analytics'?'Analytics':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
@@ -2678,6 +2693,7 @@ async function shareApp(){
 }
 
 document.addEventListener('click',e=>{
+  if($('#daypop').classList.contains('open')&&!e.target.closest('#daypop,[data-hday]'))$('#daypop').classList.remove('open');
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
   if(!e.target.closest('.vwrap')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
@@ -2692,7 +2708,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
-  if(t.dataset.hday){if(HOME.day!==t.dataset.hday){HOME.day=t.dataset.hday;render()}return} /* tapping the picked day again does nothing (owner) */
+  if(t.dataset.hday){if(HOME.day!==t.dataset.hday){HOME.day=t.dataset.hday;render()}dayPop(HOME.day);return} /* tapping the picked day again keeps it picked (owner) and opens its popover */
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
