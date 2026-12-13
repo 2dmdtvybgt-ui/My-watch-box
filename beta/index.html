@@ -1315,6 +1315,17 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .ptitle.under{text-align:center}
 .ptitle.under .pref{margin-top:2px}
 .pbody>.sqs:has(+.ptitle.under) .hero{cursor:zoom-in}
+/* sticky mini header on the watch page (owner): photo left, brand / model / reference left-aligned, under the top buttons */
+.panel>.phead .pmini{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px) 12px;pointer-events:none;opacity:0;transform:translate3d(0,-6px,0);transition:opacity .2s,transform .2s;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-bottom:.5px solid var(--line)}
+.panel>.phead.mini .pmini{opacity:1;transform:none;pointer-events:auto}
+.panel>.phead.mini::before{background:color-mix(in srgb,var(--bg) 86%,transparent)!important;bottom:0!important}
+.pmini .pmpic{position:relative;flex:none;width:64px;height:64px;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 16px;overflow:hidden;background:#fff;cursor:zoom-in;display:grid;place-items:center}
+.pmini .pmpic>img,.pmini .pmpic .pics img{width:100%;height:100%;object-fit:cover}.pmini .pmpic>svg{width:85%;height:85%}
+.pmini .pmpic .pics{position:absolute;inset:0;touch-action:pan-y}.pmini .pmpic .pics>div{position:absolute;inset:0}
+.pmini .pmtx{min-width:0;flex:1;text-align:left}
+.pmini .pmtx .brand{font-size:13px;color:var(--muted);margin:0}.pmini .pmtx h2{font-size:19px;line-height:1.2;font-weight:700;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmini .pmtx .pref{font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Beta: full-screen photo viewer, swiped like the small slider */
 .pview{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none}
 .pview.open{display:block}
@@ -2207,9 +2218,21 @@ function openSheet(html,keep){
     body.prepend(tt);
     /* watch page: brand and model sit under the photo (owner's request) */
     const hero=body.querySelector(':scope>.sqs');if(hero&&body.querySelector(':scope>.wacts')){hero.after(tt);tt.classList.add('under')}
+    /* watch page (owner): once brand, model and reference scroll up to the buttons they stay at the top, left-aligned,
+       with a small copy of the photo slider on their left (still swipeable, a tap opens the full-screen viewer) */
+    let mini=null;
+    if(tt.classList.contains('under')){
+      const hp=hero.querySelector('.hero .pic');
+      mini=document.createElement('div');mini.className='pmini';mini.setAttribute('aria-hidden','true');
+      mini.innerHTML=`<div class="pmpic pic">${hp?hp.innerHTML.replace(/<div class="pdots"[\s\S]*$/,''):''}</div><div class="pmtx">${tt.innerHTML}</div>`;
+      head.appendChild(mini);
+    }
     const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
     const pad=()=>{body.style.paddingTop=(head.offsetHeight+16)+'px'}/* +16: the blurred band reaches 12 px below the buttons; the brand starts 4 px further down (owner) */;pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
-    const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
+    const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);
+      if(mini){const on=tt.getBoundingClientRect().top<head.getBoundingClientRect().bottom+2;if(on!==head.classList.contains('mini')){
+        const a=hero.querySelector('.hero .pics'),b=mini.querySelector('.pics');if(a&&b){if(on)window.picsShow(b,+(a.dataset.i||0));else window.picsShow(a,+(b.dataset.i||0))}
+        head.classList.toggle('mini',on);mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
     body.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(onScroll);
   }
   const wasOpen=$('#sheet').classList.contains('open');if(wasOpen&&!keep)body.classList.add('swap');
@@ -2752,10 +2775,13 @@ function openPview(){
 function closePview(){
   const p=$('#pvpic .pics'),sp=document.querySelector('#panel .pbody>.sqs .hero .pics');
   if(p&&sp)window.picsShow(sp,+(p.dataset.i||0));
+  {const mq=document.querySelector('#panel .pmini .pics');if(p&&mq)window.picsShow(mq,+(p.dataset.i||0))}
   $('#pview').classList.remove('open');$('#pvpic').innerHTML='';
 }
 document.addEventListener('click',e=>{
   if(e.target.closest?.('[data-pvclose]')){e.preventDefault();closePview();return}
+  const mp=e.target.closest?.('#panel .phead.mini .pmpic');
+  if(mp){if(performance.now()-(window.picSwipedAt||0)<350)return;const a=document.querySelector('#panel .pbody>.sqs .hero .pics'),b=mp.querySelector('.pics');if(a&&b)window.picsShow(a,+(b.dataset.i||0));openPview();return}
   const h=e.target.closest?.('#panel .pbody>.sqs .hero');
   if(!h||!h.closest('.pbody')?.querySelector(':scope>.ptitle.under'))return;
   if(performance.now()-(window.picSwipedAt||0)<350)return;
