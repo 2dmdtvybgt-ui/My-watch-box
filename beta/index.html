@@ -304,19 +304,19 @@ body.in-home #notice{margin:0 0 16px}
 .hwd{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:2px 0 4px;text-transform:uppercase}
 .hday{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;border-radius:0;background:transparent;color:var(--ink);display:grid;place-items:center;font-size:15px;font-weight:500;min-height:0}
 /* days are squircles (owner's request): Apple's corner curve as a mask (--sq), like the rest of the app; rings would be cut by the mask, so today and the selected day are shown with fills */
-.hday,.hday .hpic{-webkit-mask-box-image:var(--sq) 100 / var(--dsq,15px)}
+.hday{-webkit-mask-box-image:var(--sq) 100 / var(--dsq,15px)}
 .hday .hnum{position:relative;z-index:2}
 .hday.today:not(.worn){background:color-mix(in srgb,var(--accv) 16%,transparent)}
 .hday.today .hnum{color:var(--acc);font-weight:700}
-.hday .hpic{position:absolute;inset:0;overflow:hidden;background:#fff;display:grid;place-items:center}
-.hday .hpic img{width:100%;height:100%;object-fit:cover}.hday .hpic svg{width:100%!important;height:100%!important}
-.hday.worn .hnum{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:10px;font-weight:700;background:var(--card);color:var(--ink);border-radius:999px;padding:0 4px;line-height:14px}
-.hday.worn.today .hnum{background:var(--accv);color:var(--accink)}
-.hday .hmore{position:absolute;top:3px;right:3px;z-index:2;font-size:10px;font-weight:700;background:var(--accv);color:var(--accink);border-radius:999px;padding:0 4px;line-height:15px}
-/* selected day: accent squircle; a worn day keeps its photo as a smaller squircle inside, so the accent shows as a frame */
-.hday.sel{background:var(--accv);color:var(--accink)}
-.hday.sel .hnum{color:var(--accink)}
-.hday.sel .hpic{inset:3px;--dsq:12px}
+.hday.worn .hnum{font-weight:700}
+/* worn days: the watch colours as equal vertical bands of light tint behind the number, strongest at the bottom edge */
+.hcols{position:absolute;inset:0;display:flex;z-index:0}
+.hcols i{flex:1;background:color-mix(in srgb,currentColor 30%,transparent);box-shadow:inset 0 -5px 0 currentColor}
+.hday .hmore{position:absolute;top:3px;right:3px;z-index:2;font-size:10px;font-weight:700;background:var(--ink);color:var(--card);border-radius:999px;padding:0 4px;line-height:15px}
+.hday.sel{box-shadow:none}
+.hday.sel .hnum{background:var(--ink);color:var(--card)!important;border-radius:999px;padding:0 7px;line-height:24px;min-width:24px}
+.hdot{flex:none;width:14px;height:14px;border-radius:50%;margin:0 11px}
+.hcleg{border-top:1px solid var(--line);margin:10px -12px 0;padding:6px 14px 0}
 .hday:active{transform:scale(.92)}
 .hdaylist{border-top:1px solid var(--line);margin:10px -12px 0;padding:10px 12px 0}
 .hdaylist>b{display:block;font-size:15px;margin:0 0 6px;text-transform:capitalize}
@@ -1416,7 +1416,6 @@ function renderAnalytics(){
   /* donut charts (owner's reference picture): one ring per breakdown, segments with a small gap and slightly rounded corners,
      the total in the middle (Apple style: thin ring with fully rounded segment ends, owner's request), a legend with count and share under it. Colours: the validated 8-colour categorical palette
      (dataviz skill; light and dark steps) in fixed order; more than 8 values fold the rest into "Other" (grey). */
-  const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
   const pt=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];
   const donut=(h,pairs,unit)=>{let r=pairs.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])));if(!r.length)return '';
     if(r.length>8){const o=r.slice(7).reduce((a,x)=>a+x[1],0);r=[...r.slice(0,7),['Other',o]]}
@@ -1438,7 +1437,12 @@ function renderAnalytics(){
   el.innerHTML=`<h2 class="ltitle atitle">Analytics</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to see your analytics.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
+const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
+/* each worn watch keeps one colour in the calendar and in Wrist time (owner: the calendar shows colours, not photos):
+   watches with wrist checks in order of being added get the 8 palette colours; a 9th and later are grey */
+function wcolMap(all){const m={};all.filter(w=>wornOf(w).length).sort((a,b)=>(a.created||'').localeCompare(b.created||'')||String(a.id).localeCompare(String(b.id))).forEach((w,i)=>{m[w.id]=i<8?`light-dark(${PAL[i][0]},${PAL[i][1]})`:'#8e8e93'});return m}
 function calHtml(all){
+  const WC=wcolMap(all);
   const today=dkey(new Date());
   const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
   const m=HOME.m,y=m.getFullYear(),mo=m.getMonth(),days=new Date(y,mo+1,0).getDate(),lead=(new Date(y,mo,1).getDay()+6)%7; /* weeks start on Monday */
@@ -1448,20 +1452,23 @@ function calHtml(all){
   let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
   for(let d=1;d<=days;d++){
     const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[],w=ws[ws.length-1];
-    cells+=`<button class="hday${k===today?' today':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}"><span class="hnum">${d}</span>${w?`<span class="hpic">${picHtml(w)}</span>${ws.length>1?`<span class="hmore">+${ws.length-1}</span>`:''}`:''}</button>`;
+    cells+=`<button class="hday${k===today?' today':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}"><span class="hnum">${d}</span>${ws.length?`<span class="hcols">${ws.slice(0,3).map(x=>`<i style="color:${WC[x.id]}"></i>`).join('')}</span>${ws.length>3?`<span class="hmore">+${ws.length-3}</span>`:''}`:''}</button>`;
   }
+  const inMonth={};for(const[k,ws]of Object.entries(byDay))if(k.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`))for(const x of ws)inMonth[x.id]=(inMonth[x.id]||0)+1;
+  const legend=Object.keys(inMonth).length?`<div class="dleg hcleg">${all.filter(x=>inMonth[x.id]).sort((a,b)=>inMonth[b.id]-inMonth[a.id]||wname(a).localeCompare(wname(b))).map(x=>`<div class="dl"><i style="background:${WC[x.id]}"></i><span class="hname">${esc(wname(x))}</span><span class="hval">${inMonth[x.id]}<small> ${inMonth[x.id]===1?'day':'days'}</small></span></div>`).join('')}</div>`:'';
   const sel=HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
-  const dayList=HOME.day?`<div class="hdaylist"><b>${esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}))}</b>${sel?sel.map(w=>`<button class="hrow" data-hw="${esc(w.id)}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span></button>`).join(''):'<p class="hnone">No wrist check this day.</p>'}</div>`:'';
-  return `<div class="hbox hcal"><h3 class="hcalh">Wrist checks</h3><div class="hmon"><button class="hnav" data-hm="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button><h2>${esc(mname)}</h2><button class="hnav" data-hm="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></div><div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${dayList}</div>`;
+  const dayList=HOME.day?`<div class="hdaylist"><b>${esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}))}</b>${sel?sel.map(w=>`<button class="hrow" data-hw="${esc(w.id)}"><span class="hdot" style="background:${WC[w.id]}"></span><span class="hname">${esc(wname(w))}</span></button>`).join(''):'<p class="hnone">No wrist check this day.</p>'}</div>`:'';
+  return `<div class="hbox hcal"><h3 class="hcalh">Wrist checks</h3><div class="hmon"><button class="hnav" data-hm="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button><h2>${esc(mname)}</h2><button class="hnav" data-hm="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></div><div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${legend}${dayList}</div>`;
 }
 function wristChart(all,y,mo,m){
+  const WC=wcolMap(all);
   const loc=undefined;
   const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
   const rows=all.map(w=>({w,n:wornOf(w).filter(inR).length})).filter(r=>r.n||r.w.status==='collection').sort((a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w)));
   const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
   return `<div class="hbox hchart"><div class="hchead"><h3>Wrist time</h3><div class="hseg" role="radiogroup">${['month','year','all'].map(k=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${esc(rl[k])}</button>`).join('')}</div></div>
-    ${rows.length?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>'}
+    ${rows.length?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:${WC[r.w.id]||'var(--accv)'}"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>'}
     ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
 }
 /* Wrist check: the sticky button at the bottom of a collection watch's page saves today for that watch */
