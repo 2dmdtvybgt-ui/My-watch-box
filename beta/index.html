@@ -1516,7 +1516,18 @@ function calHtml(all){
   /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
   const legend=nW&&!(!yearV&&HOME.day)?`<div class="dleg hcleg">${all.filter(x=>ws0[x.id]).sort((a,b)=>ws0[b.id]-ws0[a.id]||wname(a).localeCompare(wname(b))).map(x=>`<div class="dl"><i style="background:${WC[x.id]}"></i><span class="hname">${esc(wname(x))}</span><span class="hval">${ws0[x.id]}<small> ${ws0[x.id]===1?'day':'days'}</small></span></div>`).join('')}</div>`:'';
   const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
-  const dayList=!yearV&&HOME.day?`<div class="hdaylist"><b>${esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}))}</b>${sel?sel.map(w=>`<button class="hrow" data-hw="${esc(w.id)}"><span class="hdot" style="background:${WC[w.id]}"></span><span class="hname">${esc(wname(w))}</span></button>`).join(''):'<p class="hnone">No wrist check this day.</p>'}</div>`:'';
+  /* tapping a day opens the list of collection watches (plus any other watch already logged that day): tap one to log or unlog it for that day (owner) */
+  let dayList='';
+  if(!yearV&&HOME.day){
+    const dname=esc(new Date(HOME.day+'T12:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'}));
+    if(HOME.day>today)dayList=`<div class="hdaylist"><b>${dname}</b><p class="hnone">Wrist checks can't be logged for future days.</p></div>`;
+    else{
+      const onDay=new Set((byDay[HOME.day]||[]).map(w=>w.id));
+      const list=all.filter(w=>(w.status||'collection')==='collection'||onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+      const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      dayList=`<div class="hdaylist"><b>${dname}</b>${list.length?list.map(w=>{const on=onDay.has(w.id);return `<button class="hrow hwrow${on?' on':''}" data-dwpick="${esc(w.id)}" aria-pressed="${on}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span><span class="hwck">${on?ck:''}</span></button>`}).join(''):'<p class="hnone">Add a watch to your collection first.</p>'}</div>`;
+    }
+  }
   const hint=''; /* the hint lines were removed by the owner */
   return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
 }
@@ -1533,13 +1544,13 @@ function wristChart(all,y,mo,m){
 }
 /* Wrist check: the sticky button at the bottom of a collection watch's page saves today for that watch */
 function wristBtn(w){const on=wornOf(w).includes(dkey(new Date()));return `<button type="button" class="wristbtn${on?' on':''}" data-wrist>${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Worn today':'Wrist check'}</button>`}
-async function wristCheck(id){
+async function wristCheck(id,day){
   const w=watches.find(x=>x.id===id);if(!w)return;
-  const k=dkey(new Date()),had=wornOf(w).includes(k);
+  const k=day||dkey(new Date()),had=wornOf(w).includes(k);
   const {id:_,...body}=w;
   body.worn=had?wornOf(w).filter(d=>d!==k):[...wornOf(w),k].sort();
   try{await write(id,body);
-    toast(had?'Wrist check removed':'Wrist check saved for today',async()=>{const {id:__,...b}=w;await write(id,b)})}
+    toast(had?'Wrist check removed':day&&day!==dkey(new Date())?'Wrist check saved':'Wrist check saved for today',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not save it. Try again.')}
 }
 function renderStats(){
@@ -2676,6 +2687,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
   if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
+  if(t.dataset.dwpick){if(HOME.day)wristCheck(t.dataset.dwpick,HOME.day);return}
   if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
