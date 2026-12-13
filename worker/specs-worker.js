@@ -95,7 +95,9 @@ export default {
         const { readable, writable } = new TransformStream(); const wr = writable.getWriter(), enc = new TextEncoder();
         const say = x => wr.write(enc.encode(JSON.stringify(x) + '\n\n')).catch(() => {});
         const t0 = Date.now();
-        TRACE = { push: x => say({ t: (Date.now() - t0) / 1000, ...x }) };
+        // &brief: only model, time and status of each call (short enough to read many tests); &nocache: ignore the memory
+        const brief = url.searchParams.has('brief');
+        TRACE = { push: x => say(brief ? { t: (Date.now() - t0) / 1000, m: x.model, tools: x.tools || undefined, ms: x.ms, st: x.status, err: x.error ? String(x.error).slice(0, 80) : undefined, n: x.searched ? (x.searched.chunks || '').split(' ').filter(Boolean).length : undefined } : { t: (Date.now() - t0) / 1000, ...x }) };
         say({ start: true, padding: ' '.repeat(2048) });
         (async () => {
           try {
@@ -107,7 +109,7 @@ export default {
             if (p('img')) { image = await b64(p('img')); mime = 'image/jpeg'; }
             if (p('img2')) image2 = await b64(p('img2'));
             const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, image2, idWait: +p('idwait') || undefined }) }), env);
+              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, image2, idWait: +p('idwait') || undefined, noCache: url.searchParams.has('nocache') }) }), env);
             ID_MODELS = null;
             await say({ seconds: (Date.now() - t0) / 1000, result: await r.json() });
           } catch (e) { await say({ error: String(e) }); }
@@ -176,8 +178,9 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const byRef = !photo && !typed.brand && !!typed.ref;
 
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
-    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v7:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
-    if (!photo && env.CACHE && cacheKey(typed)) {
+    // remembered by reference alone when there is one (a lookup by reference doesn't know the brand yet), else by brand + model
+    const cacheKey = w => w.ref && norm(w.ref).length >= 4 ? 'v8:ref:' + norm(w.ref) : w.brand && w.model ? 'v8:' + norm(w.brand) + '|' + norm(w.model) : null;
+    if (!photo && env.CACHE && !body.noCache && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
 
@@ -228,7 +231,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     //    With a photo this call is text only and starts from the watch the photo showed.
     const qw = photoId && photoId.brand ? { brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || (photoId.matches_typed === false ? '' : typed.ref) } : w;
     // A watch already looked up and checked before: answer at once from the memory (KV).
-    if (env.CACHE && photoId && photoId.confidence === 'high' && cacheKey(qw)) {
+    if (env.CACHE && !body.noCache && photoId && photoId.confidence === 'high' && cacheKey(qw)) {
       try { const hit = await env.CACHE.get(cacheKey(qw), 'json'); if (hit) return json({ ...hit, identity: { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: 'high', changed: !!typed.brand && norm(typed.brand) !== norm(photoId.brand) }, cached: true }); } catch {}
     }
     // 1b. Paid key (Dec 2026): Google Search runs at the same time as the quick call and checks the figures on the
@@ -332,7 +335,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       grounded: st.verified.size > 0 && sources.length > 0,
       reason: st.limited ? 'limit' : undefined,
     };
-    if (env.CACHE && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && cacheKey(w) && (!photo || (photoId && photoId.confidence === 'high'))) {
+    if (env.CACHE && !body.noCache && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && cacheKey(w) && (!photo || (photoId && photoId.confidence === 'high'))) {
       try { await env.CACHE.put(cacheKey(w), JSON.stringify(result), { expirationTtl: CACHE_DAYS * 86400 }); } catch {}
     }
     return json(result);
