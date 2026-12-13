@@ -425,7 +425,7 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .wtval{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtval b{color:var(--ink);font-weight:700}
 .wtmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;border:0;border-radius:0;background:color-mix(in srgb,var(--accv) 14%,var(--card));color:var(--acc);font-size:16px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
 .wtmore svg{width:16px;height:16px}
-.hbar{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;border:0;background:transparent;margin:0;padding:6px 0;color:var(--ink);text-align:left;min-height:0;font-weight:400}
+.hbar{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px;width:100%;border:0;background:transparent;margin:0;padding:6px 0;color:var(--ink);text-align:left;min-height:0;font-weight:400}
 .hbar:active{opacity:.6}
 .hbw{display:flex;flex-direction:column;gap:5px;min-width:0}
 .hbw .hname{font-size:15px;font-weight:500}
@@ -1714,9 +1714,9 @@ function wristChart(all,y,mo,m){
     ${(()=>{if(!rows.length)return '<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>';
       /* top 3 as cards, then More / Less opens the whole list (owner's request) */
       const top=rows.filter(r=>r.n).slice(0,3);
-      const cards=top.length?`<div class="wtop">${top.map((r,k)=>`<button class="wtcard" data-hw="${esc(r.w.id)}"><span class="wtpic">${picHtml(r.w)}<i class="wtrank">${k+1}</i></span><span class="wtname">${esc(wname(r.w))}</span><span class="wtval"><b>${r.n}</b> ${r.n===1?'day':'days'}${tot?` · ${Math.round(r.n/tot*100)} %`:''}</span></button>`).join('')}</div>`:'';
+      const cards=top.length?`<div class="wtop">${top.map((r,k)=>`<button class="wtcard" data-hw="${esc(r.w.id)}"><span class="wtpic">${picHtml(r.w)}<i class="wtrank">${k+1}</i></span><span class="wtname">${esc(wname(r.w))}</span></button>`).join('')}</div>`:'';
       const chev=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOME.wtMore?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
-      return cards+`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`+(HOME.wtMore?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:var(--accv)"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'');
+      return cards+`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`+(HOME.wtMore?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:var(--accv)"></i></span></span></button>`).join('')}</div>`:'');
     })()}
     ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
 }
