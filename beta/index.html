@@ -316,15 +316,19 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hday.today::after{inset:2px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 14px}
 /* today with a wrist check: the same squircle ring, the watch colours inside it (the owner saw a square-cornered frame
    from an inset shadow cut by the mask) */
-.hday.today.worn .hcols{inset:3.5px;-webkit-mask-box-image:var(--sq) 100 / 12px}
+.hday.today.worn .hcols{inset:0}
 .hcols{position:absolute;inset:0;display:flex;z-index:1}
 .hcols{background:var(--accv)}
 .hday.worn .hnum{color:var(--accink)}
 .hpills{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;z-index:2}
 .hpills i{width:9px;height:5px;border-radius:3px}
-.hday.sel{background:var(--ink)}
-.hday.sel .hcols{display:none}
-.hday.sel .hnum{color:var(--card)!important}
+.hday.sel:not(.worn){background:var(--ink)}
+.hday.sel:not(.worn) .hnum{color:var(--card)!important}
+.hday.today.sel:not(.worn)::after{background:var(--ink)}
+/* a picked day with a wrist check stays the accent colour; its number sits in a small capsule (no frame, owner) */
+.hday.sel.worn .hnum{background:var(--accink);color:var(--accv)!important;border-radius:999px;padding:0 7px;line-height:24px;min-width:24px}
+/* a day with a wrist check: only the accent fill, no ring, also today (owner) */
+.hday.today.worn::before,.hday.today.worn::after{display:none}
 .hdot{flex:none;width:14px;height:14px;border-radius:50%;margin:0 11px}
 .hcleg{border-top:1px solid var(--line);margin:12px -14px 0;padding:6px 16px 0}
 .hday:active{transform:scale(.92)}
@@ -1403,8 +1407,11 @@ function renderProfile(){
    then sliders with Collection, Wishlist and Sold. Wrist checks are saved with the watch as w.worn = ['YYYY-MM-DD', …]
    (one per day per watch; several watches a day are fine), so backups carry them. */
 const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:null,range:'month',cal:'month'};
+/* a day is always picked (owner): today in the current month, otherwise the 1st of the shown month */
+const pickDay=()=>{const t=new Date();HOME.day=HOME.m.getFullYear()===t.getFullYear()&&HOME.m.getMonth()===t.getMonth()?dkey(t):dkey(HOME.m)};
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const wornOf=w=>Array.isArray(w?.worn)?w.worn:[];
+HOME.day=dkey(new Date()); /* today is picked when the app opens */
 const wname=w=>[w.brand,w.model].filter(Boolean).join(' ')||'Untitled';
 function renderHome(){
   const el=$('#homeView');if(!el)return;
@@ -2668,10 +2675,10 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
   if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
   if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
-  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);HOME.day=null;render();return}
-  if(t.dataset.hcal){HOME.cal=t.dataset.hcal;HOME.day=null;render();return}
-  if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';HOME.day=null;render();return}
-  if(t.dataset.hday){HOME.day=HOME.day===t.dataset.hday?null:t.dataset.hday;render();return}
+  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
+  if(t.dataset.hcal){HOME.cal=t.dataset.hcal;if(!HOME.day)pickDay();render();return}
+  if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
+  if(t.dataset.hday){if(HOME.day!==t.dataset.hday){HOME.day=t.dataset.hday;render()}return} /* tapping the picked day again does nothing (owner) */
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
