@@ -99,7 +99,7 @@ export default {
         say({ start: true, padding: ' '.repeat(2048) });
         (async () => {
           try {
-            ID_MODELS = p('idmodels') ? p('idmodels').split(',') : null;
+            ID_MODELS = p('idmodels') ? p('idmodels').split(',') : null; X_MODELS = p('xmodels') ? p('xmodels').split(',') : null;
             SEARCH_MODELS = p('smodels') ? p('smodels').split(',') : null; SEARCH_THINK = p('sthink') ? true : undefined;
             // &img=https://… : test a photo lookup with a picture from the web
             const b64 = async u => { const ir = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); if (!/^image\//.test(ir.headers.get('content-type') || '')) throw new Error('not an image: ' + ir.status + ' ' + u); const b = new Uint8Array(await ir.arrayBuffer()); let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(bin); };
@@ -176,7 +176,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const byRef = !photo && !typed.brand && !!typed.ref;
 
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
-    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v6:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
+    const cacheKey = w => w.brand && (w.ref || w.model) ? 'v7:' + [w.brand, w.model, w.ref].join('|').toLowerCase().replace(/\s+/g, ' ') : null;
     if (!photo && env.CACHE && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
@@ -206,8 +206,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       if (/Quartz|Smartwatch/.test(mv)) skip.add('powerReserve');
       return [...FIELDS, 'retailPrice'].filter(f => !(f in st.data) && !st.na.has(f) && !skip.has(f));
     };
-    // Hard limit: everything is done within about 9.5 s (the owner wants the lookup to take at most 10 s).
-    const D = t0 + 9300, left = () => D - Date.now();
+    // Hard limit: about 19 s (Dec 2026 the owner chose reliability over speed: "may take 20 s"). The app waits 25 s.
+    const D = t0 + 19000, left = () => D - Date.now();
     const call = async (prompt, withPhoto, names = m.text) => {
       const r = await genRace(K, names, [prompt], withPhoto ? photo : null, D);
       if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
@@ -234,7 +234,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     // 1b. Paid key (Dec 2026): Google Search runs at the same time as the quick call and checks the figures on the
     //     brand's site and trusted watch sites (see searchSpecs). Not with a photo that couldn't be identified.
     const gw = photo && !photoId ? null : qw;
-    let gSearch = gw && gw.brand && m.search.length ? searchSpecs(K, m, gw, cur, D - 500) : null;
+    let gSearch = gw && gw.brand && m.search.length ? searchSpecs(K, m, gw, cur, t0 + 11000) : null;
     const first = await call(quickPrompt(photo && !photoId ? w : qw, !!photo && !photoId, byRef, cur), !!photo && !photoId);
     const found = first.ok ? parseJson(textOf(first)) || {} : {};
     if (photoId) found.identity = { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: photoId.confidence, matches_typed: photoId.matches_typed };
@@ -252,8 +252,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
         for (const f of ['brand', 'model', 'ref']) if (w[f]) { st.data[f] = w[f]; st.verified.add(f); }
       }
     }
-    if (!gSearch && gw && m.search.length && (w.brand || st.data.brand)) gSearch = searchSpecs(K, m, { brand: st.data.brand || w.brand, model: st.data.model || w.model, ref: st.data.ref || w.ref }, cur, D - 500);
-    take(found.specs || {}, 'memory');
+    if (!gSearch && gw && m.search.length && (w.brand || st.data.brand)) gSearch = searchSpecs(K, m, { brand: st.data.brand || w.brand, model: st.data.model || w.model, ref: st.data.ref || w.ref }, cur, Date.now() + 10000);
+    // (the AI's own figures are no longer used: only figures written on pages count)
     // style / purpose chips and a short description (from the AI's own knowledge; the owner can edit both)
     const sty = (Array.isArray(found.styles) ? found.styles : String(found.styles || '').split(',')).map(x => STYLES.find(y => y.toLowerCase() === String(x).trim().toLowerCase())).filter(Boolean);
     if (sty.length) { st.data.styles = [...new Set(sty)].slice(0, 3).join(', '); st.memory.add('styles'); }
@@ -263,63 +263,52 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     // the AI's own idea of the current list price: used only when no page shows a price (owner wants the retail price always filled)
     const memPrice = { p: val('retailPrice', found.price?.retailPrice), c: val('retailCurrency', found.price?.retailCurrency) };
 
-    // 2. The worker downloads the suggested pages itself (fast), then one quick call takes the figures from their text.
-    //    Figures found on a page replace the AI's own ones.
-    const urls = [...new Set((Array.isArray(found.urls) ? found.urls : []).map(String).filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u)))].slice(0, 5);
-    const pageVals = {};
-    if (urls.length && left() > 3000) {
-      const pages = await fetchPages(urls, w, Math.min(2500, left() - 2000));
-      if (pages.length && left() > 1500) {
-        const r = await call(extractPrompt(w, cur, pages), false);
-        const obj = r.ok ? parseJson(textOf(r)) : null;
-        if (obj) {
-          let n = 0;
-          for (const f of ALL) {
-            const v = val(f, obj[f]);
-            if (v == null || v === 'n/a') continue;
-            if (['brand', 'model', 'ref'].includes(f) && st.data[f]) continue;
-            st.data[f] = v; st.memory.delete(f); st.verified.add(f); pageVals[f] = v; n++;
-          }
-          if (!PRICE.every(f => f in st.data)) PRICE.forEach(f => { if (!st.memory.has(f)) delete st.data[f]; st.verified.delete(f); });
-          const used = (Array.isArray(obj.sources) ? obj.sources : []).map(String).filter(u => pages.some(p => p.url === u));
-          if (n) st.sources.push(...(used.length ? used : pages.map(p => p.url)));
-          if (typeof obj.note === 'string' && obj.note && st.notes.length < 3) st.notes.push(obj.note.slice(0, 200));
-        }
-      }
-    }
-
-    // 3. Cross-check with the Google search: a figure that two sources give the same way is "confirmed"; when they
-    //    disagree, the brand's own website wins, otherwise the page text the worker read itself.
+    // 2. Wait for the Google search, download the pages it found (plus the ones the quick call suggested),
+    //    then one careful call reads every figure from that text, and each figure is checked against the text.
+    const sr = gSearch ? await gSearch : null;
+    if (sr && sr.variants.length > 1 && !st.data.ref && !typed.ref && !w.ref) variants = sr.variants.map(v => ({ brand: st.data.brand || w.brand, model: st.data.model || w.model, ref: v.ref, note: v.note }));
+    const urls = [...new Set([...(sr ? sr.links.map(l => l.uri) : []), ...(Array.isArray(found.urls) ? found.urls : []).map(String).filter(u => /^https:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u))])].slice(0, 10);
+    const pages = urls.length && left() > 6000 ? (await fetchPages(urls, w, Math.min(5000, left() - 5500), 12000)).filter(p => !UNTRUSTED.test(p.url)) : [];
+    const pageText = pages.map(p => p.text).join('\n');
+    const answers = sr ? sr.texts : [];
+    const docs = [...pages, ...answers.map((t, i) => ({ url: 'Google search answer ' + (i + 1), text: t }))];
     const confirmed = new Set();
-    if (gSearch) {
-      const g = await gSearch;
-      if (g && g.trusted && g.variants?.length > 1 && !st.data.ref && !typed.ref) variants = g.variants.map(v => ({ brand: st.data.brand || gw.brand, model: st.data.model || gw.model, ref: v.ref, note: v.note }));
-      if (g && g.obj && !g.trusted) take(g.obj, 'memory'); // Google didn't really search: only fills gaps, marked as not checked
-      if (g && g.obj && g.trusted) { // only when Google really searched (sources listed)
-        const same = (a, b) => typeof a === 'number' || typeof b === 'number' ? Math.abs(parseFloat(a) - parseFloat(b)) < 0.15 : norm(a) === norm(b) || norm(a).includes(norm(b)) || norm(b).includes(norm(a));
-        const gv = {};
-        for (const f of ALL) { const v = val(f, g.obj[f]); if (v != null && v !== 'n/a') gv[f] = v; }
-        if (!(gv.retailPrice && gv.retailCurrency)) { delete gv.retailPrice; delete gv.retailCurrency; }
-        for (const [f, v] of Object.entries(gv)) {
-          if (['brand', 'model', 'ref'].includes(f)) { if (f === 'model' && byRef && st.data.model && !same(st.data.model, v)) { st.data.model = cleanModel(v, st.data.ref || ''); continue; } if (st.data[f]) { if (same(st.data[f], v)) confirmed.add(f); continue; } if (f === 'ref' && photoId && !photoId.ref && !typed.ref) continue; }
-          if (f === 'ref' && !refFits(st.data.brand || gw.brand, v)) continue;
-          const p = pageVals[f];
-          if (p != null) {
-            if (same(p, v)) { confirmed.add(f); continue; }
-            if (!g.official(st.data.brand || gw.brand)) continue; // pages read by the worker win unless Google found it on the brand's site
+    if (docs.length && left() > 1500) {
+      const r = await genRace(K, X_MODELS || m.smart, [extractPrompt(w, cur, docs, true)], null, D);
+      const obj = r.ok ? parseJson(textOf(r)) : null;
+      if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
+      if (obj) {
+        const ok = (f, v, text) => NUMF.includes(f) ? hasNum(text, f, v) : hasText(text, f, v);
+        for (const f of ALL) {
+          if (f === 'retailCurrency') continue;
+          let v = val(f, obj[f]);
+          if (v == null || v === 'n/a') continue;
+          if (['brand', 'model'].includes(f) && st.data[f]) continue;
+          if (f === 'ref' && (st.data.ref || (photoId && !photoId.ref && !typed.ref) || variants || !refFits(st.data.brand || w.brand, v))) continue;
+          if (f === 'functions') { // each complication on its own
+            const keep = String(v).split(/\s*,\s*/).filter(x => ok(f, x, pageText) || (answers.length > 1 && answers.every(a => ok(f, x, a))));
+            if (keep.length) { st.data.functions = keep.join(', '); st.verified.add(f); }
+            continue;
           }
-          if (st.memory.has(f) && same(st.data[f], v)) confirmed.add(f);
-          st.data[f] = v;
-          st.memory.delete(f); st.verified.add(f);
+          const onPage = pageText && ok(f, v, pageText);
+          const inBoth = answers.length > 1 && answers.every(a => ok(f, v, a));
+          if (!onPage && !inBoth) continue; // not written anywhere we can check: leave it empty
+          if (f === 'retailPrice') { // a price needs its currency, and a price for one version is wrong for the others
+            const c = val('retailCurrency', obj.retailCurrency);
+            if (!c || variants || /estimat|approx|convert/i.test(answers.join(' ').match(/price[^\n]*/i)?.[0] || '')) continue;
+            st.data.retailCurrency = c; st.verified.add('retailCurrency');
+          }
+          st.data[f] = v; st.verified.add(f);
+          if (onPage && inBoth) confirmed.add(f);
         }
-        st.sources.push(...g.sources);
-        // description and style from what Google found, instead of the AI's memory
-        if (typeof g.obj.about === 'string' && g.obj.about.length > 30) st.data.about = g.obj.about.slice(0, 280);
-        if (Array.isArray(g.obj.styles)) { const sty = g.obj.styles.filter(x => STYLES.includes(x)).slice(0, 3); if (sty.length) st.data.styles = sty.join(', '); }
-        if (g.obj.note && st.notes.length < 3) st.notes.push(String(g.obj.note).slice(0, 200));
+        if (typeof obj.about === 'string' && obj.about.length > 30) { st.data.about = obj.about.replace(/\s{2,}/g, ' ').slice(0, 280); st.memory.add('about'); }
+        if (Array.isArray(obj.styles)) { const sty = obj.styles.filter(x => STYLES.includes(x)).slice(0, 3); if (sty.length) { st.data.styles = sty.join(', '); st.memory.add('styles'); } }
+        if (typeof obj.note === 'string' && obj.note && st.notes.length < 3) st.notes.push(obj.note.slice(0, 200));
       }
+      const used = pages.map(p => p.url);
+      if (sr) for (const l of sr.links) if (l.site && !used.some(u => u.includes(l.site))) used.push('https://' + l.site);
+      st.sources.push(...used);
     }
-    if (!('retailPrice' in st.data) && typeof memPrice.p === 'number' && memPrice.c) { st.data.retailPrice = memPrice.p; st.data.retailCurrency = memPrice.c; st.memory.add('retailPrice'); }
     // From a photo without a readable reference, don't invent one: a page about a newer version must not set the reference.
     if (photoId && !photoId.ref && !typed.ref && 'ref' in st.data) { delete st.data.ref; st.verified.delete('ref'); st.memory.delete('ref'); }
     if (!Object.keys(st.data).length) return json({ ok: false, error: st.limited ? 'limit' : 'ai_error', detail: String(st.lastErr || '').slice(0, 200) }, 502);
@@ -440,57 +429,88 @@ async function check(key) {
 /* ---------- Google Search (paid key) ---------- */
 // Sites whose figures are not trusted: forums, marketplaces, social media.
 const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|scribd|picclick|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
-let SEARCH_MODELS = null, SEARCH_THINK = undefined; // test only: ?try&smodels=a,b
+let SEARCH_MODELS = null, SEARCH_THINK = undefined, X_MODELS = null; // test only: ?try&smodels=a,b&xmodels=a,b
+// Reliable mode (Dec 2026, owner: "may take 20 s, but must be right"): the same plain question goes to Google Search
+// twice at once. The answers are kept as text (each figure is later checked against them and against the real pages),
+// together with the links of the pages Google found, which the worker then downloads itself.
 async function searchSpecs(key, m, w, cur, until) {
-  // Gemini skips the search when asked straight for a JSON form, so: 1) a plain question that it answers by
-  // searching Google, 2) a quick call turns that answer into the fields (like the text of a page).
   const name = [w.brand, w.model, w.ref && '(reference ' + w.ref + ')'].filter(Boolean).join(' ');
-  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch (the brand's own site first, then trusted watch sites and authorised retailers; not forums or marketplaces). Include calibre, base movement, power reserve, frequency, jewels, complications, official accuracy, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced and the current official price of a new one in a country that uses ${cur || 'EUR'} (in ${cur || 'EUR'}; otherwise in EUR or USD).${w.ref ? '' : ' If this name covers several references (colour or dial versions), also list each one on its own line as "variant: REFERENCE – short description".'} Answer only with short lines "specification: value (website domain)".`;
-  for (const n of SEARCH_MODELS || m.search) {
-    const ms = until - Date.now();
-    if (ms < 2500) break;
-    // Gemini doesn't always use the search tool, so the same question goes out twice at once: the first answer
-    // that really searched wins; if neither did, the first answer is used as memory only.
-    const grounded = x => (x.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).length > 0;
-    const r = await new Promise(res => {
-      let left = 2, first = null;
-      for (let k = 0; k < 2; k++) gen(key, n, [prompt], null, [{ google_search: {} }], ms - 1000, SEARCH_THINK).then(x => {
-        if (x.ok && grounded(x)) return res(x);
-        if (x.ok && !first) first = x;
-        if (--left === 0) res(first || x);
-      });
-    });
-    if (!r.ok) { if (r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000); continue; }
-    const text = textOf(r);
-    if (text.length < 80) continue;
-    const ms2 = until - Date.now();
-    if (ms2 < 600) return null;
-    const r2 = await genRace(key, m.text.slice(0, 2), [extractPrompt(w, cur, [{ url: 'Google search results', text }], true)], null, Date.now() + ms2);
-    const obj = r2.ok ? parseJson(textOf(r2)) : null;
-    if (!obj) return null;
-    // a price the search only estimated (converted, guessed) is not a price
-    if (/price[^\n]*(estimat|approx|convert|~)/i.test(text)) { obj.retailPrice = null; obj.retailCurrency = null; }
-    const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-    const chunks = (r.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
-    const domains = [...new Set(chunks.map(x => (x.title || '').toLowerCase().replace(/^www\./, '')).filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)))];
-    const good = domains.filter(d => !UNTRUSTED.test(d));
-    const sources = searchSources(r, obj).filter(u => !UNTRUSTED.test(host(u)));
-    // official: Google found it on the brand's own site (decided once the brand is known)
-    const official = brand => { const b = norm(brand).slice(0, 6); return !!b && good.some(d => norm(d.split('.').slice(0, -1).join('')).includes(b)); };
-    // versions of a model typed without a reference ("variant: SMGG17P1 – yellow bezel")
-    const variants = [];
-    for (const mm of text.matchAll(/^\W*variants?\W*:\s*([A-Z0-9][A-Z0-9.\-\/ ]{3,24}?)\s*(?:[–—-]\s*|\(|:\s*)(.{0,60}?)\)?\s*(?:\([^)]*\))?\s*$/gim)) {
-      const ref = mm[1].trim().replace(/\s+/g, ''), d = mm[2].replace(/\s*\(.*$/, '').trim();
-      if (/\d/.test(ref) && refFits(w.brand, ref) && !variants.some(v => norm(v.ref) === norm(ref))) variants.push({ ref, note: d.slice(0, 50) });
+  const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch (the brand's own site first, then trusted watch sites and authorised retailers; not forums or marketplaces). Include calibre, base movement, power reserve, frequency, jewels, complications, official accuracy, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced and the current official price of a new one in a country that uses ${cur || 'EUR'} (in ${cur || 'EUR'}; otherwise in EUR or USD).${w.ref ? '' : ' If this name covers several references (colour or dial versions), also list each one on its own line as "variant: REFERENCE – short description".'} Answer only with short lines "specification: value (website domain)". Write "not found" for anything you did not find; never guess.`;
+  const names = SEARCH_MODELS || m.search;
+  const one = async () => {
+    for (const n of names) {
+      const ms = until - Date.now();
+      if (ms < 2500) return null;
+      const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms, SEARCH_THINK);
+      if (!r.ok) { if (r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000); continue; }
+      const text = textOf(r);
+      if (text.length < 80) continue;
+      const chunks = (r.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
+      return { text, model: n, links: chunks.filter(c => c.uri && !UNTRUSTED.test(String(c.title || ''))).map(c => ({ uri: c.uri, site: String(c.title || '').toLowerCase().replace(/^www\./, '') })) };
     }
-    // Gemini sometimes leaves out the list of searched pages (seen when the same question repeats), though its
-    // answer is clearly from the web: each line names a site. Then it still counts, but never as the brand's site.
-    const cited = (text.match(/^[^\n:]{2,40}:[^\n]*\(([a-z0-9-]+\.)+[a-z]{2,}[^)]*\)\s*$/gim) || []).filter(l => !UNTRUSTED.test(l)).length;
-    const noMeta = !chunks.length && cited >= 5;
-    if (noMeta) for (const d of new Set([...text.matchAll(/\((?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})[^)]*\)\s*$/gim)].map(x => x[1].toLowerCase()))) if (!UNTRUSTED.test(d) && sources.length < 6) sources.push('https://' + d);
-    return { obj, trusted: good.length > 0 || noMeta, official: noMeta ? () => false : official, sources, model: n, variants: variants.slice(0, 6) };
+    return null;
+  };
+  const answers = (await Promise.all([one(), one()])).filter(Boolean);
+  if (!answers.length) return null;
+  const texts = answers.map(a => a.text);
+  const links = [], seen = new Set();
+  for (const a of answers) for (const l of a.links) if (!seen.has(l.uri) && links.length < 8) { seen.add(l.uri); links.push(l); }
+  // versions of a model typed without a reference ("variant: SMGG17P1 – yellow bezel")
+  const variants = [];
+  for (const t of texts) for (const mm of t.matchAll(/^\W*variants?\W*:\s*([A-Z0-9][A-Z0-9.\-\/ ]{3,24}?)\s*(?:[–—-]\s*|\(|:\s*)(.{0,60}?)\)?\s*(?:\([^)]*\))?\s*$/gim)) {
+    const ref = mm[1].trim().replace(/\s+/g, ''), d = mm[2].replace(/\s*\(.*$/, '').trim();
+    if (/\d/.test(ref) && refFits(w.brand, ref) && !variants.some(v => norm(v.ref) === norm(ref))) variants.push({ ref, note: d.slice(0, 50) });
   }
-  return null;
+  return { texts, links, variants: variants.slice(0, 6), model: answers[0].model };
+}
+
+/* ---------- Checking figures against the text they came from ---------- */
+// A figure counts only when it is really written in a downloaded page, or in BOTH independent search answers.
+// This check is plain code, not AI, so it can't be talked into a figure that isn't there.
+const NUMF = ['caseSize', 'thickness', 'lugWidth', 'waterResistance', 'powerReserve', 'frequency', 'jewels', 'retailPrice'];
+function numRx(n) {
+  const [ip, dp] = String(Math.round(n * 100) / 100).split('.');
+  const intp = ip.length > 3 ? ip.slice(0, -3) + "[\\s.,'’ ]?" + ip.slice(-3) : ip;
+  return '(?<![\\d.,])' + intp + (dp ? '[.,]' + dp + '0*' : '(?:[.,]0+)?') + '(?![.,]?\\d)';
+}
+// the number must also stand next to a word for that figure (so "10" in "10 bar" doesn't prove a 10 mm thickness)
+const NEAR = { caseSize: /diam|case size|case width|size|width|\bmm\b|durchmesser|diamètre/i, thickness: /thick|height|depth|höhe|épaisseur/i,
+  lugWidth: /lug|strap width|band width|bracelet width|horn|anstoß/i, waterResistance: /water|resist|\bbar\b|atm|\bwr\b|depth|wasserdicht|étanch/i,
+  powerReserve: /reserve|autonomy|\bhours?\b|\bh\b|\bdays?\b|gangreserve/i, frequency: /vph|a\/h|frequen|beats|\bhz\b|vibration|halbschwing/i,
+  jewels: /jewel|rubi|stones|steine|rubis/i, retailPrice: /price|€|\$|kč|czk|eur|usd|chf|gbp|£|¥|jpy|msrp|rrp|cena|preis|prix/i };
+function hasNum(text, f, v) {
+  const t = String(text || '');
+  const test = (n, after = '') => {
+    for (const mm of t.matchAll(new RegExp(numRx(n) + after, 'gi'))) {
+      if (!NEAR[f]) return true;
+      // the word comes before the number with no other number in between ("thickness: 10.6 mm"), or right after it ("37 mm diameter")
+      const before = t.slice(Math.max(0, mm.index - 60), mm.index), after2 = t.slice(mm.index + mm[0].length, mm.index + mm[0].length + 25);
+      const kw = new RegExp(NEAR[f].source, 'gi'); let last = -1, km;
+      while ((km = kw.exec(before))) last = km.index + km[0].length;
+      if (last >= 0 && !/\d/.test(before.slice(last))) return true;
+      if (new RegExp('^[^\\d]{0,20}(' + NEAR[f].source + ')', 'i').test(after2)) return true;
+    }
+    return false;
+  };
+  if (test(v)) return true;
+  if (f === 'waterResistance') return test(v / 10, '\\s*(bar|atm)') || test(Math.round(v * 3.28084 / 10) * 10, '\\s*(ft|feet)');
+  if (f === 'frequency') return test(v / 7200, '\\s*hz') || test(v / 3600, '\\s*(bph|beats)');
+  if (f === 'powerReserve') return test(v / 24, '\\s*days?');
+  return false;
+}
+const STOPW = new Set(['with', 'and', 'the', 'from', 'case', 'steel', 'type', 'mm', 'not', 'found', 'specified']);
+function hasText(text, f, v) {
+  const t = norm(text);
+  const s = String(v);
+  if (['ref', 'caliber', 'baseMovement'].includes(f)) return norm(s).length >= 3 && t.includes(norm(s).replace(/^(seiko|eta|sellita|miyota|calibre|caliber|cal)/, ''));
+  if (f === 'hacking') return /hack|stop[- ]?second|seconds? stop/i.test(text);
+  if (f === 'handWinding') return /hand[- ]?wind|manual[- ]?wind|hand[- ]?wound|winding crown/i.test(text);
+  if (f === 'accuracy') { const nums = s.match(/\d+/g) || []; return nums.length > 0 && nums.every(n => new RegExp('(?<!\\d)' + n + '(?!\\d)').test(text)); }
+  if (f === 'produced') { const ys = s.match(/\d{4}/g) || []; return ys.length > 0 && ys.every(y => text.includes(y)); }
+  if (f === 'movement') return { Automatic: /automatic|self[- ]?winding/i, 'Manual wind': /manual|hand[- ]?wound|hand[- ]?wind/i, Quartz: /quartz/i, Solar: /solar|eco-?drive|light[- ]?powered/i, 'Spring Drive': /spring drive/i, Kinetic: /kinetic/i, Smartwatch: /smart|connected/i }[s]?.test(text) || false;
+  const words = s.toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length >= 4 && !STOPW.has(x));
+  if (!words.length) return t.includes(norm(s));
+  return words.filter(x => t.includes(x)).length >= Math.ceil(words.length / 2);
 }
 
 /* ---------- Reference numbers ---------- */
