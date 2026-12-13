@@ -319,6 +319,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       }
       const used = pages.map(p => p.url);
       if (sr) for (const l of sr.links) if (l.site && !used.some(u => u.includes(l.site))) used.push('https://' + l.site);
+      // sites the answers name for their figures, when Google listed no pages
+      if (!used.length) for (const d of new Set(answers.join('\n').match(/\((?:www\.)?([a-z0-9-]+\.)+[a-z]{2,}(?=[,)\s])/gi) || [])) { const h = d.replace(/^\((www\.)?/i, '').toLowerCase(); if (!UNTRUSTED.test(h) && used.length < 6 && !used.includes('https://' + h)) used.push('https://' + h); }
       st.sources.push(...used);
     }
     // From a photo without a readable reference, don't invent one: a page about a newer version must not set the reference.
@@ -474,7 +476,8 @@ async function searchSpecs(key, m, w, cur, until) {
     for (const n of runs) one(n).then(a => {
       if (a) got.push(a);
       if (--left === 0) return done();
-      if (got.length >= 2 && !timer) timer = setTimeout(done, 2500);
+      // only when the answers so far also listed pages to read (the Lite model often lists none)
+      if (got.length >= 2 && got.some(x => x.links.length) && !timer) timer = setTimeout(done, 2500);
     });
   });
   if (!answers.length) return null;
