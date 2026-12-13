@@ -290,7 +290,8 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .lsort:active{transform:scale(.94)}
 .lsortw .vmenu{top:52px}
 #sOpen{display:none!important} /* list search is the field under the title (owner) */
-.ltl{margin:4px 0 12px!important}
+.ltl{margin:4px 0 12px!important;display:flex;flex-direction:column;align-items:center;flex:none;overflow:visible;white-space:normal}
+.ltl .ltn{font-size:34px;line-height:41px;font-weight:700;text-align:center;margin-top:8px}
 .hwrist{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;margin:0 0 16px;padding:8px 44px;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--accv) 35%,transparent),inset 0 1px 0 #fff5}
 .hwrist small{font-size:13px;font-weight:500;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hwrist .hwchev{position:absolute;right:18px;top:50%;width:20px;height:20px;margin-top:-10px;transition:transform .3s var(--ease)}
@@ -1545,56 +1546,72 @@ function renderProfile(){
    then sliders with Collection, Wishlist and Sold. Wrist checks are saved with the watch as w.worn = ['YYYY-MM-DD', …]
    (one per day per watch; several watches a day are fine), so backups carry them. */
 const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:null,range:'month',cal:'month'};
-/* Calendar swipe (owner): dragging the calendar slides the neighbouring month (or year) in sideways, the finger moves it,
-   a release past a third of the width or a quick flick finishes the slide, otherwise it springs back */
+/* Calendar swipe (owner: "smooth like on the iPhone"): the finger moves the months 1:1, releasing hands its speed to a
+   critically damped spring (no bounce, like UIScrollView paging); where it lands is decided from the position the
+   speed would carry it to (iOS projection); the end with no next month stretches like iOS (rubber band); touching
+   while it still slides catches it where it is (the swap to the new month happens at once, nothing jumps). All
+   writes happen once per frame; after a slide only the calendar card is redrawn (no photo reloads further down). */
 (function(){
-  let st=null;
+  let st=null,an=null;
   const tr=el=>el.querySelector('.ctrack');
-  const reset=()=>{st=null};
+  const RESP=.36,K=(2*Math.PI/RESP)**2,C=2*Math.sqrt(K); /* stiffness and critical damping for a 0.36 s response */
+  const rubber=(x,W)=>{const s=Math.sign(x),a=Math.abs(x);return s*(1-1/(a*.55/W+1))*W};
+  const prep=card=>{const bv=card.querySelector('.cmbv'),tv=card.querySelector('.cmtv');if(!bv||!tv)return null;
+    const ps=[...bv.querySelectorAll('.cpane')],h=ps.map(p=>p.offsetHeight);
+    bv.classList.add('live');tv.classList.add('live');bv.style.height=h[1]+'px';
+    for(const e of [bv,tv,tr(bv),tr(tv)])e.style.transition='none';
+    return {card,bv,tv,bt:tr(bv),tt:tr(tv),W:bv.clientWidth||1,Wt:tv.clientWidth||1,h:[ps[0].offsetHeight,ps[1].offsetHeight,ps[2].offsetHeight],noNext:!ps[2].firstElementChild}};
+  const paint=(g,x)=>{g.x=x;g.bt.style.transform=`translate3d(${(-g.W+x).toFixed(2)}px,0,0)`;g.tt.style.transform=`translate3d(${(-g.Wt+x*g.Wt/g.W).toFixed(2)}px,0,0)`;
+    const p=Math.min(1,Math.abs(x)/g.W),ht=(x<0?g.h[2]:g.h[0])||g.h[1];g.bv.style.height=(g.h[1]+(ht-g.h[1])*p).toFixed(1)+'px'};
+  const cleanup=g=>{g.bv.classList.remove('live');g.tv.classList.remove('live');g.bv.style.cssText='';g.tv.style.cssText='';g.bt.style.cssText='';g.tt.style.cssText=''};
+  /* the month really changes: redraw only the calendar card, return the fresh one */
+  const swap=(g,dir)=>{const yv=HOME.cal==='year',m=HOME.m;HOME.m=new Date(m.getFullYear(),m.getMonth()+dir*(yv?12:1),1);pickDay();
+    const t=document.createElement('div');t.innerHTML=calHtml(watches.filter(w=>w.status!=='deleted'));const n=t.firstElementChild;g.card.replaceWith(n);return n};
+  const stop=()=>{if(an){cancelAnimationFrame(an.raf);const a=an;an=null;return a}return null};
+  const animate=(g,x,v,T,dir)=>{stop();let last=performance.now(),acc=0;
+    const a={g,x,v,T,dir,raf:0};an=a;
+    const step=now=>{if(an!==a)return;if(!g.card.isConnected){an=null;return} /* the calendar was redrawn (‹ ›, Today) */acc+=Math.min(.05,(now-last)/1000);last=now;const h=1/240;
+      while(acc>=h){const f=-K*(a.x-a.T)-C*a.v;a.v+=f*h;a.x+=a.v*h;acc-=h}
+      if(Math.abs(a.x-a.T)<.4&&Math.abs(a.v)<20){an=null;paint(g,a.T);
+        if(a.dir){const n=swap(g,a.dir);void n}else cleanup(g);return}
+      paint(g,a.x);a.raf=requestAnimationFrame(step)};
+    a.raf=requestAnimationFrame(step)};
   document.addEventListener('touchstart',e=>{
     if(e.touches.length!==1){st=null;return}
     const v=e.target.closest&&e.target.closest('.hcal .cview');if(!v){st=null;return}
-    const card=v.closest('.hcal');
-    st={x:e.touches[0].clientX,y:e.touches[0].clientY,card,bv:card.querySelector('.cmbv'),tv:card.querySelector('.cmtv'),mode:0,lx:e.touches[0].clientX,lt:performance.now(),v:0};
+    const t=e.touches[0];let card=v.closest('.hcal'),base=0,locked=0;
+    const a=stop();
+    if(a&&a.g.card.isConnected){ /* caught mid-slide: keep it exactly where it is */
+      let x=a.x;if(a.dir){card=swap(a.g,a.dir);x-=a.T}else cleanup(a.g);
+      const g=prep(card);if(g){paint(g,x);base=x;locked=1;st={g,x0:t.clientX,y0:t.clientY,base,mode:1,samples:[[performance.now(),t.clientX]]};window.calSwipedAt=Date.now();return}
+    }
+    st={card,x0:t.clientX,y0:t.clientY,base:0,mode:locked,samples:[[performance.now(),t.clientX]]};
   },{passive:true});
   document.addEventListener('touchmove',e=>{
-    if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+    if(!st)return;const t=e.touches[0],dx=t.clientX-st.x0,dy=t.clientY-st.y0;
     if(!st.mode){
-      if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
-      if(Math.abs(dy)>Math.abs(dx)){st=null;return}
-      st.mode=1;const bv=st.bv,tv=st.tv;
-      st.W=bv.clientWidth;st.Wt=tv.clientWidth;
-      const ps=[...bv.querySelectorAll('.cpane')];
-      bv.style.height=ps[1].offsetHeight+'px';bv.classList.add('live');tv.classList.add('live');
-      st.h=ps.map(p=>p.offsetHeight);st.noNext=!ps[2].firstElementChild;
-      bv.style.transition=tv.style.transition=tr(bv).style.transition=tr(tv).style.transition='none';
+      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
+      if(Math.abs(dy)>=Math.abs(dx)){st=null;return}
+      st.g=prep(st.card);if(!st.g){st=null;return}st.mode=1;
+      st.x0=t.clientX; /* from here the months follow the finger 1:1, starting where they are (no jump) */
     }
     if(e.cancelable)e.preventDefault();
-    const now=performance.now();if(now-st.lt>0){st.v=(t.clientX-st.lx)/(now-st.lt)*1000;st.lx=t.clientX;st.lt=now}
-    let x=dx;if(x<0&&st.noNext)x*=.3;
-    st.x2=x;const W=st.W,Wt=st.Wt;
-    tr(st.bv).style.transform=`translate3d(${-W+x}px,0,0)`;
-    tr(st.tv).style.transform=`translate3d(${-Wt+x*Wt/W}px,0,0)`;
-    const pr=Math.min(1,Math.abs(x)/W),ht=st.h[x<0?2:0]||st.h[1];
-    st.bv.style.height=(st.h[1]+(ht-st.h[1])*pr)+'px';
+    const now=performance.now();st.samples.push([now,t.clientX]);while(st.samples.length>2&&now-st.samples[0][0]>90)st.samples.shift();
+    const g=st.g;let x=st.base+(t.clientX-st.x0);
+    if(x<0&&g.noNext)x=rubber(x,g.W);
+    x=Math.max(-g.W,Math.min(g.W,x));
+    if(!st.f){st.f=1;requestAnimationFrame(()=>{if(st&&st.g===g){st.f=0;paint(g,st.px)}})}st.px=x;
   },{passive:false});
   const end=()=>{
-    if(!st)return;const s=st;st=null;if(!s.mode)return;
+    if(!st)return;const s=st;st=null;if(!s.mode||!s.g)return;
     window.calSwipedAt=Date.now();
-    const x=s.x2||0,W=s.W,Wt=s.Wt,ease='transform .3s cubic-bezier(.22,.8,.3,1)';
-    const dir=x<0?1:-1,allowed=!(dir>0&&s.noNext);
-    const go=allowed&&(Math.abs(x)>W*.3||(Math.abs(s.v)>450&&Math.abs(x)>16&&Math.sign(s.v)===Math.sign(x)));
-    const bt=tr(s.bv),tt=tr(s.tv);
-    s.bv.style.transition='height .3s cubic-bezier(.22,.8,.3,1)';bt.style.transition=tt.style.transition=ease;
-    if(go){
-      bt.style.transform=`translate3d(${dir>0?-2*W:0}px,0,0)`;tt.style.transform=`translate3d(${dir>0?-2*Wt:0}px,0,0)`;
-      s.bv.style.height=(s.h[dir>0?2:0]||s.h[1])+'px';
-      setTimeout(()=>{const yv=HOME.cal==='year',m=HOME.m;HOME.m=new Date(m.getFullYear(),m.getMonth()+dir*(yv?12:1),1);pickDay();render()},310);
-    }else{
-      bt.style.transform=`translate3d(${-W}px,0,0)`;tt.style.transform=`translate3d(${-Wt}px,0,0)`;
-      s.bv.style.height=s.h[1]+'px';
-      setTimeout(()=>{s.bv.classList.remove('live');s.tv.classList.remove('live');s.bv.style.height='';s.bv.style.transition='';bt.style.cssText='';tt.style.cssText=''},320);
-    }
+    const g=s.g,x=s.px!=null?s.px:s.base,sm=s.samples,f=sm[0],l=sm[sm.length-1];
+    let v=l[0]-f[0]>8?(l[1]-f[1])/(l[0]-f[0])*1000:0;if(performance.now()-l[0]>80)v=0; /* finger held still: no fling */
+    v=Math.max(-4000,Math.min(4000,v));
+    const proj=x+v*.2; /* where the speed would carry it */
+    let dir=0;if(proj<-g.W/2||(v<-350&&x<0))dir=1;else if(proj>g.W/2||(v>350&&x>0))dir=-1;
+    if(dir>0&&g.noNext)dir=0;
+    paint(g,x);animate(g,x,dir?v:v*.5,dir?-dir*g.W:0,dir);
   };
   document.addEventListener('touchend',end,{passive:true});
   document.addEventListener('touchcancel',end,{passive:true});
@@ -2142,7 +2159,7 @@ function render(){
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q)); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
   {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
-   {const lt=$('#listTitle');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(lt.textContent!==n)lt.textContent=n}} /* large list title (owner) */
+   {const lt=$('#listTitle');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(!lt.querySelector('.ltn'))lt.innerHTML=`<div class="hdial" aria-hidden="true">${dial()}</div><span class="ltn"></span>`;const tn=lt.querySelector('.ltn');if(tn.textContent!==n)tn.textContent=n}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
    if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
   const s=sortBy,view=viewMode;
