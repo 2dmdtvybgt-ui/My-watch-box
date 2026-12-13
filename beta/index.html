@@ -436,8 +436,8 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .hbars{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
 .wtseg{margin:2px 0 10px}
-.wtchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 8px;padding:2px 14px}.wtchips::-webkit-scrollbar{display:none}
-.wtchips button{flex:none;min-height:0;height:34px;padding:0 14px;margin:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
+.wtchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px;padding:2px 0}
+.wtchips button{min-width:0;min-height:0;height:34px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;margin:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
 .wtchips button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
 .wtchips button:active{transform:scale(.95)}
 .lwsub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
