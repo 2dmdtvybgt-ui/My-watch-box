@@ -313,6 +313,9 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
           st.memory.delete(f); st.verified.add(f);
         }
         st.sources.push(...g.sources);
+        // description and style from what Google found, instead of the AI's memory
+        if (typeof g.obj.about === 'string' && g.obj.about.length > 30) st.data.about = g.obj.about.slice(0, 280);
+        if (Array.isArray(g.obj.styles)) { const sty = g.obj.styles.filter(x => STYLES.includes(x)).slice(0, 3); if (sty.length) st.data.styles = sty.join(', '); }
         if (g.obj.note && st.notes.length < 3) st.notes.push(String(g.obj.note).slice(0, 200));
       }
     }
@@ -462,9 +465,11 @@ async function searchSpecs(key, m, w, cur, until) {
     if (text.length < 80) continue;
     const ms2 = until - Date.now();
     if (ms2 < 600) return null;
-    const r2 = await genRace(key, m.text.slice(0, 2), [extractPrompt(w, cur, [{ url: 'Google search results', text }], false)], null, Date.now() + ms2);
+    const r2 = await genRace(key, m.text.slice(0, 2), [extractPrompt(w, cur, [{ url: 'Google search results', text }], true)], null, Date.now() + ms2);
     const obj = r2.ok ? parseJson(textOf(r2)) : null;
     if (!obj) return null;
+    // a price the search only estimated (converted, guessed) is not a price
+    if (/price[^\n]*(estimat|approx|convert|~)/i.test(text)) { obj.retailPrice = null; obj.retailCurrency = null; }
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
     const chunks = (r.data?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
     const domains = [...new Set(chunks.map(x => (x.title || '').toLowerCase().replace(/^www\./, '')).filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)))];
