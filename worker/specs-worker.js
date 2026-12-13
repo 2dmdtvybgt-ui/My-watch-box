@@ -487,6 +487,7 @@ async function searchSpecs(key, m, w, cur, until) {
     // answer is clearly from the web: each line names a site. Then it still counts, but never as the brand's site.
     const cited = (text.match(/^[^\n:]{2,40}:[^\n]*\(([a-z0-9-]+\.)+[a-z]{2,}[^)]*\)\s*$/gim) || []).filter(l => !UNTRUSTED.test(l)).length;
     const noMeta = !chunks.length && cited >= 5;
+    if (noMeta) for (const d of new Set([...text.matchAll(/\((?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})[^)]*\)\s*$/gim)].map(x => x[1].toLowerCase()))) if (!UNTRUSTED.test(d) && sources.length < 6) sources.push('https://' + d);
     return { obj, trusted: good.length > 0 || noMeta, official: noMeta ? () => false : official, sources, model: n, variants: variants.slice(0, 6) };
   }
   return null;
