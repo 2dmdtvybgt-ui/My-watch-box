@@ -399,6 +399,7 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hchart{padding:14px 14px 10px}
 .hchead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
 .hchead h3{margin:0!important;padding:0!important}
+.hcal>.hchead{margin-bottom:14px}
 .hseg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:999px;padding:2px}
 .hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
@@ -1582,7 +1583,7 @@ function calHtml(all){
   const dayList=dayLogged(!yearV&&HOME.day?HOME.day:dkey(new Date())); /* nothing picked: today's watches (owner) */
 
   const hint=''; /* the hint lines were removed by the owner */
-  return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
+  return `<div class="hbox hcal"><div class="hchead"><h3>Wrist log</h3></div>${head}${body}${dayList}${legend}${hint}</div>`;
 }
 /* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
    the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
