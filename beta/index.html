@@ -373,6 +373,11 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hdiv{height:0;border-top:.5px solid color-mix(in srgb,var(--ink) 22%,transparent);margin:14px calc(-1*max(5vw,16px)) 16px}
 .hbox{background:var(--card);color:var(--ink);border-radius:26px;corner-shape:squircle;margin:0 0 16px}
 .hcal{padding:16px 14px 12px}
+.cview{overflow:hidden;min-width:0;touch-action:pan-y}
+.ctrack{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;transform:translate3d(-100%,0,0)}
+.cpane{min-width:0}
+.cmbv:not(.live) .cpane:not(:nth-child(2)){height:0}
+.cmtv .cpane:not(:nth-child(2)){visibility:hidden}.cmtv.live .cpane{visibility:visible}
 .cmhead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 0 12px}
 .cnav{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 18px}
 .cnav svg{width:20px;height:20px}.cnav:active{transform:scale(.92)}
@@ -1531,6 +1536,62 @@ function renderProfile(){
    then sliders with Collection, Wishlist and Sold. Wrist checks are saved with the watch as w.worn = ['YYYY-MM-DD', …]
    (one per day per watch; several watches a day are fine), so backups carry them. */
 const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:null,range:'month',cal:'month'};
+/* Calendar swipe (owner): dragging the calendar slides the neighbouring month (or year) in sideways, the finger moves it,
+   a release past a third of the width or a quick flick finishes the slide, otherwise it springs back */
+(function(){
+  let st=null;
+  const tr=el=>el.querySelector('.ctrack');
+  const reset=()=>{st=null};
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1){st=null;return}
+    const v=e.target.closest&&e.target.closest('.hcal .cview');if(!v){st=null;return}
+    const card=v.closest('.hcal');
+    st={x:e.touches[0].clientX,y:e.touches[0].clientY,card,bv:card.querySelector('.cmbv'),tv:card.querySelector('.cmtv'),mode:0,lx:e.touches[0].clientX,lt:performance.now(),v:0};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+    if(!st.mode){
+      if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+      if(Math.abs(dy)>Math.abs(dx)){st=null;return}
+      st.mode=1;const bv=st.bv,tv=st.tv;
+      st.W=bv.clientWidth;st.Wt=tv.clientWidth;
+      const ps=[...bv.querySelectorAll('.cpane')];
+      bv.style.height=ps[1].offsetHeight+'px';bv.classList.add('live');tv.classList.add('live');
+      st.h=ps.map(p=>p.offsetHeight);st.noNext=!ps[2].firstElementChild;
+      bv.style.transition=tv.style.transition=tr(bv).style.transition=tr(tv).style.transition='none';
+    }
+    if(e.cancelable)e.preventDefault();
+    const now=performance.now();if(now-st.lt>0){st.v=(t.clientX-st.lx)/(now-st.lt)*1000;st.lx=t.clientX;st.lt=now}
+    let x=dx;if(x<0&&st.noNext)x*=.3;
+    st.x2=x;const W=st.W,Wt=st.Wt;
+    tr(st.bv).style.transform=`translate3d(${-W+x}px,0,0)`;
+    tr(st.tv).style.transform=`translate3d(${-Wt+x*Wt/W}px,0,0)`;
+    const pr=Math.min(1,Math.abs(x)/W),ht=st.h[x<0?2:0]||st.h[1];
+    st.bv.style.height=(st.h[1]+(ht-st.h[1])*pr)+'px';
+  },{passive:false});
+  const end=()=>{
+    if(!st)return;const s=st;st=null;if(!s.mode)return;
+    window.calSwipedAt=Date.now();
+    const x=s.x2||0,W=s.W,Wt=s.Wt,ease='transform .3s cubic-bezier(.22,.8,.3,1)';
+    const dir=x<0?1:-1,allowed=!(dir>0&&s.noNext);
+    const go=allowed&&(Math.abs(x)>W*.3||(Math.abs(s.v)>450&&Math.abs(x)>16&&Math.sign(s.v)===Math.sign(x)));
+    const bt=tr(s.bv),tt=tr(s.tv);
+    s.bv.style.transition='height .3s cubic-bezier(.22,.8,.3,1)';bt.style.transition=tt.style.transition=ease;
+    if(go){
+      bt.style.transform=`translate3d(${dir>0?-2*W:0}px,0,0)`;tt.style.transform=`translate3d(${dir>0?-2*Wt:0}px,0,0)`;
+      s.bv.style.height=(s.h[dir>0?2:0]||s.h[1])+'px';
+      setTimeout(()=>{const yv=HOME.cal==='year',m=HOME.m;HOME.m=new Date(m.getFullYear(),m.getMonth()+dir*(yv?12:1),1);pickDay();render()},310);
+    }else{
+      bt.style.transform=`translate3d(${-W}px,0,0)`;tt.style.transform=`translate3d(${-Wt}px,0,0)`;
+      s.bv.style.height=s.h[1]+'px';
+      setTimeout(()=>{s.bv.classList.remove('live');s.tv.classList.remove('live');s.bv.style.height='';s.bv.style.transition='';bt.style.cssText='';tt.style.cssText=''},320);
+    }
+  };
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',end,{passive:true});
+  /* the tap that ends a swipe must not press a day */
+  document.addEventListener('click',e=>{if(Date.now()-(window.calSwipedAt||0)<350&&e.target.closest&&e.target.closest('.hcal .cview')){e.stopPropagation();e.preventDefault()}},true);
+})();
 /* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
 const pickDay=()=>{HOME.day=null};
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1604,18 +1665,15 @@ function calHtml(all){
   const WC=wcolMap(all);
   const now=new Date(),today=dkey(now),loc=undefined;
   const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
-  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth(),yearV=HOME.cal==='year';
+  const yearV=HOME.cal==='year';
+  const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(loc,{weekday:'narrow'}));
+  const pane=m=>{const y=m.getFullYear(),mo=m.getMonth();
   const pre=yearV?`${y}-`:`${y}-${String(mo+1).padStart(2,'0')}-`;
   let wears=0;const ws0={};for(const[k,ws]of Object.entries(byDay))if(k.startsWith(pre)){wears+=ws.length;for(const x of ws)ws0[x.id]=(ws0[x.id]||0)+1}
   const nW=Object.keys(ws0).length;
-  const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const mn=m.toLocaleDateString(loc,{month:'long'}),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
-  const atEnd=yearV?y>=now.getFullYear():(y>now.getFullYear()||(y===now.getFullYear()&&mo>=now.getMonth()));
-  const head=`<div class="cmhead"><button class="cnav" data-hm="${yearV?-12:-1}" aria-label="${yearV?'Previous year':'Previous month'}">${chev('M15 5l-7 7 7 7')}</button>
-    <div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${wears} ${wears===1?'wear':'wears'} · ${nW} ${nW===1?'watch':'watches'}</small></div>
-    <button class="cnav" data-hm="${yearV?12:1}" aria-label="${yearV?'Next year':'Next month'}"${atEnd?' disabled':''}>${chev('M9 5l7 7-7 7')}</button></div>
-    <div class="csegrow"><button class="cnav ctoday" data-htoday="1" aria-label="Go to today" title="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/><text x="12" y="18.3" text-anchor="middle" font-size="9.4" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">${now.getDate()}</text></svg></button><div class="cseg" role="radiogroup"><button role="radio" aria-checked="${!yearV}" data-hcal="month">Month</button><button role="radio" aria-checked="${yearV}" data-hcal="year">Year</button></div></div>`;
-  const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(loc,{weekday:'narrow'}));
+  const title=`<div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${wears} ${wears===1?'wear':'wears'} · ${nW} ${nW===1?'watch':'watches'}</small></div>`;
   let body='';
   if(!yearV){
     const days=new Date(y,mo+1,0).getDate(),lead=(new Date(y,mo,1).getDay()+6)%7; /* weeks start on Monday */
@@ -1634,6 +1692,16 @@ function calHtml(all){
         c+=`<i class="${ws.length?'w':''}${k>today?' f':''}"${bg?` style="background:${bg}"`:''}></i>`}
       return `<button class="cym${y===now.getFullYear()&&i===now.getMonth()?' cur':''}" data-hym="${i}" aria-label="${esc(new Date(y,i,1).toLocaleDateString(loc,{month:'long'}))}: ${n} ${n===1?'wear':'wears'}"><span class="cymh"><b>${esc(cap(new Date(y,i,1).toLocaleDateString(loc,{month:'short'})))}</b><small>${n}</small></span><span class="cyg">${c}</span></button>`}).join('')}</div>`;
   }
+  return {title,body};};
+  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
+  const atEnd=yearV?y>=now.getFullYear():(y>now.getFullYear()||(y===now.getFullYear()&&mo>=now.getMonth()));
+  /* three panes (previous, this, next) side by side so a swipe can slide them (owner) */
+  const P=[pane(yearV?new Date(y-1,mo,1):new Date(y,mo-1,1)),pane(m),atEnd?null:pane(yearV?new Date(y+1,mo,1):new Date(y,mo+1,1))];
+  const head=`<div class="cmhead"><button class="cnav" data-hm="${yearV?-12:-1}" aria-label="${yearV?'Previous year':'Previous month'}">${chev('M15 5l-7 7 7 7')}</button>
+    <div class="cview cmtv"><div class="ctrack">${P.map(p=>`<div class="cpane">${p?p.title:''}</div>`).join('')}</div></div>
+    <button class="cnav" data-hm="${yearV?12:1}" aria-label="${yearV?'Next year':'Next month'}"${atEnd?' disabled':''}>${chev('M9 5l7 7-7 7')}</button></div>
+    <div class="csegrow"><button class="cnav ctoday" data-htoday="1" aria-label="Go to today" title="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/><text x="12" y="18.3" text-anchor="middle" font-size="9.4" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">${now.getDate()}</text></svg></button><div class="cseg" role="radiogroup"><button role="radio" aria-checked="${!yearV}" data-hcal="month">Month</button><button role="radio" aria-checked="${yearV}" data-hcal="year">Year</button></div></div>`;
+  const body=`<div class="cview cmbv"><div class="ctrack">${P.map(p=>`<div class="cpane">${p?p.body:''}</div>`).join('')}</div></div>`;
   /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
   const legend=''; /* no month/year legend any more (owner): only the picked day's or today's watches */
   const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
@@ -3050,6 +3118,7 @@ renderMenu();render();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
+
 </script>
 </body>
 </html>
