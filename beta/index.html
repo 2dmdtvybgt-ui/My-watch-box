@@ -264,6 +264,16 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
 .sfilter button:active{transform:scale(.95)}
 body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
+.hwrist{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;margin:0 0 16px;padding:8px 44px;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--accv) 35%,transparent),inset 0 1px 0 #fff5}
+.hwrist small{font-size:13px;font-weight:500;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hwrist .hwchev{position:absolute;right:18px;top:50%;width:20px;height:20px;margin-top:-10px;transition:transform .3s var(--ease)}
+.hwrist.open .hwchev{transform:rotate(180deg)}
+.hwrist:active{transform:scale(.97)}
+.hwlist{padding:6px 14px;margin:-6px 0 16px;animation:fadeUp .3s var(--ease) both}
+.hwrow{padding:6px 0!important}
+.hwrow .hname{flex:1;font-size:16px}
+.hwck{flex:none;width:24px;height:24px;color:var(--acc)}.hwck svg{width:24px;height:24px}
+.hwrow.on .hname{font-weight:600}
 .atiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
 .atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .atile span{font-size:13px;color:var(--muted);font-weight:500}
@@ -1384,8 +1394,15 @@ function renderHome(){
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="addc" data-add aria-label="Add watch" title="Add watch"${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p><div class="hdiv"></div>
+  ${(()=>{/* Wrist check on Home (owner's request): the button opens the list of collection watches; tapping one saves today for it */
+    const own=all.filter(w=>(w.status||'collection')==='collection').sort((a,b)=>wname(a).localeCompare(wname(b))),td=dkey(new Date());
+    if(!own.length)return '';
+    const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const chv=`<svg class="hwchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+    const worn=own.filter(w=>wornOf(w).includes(td));
+    return `<button type="button" class="hwrist${HOME.wopen?' open':''}" data-hwopen aria-expanded="${!!HOME.wopen}">Wrist check${worn.length?`<small>${esc(worn.map(wname).join(', '))}</small>`:''}${chv}</button>${HOME.wopen?`<div class="hbox hwlist">${own.map(w=>{const on=wornOf(w).includes(td);return `<button class="hrow hwrow${on?' on':''}" data-hwpick="${esc(w.id)}" aria-pressed="${on}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span><span class="hwck">${on?ck:''}</span></button>`}).join('')}</div>`:''}`})()}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
-  el.querySelector('.hdiv').after($('#notice')); /* the backup / Home Screen notice under the divider */
+  (el.querySelector('.hwlist')||el.querySelector('.hwrist')||el.querySelector('.hdiv')).after($('#notice')); /* the backup / Home Screen notice under the Wrist check button */
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
 function renderAnalytics(){
@@ -2590,6 +2607,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
+  if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
+  if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);HOME.day=null;render();return}
   if(t.dataset.hday){HOME.day=HOME.day===t.dataset.hday?null:t.dataset.hday;render();return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
