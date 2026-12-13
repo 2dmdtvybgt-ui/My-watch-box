@@ -335,7 +335,9 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hhead{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 0}
 .hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:none;justify-content:center;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
 .hcount{margin:2px 0 0;font-size:17px;color:var(--muted);text-align:center}
-.haddw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:16px 0 0;padding:0 16px;border:0;border-radius:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.hbtns2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+.hwlog{background:color-mix(in srgb,var(--accv) 16%,var(--card))!important;color:var(--acc)!important}
+.haddw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
 .haddw svg{width:20px;height:20px}
 .haddw:active{transform:scale(.97);opacity:.9}
 .haddw:disabled{opacity:.4}
@@ -1497,7 +1499,7 @@ function renderHome(){
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
   <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p>
-  <button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><div class="hdiv"></div>
+  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div><div class="hdiv"></div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
   el.querySelector('.hdiv').after($('#notice')); /* the backup / Home Screen notice under the divider */
@@ -1958,7 +1960,7 @@ function setMini(on){
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 }document.fonts?.ready?.then(()=>moveInd());
 function render(){
-  renderStats();
+  renderStats();if(WS.open)queueMicrotask(renderWS); /* the Wrist check sheet can be open over any tab (Home's Wrist log) */
   const ICON=TABICON;
   const tb=$('#tabs');
   if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
@@ -2861,6 +2863,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
+  if(t.hasAttribute('data-wlog')){HOME.day=dkey(new Date());wsOpen();return} /* Home's Wrist log button: the sheet for today (owner) */
   if(t.dataset.hday){/* first tap picks the day and shows + on it, a second tap on it opens the sheet (owner) */if(HOME.day===t.dataset.hday)wsOpen();else{HOME.day=t.dataset.hday;render()}return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
