@@ -200,12 +200,12 @@ body.in-settings .addc{display:none}
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
   <h2 class="ltitle atitle ltl" id="listTitle"></h2>
+  <label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" placeholder="Search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
   <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box <span class="betatag">Beta</span></h2></section>
   <section id="homeView" aria-label="Home"></section>
   <section id="analyticsView" aria-label="Analytics"></section>
-  <section id="searchView" aria-label="Search"><h2 class="ltitle atitle">Search</h2><label class="wssearch gsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Brand, model or reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="gres"></div></section>
   <section id="settingsView" aria-label="Settings"></section>
   <div id="empty"></div>
 </div></main>
@@ -240,8 +240,6 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 /* Home tab */
 #homeView{display:none}
 body.in-home #homeView{display:block;animation:fadeUp .4s var(--ease) both}
-#searchView{display:none}
-body.in-search #searchView{display:block;animation:fadeUp .4s var(--ease) both}
 body.in-search .bar,body.in-search #grid,body.in-search #empty,body.in-search #notice,body.in-search .sfilter,body.in-search .ltl{display:none}
 body.in-search main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-inset-top,0px))}
 #gres{margin-top:6px}#gres .wsrow{width:100%;border-left:0;border-right:0;border-top:0;background:transparent;margin:0;color:var(--ink);text-align:left;font-weight:400;min-height:0;border-radius:0}
@@ -278,7 +276,9 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
 .sfilter button:active{transform:scale(.95)}
 body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
-body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl{display:none}
+body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl,body.in-home .lsfield,body.in-analytics .lsfield,body.in-profile .lsfield,body.in-settings .lsfield{display:none}
+.lsfield{margin:0 0 12px!important}
+#sOpen{display:none!important} /* list search is the field under the title (owner) */
 .ltl{margin:4px 0 12px!important}
 .hwrist{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;margin:0 0 16px;padding:8px 44px;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--accv) 35%,transparent),inset 0 1px 0 #fff5}
 .hwrist small{font-size:13px;font-weight:500;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -469,7 +469,6 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 </style>
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
-  <button class="dsbtn glass" id="dSearch" aria-label="Search all watches" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
 </nav>
 
 <style>
@@ -1747,16 +1746,7 @@ async function wristCheck(id,day){
     toast(had?'Wrist check removed':day&&day!==dkey(new Date())?'Wrist check saved':'Wrist check saved for today',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not save it. Try again.')}
 }
-/* Search over every watch in Collection, Wishlist and Sold (owner's request): the round button right of the tab bar */
-function renderSearch(){
-  const r=$('#gres');if(!r)return;
-  const q=$('#gq').value.trim().toLowerCase(),lbl={collection:'Collection',wishlist:'Wishlist',sold:'Sold'};
-  const all=watches.filter(w=>w.status!=='deleted'&&(!q||[w.brand,w.model,w.ref,wname(w)].filter(Boolean).join(' ').toLowerCase().includes(q)))
-    .sort((a,b)=>wname(a).localeCompare(wname(b)));
-  r.innerHTML=all.length?`<p class="gscount">${all.length} ${all.length===1?'watch':'watches'}</p>`+all.map(w=>`<button class="wsrow" data-hw="${esc(w.id)}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,lbl[w.status||'collection'],w.ref].filter(Boolean).join(' · '))}</small></span></button>`).join(''):`<p class="hnone">${q?'No watch matches.':'No watches yet.'}</p>`;
-}
-$('#gq').addEventListener('input',renderSearch);
-$('#dSearch').addEventListener('click',()=>{if(tab==='search'){$('#gq').focus();return}tab='search';window.scrollTo(0,0);render();setTimeout(()=>$('#gq').focus(),60)});
+$('#lq').addEventListener('input',e=>{$('#q').value=e.target.value;render()});
 function renderStats(){
   if(!$('#stats'))return; /* Collection price lives in Analytics now (owner) */
   const own=watches.filter(w=>(w.status||'collection')==='collection');
@@ -2005,14 +1995,13 @@ function render(){
   renderStats();if(WS.open)queueMicrotask(renderWS); /* the Wrist check sheet can be open over any tab (Home's Wrist log) */
   const ICON=TABICON;
   const tb=$('#tabs');
-  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.filter(([k])=>k!=='wishlist'&&k!=='sold').map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
+  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
   for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(tab===k));}
   tb.classList.toggle('noact',!tb.querySelector(`[data-tab="${tab}"]`)); /* on a list page no tab is lit */
   moveInd();
   document.body.classList.toggle('on-sold',tab==='sold');
-  const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inAn=tab==='analytics';const inSrch=tab==='search';document.body.classList.toggle('in-search',inSrch);$('#dSearch').classList.toggle('on',inSrch);document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
+  const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inAn=tab==='analytics';document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
   {const n=$('#notice');if(!inHome&&n.nextElementSibling?.id!=='grid')$('#grid').before(n)} /* on Home the notice sits under the calendar (renderHome) */
-  if(inSrch){renderSearch();return}
   if(inHome){renderNotice();renderHome();return}
   if(inAn){renderAnalytics();renderStats();renderProfile();return}
   if(inSet){renderSettings();return}
@@ -2020,8 +2009,9 @@ function render(){
   $('#sOpen').classList.toggle('on',!!$('#q').value.trim());
   renderNotice();
   if(!loaded){$('#grid').innerHTML='';return}
+  {const lq=$('#lq');if(window.LQTAB!==tab){window.LQTAB=tab;lq.value='';$('#q').value=''}lq.placeholder='Search '+navLabel(tab)} /* each list searches only itself (owner) */
   const q=$('#q').value.trim().toLowerCase();
-  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model].join(' ').toLowerCase().includes(q)); // search: brand or model only (owner's choice)
+  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q)); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
   {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
    {const lt=$('#listTitle');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(lt.textContent!==n)lt.textContent=n}} /* large list title (owner) */
