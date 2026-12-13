@@ -389,20 +389,18 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
    from an inset shadow cut by the mask) */
 .hday.today.worn .hcols{inset:0}
 .hcols{position:absolute;inset:0;display:flex;z-index:1}
-.hcols{background:var(--accv)}
-.hday.worn .hnum{color:var(--accink)}
+.hcols{display:none} /* worn days are outlined, not filled (owner) */
 .hpills{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;z-index:2}
 .hpills i{width:9px;height:5px;border-radius:3px}
-.hday.sel:not(.worn){background:var(--accv)}
-.hday.sel:not(.worn) .hnum{color:var(--accink)!important}
-.hday.today.sel:not(.worn)::after{background:var(--accv)}
-/* a day with a wrist check: only the accent fill, no ring, also today (owner) */
-.hday.today.worn::before,.hday.today.worn::after{display:none}
-/* a picked day with a wrist check: a thin accent squircle outline with a small gap around the accent fill (owner) */
-.hday.sel.worn::before,.hday.sel.worn::after{display:block;content:"";position:absolute;z-index:0;pointer-events:none}
-.hday.sel.worn::before{inset:0;background:var(--accv);-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px)}
-.hday.sel.worn::after{inset:1.5px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 14.5px}
-.hday.sel.worn .hcols{inset:4px;-webkit-mask-box-image:var(--sq) 100 / 12px}
+/* a day with a wrist check: an accent squircle outline and an accent number (owner: outline, not a fill) */
+.hday.worn::before,.hday.worn::after{content:"";position:absolute;z-index:0;pointer-events:none;display:block}
+.hday.worn::before{inset:0;background:var(--accv);-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px)}
+.hday.worn::after{inset:2px;background:color-mix(in srgb,var(--ink) 6%,var(--card));-webkit-mask-box-image:var(--sq) 100 / 14px}
+.hday.worn .hnum{color:var(--acc)}
+/* a picked day (with or without a check): accent fill with a + (first tap) */
+.hday.sel{background:var(--accv)}
+.hday.sel .hnum{color:var(--accink)!important}
+.hday.sel::before,.hday.sel::after{display:none!important}
 .hdot{flex:none;width:14px;height:14px;border-radius:50%;margin:0 11px}
 .hcleg{border-top:1px solid var(--line);margin:12px -14px 0;padding:6px 16px 0}
 .hday:active{transform:scale(.92)}
