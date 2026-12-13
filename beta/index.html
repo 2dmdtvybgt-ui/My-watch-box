@@ -1493,15 +1493,9 @@ function renderHome(){
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="addc" data-add aria-label="Add watch" title="Add watch"${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p><div class="hdiv"></div>
-  ${(()=>{/* Wrist check on Home (owner's request): the button opens the list of collection watches; tapping one saves today for it */
-    const own=all.filter(w=>(w.status||'collection')==='collection').sort((a,b)=>wname(a).localeCompare(wname(b))),td=dkey(new Date());
-    if(!own.length)return '';
-    const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    const chv=`<svg class="hwchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
-    const worn=own.filter(w=>wornOf(w).includes(td));
-    return `<button type="button" class="hwrist${HOME.wopen?' open':''}" data-hwopen aria-expanded="${!!HOME.wopen}">Wrist check${worn.length?`<small>${esc(worn.map(wname).join(', '))}</small>`:''}${chv}</button>${HOME.wopen?`<div class="hbox hwlist">${own.map(w=>{const on=wornOf(w).includes(td);return `<button class="hrow hwrow${on?' on':''}" data-hwpick="${esc(w.id)}" aria-pressed="${on}"><span class="hthumb">${picHtml(w)}</span><span class="hname">${esc(wname(w))}</span><span class="hwck">${on?ck:''}</span></button>`}).join('')}</div>`:''}`})()}
+  ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
-  (el.querySelector('.hwlist')||el.querySelector('.hwrist')||el.querySelector('.hdiv')).after($('#notice')); /* the backup / Home Screen notice under the Wrist check button */
+  el.querySelector('.hdiv').after($('#notice')); /* the backup / Home Screen notice under the divider */
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
 function renderAnalytics(){
