@@ -187,7 +187,7 @@ body.in-settings .addc{display:none}
 </style>
 <main class="band"><div class="wrap">
   <div class="bar">
-    <button class="addc" id="addBtn" aria-label="Add watch" title="Add watch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="haddw tadd" id="addBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
     <div class="vwrap">
       <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
       <button class="morebtn" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
@@ -367,6 +367,8 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .haddw svg{width:20px;height:20px}
 .haddw:active{transform:scale(.97);opacity:.9}
 .haddw:disabled{opacity:.4}
+.bar .tadd{flex:none;width:auto;min-height:0;height:clamp(46px,13.3vw,52px);padding:0 18px 0 14px;font-size:17px;gap:6px} /* list pages: Add watch like Home's (owner) */
+.bar.searching .tadd{display:none}
 /* hairline across the whole screen width, edge to edge (like the one under the watch page title) */
 .hdiv{height:0;border-top:.5px solid color-mix(in srgb,var(--ink) 22%,transparent);margin:14px calc(-1*max(5vw,16px)) 16px}
 .hbox{background:var(--card);color:var(--ink);border-radius:26px;corner-shape:squircle;margin:0 0 16px}
