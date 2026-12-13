@@ -243,6 +243,7 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 body.in-home #homeView{display:block;animation:fadeUp .4s var(--ease) both}
 #hres .wsrow{width:100%;border-left:0;border-right:0;border-top:0;background:transparent;margin:0;color:var(--ink);text-align:left;font-weight:400;min-height:0;border-radius:0}
 .hsearch{margin:0 0 16px!important}
+.hstats{margin-top:20px}
 #homeView .hdiv{margin-top:26px;margin-bottom:26px}
 #homeView #hres:not(:empty){margin-bottom:12px}
 #hres:empty{display:none}#hres{margin-top:4px}
@@ -827,9 +828,9 @@ body.in-profile #settingsView{display:block;animation:fadeUp .4s var(--ease) bot
 #settingsView .stitle{display:none}
 #profileView .stitle{font-size:34px;line-height:41px;font-weight:700;margin:8px 0 14px}
 #profileView .stats{margin:0}
-#analyticsView .stats{margin:0 0 16px}
-#analyticsView .bub.awatch{margin:0 0 16px}
-#analyticsView .bub.awatch h3{margin-top:0}
+#analyticsView .stats{margin:0 0 16px}#homeView .stats{margin:0}
+#analyticsView .bub.awatch,#homeView .bub.awatch{margin:0 0 16px}
+#analyticsView .bub.awatch h3,#homeView .bub.awatch h3{margin-top:0}
 #profileView .bub{margin-top:26px}
 #pcounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #pcounts .pcard{aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;margin:0;padding:14px 14px 12px;min-height:0;background:var(--card);color:var(--ink);border:0;border-radius:20px;box-shadow:none;text-align:left;font:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
@@ -1531,7 +1532,8 @@ function renderHome(){
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
   el.innerHTML=`<button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button><div class="hdial" aria-hidden="true">${dial()}</div><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
-  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div><div class="hdiv"></div>
+  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div>
+  <div class="hstats"><div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div><div class="stats" id="stats"></div></div><div class="hdiv"></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
@@ -1570,7 +1572,7 @@ function renderAnalytics(){
   const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
   const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
-  const body=`<div class="bub awatch"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div>`+/* Days since your last purchase removed by the owner */`<div class="stats" id="stats"></div>`+tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+leastWorn(all,m.getFullYear(),m.getMonth()); /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
+  const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+leastWorn(all,m.getFullYear(),m.getMonth()); /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
   el.innerHTML=`<h2 class="ltitle atitle">Wrist log</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
@@ -2028,8 +2030,8 @@ function render(){
   document.body.classList.toggle('on-sold',tab==='sold');
   const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inAn=tab==='analytics';document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
   {const n=$('#notice');if(!inHome&&n.nextElementSibling?.id!=='grid')$('#grid').before(n)} /* on Home the notice sits under the calendar (renderHome) */
-  if(inHome){renderNotice();renderHome();return}
-  if(inAn){renderAnalytics();renderStats();renderProfile();return}
+  if(inHome){renderNotice();renderHome();renderStats();renderProfile();return}
+  if(inAn){renderAnalytics();return}
   if(inSet){renderSettings();return}
   if(inProf){renderProfile();renderSettings();return}
   $('#sOpen').classList.toggle('on',!!$('#q').value.trim());
