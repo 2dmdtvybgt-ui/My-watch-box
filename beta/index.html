@@ -241,9 +241,9 @@ main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 #homeView{display:none;position:relative}
 #homeView .hprof{position:absolute!important;top:0;right:0;left:auto;z-index:2}.hprof svg{width:26px;height:26px}
 body.in-home #homeView{display:block;animation:fadeUp .4s var(--ease) both}
-body.in-search .bar,body.in-search #grid,body.in-search #empty,body.in-search #notice,body.in-search .sfilter,body.in-search .ltl{display:none}
-body.in-search main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-inset-top,0px))}
-#gres{margin-top:6px}#gres .wsrow{width:100%;border-left:0;border-right:0;border-top:0;background:transparent;margin:0;color:var(--ink);text-align:left;font-weight:400;min-height:0;border-radius:0}
+#hres .wsrow{width:100%;border-left:0;border-right:0;border-top:0;background:transparent;margin:0;color:var(--ink);text-align:left;font-weight:400;min-height:0;border-radius:0}
+.hsearch{margin:12px 0 0!important}
+#hres:empty{display:none}#hres{margin-top:4px}
 .gscount{margin:10px 2px 2px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
 .dsbtn{pointer-events:auto;flex:none;width:64px;height:64px;min-height:0;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
 .dsbtn svg{width:24px;height:24px}
@@ -1524,11 +1524,14 @@ function renderHome(){
   const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
+  const hqF=document.activeElement?.id==='hq';
   el.innerHTML=`<button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button><div class="hdial" aria-hidden="true">${dial()}</div><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
-  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div><div class="hdiv"></div>
+  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div>
+  <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search all watches" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div><div class="hdiv"></div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
-  el.querySelector('.hdiv').after($('#notice')); /* the backup / Home Screen notice under the divider */
+  el.querySelector('.hdiv').after($('#notice'));
+  if(hqF){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)} /* the backup / Home Screen notice under the divider */
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
 function renderAnalytics(){
@@ -1748,6 +1751,14 @@ async function wristCheck(id,day){
   catch(e){toast('Could not save it. Try again.')}
 }
 $('#lq').addEventListener('input',e=>{$('#q').value=e.target.value;render()});
+/* Home search (owner's request): one field under the buttons that searches Collection, Wishlist and Sold together */
+function homeResults(){
+  const q=(HOME.q||'').trim().toLowerCase();if(!q)return '';
+  const lbl={collection:'Collection',wishlist:'Wishlist',sold:'Sold'};
+  const all=watches.filter(w=>w.status!=='deleted'&&[w.brand,w.model,w.ref].filter(Boolean).join(' ').toLowerCase().includes(q)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  return all.length?`<p class="gscount">${all.length} ${all.length===1?'watch':'watches'}</p>`+all.map(w=>`<button class="wsrow" data-hw="${esc(w.id)}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,lbl[w.status||'collection'],w.ref].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<p class="hnone">No watch matches.</p>';
+}
+document.addEventListener('input',e=>{if(e.target.id!=='hq')return;HOME.q=e.target.value;const r=$('#hres');if(r)r.innerHTML=homeResults()});
 function renderStats(){
   if(!$('#stats'))return; /* Collection price lives in Analytics now (owner) */
   const own=watches.filter(w=>(w.status||'collection')==='collection');
