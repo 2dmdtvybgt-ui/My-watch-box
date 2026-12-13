@@ -332,9 +332,13 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 /* search sits in the top bar now (owner); the dock's round button is Analytics */
 #sOpen.on::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accv)}
 .bar.searching .seg,.bar.searching #cmpTop,.bar.searching #viewBtn,.bar.searching #sOpen{display:none}
-.hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0}
-.hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
-.hcount{margin:2px 0 0;font-size:17px;color:var(--muted)}
+.hhead{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 0}
+.hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:none;justify-content:center;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
+.hcount{margin:2px 0 0;font-size:17px;color:var(--muted);text-align:center}
+.haddw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:16px 0 0;padding:0 16px;border:0;border-radius:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.haddw svg{width:20px;height:20px}
+.haddw:active{transform:scale(.97);opacity:.9}
+.haddw:disabled{opacity:.4}
 /* hairline across the whole screen width, edge to edge (like the one under the watch page title) */
 .hdiv{height:0;border-top:.5px solid color-mix(in srgb,var(--ink) 22%,transparent);margin:14px calc(-1*max(5vw,16px)) 16px}
 .hbox{background:var(--card);color:var(--ink);border-radius:26px;corner-shape:squircle;margin:0 0 16px}
@@ -1491,8 +1495,9 @@ function renderHome(){
   const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
-  el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="addc" data-add aria-label="Add watch" title="Add watch"${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p><div class="hdiv"></div>
+  el.innerHTML=`<div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
+  <p class="hcount">${nc} ${nc===1?'watch':'watches'} in your collection</p>
+  <button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><div class="hdiv"></div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
   el.querySelector('.hdiv').after($('#notice')); /* the backup / Home Screen notice under the divider */
@@ -2439,7 +2444,7 @@ function addMenu(anchor){
   const m=$('#addmenu');
   if(!anchor){m.classList.remove('open');return}
   const r=anchor.getBoundingClientRect(),W=Math.min(260,innerWidth-32),H=m.offsetHeight||164;
-  let x=Math.min(Math.max(16,r.left),innerWidth-16-W),y=r.bottom+8;
+  let x=Math.min(Math.max(16,r.width>W?r.left+(r.width-W)/2:r.left),innerWidth-16-W),y=r.bottom+8; /* a wide button (Home's Add watch) gets the menu centred under it */
   if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
   m.style.cssText=`left:${x}px;top:${y}px;width:${W}px;transform-origin:${r.left+r.width/2-x}px ${y>r.top?0:H}px`;
   requestAnimationFrame(()=>m.classList.add('open'));
