@@ -276,6 +276,43 @@ body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.i
 .hwrow .hname{flex:1;font-size:16px}
 .hwck{flex:none;width:24px;height:24px;color:var(--acc)}.hwck svg{width:24px;height:24px}
 .hwrow.on .hname{font-weight:600}
+.wsheet{position:fixed;inset:0;z-index:70;visibility:hidden;pointer-events:none}
+.wsheet.open{visibility:visible;pointer-events:auto}
+.wsback{position:absolute;inset:0;border:0;margin:0;padding:0;min-height:0;border-radius:0;background:#000;opacity:0;transition:opacity .35s var(--ease)}
+.wsheet.open .wsback{opacity:.4}
+.wspanel{position:absolute;left:0;right:0;bottom:0;height:90vh;height:90dvh;display:flex;flex-direction:column;background:light-dark(#F2F2F7,#1C1C1E);--card:light-dark(#fff,#2C2C2E);border-radius:28px 28px 0 0;corner-shape:squircle;box-shadow:0 -10px 40px #0004;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.wsheet.open .wspanel{transform:none}
+.wsgrab{width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 25%,transparent);margin:8px auto 2px;flex:none}
+.wshead{display:flex;align-items:center;justify-content:space-between;padding:6px max(5vw,16px) 8px;flex:none}
+.wshead h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.4px}
+.wsdone{min-height:0;margin:0;padding:6px 2px;border:0;background:transparent;color:var(--acc);font-size:17px;font-weight:600}
+.wsbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px))}
+.wsweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 18px}
+.wsday{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;margin:0;padding:8px 0 7px;border:0;background:var(--card);color:var(--ink);-webkit-mask-box-image:var(--sq) 100 / 14px}
+.wsday small{font-size:12px;color:var(--muted);font-weight:500}
+.wsday b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.wsdots{display:flex;gap:3px;height:6px}.wsdots i{width:6px;height:6px;border-radius:50%;background:var(--accv)}
+.wsday.sel{background:color-mix(in srgb,var(--accv) 18%,var(--card));box-shadow:inset 0 0 0 2px var(--acc)}
+.wsday.sel b,.wsday.sel small{color:var(--acc)}
+.wsday.fut{opacity:.35}
+.wsh{margin:6px 2px 8px;font-size:15px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+.wscard,.wsrow{display:flex;align-items:center;gap:12px}
+.wscard{background:var(--card);padding:10px 10px 10px 12px;margin:0 0 8px;-webkit-mask-box-image:var(--sq) 100 / 30px}
+.wsrow{padding:8px 0;border-bottom:.5px solid var(--line)}
+.wsrow:last-child{border-bottom:0}
+.wsthumb{flex:none;width:52px;height:52px;background:#fff;display:grid;place-items:center;overflow:hidden;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.wsthumb img{width:100%;height:100%;object-fit:cover}.wsthumb svg{width:90%;height:90%}
+.wstx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wstx b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wstx small{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsx,.wsplus{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center}
+.wsx{background:transparent;color:var(--muted)}.wsx svg{width:20px;height:20px}
+.wsplus{background:color-mix(in srgb,var(--accv) 16%,transparent);color:var(--acc)}.wsplus svg{width:20px;height:20px}
+.wsplus:active,.wsx:active{transform:scale(.9)}
+.wssearch{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;margin:0 0 6px;background:var(--card);color:var(--muted);-webkit-mask-box-image:var(--sq) 100 / 18px}
+.wssearch svg{width:18px;height:18px;flex:none}
+.wssearch input{flex:1;min-width:0;height:40px;border:0;background:transparent;color:var(--ink);font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
+.wsnone{color:var(--muted);font-size:15px;margin:6px 2px 14px}
 .atiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
 .atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .atile span{font-size:13px;color:var(--muted);font-weight:500}
@@ -500,6 +537,7 @@ dt{color:var(--muted);font-size:14px}
 .tinfo{flex:1 1 140px}.tinfo .model{font-weight:600}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
+<div class="wsheet" id="wsheet" aria-hidden="true"><button class="wsback" data-wsclose aria-label="Close" tabindex="-1"></button><div class="wspanel" role="dialog" aria-label="Wrist check"><div class="wsgrab"></div><div class="wshead"><h2>Wrist check</h2><button class="wsdone" data-wsclose>Done</button></div><div class="wsbody" id="wsbody"></div></div></div>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close">✕</button><div class="pic" id="pvpic"></div></div>
@@ -1456,6 +1494,7 @@ function renderHome(){
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
 function renderAnalytics(){
+  if(WS.open)queueMicrotask(renderWS);
 
   const el=$('#analyticsView');if(!el)return;if(!loaded){el.innerHTML='';return}
   const all=watches.filter(w=>w.status!=='deleted'),own=all.filter(w=>(w.status||'collection')==='collection');
@@ -1533,7 +1572,7 @@ function calHtml(all){
   /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
   const legend=nW&&!(!yearV&&HOME.day)?`<div class="dleg hcleg">${all.filter(x=>ws0[x.id]).sort((a,b)=>ws0[b.id]-ws0[a.id]||wname(a).localeCompare(wname(b))).map(x=>`<div class="dl"><i style="background:${WC[x.id]}"></i><span class="hname">${esc(wname(x))}</span><span class="hval">${ws0[x.id]}<small> ${ws0[x.id]===1?'day':'days'}</small></span></div>`).join('')}</div>`:'';
   const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
-  const dayList=!yearV&&HOME.day?dayPanel(HOME.day):'';
+  const dayList=''; /* the picked day opens the Wrist check sheet (wsOpen) */
 
   const hint=''; /* the hint lines were removed by the owner */
   return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
@@ -1566,6 +1605,58 @@ function dayPanel(k){
     }
   }
   return `<div class="hdaylist">${h}</div>`;
+}
+/* Wrist check sheet (owner's reference picture): tapping a calendar day slides up a full-width sheet, 90 % of the screen high.
+   The week of that day (Mon–Sun, accent dots for logged watches, future days faded), "On your wrist · <day>" with the logged
+   watches (photo, name, brand, ✕ removes, Undo in the toast), then the collection with a search field: photo, name,
+   "brand · N wears · last Xd ago", and a + that adds the watch to the day. Done, a tap above the sheet or a swipe down closes it. */
+const WS={open:false,q:''};
+function wsOpen(){WS.open=true;WS.q='';renderWS();const s=$('#wsheet');s.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';requestAnimationFrame(()=>s.classList.add('open'))}
+function wsClose(){if(!WS.open)return;WS.open=false;const s=$('#wsheet');s.classList.remove('open');s.setAttribute('aria-hidden','true');$('.wspanel').style.transform='';document.body.style.overflow='';$('#wsq')?.blur();HOME.day=null;render()}
+function renderWS(){
+  const b=$('#wsbody');if(!b||!HOME.day)return;
+  const k=HOME.day,today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted');
+  const d0=new Date(k+'T12:00'),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  const week=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+  const nOn=x=>all.filter(w=>wornOf(w).includes(x)).length;
+  const strip=`<div class="wsweek">${week.map(d=>{const x=dkey(d),n=nOn(x);return `<button class="wsday${x===k?' sel':''}${x>today?' fut':''}" data-wsday="${x}"${x>today?' disabled':''}><small>${esc(d.toLocaleDateString(undefined,{weekday:'short'}))}</small><b>${d.getDate()}</b><span class="wsdots">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('')}</div>`;
+  const label=k===today?'Today':esc(d0.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
+  const x='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  const onw=`<h3 class="wsh">On your wrist · ${label}</h3>${logged.length?logged.map(w=>`<div class="wscard"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc(w.brand||'')}</small></span><button class="wsx" data-wsrm="${esc(w.id)}" aria-label="Remove ${esc(wname(w))}">${x}</button></div>`).join(''):'<p class="wsnone">Nothing logged yet. Tap + on a watch below.</p>'}`;
+  const ago=w=>{const p=wornOf(w).filter(d=>d<=today).sort().pop();if(!p)return 'Not worn yet';const n=Math.round((new Date(today+'T12:00')-new Date(p+'T12:00'))/864e5);const c=wornOf(w).length;return `${c} ${c===1?'wear':'wears'} · last ${n===0?'today':n+'d ago'}`};
+  const q=WS.q.trim().toLowerCase();
+  const rest=all.filter(w=>(w.status||'collection')==='collection'&&!wornOf(w).includes(k)&&(!q||wname(w).toLowerCase().includes(q)))
+    .sort((a,b)=>(wornOf(b).length-wornOf(a).length)||wname(a).localeCompare(wname(b)));
+  const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" placeholder="Search watches" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
+    ${rest.length?rest.map(w=>`<div class="wsrow"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><button class="wsplus" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}">${plus}</button></div>`).join(''):`<p class="wsnone">${q?'No watch matches.':'Every watch in your collection is logged for this day.'}</p>`}`;
+  const keepFocus=document.activeElement?.id==='wsq',st=b.scrollTop;
+  b.innerHTML=strip+(k>today?'<p class="wsnone">Future days can’t be logged.</p>':onw+coll);
+  b.scrollTop=st;
+  const qi=$('#wsq');if(qi){qi.oninput=()=>{WS.q=qi.value;renderWS()};if(keepFocus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
+}
+/* swipe down to close (owner): from the grabber/title anywhere, or from the list when it is scrolled to the top */
+{
+  let y0=0,dy=0,drag=false,t0=0;
+  const pan=()=>$('.wspanel');
+  document.addEventListener('touchstart',e=>{
+    if(!WS.open||!e.target.closest('.wspanel'))return;
+    const body=$('#wsbody'),inHead=!!e.target.closest('.wsgrab,.wshead');
+    if(!inHead&&(body.scrollTop>0||e.target.closest('input')))return;
+    drag=true;y0=e.touches[0].clientY;dy=0;t0=performance.now();pan().style.transition='none';
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!drag)return;dy=e.touches[0].clientY-y0;
+    if(dy<=0){pan().style.transform='';return}
+    if(e.cancelable)e.preventDefault();
+    pan().style.transform=`translateY(${dy}px)`;
+  },{passive:false});
+  document.addEventListener('touchend',()=>{
+    if(!drag)return;drag=false;const p=pan(),v=dy/Math.max(1,performance.now()-t0);
+    p.style.transition='';
+    if(dy>120||(dy>40&&v>.6))wsClose();else p.style.transform='';
+  });
 }
 /* remove the day from the chosen watches' logs, with Undo */
 async function unlogDay(ids,k){
@@ -2730,6 +2821,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
   if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
   if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
+  if(t.hasAttribute('data-wsclose')){wsClose();return}
+  if(t.dataset.wsday){if(t.dataset.wsday<=dkey(new Date())){HOME.day=t.dataset.wsday;renderWS()}return}
+  if(t.dataset.wsadd){wristCheck(t.dataset.wsadd,HOME.day);return}
+  if(t.dataset.wsrm){unlogDay([t.dataset.wsrm],HOME.day);return}
   if(t.dataset.dwpick){const w=watches.find(x=>x.id===t.dataset.dwpick);if(HOME.day&&w&&!wornOf(w).includes(HOME.day)){HOME.addOpen=false;wristCheck(w.id,HOME.day)}return} /* adds only; removing is in Edit */
   if(t.hasAttribute('data-dpadd')){HOME.addOpen=!HOME.addOpen;render();return}
   if(t.hasAttribute('data-dpedit')){HOME.popEdit=true;HOME.popSel=new Set();render();return}
@@ -2740,7 +2835,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
-  if(t.dataset.hday){if(HOME.day!==t.dataset.hday){HOME.day=t.dataset.hday;render()}return} /* tapping the picked day again keeps it picked (owner) */
+  if(t.dataset.hday){HOME.day=t.dataset.hday;wsOpen();return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
