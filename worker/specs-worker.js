@@ -299,7 +299,10 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
             if (keep.length) { st.data.functions = keep.join(', '); st.verified.add(f); }
             continue;
           }
-          const onPage = pageText && ok(f, v, pageText);
+          // a price only counts from the brand's site or a shop's product page, not from an article or blog post
+          // (a 2020 article gave a Rolex price five years out of date)
+          const priceOk = p => !/\/(20\d\d|blog|news|article|articles|review|reviews|magazine|journal|guide|reference-guide)\b|watchbase|wiki/i.test(p.url);
+          const onPage = f === 'retailPrice' ? pages.some(p => priceOk(p) && ok(f, v, p.text)) : pageText && ok(f, v, pageText);
           const inBoth = answers.filter(a => ok(f, v, a)).length >= 2;
           if (!onPage && !inBoth) { if (DEBUG) DEBUG.dropped.push(f + '=' + v); continue; } // not written anywhere we can check: leave it empty
           if (f === 'retailPrice') { // a price needs its currency, and a price for one version is wrong for the others
@@ -525,7 +528,10 @@ const STOPW = new Set(['with', 'and', 'the', 'from', 'case', 'steel', 'type', 'm
 function hasText(text, f, v) {
   const t = norm(text);
   const s = String(v);
-  if (['ref', 'caliber', 'baseMovement'].includes(f)) return norm(s).length >= 3 && t.includes(norm(s).replace(/^(seiko|eta|sellita|miyota|calibre|caliber|cal)/, ''));
+  // the base calibre must be named as such ("based on the ETA 2824"), not just appear somewhere (a page comparing
+  // the Rolex 3235 with the older 3035 made "3035" look like its base)
+  if (f === 'baseMovement') { const b = String(v).replace(/^(calibre|caliber|cal\.?)\s*/i, '').trim(); if (b.length < 3) return false; const esc = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'); return new RegExp('(based on|base[ds]?|derived from|ébauche|built on|modified|version of)[^.\\n]{0,60}' + esc + '|' + esc + '[^.\\n]{0,40}(base|ébauche)', 'i').test(text); }
+  if (['ref', 'caliber'].includes(f)) { const a = norm(s), b = norm(s.replace(/^(calibre|caliber|cal\.?|[A-Za-z]+(?=\s*[A-Z0-9]*\d))\s*/i, '')); return (a.length >= 3 && t.includes(a)) || (b.length >= 3 && /\d/.test(b) && t.includes(b)); }
   if (f === 'hacking') return /hack|stop[- ]?second|seconds? stop/i.test(text);
   if (f === 'handWinding') return /hand[- ]?wind|manual[- ]?wind|hand[- ]?wound|winding crown/i.test(text);
   if (f === 'accuracy') { const nums = s.match(/\d+/g) || []; return nums.length > 0 && nums.every(n => new RegExp('(?<!\\d)' + n + '(?!\\d)').test(text)); }
