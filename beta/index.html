@@ -1118,6 +1118,14 @@ html,body{overflow-x:clip;max-width:100%}
   -webkit-backdrop-filter:blur(2.5px) saturate(1.8)!important;backdrop-filter:blur(2.5px) saturate(1.8)!important;
   box-shadow:inset 1.2px 1.2px 0 -.2px rgba(255,255,255,.6),inset -1px -1px 0 -.2px rgba(255,255,255,.25),0 4px 16px rgba(0,0,0,.18)!important}
 
+/* Watch page buttons are as big as the buttons on the list pages (owner, Dec 13): back, compare, Edit, and the ✕ ✓ in edit mode */
+.panel>.phead{--bs:clamp(46px,13.3vw,52px)}
+.panel>.phead .back,.panel>.phead .cmpbtn{width:var(--bs)!important;height:var(--bs)!important;min-height:var(--bs)!important}
+.panel>.phead .editbtn{height:var(--bs)!important;min-height:var(--bs)!important}
+.panel>.phead .hacts button{width:var(--bs)!important;height:var(--bs)!important}
+.panel>.phead.nav .back{margin-top:-2px!important}
+.panel>.phead .hacts button svg,.panel>.phead .cmpbtn svg,.panel>.phead .back svg{width:24px;height:24px}
+
 /* Blurred background under the top buttons: from the top of the screen to 12 px below the buttons.
    It lives inside the buttons' own layer (z-index -1), so it can never cover them. */
 .bar::before{content:"";position:absolute;z-index:-1;pointer-events:none;
