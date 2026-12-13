@@ -1608,7 +1608,7 @@ function dayLogged(k){
   const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
   if(!logged.length)return '';
   const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
-  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:${WC[w.id]}"></span><span class="dpname">${esc(wname(w))}</span></button>`).join('')}</div>`;
+  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`).join('')}</div>`;
 }
 function dayPanel(k){
   const today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
@@ -1626,7 +1626,7 @@ function dayPanel(k){
       +`<button class="dpdel" data-dpdel${n?'':' disabled'}>${n?`Delete ${n}`:'Delete'}</button>`;
     return `<div class="hdaylist">${h}</div>`;
   }
-  h+=logged.length?logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:${WC[w.id]}"></span><span class="dpname">${esc(wname(w))}</span></button>`).join(''):`<p class="hnone">${k>today?'Wrist checks can’t be logged for future days.':'No wrist check this day.'}</p>`;
+  h+=logged.length?logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`).join(''):`<p class="hnone">${k>today?'Wrist checks can’t be logged for future days.':'No wrist check this day.'}</p>`;
   if(k<=today){
     const rest=all.filter(w=>(w.status||'collection')==='collection'&&!onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
     if(rest.length){
@@ -1716,7 +1716,7 @@ function wristChart(all,y,mo,m){
       const top=rows.filter(r=>r.n).slice(0,3);
       const cards=top.length?`<div class="wtop">${top.map((r,k)=>`<button class="wtcard" data-hw="${esc(r.w.id)}"><span class="wtpic">${picHtml(r.w)}<i class="wtrank">${k+1}</i></span><span class="wtname">${esc(wname(r.w))}</span><span class="wtval"><b>${r.n}</b> ${r.n===1?'day':'days'}${tot?` · ${Math.round(r.n/tot*100)} %`:''}</span></button>`).join('')}</div>`:'';
       const chev=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOME.wtMore?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
-      return cards+`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`+(HOME.wtMore?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:${WC[r.w.id]||'var(--accv)'}"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'');
+      return cards+`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`+(HOME.wtMore?`<div class="hbars">${rows.map(r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:var(--accv)"></i></span></span><span class="hval">${r.n}<small>${tot?` · ${Math.round(r.n/tot*100)} %`:''}</small></span></button>`).join('')}</div>`:'');
     })()}
     ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
 }
