@@ -2093,7 +2093,7 @@ function showDetail(id,keep){
   ${(()=>{const c=[w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean);return c.length?`<div class="wchips">${[...new Set(c)].map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''})()}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
   ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}
   <div class="wacts">${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':w.status==='sold'?'<button type="button" class="wact" data-unsold>Move to Collection</button>':''}<button type="button" class="delwatch" data-del>Delete watch</button></div>
-  ${w.status==='collection'?wristBtn(w):''}
+  ${''/* the sticky Wrist check button was removed from the watch page (owner) */}
 `,keep);
 }
 
