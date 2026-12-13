@@ -200,6 +200,7 @@ body.in-settings .addc{display:none}
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
   <h2 class="ltitle atitle ltl" id="listTitle"></h2>
+  <div class="stats lstats" id="stats"></div>
   <label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" placeholder="Search brand, model, reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
@@ -280,7 +281,8 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-in
 .sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
 .sfilter button:active{transform:scale(.95)}
 body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
-body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl,body.in-home .lsfield,body.in-analytics .lsfield,body.in-profile .lsfield,body.in-settings .lsfield{display:none}
+body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl,body.in-home .lsfield,body.in-analytics .lsfield,body.in-profile .lsfield,body.in-settings .lsfield,body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-settings .lstats{display:none}
+.lstats{margin:0 0 16px!important}
 .lsfield{margin:0 0 12px!important}
 #sOpen{display:none!important} /* list search is the field under the title (owner) */
 .ltl{margin:4px 0 12px!important}
@@ -1538,7 +1540,7 @@ function renderHome(){
   const hqF=document.activeElement?.id==='hq';
   el.innerHTML=`<button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button><div class="hdial" aria-hidden="true">${dial()}</div><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
   <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div>
-  <div class="hstats"><div class="stats" id="stats"></div></div><div class="hdiv"></div>
+  <div class="hdiv"></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
@@ -1784,13 +1786,16 @@ function homeResults(){
 }
 document.addEventListener('input',e=>{if(e.target.id!=='hq')return;HOME.q=e.target.value;const r=$('#hres');if(r)r.innerHTML=homeResults()});
 function renderStats(){
-  if(!$('#stats'))return; /* Collection price lives in Analytics now (owner) */
-  const own=watches.filter(w=>(w.status||'collection')==='collection');
-  const total=own.reduce((s,w)=>s+(num(w.paid)||0),0);
-  const rows=own.slice().sort((a,b)=>(num(b.paid)??-1)-(num(a.paid)??-1));
+  if(!$('#stats'))return; /* list price cell under each list's title (owner): Collection = paid, Wishlist = estimated (retail), Sold = paid */
+  const k=['collection','wishlist','sold'].includes(tab)?tab:'collection',f=k==='wishlist'?'retail':'paid';
+  if(window.PTAB!==k){window.PTAB=k;priceOpen=false} /* closed again on another list */
+  const lbl={collection:'Collection price',wishlist:'Estimated price',sold:'Sold watches price'}[k];
+  const own=watches.filter(w=>(w.status||'collection')===k);
+  const total=own.reduce((s,w)=>s+(num(w[f])||0),0);
+  const rows=own.slice().sort((a,b)=>(num(b[f])??-1)-(num(a[f])??-1));
   const ch='<svg class="pchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-  $('#stats').innerHTML=`<button class="stat main${priceOpen?' open':''}" id="priceBtn" aria-expanded="${priceOpen}" aria-controls="plist"><span>Collection price</span><b>${esc(money(total))}</b>${ch}</button>
-    <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<button class="prow" data-pw="${esc(w.id)}"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w.paid)!=null?esc(money(num(w.paid))):'—'}</b></button>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
+  $('#stats').innerHTML=`<button class="stat main${priceOpen?' open':''}" id="priceBtn" aria-expanded="${priceOpen}" aria-controls="plist"><span>${lbl}</span><b>${esc(money(total))}</b>${ch}</button>
+    <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<button class="prow" data-pw="${esc(w.id)}"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w[f])!=null?esc(money(num(w[f]))):'—'}</b></button>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
 }
 
 let lastKey='',sortOpen=false,styleF='';
@@ -2038,7 +2043,7 @@ function render(){
   document.body.classList.toggle('on-sold',tab==='sold');
   const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inAn=tab==='analytics';document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
   {const n=$('#notice');if(!inHome&&n.nextElementSibling?.id!=='grid')$('#grid').before(n)} /* on Home the notice sits under the calendar (renderHome) */
-  if(inHome){renderNotice();renderHome();renderStats();renderProfile();return}
+  if(inHome){renderNotice();renderHome();renderProfile();return}
   if(inAn){renderAnalytics();return}
   if(inSet){renderSettings();return}
   if(inProf){renderProfile();renderSettings();return}
