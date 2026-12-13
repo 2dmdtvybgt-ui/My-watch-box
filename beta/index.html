@@ -1576,10 +1576,10 @@ function calHtml(all){
       return `<button class="cym${y===now.getFullYear()&&i===now.getMonth()?' cur':''}" data-hym="${i}" aria-label="${esc(new Date(y,i,1).toLocaleDateString(loc,{month:'long'}))}: ${n} ${n===1?'wear':'wears'}"><span class="cymh"><b>${esc(cap(new Date(y,i,1).toLocaleDateString(loc,{month:'short'})))}</b><small>${n}</small></span><span class="cyg">${c}</span></button>`}).join('')}</div>`;
   }
   /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
-  const legend=nW&&!(!yearV&&HOME.day)?`<div class="dleg hcleg">${all.filter(x=>ws0[x.id]).sort((a,b)=>ws0[b.id]-ws0[a.id]||wname(a).localeCompare(wname(b))).map(x=>`<div class="dl"><i style="background:${WC[x.id]}"></i><span class="hname">${esc(wname(x))}</span><span class="hval">${ws0[x.id]}<small> ${ws0[x.id]===1?'day':'days'}</small></span></div>`).join('')}</div>`:'';
+  const legend=''; /* no month/year legend any more (owner): only the picked day's or today's watches */
   const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
   /* one tap on a day: the watches logged that day under the calendar, nothing when none (owner); a second tap opens the sheet */
-  const dayList=!yearV&&HOME.day?dayLogged(HOME.day):'';
+  const dayList=dayLogged(!yearV&&HOME.day?HOME.day:dkey(new Date())); /* nothing picked: today's watches (owner) */
 
   const hint=''; /* the hint lines were removed by the owner */
   return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
