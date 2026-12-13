@@ -363,6 +363,13 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:none;justify-content:center;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
 .hcount{margin:2px 0 0;font-size:17px;color:var(--muted);text-align:center}
 .hbtns2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+/* Home: the title and the Add watch / Wrist log buttons stay at the top while scrolling (owner), on a blurred band from the screen's top edge */
+.hstick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:3;padding-top:2px}
+.hstick::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));
+  top:calc(-14px - env(safe-area-inset-top,0px));bottom:-12px;background:color-mix(in srgb,var(--bg) 55%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
+.hstick.stuck::before{opacity:1}
+body.in-home .navbar{display:none!important}
 .hwlog{background:color-mix(in srgb,var(--accv) 16%,var(--card))!important;color:var(--acc)!important}
 .haddw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
 .haddw svg{width:20px;height:20px}
@@ -1622,6 +1629,8 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
 })();
 /* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
 const pickDay=()=>{HOME.day=null};
+/* Home's sticky header shows its blurred band only once it is stuck at the top */
+function hsStuck(){const hs=document.querySelector('.hstick');if(hs)hs.classList.toggle('stuck',tab==='home'&&scrollY>20&&hs.getBoundingClientRect().top<=parseFloat(getComputedStyle(hs).top)+.5)}
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const wornOf=w=>Array.isArray(w?.worn)?w.worn:[];
 const wname=w=>[w.brand,w.model].filter(Boolean).join(' ')||'Untitled';
@@ -1637,14 +1646,15 @@ function renderHome(){
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
-  el.innerHTML=`<button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button><div class="hdial" aria-hidden="true">${dial()}</div><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
-  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div>
+  el.innerHTML=`<button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button><div class="hdial" aria-hidden="true">${dial()}</div><div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
+  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div></div>
   <div class="hdiv"></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
   el.querySelector('#hres').after($('#notice'));
   if(hqF){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)} /* the backup / Home Screen notice under the divider */
+  hsStuck();
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
 function renderAnalytics(){
@@ -2110,6 +2120,7 @@ function setMini(on){
   let lastY=scrollY,acc=0;
   addEventListener('scroll',()=>{
     const y=scrollY,d=y-lastY;lastY=y;
+    hsStuck();
     const nb=$('#navbar');if(nb){const ttl=tab==='profile'||tab==='home'?'My Watch Box Beta':tab==='analytics'?'Wrist log':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
