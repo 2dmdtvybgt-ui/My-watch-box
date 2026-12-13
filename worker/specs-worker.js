@@ -277,7 +277,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       // the strongest Flash reads the text carefully (a race would let the fastest, weakest model win);
       // a Lite model only if it fails
       const xp = [extractPrompt(w, cur, docs, true)];
-      let r = await gen(K, (X_MODELS || m.smart)[0], xp, null, null, Math.max(1500, left() - 3000));
+      let r = await gen(K, (X_MODELS || (m.reader.length ? m.reader : m.smart))[0], xp, null, null, Math.max(1500, left() - 3000));
       if (!r.ok && left() > 1500) r = await genRace(K, m.text.slice(0, 2), xp, null, D);
       const obj = r.ok ? parseJson(textOf(r)) : null;
       if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
@@ -403,7 +403,10 @@ async function models(key) {
   MODELS = {
     all: usable,
     // Google Search: the newest Lite searched and answered in ~1.5–2.5 s (Dec 2026 tests); the newest Flash took > 6 s
-    search: [...new Set([...lite.slice(0, 1), ...flash.filter(n => /^gemini-3\.5-flash$/.test(n)), ...flash.slice(0, 1)])],
+    // Google Search: gemini-3.5-flash listed the pages it found every time (Lite often left them out) in ~4 s
+    search: [...new Set([...flash.filter(n => /^gemini-3\.5-flash$/.test(n)), ...lite.slice(0, 1)])],
+    // reading pages: gemini-3.5-flash; the newest Flash took > 6 s on 10 pages
+    reader: [...new Set([...flash.filter(n => /^gemini-3\.5-flash$/.test(n)), ...flash.slice(0, 1)])],
     text: [...new Set([...lite.slice(0, 2), ...aliases, ...flash.slice(0, 1)])],
     smart: [...new Set([...flash.slice(0, 1), ...lite.slice(0, 2), 'gemini-flash-lite-latest'])],
   };
