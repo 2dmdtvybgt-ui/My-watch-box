@@ -435,6 +435,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .hbars{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
+.wtseg{margin:2px 0 10px}
 .lwsub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .wtop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 12px}
 .wtcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;border:0;margin:0;padding:8px 8px 10px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);text-align:left;font-weight:400;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 22px}
@@ -1572,7 +1573,7 @@ function renderAnalytics(){
   const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
   const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
-  const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)+leastWorn(all,m.getFullYear(),m.getMonth()); /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
+  const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,m.getFullYear(),m.getMonth(),m)/* Least worn card replaced by the switch in Wrist time (owner) */; /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
   el.innerHTML=`<h2 class="ltitle atitle">Wrist log</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
@@ -1733,10 +1734,13 @@ function wristChart(all,y,mo,m){
   const WC=wcolMap(all);
   const loc=undefined;
   const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
-  const rows=all.map(w=>({w,n:wornOf(w).filter(inR).length})).filter(r=>r.n||r.w.status==='collection').sort((a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w)));
+  const today=dkey(new Date()),least=HOME.wtSort==='least';
+  const rows=all.map(w=>{const ds=wornOf(w).filter(d=>d<=today);return {w,n:wornOf(w).filter(inR).length,last:ds.sort().pop()||''}}).filter(r=>r.n||r.w.status==='collection')
+    .sort(least?(a,b)=>a.n-b.n||a.last.localeCompare(b.last)||wname(a.w).localeCompare(wname(b.w)):(a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w))); /* Most worn / Least worn switch (owner) */
   const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
   return `<div class="hbox hchart"><div class="hchead"><h3>Wrist time</h3><div class="hseg" role="radiogroup">${['month','year','all'].map(k=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${esc(rl[k])}</button>`).join('')}</div></div>
+    <div class="cseg wtseg" role="radiogroup"><button role="radio" aria-checked="${!least}" data-wtsort="most">Most worn</button><button role="radio" aria-checked="${least}" data-wtsort="least">Least worn</button></div>
     ${(()=>{if(!rows.length)return '<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>';
       /* the first 3 rows of the list, then More / Less shows the rest (owner: no cards, the same rows for all) */
       const row=r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:var(--accv)"></i></span></span></button>`;
@@ -2926,6 +2930,7 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-dpdel')){const ids=[...HOME.popSel];if(ids.length&&HOME.day){HOME.popEdit=false;HOME.popSel=new Set();unlogDay(ids,HOME.day)}return}
   if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
+  if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
   if(t.hasAttribute('data-wlog')){HOME.day=dkey(new Date());wsOpen();return} /* Home's Wrist log button: the sheet for today (owner) */
