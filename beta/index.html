@@ -1417,8 +1417,8 @@ body.in-profile .navbar{display:none!important} /* Profile has no compact title 
 /* Home: no divider; the search sits 12 px under the buttons like every other row (owner's request, Dec 14 2026) */
 #homeView .hsearch{margin:12px 0 16px!important;height:var(--bh)}
 
-/* Ghost card as tall as a watch card (Grid view): square of its width + the card text area (65.7 px), content centred in the square */
-#grid:not(.v-photos):not(.v-slider) .ghost-card{min-height:0!important;box-sizing:border-box;justify-content:flex-start;gap:10px;padding:calc(50% - 41px) 16px calc(50% - 41px + 65.7px)}
+/* Ghost card as tall as a watch card (Grid view): width + 65.7 px, content centred in the whole card */
+#grid:not(.v-photos):not(.v-slider) .ghost-card{min-height:0!important;box-sizing:border-box;justify-content:flex-start;gap:10px;padding:calc(50% - 8.15px) 16px}
 #grid:not(.v-photos):not(.v-slider) .ghost-card .glabel{display:block;height:20px;line-height:20px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
