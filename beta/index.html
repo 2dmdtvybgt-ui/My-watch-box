@@ -1371,6 +1371,16 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .lsrow{margin:0 0 12px;gap:12px}
 .sfilter{margin-bottom:12px;padding-top:0;padding-bottom:0}
 .sfilter button{height:36px}
+
+/* Titles left, no dial, Profile button in Home's title row (owner's request, Dec 14 2026) */
+#listTitle{display:none!important}
+.lstick{margin-top:16px}
+.lstick>.ltn{text-align:left}
+.atitle.ahd{align-items:flex-start;margin:4px 0 16px!important}
+.atitle.ahd .ltn{text-align:left;margin-top:0}
+.hhead{justify-content:space-between;margin-top:0}
+.hhead .ltitle{justify-content:flex-start}
+#homeView .hhead .hprof{position:relative!important;top:auto!important;right:auto!important;left:auto!important;flex:none;width:48px;height:48px;margin:0}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1686,7 +1696,7 @@ function renderHome(){
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
-  el.innerHTML=`<button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button><div class="hdial" aria-hidden="true">${dial()}</div><div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2></div>
+  el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button></div>
   <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div></div>
   <div class="hdiv"></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
@@ -1729,7 +1739,7 @@ function renderAnalytics(){
   const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
   const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,now.getFullYear(),now.getMonth(),now) /* This month / This year / All time are the current ones (owner) *//* Least worn card replaced by the switch in Wrist time (owner) */; /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
-  el.innerHTML=`<h2 class="ltitle atitle ahd"><div class="hdial" aria-hidden="true">${dial()}</div><span class="ltn">Wrist log</span></h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
+  el.innerHTML=`<h2 class="ltitle atitle ahd"><span class="ltn">Wrist log</span></h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
 const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
@@ -2212,7 +2222,7 @@ function render(){
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q)); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
   {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
-   {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(!lt.querySelector('.hdial'))lt.innerHTML=`<div class="hdial" aria-hidden="true">${dial()}</div>`;if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
+   {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
    if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
   /* Highest price (owner: it sorted wrong): Wishlist has no price paid, so it sorts by the retail price; Collection and Sold
