@@ -1360,7 +1360,7 @@ const num=v=>{
   const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
   if(c>=0&&d>=0)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
   else if(c>=0)s=/^\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
-  else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');
+  else if((s.match(/\./g)||[]).length>1||/^[1-9]\d{0,2}\.\d{3}$/.test(s))s=s.replace(/\./g,''); /* 15.000 = 15 000 (dot as thousands separator) */
   const n=parseFloat(s);return isFinite(n)?n:null};
 const goodColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#2b3440';
 /* Storage on this device: IndexedDB holds the watches, the photos (as image blobs) and the settings. Nothing leaves the phone. */
@@ -2186,8 +2186,11 @@ function render(){
    {const lt=$('#listTitle');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(!lt.querySelector('.ltn'))lt.innerHTML=`<div class="hdial" aria-hidden="true">${dial()}</div><span class="ltn"></span>`;const tn=lt.querySelector('.ltn');if(tn.textContent!==n)tn.textContent=n}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
    if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
+  /* Highest price (owner: it sorted wrong): Wishlist has no price paid, so it sorts by the retail price; Collection and Sold
+     by the price paid, or the retail price when nothing was paid in; watches without any price go last */
+  const priceOf=w=>tab==='wishlist'?(num(w.retail)??num(w.paid)):(num(w.paid)??num(w.retail));
   const s=sortBy,view=viewMode;
-  const by={added:(a,b)=>(b.created||'').localeCompare(a.created||''),brand:(a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||''),value:(a,b)=>((num(b.paid)??0)-(num(a.paid)??0))||(b.created||'').localeCompare(a.created||'')};
+  const by={added:(a,b)=>(b.created||'').localeCompare(a.created||''),brand:(a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||''),value:(a,b)=>{const pa=priceOf(a),pb=priceOf(b);return (pa==null)-(pb==null)||(pb??0)-(pa??0)||(b.created||'').localeCompare(a.created||'')}};
   list.sort(by[s]);
   const key=tab+'|'+s+'|'+q+'|'+view+'|'+styleF,anim=key!==lastKey||!lastKey;lastKey=key;
   const g=$('#grid');g.className='grid v-'+view;if(anim&&view==='slider')g.scrollLeft=0;
