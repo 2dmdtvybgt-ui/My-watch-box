@@ -1433,6 +1433,10 @@ body.in-profile .navbar{display:none!important} /* Profile has no compact title 
 
 /* Wrist log title at the same height as Home and the lists (was 2 px lower) */
 .atitle.ahd{margin-top:2px!important}
+
+/* No scroll indicators anywhere (owner) */
+html,body,*{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
