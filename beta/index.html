@@ -1420,6 +1420,9 @@ body.in-profile .navbar{display:none!important} /* Profile has no compact title 
 /* Ghost card as tall as a watch card (Grid view): width + 65.7 px, content centred in the whole card */
 #grid:not(.v-photos):not(.v-slider) .ghost-card{min-height:0!important;box-sizing:border-box;justify-content:flex-start;gap:10px;padding:calc(50% - 8.15px) 16px}
 #grid:not(.v-photos):not(.v-slider) .ghost-card .glabel{display:block;height:20px;line-height:20px}
+
+/* Wrist time rows: thumbnail column as wide as the --bh thumbnail, 12 px gap to the name */
+#analyticsView .hbar{grid-template-columns:var(--bh) minmax(0,1fr);gap:12px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
