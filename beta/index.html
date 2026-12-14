@@ -1437,6 +1437,16 @@ body.in-profile .navbar{display:none!important} /* Profile has no compact title 
 /* No scroll indicators anywhere (owner) */
 html,body,*{scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+
+/* Add a watch title in the sheet header row (owner) */
+.panel>.phead .phtl{position:absolute;margin:0!important;display:flex;align-items:center;font-size:34px!important;line-height:41px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:var(--ink)}
+
+/* Add photo tile looks like the Add watch card (owner): plus in a tinted circle, same label */
+.pgrid .pt.padd{gap:10px;color:var(--muted);font-size:17px;font-weight:600}
+.pgrid .pt.padd .gplus{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent)!important;color:var(--acc)}
+.pgrid .pt.padd .gplus svg{width:26px;height:26px}
+/* Add a watch header: stronger band so rows behind the sticky title stay unreadable */
+.panel>.phead:has(.phtl)::before{background:color-mix(in srgb,var(--bg) 86%,transparent)!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2336,6 +2346,13 @@ function openSheet(html,keep){
     for(const n of [...head.children])if(!n.matches('.back,.titlerow'))tt.appendChild(n);
     if(!head.classList.contains('nav'))tt.classList.add('modal');
     body.prepend(tt);
+    /* Add a watch (owner): the title stays in the header row, left of the ✕ ✓ buttons, centred on them, and doesn't scroll away */
+    if(tr&&tr.hasAttribute('data-stitle')){
+      const h=tt.querySelector('h2');if(h){h.classList.add('phtl');head.appendChild(h);tt.remove();
+        const place=()=>{const b=head.querySelector('.hacts');if(!b||!h.isConnected)return;const r=b.getBoundingClientRect(),hr=head.getBoundingClientRect(),pr=body.getBoundingClientRect(),cs=getComputedStyle(body);
+          h.style.top=(r.top-hr.top)+'px';h.style.height=r.height+'px';h.style.left=(pr.left-hr.left+parseFloat(cs.paddingLeft))+'px';h.style.right=(hr.right-r.left+12)+'px'};
+        requestAnimationFrame(place);addEventListener('resize',place)}
+    }
     /* watch page: brand and model sit under the photo (owner's request) */
     const hero=body.querySelector(':scope>.sqs');if(hero&&body.querySelector(':scope>.wacts')){hero.after(tt);tt.classList.add('under')}
     /* watch page (owner): once brand, model and reference scroll up to the buttons they stay at the top, left-aligned,
@@ -2461,7 +2478,7 @@ function showEditor(w){lastVariants=[];autoPending=!w;
     else input=`<input id="${id}" type="${t==='num'?'text':t||'text'}" ${t==='num'?'inputmode="decimal"':''} value="${esc(k==='dialColor'?goodColor(v(k)):v(k))}" ${req?'required':''}>`;
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
-  openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow"><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
+  openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow" data-stitle><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
   ${assets?`<div class="pgal"><div class="pghead"><h3>Photos</h3><button type="button" class="pgsel" data-pgsel>Select all</button></div><div class="pgrid" id="pgrid"></div><button type="button" class="pgdel" id="pgdel" data-pgdel hidden>Delete</button></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
   <form class="wf" id="wform" novalidate>
     ${fields}
@@ -2492,7 +2509,7 @@ function photoCtl(){
   const a=pics(e);for(const id of [...pgSel])if(!a.includes(id))pgSel.delete(id);const sel=pgSel;
   g.classList.toggle('selecting',a.length>0);g.classList.toggle('pgempty',!a.length);
   g.innerHTML=a.map((id,i)=>`<button type="button" class="pt${sel&&sel.has(id)?' on':''}" data-pt="${esc(id)}" aria-label="Photo ${i+1}${i?'':', cover'}"${sel?` aria-pressed="${sel.has(id)}"`:''}><img alt="" decoding="async" draggable="false" src="${esc(photoSrc(id))}">${i?'':'<span class="pcov">Cover</span>'}<span class="pchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span></button>`).join('')
-    +(`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add photo</span></button>`);
+    +(`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="glabel">Add photo</span></button>`);
   const b=$('[data-pgsel]');if(b){b.hidden=!a.length;b.textContent=a.length&&sel.size===a.length?'Deselect all':'Select all'}
   const d=$('#pgdel');if(d){const n=sel.size;d.hidden=!n;d.disabled=!n;d.textContent=n?`Delete ${n} photo${n>1?'s':''}`:'Delete'}
 }
