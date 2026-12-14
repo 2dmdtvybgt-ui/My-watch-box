@@ -1034,7 +1034,7 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .calic{width:22px;height:22px;color:var(--acc)}
 
 /* nothing can be added straight to Sold */
-body.on-sold #addBtn{opacity:.35}
+/* owner (Dec 14): Add watch works on Sold too */
 
 /* bottom of the watch page: Sold / Bought, then Delete watch */
 .wacts{margin:48px 0 env(safe-area-inset-bottom,0px)}
@@ -2198,8 +2198,8 @@ function render(){
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
     if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${heroPics(w)}</div></button>`;
     return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
-  }).join('')+(db&&tab!=='sold'?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
-  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches get here only when you tap Sold on a watch in your collection.']}[tab];
+  }).join('')+(db?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
+  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you sold: tap Sold on a watch in your collection, or add one here.']}[tab];
   $('#empty').innerHTML=list.length?'':(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:`<div class="empty">${dial('#24324a')}<h2>${msg[0]}</h2><p>${msg[1]}</p></div>`);
 }
 
@@ -2330,14 +2330,13 @@ async function markBought(id){
   catch(e){toast('Could not move it. Try again.')}
 }
 function showEditor(w){lastVariants=[];autoPending=!w;
-  editing=w?{...w}:{status:tab==='wishlist'?'wishlist':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
+  editing=w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
     if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<div class="brand" id="fillstat">${editing.id?'':'Specs are looked up automatically as soon as you add a photo, or the brand and model. Only empty fields are filled.'}</div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
     const id='f_'+k,full=t==='area'?' full':'';
     let input;
-    if(k==='status')opts=opts.filter(o=>o!=='sold'||editing.status==='sold'); // Sold only via the Sold button
     if(t==='sel')input=`<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${String(v(k))===o?'selected':''}>${esc(lab[o]||o||'—')}</option>`).join('')}</select>`;
     else if(t==='area')input=`<textarea id="${id}"${k==='about'?' rows="3" placeholder="A short description, filled by Fill in specs"':''}>${esc(v(k))}</textarea>`;
     else if(t==='chips'){const on=stylesOf(editing);return `<div class="full stylesrow"><span>${l}</span><input type="hidden" id="${id}" value="${esc(on.join(', '))}"><div class="stchips" role="group" aria-label="${l}">${STYLES.map(x=>`<button type="button" class="stchip${on.includes(x)?' on':''}" data-style="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(x)}</button>`).join('')}</div></div>`}
@@ -3109,7 +3108,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.sort){sortBy=t.dataset.sort;renderMenu();render();setTimeout(()=>toggleMenu(false),180);return}
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
-  else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(tab==='sold'){toast('Watches get to Sold only with the Sold button on a watch in your collection.');return}if(db)addMenu(t);}
+  else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
   else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='name')showFind();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.dataset.findpick!=null){const x=FIND.res[+t.dataset.findpick];if(x)startAdd('name',x)}
   else if(t.hasAttribute('data-findown')){startAdd('name',{brand:'',model:FIND.q,ref:''})}
