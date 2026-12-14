@@ -2176,6 +2176,29 @@ function setMini(on){
   },{passive:true});
 }
 
+/* Profile is a pushed screen (owner's request, Dec 14 2026): swipe from the left edge goes back to the page it was opened from. */
+let profFrom='home';
+{
+  let sw=null;const pg=()=>document.querySelector('main');
+  document.addEventListener('touchstart',e=>{
+    if(tab!=='profile'||innerWidth>=700||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open)return;
+    const t=e.touches[0];if(t.clientX>24)return;
+    sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false,busy:false};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
+    if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx<8)return;sw.on=true;pg().style.transition='none'}
+    e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`;
+  },{passive:false});
+  const end=()=>{
+    if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;
+    const m=pg(),v=s0.dx/Math.max(1,performance.now()-s0.t0),go=s0.dx>innerWidth*0.35||(v>0.45&&s0.dx>40);
+    m.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';void m.offsetWidth;
+    m.style.transform=go?`translateX(${innerWidth}px)`:'';
+    setTimeout(()=>{m.style.transition='';m.style.transform='';if(go){tab=profFrom&&profFrom!=='profile'?profFrom:'home';scrollTo(0,0);render()}},go?290:0);
+  };
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+}
 /* Edge swipe back (iOS style): start within 24px of the left edge on a pushed screen. */
 {
   let sw=null;const panel=()=>$('#panel'),sheet=()=>$('#sheet');
@@ -3113,7 +3136,7 @@ document.addEventListener('click',e=>{
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
   if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
-  if(t.dataset.goto){tab=t.dataset.goto;scrollTo(0,0);render();return}
+  if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
