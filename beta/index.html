@@ -186,18 +186,20 @@ body.in-settings .addc{display:none}
 .tile .pic{border:0}
 </style>
 <main class="band"><div class="wrap">
+  <h2 class="ltitle atitle ltl" id="listTitle"></h2>
+  <div class="lstick"><div class="ltn" id="listName"></div>
   <div class="bar">
-    <button class="haddw tadd" id="addBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
-    <div class="vwrap">
-      <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
-      <button class="morebtn" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-      <button class="morebtn" id="cmpTop" aria-label="Compare watches" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button>
+      <button class="haddw tadd" id="addBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
+      <div class="vwrap">
+        <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
+        <button class="morebtn" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button class="morebtn" id="cmpTop" aria-label="Compare watches" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button>
+      </div>
+      <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
     </div>
-    <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
   </div>
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
-  <h2 class="ltitle atitle ltl" id="listTitle"></h2>
   <div class="stats lstats" id="stats"></div>
   <div class="lsrow"><label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" placeholder="Search brand, model, reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div class="lsortw"><button class="lsort" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button><div class="vmenu" id="vmenu" role="menu"></div></div></div>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
@@ -372,6 +374,17 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
   -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
 .hstick.stuck::before{opacity:1}
 body.in-home .navbar{display:none!important}
+/* list pages (owner, Dec 14): dial on top scrolls away; the name and the toolbar (Add watch, views, compare) under it stay at the top like Home's header */
+body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-settings .lstick{display:none}
+.lstick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:5;padding-top:2px;margin-bottom:16px}
+.lstick>.ltn{font-size:34px;line-height:41px;font-weight:700;text-align:center;margin:0 0 16px}
+.lstick>.bar{position:static!important;margin:0!important}
+.lstick>.bar::before{display:none!important}
+.lstick::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));
+  top:calc(-14px - env(safe-area-inset-top,0px));bottom:-12px;background:color-mix(in srgb,var(--bg) 55%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
+.lstick.stuck::before{opacity:1}
+#listTitle.ltl{margin:4px 0 8px!important}
 .hwlog{background:color-mix(in srgb,var(--accv) 16%,var(--card))!important;color:var(--acc)!important}
 .haddw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
 .haddw svg{width:20px;height:20px}
@@ -1643,7 +1656,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
 /* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
 const pickDay=()=>{HOME.day=null};
 /* Home's sticky header shows its blurred band only once it is stuck at the top */
-function hsStuck(){const hs=document.querySelector('.hstick');if(hs)hs.classList.toggle('stuck',tab==='home'&&scrollY>20&&hs.getBoundingClientRect().top<=parseFloat(getComputedStyle(hs).top)+.5)}
+function hsStuck(){const st=(el,on)=>{if(el)el.classList.toggle('stuck',on&&scrollY>20&&el.getBoundingClientRect().top<=parseFloat(getComputedStyle(el).top)+.5)};st(document.querySelector('.hstick'),tab==='home');st(document.querySelector('.lstick'),['collection','wishlist','sold'].includes(tab))}
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const wornOf=w=>Array.isArray(w?.worn)?w.worn:[];
 const wname=w=>[w.brand,w.model].filter(Boolean).join(' ')||'Untitled';
@@ -2185,7 +2198,7 @@ function render(){
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q)); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
   {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
-   {const lt=$('#listTitle');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(!lt.querySelector('.ltn'))lt.innerHTML=`<div class="hdial" aria-hidden="true">${dial()}</div><span class="ltn"></span>`;const tn=lt.querySelector('.ltn');if(tn.textContent!==n)tn.textContent=n}} /* large list title like Home's (owner): the live dial above, the name centred under it */
+   {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(!lt.querySelector('.hdial'))lt.innerHTML=`<div class="hdial" aria-hidden="true">${dial()}</div>`;if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
    if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
   /* Highest price (owner: it sorted wrong): Wishlist has no price paid, so it sorts by the retail price; Collection and Sold
