@@ -1357,6 +1357,20 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 /* Beta: previews fill their square (cropped, never stretched); the full-screen viewer shows the whole photo (owner's request) */
 .pic img,.pt img{object-fit:cover!important}
 .pview .pic img{object-fit:contain!important}
+
+/* List header rhythm (owner's request, Dec 14 2026): controls are all 48 high, filter chips 36, every gap 12, one corner size for rectangles */
+.lstick>.bar .tadd{height:48px;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.lstick>.bar .morebtn{width:48px;height:48px}
+.lstick>.bar .seg button{height:40px;width:clamp(38px,11.2vw,44px)}
+.lsrow .lsfield{height:48px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.lsort{width:48px;height:48px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.lsortw .vmenu{top:56px}
+.lstats .stat.main{--sqe:26px;margin-bottom:0!important}
+.lstick{margin-bottom:12px}
+.lstats{margin:0 0 12px!important}
+.lsrow{margin:0 0 12px;gap:12px}
+.sfilter{margin-bottom:12px;padding-top:0;padding-bottom:0}
+.sfilter button{height:36px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
