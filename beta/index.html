@@ -1413,6 +1413,9 @@ body.in-profile .navbar{display:none!important} /* Profile has no compact title 
 
 /* All capsule chips share the lowest height (owner's request, Dec 14 2026): 30 */
 .sfilter button,.wtchips button,.stchip,.wchip{height:30px;min-height:0}
+
+/* Home: no divider; the search sits 12 px under the buttons like every other row (owner's request, Dec 14 2026) */
+#homeView .hsearch{margin:12px 0 16px!important;height:var(--bh)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1730,12 +1733,11 @@ function renderHome(){
   const hqF=document.activeElement?.id==='hq';
   el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button></div>
   <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist log</button></div></div>
-  <div class="hdiv"></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
   el.querySelector('#hres').after($('#notice'));
-  if(hqF){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)} /* the backup / Home Screen notice under the divider */
+  if(hqF){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)} /* the backup / Home Screen notice under the search */
   hsStuck();
 }
 /* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
