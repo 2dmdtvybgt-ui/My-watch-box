@@ -292,6 +292,8 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 #sOpen{display:none!important} /* list search is the field under the title (owner) */
 .ltl{margin:4px 0 12px!important;display:flex;flex-direction:column;align-items:center;flex:none;overflow:visible;white-space:normal}
 .ltl .ltn{font-size:34px;line-height:41px;font-weight:700;text-align:center;margin-top:8px}
+/* Wrist log title like Home (owner, Dec 14): the live dial centred above, the name centred under it */
+.atitle.ahd{display:flex;flex-direction:column;align-items:center;margin:4px 0 16px!important;white-space:normal}.atitle.ahd .ltn{font-size:34px;line-height:41px;font-weight:700;text-align:center;margin-top:8px}
 .hwrist{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;margin:0 0 16px;padding:8px 44px;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--accv) 35%,transparent),inset 0 1px 0 #fff5}
 .hwrist small{font-size:13px;font-weight:500;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hwrist .hwchev{position:absolute;right:18px;top:50%;width:20px;height:20px;margin-top:-10px;transition:transform .3s var(--ease)}
@@ -1700,7 +1702,7 @@ function renderAnalytics(){
   const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
   const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,now.getFullYear(),now.getMonth(),now) /* This month / This year / All time are the current ones (owner) *//* Least worn card replaced by the switch in Wrist time (owner) */; /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
-  el.innerHTML=`<h2 class="ltitle atitle">Wrist log</h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
+  el.innerHTML=`<h2 class="ltitle atitle ahd"><div class="hdial" aria-hidden="true">${dial()}</div><span class="ltn">Wrist log</span></h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
 const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
