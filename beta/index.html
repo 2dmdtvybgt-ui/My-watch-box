@@ -1389,6 +1389,27 @@ body.in-profile .navbar{display:none!important} /* Profile has no compact title 
 .pstick{justify-content:flex-start}
 .pback svg{width:24px;height:24px}
 #profileView .stitle{margin-top:12px}
+
+/* One button height everywhere (owner's request, Dec 14 2026): --bh = the height of a calendar day tile (the grid is 7 columns,
+   6 px gaps, card padding 14). The bottom tab bar keeps its own size. Filter chips are 36. */
+:root{--bh:min(calc((90vw - 64px)/7),48px)}
+.cnav,.cnav.ctoday{width:var(--bh);height:var(--bh)}
+.csegrow .cseg,.cseg.wtseg{height:var(--bh);box-sizing:border-box}
+.wtmore{min-height:var(--bh);height:var(--bh)}
+.wtchips button{height:36px}
+#analyticsView .hthumb{width:var(--bh);height:var(--bh)}
+.lstick>.bar .tadd,.lstick>.bar .morebtn,.lsort,.lsrow .lsfield{height:var(--bh)}
+.lstick>.bar .morebtn,.lsort{width:var(--bh)}
+.lstick>.bar .seg button{height:calc(var(--bh) - 8px)}
+.haddw,.hbtns2 .haddw{min-height:var(--bh);height:var(--bh)}
+#homeView .hhead .hprof,.pback{width:var(--bh);height:var(--bh)}
+.panel>.phead{--bs:var(--bh)}
+.panel>.phead .back,.panel>.phead .cmpbtn,.panel>.phead .editbtn,.panel>.phead .hacts button{min-height:var(--bh)}
+.wacts .wact,.wacts .delwatch,.fill.top [data-fill],.fill button,.delwatch{min-height:var(--bh);height:var(--bh)}
+.cbtns button,.nbtns button,.cgo,.cchg{min-height:var(--bh);height:var(--bh)}
+.wsdone{min-height:var(--bh)}
+.wsx,.wsplus{width:var(--bh);height:var(--bh)}
+.pview .pvx{width:var(--bh);height:var(--bh)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
