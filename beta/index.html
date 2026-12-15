@@ -1829,6 +1829,25 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .plist>div{padding:0 20px!important}
 .plist .prow{padding-left:0!important;padding-right:0!important}
 .tggr+.tggr::before,.tggc .tggr:has(i)+.tggr::before{left:16px!important;right:16px!important}
+/* Watch page: Overview / Specs / Journal (owner, Dec 15 2026) */
+.cseg.dseg{grid-template-columns:repeat(3,1fr);height:var(--bh);box-sizing:border-box;margin:16px 0 0}
+.dpane[hidden]{display:none!important}
+.dtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+.dtile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 30px;border-radius:0;min-width:0}
+.dtile span{font-size:13px;color:var(--muted)}
+.dtile b{font-size:20px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtile small{font-size:12px;color:var(--muted)}
+.jlist{background:var(--card);border-radius:22px;padding:0 16px;overflow:hidden}
+.jrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 0;border-bottom:.5px solid var(--line)}
+.jrow:last-child{border-bottom:0}
+.jic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.jic svg{width:17px;height:17px}
+.jtx{flex:1;min-width:0;display:flex;flex-direction:column}
+.jtx b{font-weight:400;font-size:17px;color:var(--ink)}
+.jtx small{font-size:14px;color:var(--muted)}
+.jd{flex:none;font-size:15px;color:var(--muted)}
+.jnote{background:var(--card);border-radius:22px;padding:12px 16px;font-size:17px;white-space:pre-wrap}
+.jempty{margin:0;padding:14px 0;color:var(--muted);font-size:15px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3346,28 +3365,45 @@ function closeSheet(){trashOpen=false;cmp=null;fillCtl?.abort();$('#sheet').clas
 
 function showDetail(id,keep){
   const w=watches.find(x=>x.id===id);if(!w)return closeSheet();detailId=id;
-  const groups=[];let cur=null;
-  for(const[k,l,t]of F){
-    if(k==='h'){cur={h:l,rows:[]};groups.push(cur);continue}
-    if(['brand','model','status','styles','about','origin','ref'].includes(k))continue; // shown under the photo
-    if(k==='paid'&&w.status==='wishlist')continue; // nothing paid yet for a wishlist watch
-    /* every field is listed, also the empty ones (shown as a grey dash) */
-    let v=w[k];
-    if(v==null||v==='')v='';
-    else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value'||k==='retail')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
-    (cur||(cur={h:'',rows:[]})).rows.push([k==='frequency'||k==='hz'?l:LABELS[k],v||'']);
-  }
-  {/* Last worn (owner): the newest wrist check up to today, empty without one; shown in Notes, not editable */
-   const lw=wornOf(w).filter(d=>d<=dkey(new Date())).sort().pop();const ng=groups.find(g=>g.h==='Notes');if(ng)ng.rows.push(['Last worn',lw?fmtDate(lw):''])}
-  {/* Timegrapher readings saved from the Timegrapher tab (owner), newest first, up to 6, before Notes */
-   const tg=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,6);
-   if(tg.length){const g={h:'Timegrapher',rows:tg.map(r=>[`${fmtDate(String(r.at).slice(0,10))}${r.pos?' · '+r.pos:''}`,`${(r.rate>0?'+':r.rate<0?'−':'')+Math.abs(r.rate).toFixed(1)} s/d · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`])};
-     const ni=groups.findIndex(x=>x.h==='Notes');groups.splice(ni<0?groups.length:ni,0,g)}}
-  const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub">${g.h==='Basics'?'':`<h3>${esc(g.h)}</h3>`}<dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
+  /* Watch page in three parts (owner, Dec 15 2026): Overview (what it is at a glance + my piece), Specs (manufacturer data),
+     Journal (what happened to it, newest first). A segmented switch under the title shows one part at a time. */
+  const fmtV=(k,t,v)=>{if(v==null||v==='')return '';if(t==='date')return fmtDate(v);if(k==='paid'||k==='retail')return money(num(v));return UNITS[k]?v+UNITS[k]:String(v)};
+  const FT={};for(const[k,,t]of F)if(k!=='h')FT[k]=t;
+  const row=k=>[k==='frequency'||k==='hz'?F.find(x=>x[0]===k)[1]:LABELS[k],fmtV(k,FT[k],w[k])];
+  const list=(h,rows)=>rows.length?`<div class="bub">${h?`<h3>${esc(h)}</h3>`:''}<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`:'';
+  const today=dkey(new Date()),worn=wornOf(w).filter(d=>d<=today).sort(),tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const rateTxt=r=>`${(r.rate>0?'+':r.rate<0?'−':'±')+Math.abs(r.rate).toFixed(1)} s/d`;
+  /* Overview */
+  const chips=[...new Set([w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean))];
+  const tile=(l,v,sub)=>`<div class="dtile"><span>${esc(l)}</span><b>${v?esc(v):'–'}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+  const lastTg=tgs[0];
+  const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
+    <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
+    ${w.status==='wishlist'?'':list('Wear',[['Last worn',worn.length?fmtDate(worn[worn.length-1]):''],['Times worn',worn.length?String(worn.length):'']])}
+    ${list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
+  /* Specs */
+  const grp=(h,keys)=>list(h,keys.map(row));
+  const sp=grp('',['produced','retail'])+grp('Movement',['caliber','baseMovement','movement','frequency','hz','powerReserve','jewels','functions','accuracy','hacking','handWinding','certification'])
+    +grp('Case',['caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance'])+grp('Strap / bracelet',['strap','clasp']);
+  /* Journal: dated events, newest first; notes on top */
+  const JI={worn:TABICON.collection,tg:TABICON.timegrapher,service:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+    bought:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+    added:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>'};
+  const ev=[];
+  worn.forEach(d=>ev.push({d,k:'worn',t:'Worn'}));
+  tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
+  if(w.lastService)ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service'});
+  if(w.acquired)ev.push({d:String(w.acquired).slice(0,10),k:'bought',t:'Bought',s:[w.source,w.status!=='wishlist'&&w.paid?money(num(w.paid)):''].filter(Boolean).join(' · ')});
+  if(w.created)ev.push({d:String(w.created).slice(0,10),at:String(w.created),k:'added',t:w.status==='wishlist'?'Added to Wishlist':'Added to My Watch Box'});
+  ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));
+  const jr=ev.map(e=>`<div class="jrow"><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></div>`).join('');
+  const jn=`${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Wrist checks, Timegrapher measurements, services and purchases will show up here.</p></div></div>'}`;
+  if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
+  const seg=`<div class="cseg dseg" role="radiogroup">${[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('')}</div>`;
+  const body=`${seg}<div class="dpane" data-dp="overview"${DT==='overview'?'':' hidden'}>${ov}</div><div class="dpane" data-dp="specs"${DT==='specs'?'':' hidden'}>${sp}</div><div class="dpane" data-dp="journal"${DT==='journal'?'':' hidden'}>${jn}</div>`;
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2>${w.ref?`<div class="pref">${esc(w.ref)}</div>`:''}</div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${heroPics(w)}</div></div></div>
-  ${(()=>{const c=[w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean);return c.length?`<div class="wchips">${[...new Set(c)].map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''})()}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
-  ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}
+  ${body}
   <div class="wacts">${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':w.status==='sold'?'<button type="button" class="wact" data-unsold>Move to Collection</button>':''}<button type="button" class="delwatch" data-del>Delete watch</button></div>
   ${''/* the sticky Wrist check button was removed from the watch page (owner) */}
 `,keep);
@@ -4223,6 +4259,7 @@ document.addEventListener('click',e=>{
   if(tgClick(t))return;
   if(t.hasAttribute('data-tgcheck')){tgSync();return}
   if(t.hasAttribute('data-tgx')){TGX.open=!TGX.open;TGX.min=-1;setTimeout(tgxFit,60);setTimeout(tgxFit,400);t.setAttribute('aria-expanded',String(TGX.open));$('#tgx').classList.toggle('open',TGX.open);tgPaint();return}
+  if(t.dataset.dtab){window.DTAB=t.dataset.dtab;const sc=t.closest('.pbody')||document;sc.querySelectorAll('[data-dtab]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));sc.querySelectorAll('.dpane').forEach(x=>x.hidden=x.dataset.dp!==t.dataset.dtab);return} /* watch page parts (owner) */
   if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
