@@ -1852,6 +1852,9 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .cseg.dseg{background:transparent!important;padding:0!important;gap:8px;border-radius:0}
 .cseg.dseg button{height:100%;padding:0;border-radius:0;background:var(--card);color:var(--ink);font-size:16px;font-weight:600;box-shadow:none!important;-webkit-mask-box-image:var(--sq) 100 / 26px;transition:background .2s,color .2s}
 .cseg.dseg button[aria-checked=true]{background:var(--accv)!important;color:var(--accink)!important}
+.dtile .dtl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0}
+.dtile .dtl>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dtile .dtl em{flex:none;font-style:normal;font-size:12px;color:var(--muted)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3379,10 +3382,10 @@ function showDetail(id,keep){
   const rateTxt=r=>`${(r.rate>0?'+':r.rate<0?'−':'±')+Math.abs(r.rate).toFixed(1)} s/d`;
   /* Overview */
   const chips=[...new Set([w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean))];
-  const tile=(l,v,sub)=>`<div class="dtile"><span>${esc(l)}</span><b>${v?esc(v):'–'}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+  const tile=(l,v,sub)=>`<div class="dtile"><span class="dtl"><span>${esc(l)}</span>${sub?`<em>${esc(sub)}</em>`:''}</span><b>${v?esc(v):'–'}</b></div>`;
   const lastTg=tgs[0];
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
-    <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'')}</div>
+    <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
     ${w.status==='wishlist'?'':list('Wear',[['Last worn',worn.length?fmtDate(worn[worn.length-1]):''],['Times worn',worn.length?String(worn.length):'']])}
     ${list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
