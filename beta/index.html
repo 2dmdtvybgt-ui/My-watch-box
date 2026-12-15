@@ -1494,6 +1494,9 @@ button.wsrow .wsplus{pointer-events:none}
 
 /* Lists, stuck header (owner): Grid / Photos and compare move down into the Add watch row */
 .lstick.stuck>.bar .vwrap{top:calc(2px + 41px + 12px)}
+
+/* Lists, stuck header: the small Add watch is as wide as Home's (half the width minus half the 12 px gap), same height (owner) */
+.lstick>.bar #addBtn{width:calc(50% - 6px)!important;justify-content:center}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
