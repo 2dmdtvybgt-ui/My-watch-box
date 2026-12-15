@@ -1695,6 +1695,19 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgclock{padding-bottom:16px!important;margin-bottom:0!important}
 .tgclock .tgcheck{margin-top:18px}
 .tgclock .tgxc{background:color-mix(in srgb,var(--ink) 6%,transparent);text-align:left}
+/* wheel pickers in the Timegrapher card (owner, Dec 15 2026 18:48) */
+.tgset select{display:none!important}
+.tgset label{padding:8px 0 6px!important;gap:0!important;cursor:default}
+.tgset label:active{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}
+.tgset label>span{padding:0 10px;text-align:center}
+.tgwh{position:relative;height:90px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
+.tgwi{padding:30px 0}
+.tgwo{height:30px;line-height:30px;text-align:center;font-size:15px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;scroll-snap-align:center;transition:color .15s}
+.tgwo.on{color:var(--ink);font-weight:600;font-size:16px}
+/* the four Time zone & Moon cards are equal squares (owner, Dec 15 2026 18:47) */
+.tgclock .tgxc{aspect-ratio:1;justify-content:space-between;padding:14px}
+.tgclock .tgxc b{margin-top:auto}
+.tgclock .tgxc small{white-space:normal;overflow:visible}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2371,6 +2384,7 @@ function tgRunLoop(){cancelAnimationFrame(TGM.raf);const f=t=>{if(!TGM.run)retur
 const STAB=['–','Low','Fair','Good','Excellent'],SIGW=v=>v>.75?'Excellent':v>.45?'Good':v>.2?'Fair':v>0?'Weak':'–';
 function tgPaintTG(full){
   const v=$('#tgView');if(!v||!v.dataset.v3)return;
+  tgWheelSync();
   const snap=TGM.snap,S=snap&&snap.S,R=S&&S.res&&!TGM.cal?S.res:null,p=tgPref(),st=tgStab(),sig=tgSig(),done=!TGM.run&&R;
   const el=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
   /* lines */
@@ -2433,6 +2447,29 @@ function tgTable(){
   el.innerHTML=`${tw?`<p class="tgtw">${esc(wname(tw))}</p>`:''}<table class="tgtab"><tr><th></th><th>Rate</th><th>Amp.</th><th>B.err.</th></tr>${rows.map(([k,r])=>`<tr><th>${k}</th>${td(sgn(r.rate)+' s/d')}${td(r.amp?Math.round(r.amp)+'°':'–')}${td(r.be.toFixed(2)+' ms')}</tr>`).join('')}
     ${rows.length>1?`<tr class="sum"><th>Average</th>${td(sgn(avg)+' s/d')}${td(am.length?Math.round(am.reduce((a,b)=>a+b,0)/am.length)+'°':'–')}${td('')}</tr><tr class="sum"><th>Delta</th>${td((Math.max(...rs)-Math.min(...rs)).toFixed(1)+' s/d')}${td(am.length>1?Math.round(Math.max(...am)-Math.min(...am))+'°':'–')}${td('')}</tr>`:''}</table>`;
   $('[data-tgclear]').hidden=false}
+/* Wheel pickers (owner, Dec 15 2026 18:48): Beat rate, Lift angle and Position scroll up / down like the iPhone's alarm picker.
+   Each hidden <select> keeps the value; the wheel is a scroll-snap list, settles, then sets the select and fires 'change'. */
+const TGW_H=30;
+function tgWheels(){
+  document.querySelectorAll('.tgset select').forEach(sel=>{
+    const lab=sel.closest('label');if(!lab||lab.querySelector('.tgwh'))return;
+    const w=document.createElement('div');w.className='tgwh';w.setAttribute('role','listbox');
+    w.innerHTML=`<div class="tgwi">${[...sel.options].map((o,i)=>`<div class="tgwo" data-i="${i}">${esc(o.textContent)}</div>`).join('')}</div>`;
+    lab.appendChild(w);sel._wh=w;w._sel=sel;
+    const items=[...w.querySelectorAll('.tgwo')];let t=0,raf=0;
+    const look=()=>{raf=0;const c=w.scrollTop/TGW_H;items.forEach((el,i)=>{const d=Math.min(Math.abs(i-c),2);el.style.opacity=String(1-d*.42);el.style.transform=`scale(${1-d*.12})`;el.classList.toggle('on',d<.5)})};
+    const settle=()=>{w._user=false;const i=Math.max(0,Math.min(items.length-1,Math.round(w.scrollTop/TGW_H)));
+      if(Math.abs(w.scrollTop-i*TGW_H)>1)w.scrollTo({top:i*TGW_H,behavior:'smooth'});
+      if(sel.selectedIndex!==i){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}))}};
+    w.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(look);if(w._user){clearTimeout(t);t=setTimeout(settle,140)}},{passive:true});
+    w.addEventListener('touchstart',()=>{w._user=true;clearTimeout(t)},{passive:true});
+    w.addEventListener('touchend',()=>{clearTimeout(t);t=setTimeout(settle,140)},{passive:true});
+    w.addEventListener('wheel',()=>{w._user=true},{passive:true});
+    w.addEventListener('click',e=>{const o=e.target.closest('.tgwo');if(!o)return;e.preventDefault();w._user=true;w.scrollTo({top:+o.dataset.i*TGW_H,behavior:'smooth'});clearTimeout(t);t=setTimeout(settle,350)});
+    w.scrollTop=sel.selectedIndex*TGW_H;look()})}
+function tgWheelSync(){
+  document.querySelectorAll('.tgset select').forEach(sel=>{const w=sel._wh;if(!w||w._user)return;
+    const top=sel.selectedIndex*TGW_H;if(Math.abs(w.scrollTop-top)>1&&!w._sync){w._sync=1;w.scrollTo({top,behavior:'smooth'});setTimeout(()=>{w._sync=0},400)}})}
 function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
@@ -2490,7 +2527,8 @@ function renderTG(){
       </div></div></div></div></div></div>`;
     $('#tgbph').addEventListener('change',e=>{prefs.tgBph=+e.target.value;tgSave();if(TGM.run&&!TGM.cal){tgSend({set:{bphSet:prefs.tgBph},reset:1});TGM.hist=[]}tgPaintTG(true)});
     $('#tgposs').addEventListener('change',e=>{TGM.pos=e.target.value;tgPaintTG()});
-    $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)})}
+    $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)});
+    tgWheels()}
   tgColors();tgPaintTG(true);tgPaint(true);tgLoop();hsStuck();
   if(!TG.at&&!TG.busy)tgSync()}
 /* Save to a watch (owner, Dec 15 2026): after a measurement, pick the Collection watch it was, and the reading is stored
