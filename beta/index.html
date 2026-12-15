@@ -1620,6 +1620,30 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 #tgMeta:empty{display:none}
 /* RATE and its pill centred over the centred rate (owner, Dec 15 2026 18:07) */
 .tgbody>.tgrl{justify-content:center;gap:10px}
+/* Save to a watch (owner, Dec 15 2026) */
+.tgsv2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#tgpk{position:fixed;inset:0;z-index:80;pointer-events:none}
+#tgpk.on{pointer-events:auto}
+.tgpkbg{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
+#tgpk.on .tgpkbg{opacity:1}
+.tgpkp{position:absolute;left:0;right:0;bottom:0;max-height:78vh;display:flex;flex-direction:column;background:var(--bg);border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+#tgpk.on .tgpkp{transform:none}
+.tgpkh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.tgpkh b{font-size:20px}.tgpkh button{min-height:0;padding:6px 2px;border:0;background:none;color:var(--acc);font-size:17px}
+.tgpks{margin:0 0 12px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tgpkl{overflow:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.tgpkr{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:10px 12px;border:0;background:var(--card);color:var(--ink);text-align:left;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0}
+.tgpkr .hthumb{flex:none;width:var(--bh);height:var(--bh)}
+.tgpkn{display:flex;flex-direction:column;min-width:0}.tgpkn b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tgpkn small{font-size:13px;color:var(--muted)}
+/* Beat trace lower and more compact, same width (owner, Dec 15 2026 18:10) */
+.tgtc{padding:12px 16px}
+.tgtrace{height:120px;margin-top:6px}
+.tgtc .tghint{margin:8px 0 0;font-size:13px;line-height:17px}
+/* no line under the Timegrapher title (owner, Dec 15 2026 18:11); a failure's reason is in the status itself */
+#tgSub2{display:none}
+/* smaller rate (owner, Dec 15 2026 18:11) */
+.tgrate span{font-size:clamp(46px,14.5vw,60px)}
+.tgrate small{font-size:17px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2235,7 +2259,7 @@ function tgPaintTG(full){
   let sub,head,ic='';
   if(TGM.out&&!TGM.run){const o=TGM.out;
     if(o.ok){sub='Save it to a position below, or measure again.';head='Measurement successful';ic='ok'}
-    else{sub=o.why==='silent'?'No ticks were heard. Press the watch closer to the microphone, in a quiet room, and try again.':'The reading kept moving. Hold the watch still in a quiet room and try again.';head='Measurement failed';ic='fail'}}
+    else{sub=o.why==='silent'?'No ticks were heard. Press the watch closer to the microphone, in a quiet room, and try again.':'The reading kept moving. Hold the watch still in a quiet room and try again.';head=o.why==='silent'?'No ticks heard · try again':'Didn’t settle · try again';ic='fail'}}
   else if(TGM.cal){sub='Calibrating with a quartz watch.';head=S&&S.res?`Calibrating · ${Math.min(60,secs)} of 60 s`:'Listening for the quartz watch…'}
   else if(!TGM.run&&!R){sub='Lay the watch on the bottom of your iPhone, then tap Start.';head='Ready to measure'}
   else if(TGM.run&&!R){sub='Listening… hold the watch still on the microphone.';head=S&&S.state==='track'?'Locking on…':'Listening…'}
@@ -2257,7 +2281,7 @@ function tgPaintTG(full){
   $('#tgStaB').style.transform=`scaleX(${[0,.12,.45,.75,1][st]})`;el('#tgStaL',STAB[st]);$('#tgStaL').dataset.l=st>=3?'good':st===2?'fair':'low';
   /* button */
   const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run&&!TGM.cal?'Listening…':(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
-  const sv=$('[data-tgsave]');sv.disabled=!R||st<3;sv.textContent=`Save ${TGM.pos.toLowerCase()}`;
+  const sv=$('[data-tgsave]');sv.disabled=!R||st<3;const sw=$('[data-tgto]');if(sw)sw.disabled=!R||TGM.run;sv.textContent=`Save ${TGM.pos.toLowerCase()}`;
   const cb=$('[data-tgcal]');if(cb)cb.textContent=TGM.cal?'Stop calibrating':'Calibrate with a quartz watch';
   if(TGM.cal&&S&&S.res&&secs>=60){const c=Math.round(-S.res.rate*100)/100;tgStop();
     if(Math.abs(c)>30)toast('That didn’t look like a quartz watch. Try again.');else{prefs.tgCal=c;tgSave();toast(`Phone correction set to ${sgn(c,2)} s/d`)}}
@@ -2303,7 +2327,7 @@ function renderTG(){
         <p class="tghint">Take the iPhone out of its case and lay the watch’s crown or case back right on the microphone at the bottom edge. Put both on a soft cloth in a quiet room, and let Stability reach Good before you stop.</p>
         <button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Tap to stop</small></button>
       </div></div>
-    <div class="tgposb"><button class="tgsave" data-tgsave disabled>Save</button><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
+    <div class="tgposb"><div class="tgsv2"><button class="tgsave" data-tgsave disabled>Save</button><button class="tgsave" data-tgto disabled>Save to a watch</button></div><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
     <div class="tgcard tgtc"><div class="tgrl"><span class="tgcap">Beat trace</span><span class="tgmeta">last 30 s</span></div>
       <canvas id="tgTrace" class="tgtrace"></canvas>
       <p class="tghint">Each dot is a beat. The gap between the two lines is <b>beat error</b>; a slope means the watch runs <b>fast or slow</b>.</p></div>
@@ -2320,7 +2344,28 @@ function renderTG(){
     $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)})}
   tgColors();tgPaintTG(true);tgPaint(true);tgLoop();hsStuck();
   if(!TG.at&&!TG.busy)tgSync()}
+/* Save to a watch (owner, Dec 15 2026): after a measurement, pick the Collection watch it was, and the reading is stored
+   with that watch (w.tg: list of {at, rate, amp, be, bph, lift, pos}; saved with the watch, so backups carry it) */
+function tgPick(){
+  const R=TGM.snap&&TGM.snap.S.res;if(!R)return;
+  const list=watches.filter(w=>w.status==='collection').sort((a,b)=>wname(a).localeCompare(wname(b)));
+  let el=$('#tgpk');if(!el){el=document.createElement('div');el.id='tgpk';document.body.appendChild(el)}
+  const row=w=>`<button class="tgpkr" data-tgw="${esc(w.id)}"><span class="hthumb">${picHtml(w)}</span><span class="tgpkn"><b>${esc(wname(w))}</b><small>${esc([w.ref,(w.tg||[]).length?`${w.tg.length} measurement${w.tg.length>1?'s':''}`:''].filter(Boolean).join(' · '))}</small></span></button>`;
+  el.innerHTML=`<div class="tgpkbg" data-tgpkx></div><div class="tgpkp" role="dialog" aria-label="Save to a watch"><div class="tgpkh"><b>Which watch was it?</b><button data-tgpkx>Cancel</button></div>
+    <p class="tgpks">${sgn(R.rate)} s/d · ${R.amp?Math.round(R.amp)+'°':'–'} · ${R.be.toFixed(2)} ms · ${esc(TGM.pos)}</p>
+    <div class="tgpkl">${list.length?list.map(row).join(''):'<p class="tgpks">Your Collection is empty.</p>'}</div></div>`;
+  requestAnimationFrame(()=>el.classList.add('on'))}
+function tgPickClose(){const el=$('#tgpk');if(el){el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.innerHTML=''},300)}}
+async function tgSaveTo(id){
+  const R=TGM.snap&&TGM.snap.S.res,w=watches.find(x=>x.id===id);if(!R||!w)return;
+  const rec={at:new Date().toISOString(),rate:+R.rate.toFixed(2),amp:R.amp?Math.round(R.amp):null,be:+R.be.toFixed(2),bph:R.bph,lift:tgPref().lift,pos:TGM.pos};
+  const {id:_,...body}=w,prev=w.tg||[];body.tg=[...prev,rec];
+  try{await write(id,body);tgPickClose();toast(`Saved to ${wname(w)}`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
+  catch(e){toast('Could not save the measurement.')}}
 function tgClick(t){
+  if(t.hasAttribute('data-tgto')){tgPick();return true}
+  if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
+  if(t.dataset.tgw){tgSaveTo(t.dataset.tgw);return true}
   if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart(false);return true}
   if(t.dataset.tgpos){TGM.pos=t.dataset.tgpos;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));tgPaintTG();return true}
   if(t.hasAttribute('data-tgsave')){const R=TGM.snap&&TGM.snap.S.res;if(!R)return true;TGM.saved[TGM.pos]={rate:R.rate,amp:R.amp,be:R.be};
@@ -2956,6 +3001,10 @@ function showDetail(id,keep){
   }
   {/* Last worn (owner): the newest wrist check up to today, empty without one; shown in Notes, not editable */
    const lw=wornOf(w).filter(d=>d<=dkey(new Date())).sort().pop();const ng=groups.find(g=>g.h==='Notes');if(ng)ng.rows.push(['Last worn',lw?fmtDate(lw):''])}
+  {/* Timegrapher readings saved from the Timegrapher tab (owner), newest first, up to 6, before Notes */
+   const tg=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,6);
+   if(tg.length){const g={h:'Timegrapher',rows:tg.map(r=>[`${fmtDate(String(r.at).slice(0,10))}${r.pos?' · '+r.pos:''}`,`${(r.rate>0?'+':r.rate<0?'−':'')+Math.abs(r.rate).toFixed(1)} s/d · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`])};
+     const ni=groups.findIndex(x=>x.h==='Notes');groups.splice(ni<0?groups.length:ni,0,g)}}
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub">${g.h==='Basics'?'':`<h3>${esc(g.h)}</h3>`}<dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2>${w.ref?`<div class="pref">${esc(w.ref)}</div>`:''}</div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${heroPics(w)}</div></div></div>
@@ -3792,7 +3841,7 @@ async function shareApp(){
 document.addEventListener('click',e=>{
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
   if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
-  const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
+  const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
   if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';scrollTo(0,0);render();return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
