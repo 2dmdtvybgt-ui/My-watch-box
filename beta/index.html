@@ -1607,6 +1607,12 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgset .tgpl{grid-column:1/-1}
 .tgposb{margin:0 0 12px}.tgposb .tgsave{margin:0}.tgposb #tgTable:empty{display:none}
 .tgposb #tgTable{background:var(--card);padding:4px 16px 8px;margin-top:12px;-webkit-mask-box-image:var(--sq) 100 / 40px}
+/* Beat rate, Lift angle and Position side by side (owner, Dec 15 2026 18:05) */
+.tgset{grid-template-columns:minmax(0,.95fr) minmax(0,.8fr) minmax(0,1.3fr);gap:8px} /* Position needs room for "Crown right" */
+.tgset .tgpl{grid-column:auto}
+.tgset label{padding:8px 10px}
+.tgset span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgset select{font-size:15px;padding-right:13px;background-size:10px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2278,7 +2284,7 @@ function renderTG(){
     el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Timegrapher</span></h2><div class="anpage">
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
-      <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b+' bph':'Automatic'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
+      <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
       <div class="tghead"><span class="tgip" id="tgIP"><span class="tgic" id="tgIc"></span><b id="tgHead"></b></span><span id="tgMeta"></span></div>
       <div class="tgbody">
         <div class="tgrl"><span class="tgcap">Rate</span><span class="tgpill" id="tgPill"></span></div>
