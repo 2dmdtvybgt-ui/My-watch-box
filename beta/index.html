@@ -2237,7 +2237,7 @@ function tgPaint(full){
   const d=new Date(Date.now()+(TG.off||0)),p=n=>String(n).padStart(2,'0');
   tgxPaint(d);
   { const mp=$('#tgMpL');if(mp&&(full||!tgPaint.mpAt||Date.now()-tgPaint.mpAt>60000)){tgPaint.mpAt=Date.now();
-    const mo=MOON.now(d),r=19,k=Math.min(1,Math.max(0,mo.illum)),rx=r*Math.abs(2*k-1);
+    const mo=MOON.now(d),r=15.6,k=Math.min(1,Math.max(0,mo.illum)),rx=r*Math.abs(2*k-1);
     // lit half on the right (waxing, northern hemisphere), terminator ellipse back to the top
     mp.setAttribute('d',k<.003?'':`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx} ${r} 0 0 ${k>.5?1:0} 0 ${-r}Z`);
     let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
