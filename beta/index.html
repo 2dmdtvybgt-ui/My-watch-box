@@ -1570,6 +1570,20 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgset span{font-size:13px;color:var(--muted)}
 .tgset select{appearance:none;-webkit-appearance:none;width:100%;margin:0;padding:0 18px 0 0;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center/12px no-repeat;color:var(--ink);font:600 17px/22px -apple-system,system-ui;min-height:0;height:22px}
 .tgset select:disabled{opacity:.5}
+/* Status as an info pill (owner, Dec 15 2026): neutral "Ready to measure" when idle; while listening / measuring the
+   text shimmers and a dot pulses; amber with ⚠ while not stable, green with ✓ when stable */
+.tghead{padding:10px 16px}
+.tgip{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;height:30px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);transition:background .25s,color .25s}
+.tgip b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgip .tgic{width:16px;height:16px}.tgip .tgic svg{width:16px;height:16px}
+.tgip[data-s=idle] .tgic{display:none}
+.tgip[data-s=busy]{background:color-mix(in srgb,var(--accv) 14%,transparent);color:var(--acc)}
+.tgip[data-s=warn]{background:color-mix(in srgb,light-dark(#C27C00,#FFD60A) 16%,transparent);color:light-dark(#8A5A00,#FFD60A)}
+.tgip[data-s=ok]{background:color-mix(in srgb,light-dark(#248A3D,#30D158) 15%,transparent);color:light-dark(#1E7A35,#30D158)}
+.tgic.busy{display:grid;place-items:center}.tgic.busy i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:tgpulse2 1.1s ease-in-out infinite}
+@keyframes tgpulse2{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1.15);opacity:1}}
+.tgip.run b{background:linear-gradient(90deg,currentColor 0%,currentColor 38%,color-mix(in srgb,currentColor 35%,transparent) 50%,currentColor 62%,currentColor 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:tgshim 1.8s linear infinite}
+@keyframes tgshim{from{background-position:100% 0}to{background-position:-150% 0}}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2184,7 +2198,9 @@ function tgPaintTG(full){
   else if(st>=3){sub=done?'Reading finished.':'The reading is stable.';head='Stable · ready to save';ic='ok'}
   else{sub=done?'The reading didn’t settle. Try again.':'Hold still while the reading settles.';head='Not stable enough to save';ic='warn'}
   el('#tgSub2',sub);el('#tgHead',head);el('#tgMeta',tm.replace(' · ',''));
-  const hi=$('#tgIc');hi.className='tgic '+ic;hi.innerHTML=ic==='ok'?OKI:ic==='warn'?WARN:'';
+  const st2=ic||(TGM.run?'busy':'idle'),hi=$('#tgIc'),ip=$('#tgIP');
+  if(ip.dataset.s!==st2){ip.dataset.s=st2;hi.className='tgic '+(ic||(TGM.run?'busy':''));hi.innerHTML=ic==='ok'?OKI:ic==='warn'?WARN:TGM.run?'<i></i>':''}
+  ip.classList.toggle('run',TGM.run); /* the text shimmers while the app is listening or measuring */
   /* rate */
   el('#tgRate',R?sgn(R.rate):'––');$('#tgRateW').classList.toggle('dim',!R||st<3);
   el('#tgPill',!R?(TGM.run?'Listening…':'Idle'):st>=3?'Stable':'Settling…');$('#tgPill').classList.toggle('ok',!!R&&st>=3);
@@ -2232,7 +2248,7 @@ function renderTG(){
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
       <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b+' bph':'Automatic'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label></div>
-      <div class="tghead"><span class="tgic" id="tgIc"></span><b id="tgHead"></b><span id="tgMeta"></span></div>
+      <div class="tghead"><span class="tgip" id="tgIP"><span class="tgic" id="tgIc"></span><b id="tgHead"></b></span><span id="tgMeta"></span></div>
       <div class="tgbody">
         <div class="tgrl"><span class="tgcap">Rate</span><span class="tgpill" id="tgPill"></span></div>
         <div class="tgrate" id="tgRateW"><span id="tgRate">––</span><small>s/d</small></div>
