@@ -1593,6 +1593,20 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgset label:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .tgset select{position:static}
 .tghead{border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);padding:12px 16px}
+/* Start → "Listening…" with a moving sound wave (owner, Dec 15 2026); the bars also grow with the microphone level */
+.tgrun .tgwave,.tgrun small{display:none}
+.tgrun.stop .tgmic{display:none}
+.tgrun.stop .tgwave{display:inline-flex;align-items:center;gap:3px;height:22px}
+.tgwave i{width:3px;height:22px;border-radius:2px;background:currentColor;transform-origin:center;transform:scaleY(.3);animation:tgwv 1s ease-in-out infinite}
+.tgwave i:nth-child(2){animation-delay:-.8s}.tgwave i:nth-child(3){animation-delay:-.45s}.tgwave i:nth-child(4){animation-delay:-.65s}.tgwave i:nth-child(5){animation-delay:-.2s}
+@keyframes tgwv{0%,100%{transform:scaleY(calc(.22 + .2*var(--lv,0)))}50%{transform:scaleY(calc(.6 + .4*var(--lv,0)))}}
+.tgrun.stop small{display:inline;font-size:13px;font-weight:500;opacity:.7;margin-left:2px}
+/* rate in the middle (owner) */
+.tgrate{justify-content:center}
+/* Position as a full-width grey button under Beat rate / Lift angle; saving sits right under the card */
+.tgset .tgpl{grid-column:1/-1}
+.tgposb{margin:0 0 12px}.tgposb .tgsave{margin:0}.tgposb #tgTable:empty{display:none}
+.tgposb #tgTable{background:var(--card);padding:4px 16px 8px;margin-top:12px;-webkit-mask-box-image:var(--sq) 100 / 40px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2229,7 +2243,7 @@ function tgPaintTG(full){
   $('#tgSigB').style.transform=`scaleX(${sig})`;el('#tgSigL',TGM.run||R?SIGW(sig):'–');$('#tgSigL').dataset.l=sig>.45?'good':sig>.2?'fair':'low';
   $('#tgStaB').style.transform=`scaleX(${[0,.12,.45,.75,1][st]})`;el('#tgStaL',STAB[st]);$('#tgStaL').dataset.l=st>=3?'good':st===2?'fair':'low';
   /* button */
-  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run&&!TGM.cal?'Stop':(R||TGM.out)?'Measure again':'Start';btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
+  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run&&!TGM.cal?'Listening…':(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
   const sv=$('[data-tgsave]');sv.disabled=!R||st<3;sv.textContent=`Save ${TGM.pos.toLowerCase()}`;
   const cb=$('[data-tgcal]');if(cb)cb.textContent=TGM.cal?'Stop calibrating':'Calibrate with a quartz watch';
   if(TGM.cal&&S&&S.res&&secs>=60){const c=Math.round(-S.res.rate*100)/100;tgStop();
@@ -2264,7 +2278,7 @@ function renderTG(){
     el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Timegrapher</span></h2><div class="anpage">
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
-      <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b+' bph':'Automatic'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label></div>
+      <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b+' bph':'Automatic'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
       <div class="tghead"><span class="tgip" id="tgIP"><span class="tgic" id="tgIc"></span><b id="tgHead"></b></span><span id="tgMeta"></span></div>
       <div class="tgbody">
         <div class="tgrl"><span class="tgcap">Rate</span><span class="tgpill" id="tgPill"></span></div>
@@ -2274,14 +2288,12 @@ function renderTG(){
         <div class="tgbars"><div><div class="tgbl"><span>Signal</span><b id="tgSigL"></b></div><div class="tgbar"><i id="tgSigB"></i></div></div>
           <div><div class="tgbl"><span>Stability</span><b id="tgStaL"></b></div><div class="tgbar"><i id="tgStaB"></i></div></div></div>
         <p class="tghint">Take the iPhone out of its case and lay the watch’s crown or case back right on the microphone at the bottom edge. Put both on a soft cloth in a quiet room, and let Stability reach Good before you stop.</p>
-        <button class="tgrun" data-tgrun>${MIC}<span id="tgRunL">Start</span></button>
+        <button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Tap to stop</small></button>
       </div></div>
+    <div class="tgposb"><button class="tgsave" data-tgsave disabled>Save</button><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
     <div class="tgcard tgtc"><div class="tgrl"><span class="tgcap">Beat trace</span><span class="tgmeta">last 30 s</span></div>
       <canvas id="tgTrace" class="tgtrace"></canvas>
       <p class="tghint">Each dot is a beat. The gap between the two lines is <b>beat error</b>; a slope means the watch runs <b>fast or slow</b>.</p></div>
-    <div class="bub tgbub"><h3>Positions</h3><div class="grp tgposg">
-      <div class="tgpos" role="radiogroup">${TG_POS.map(k=>`<button role="radio" aria-checked="${k===TGM.pos}" data-tgpos="${k}">${k}</button>`).join('')}</div>
-      <button class="tgsave" data-tgsave disabled>Save</button><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div></div>
     <div class="bub tgbub"><h3>Settings</h3><div class="form">
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
@@ -2291,6 +2303,7 @@ function renderTG(){
       <div class="hbox tgclock"><div class="tgtime" id="tgTime"><span>--:--:--</span><small>.-</small></div><div class="tgsub" id="tgSub"></div></div>
       <button class="tgcheck tgsec" data-tgcheck>Check accuracy</button></div></div>`;
     $('#tgbph').addEventListener('change',e=>{prefs.tgBph=+e.target.value;tgSave();if(TGM.run&&!TGM.cal){tgSend({set:{bphSet:prefs.tgBph},reset:1});TGM.hist=[]}tgPaintTG(true)});
+    $('#tgposs').addEventListener('change',e=>{TGM.pos=e.target.value;tgPaintTG()});
     $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)})}
   tgColors();tgPaintTG(true);tgPaint(true);tgLoop();hsStuck();
   if(!TG.at&&!TG.busy)tgSync()}
@@ -2298,8 +2311,8 @@ function tgClick(t){
   if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart(false);return true}
   if(t.dataset.tgpos){TGM.pos=t.dataset.tgpos;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));tgPaintTG();return true}
   if(t.hasAttribute('data-tgsave')){const R=TGM.snap&&TGM.snap.S.res;if(!R)return true;TGM.saved[TGM.pos]={rate:R.rate,amp:R.amp,be:R.be};
-    const i=TG_POS.indexOf(TGM.pos),nx=TG_POS.slice(i+1).concat(TG_POS.slice(0,i)).find(k=>!TGM.saved[k]);if(nx){TGM.pos=nx;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tgpos===nx)))}
-    if(TGM.run){tgSend({reset:1});TGM.snap=null;TGM.hist=[];TGM.t0=Date.now()}TGM.out=null;tgPaintTG(true);toast(nx?`Saved. Now turn the watch to ${nx.toLowerCase()}.`:'All positions saved.');return true}
+    const i=TG_POS.indexOf(TGM.pos),nx=TG_POS.slice(i+1).concat(TG_POS.slice(0,i)).find(k=>!TGM.saved[k]);if(nx){TGM.pos=nx;const ps=$('#tgposs');if(ps)ps.value=nx}
+    if(TGM.run){tgSend({reset:1});TGM.t0=Date.now()}TGM.snap=null;TGM.hist=[];TGM.out=null;TGM.t0=TGM.run?TGM.t0:0;tgPaintTG(true);toast(nx?`Saved. Now turn the watch to ${nx.toLowerCase()}.`:'All positions saved.');return true}
   if(t.hasAttribute('data-tgclear')){TGM.saved={};tgPaintTG(true);return true}
   if(t.hasAttribute('data-tgcal')){if(TGM.cal){tgStop();return true}if(TGM.run)tgStop();tgStart(true);return true}
   if(t.hasAttribute('data-tgcalreset')){prefs.tgCal=0;tgSave();if(TGM.run&&!TGM.cal)tgSend({set:{cal:0}});tgPaintTG(true);toast('Phone correction reset');return true}
