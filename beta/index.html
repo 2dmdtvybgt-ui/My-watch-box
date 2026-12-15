@@ -1656,6 +1656,10 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgtip p{margin:0;padding:12px 16px;background:var(--card);font-size:15px;line-height:20px;color:var(--muted);-webkit-mask-box-image:var(--sq) 100 / 26px}
 /* more room between Signal / Stability and the Start button (owner, Dec 15 2026 18:15) */
 .tgbars{margin:16px 0 24px}
+.tgtipc{padding:12px 16px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 26px}
+#tgTip .tgtipc p{padding:0;background:none;-webkit-mask-box-image:none}
+#tgTip .tgtipc p+p{margin-top:10px}
+#tgTip b{color:var(--ink)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2324,7 +2328,7 @@ function tgTable(){
 function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
-    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><button class="tgtipb" data-tgtip aria-expanded="false" aria-label="How to measure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><p>Take the iPhone out of its case and lay the watch’s crown or case back right on the microphone at the bottom edge. Put both on a soft cloth in a quiet room, and let Stability reach Good before you stop.</p></div></div>
+    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><button class="tgtipb" data-tgtip aria-expanded="false" aria-label="How to measure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="tgtipc"><p><b>Measuring.</b> Take the iPhone out of its case and lay the watch’s crown or case back right on the microphone at the bottom edge. Put both on a soft cloth in a quiet room, and let Stability reach Good before you stop.</p><p><b>Beat trace.</b> Each dot is a beat. The gap between the two lines is <b>beat error</b>; a slope means the watch runs <b>fast or slow</b>.</p><p><b>Settings.</b> Amplitude needs your calibre’s lift angle (52° fits most; Omega Co-Axial 38°). Your iPhone’s own clock can be off by a second or two a day; a quartz watch on the microphone for a minute measures it. The app listens in four pitch bands at once and uses the one where the ticks stand out most. If Control Center shows a Mic Mode while measuring, choose Wide Spectrum or Standard, never Voice Isolation, which filters out sounds like ticking.</p></div></div></div>
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
       <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -2339,13 +2343,11 @@ function renderTG(){
       </div></div>
     <div class="tgposb"><div class="tgsv2"><button class="tgsave" data-tgsave disabled>Save</button><button class="tgsave" data-tgto disabled>Save to a watch</button></div><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
     <div class="tgcard tgtc"><div class="tgrl"><span class="tgcap">Beat trace</span><span class="tgmeta">last 30 s</span></div>
-      <canvas id="tgTrace" class="tgtrace"></canvas>
-      <p class="tghint">Each dot is a beat. The gap between the two lines is <b>beat error</b>; a slope means the watch runs <b>fast or slow</b>.</p></div>
+      <canvas id="tgTrace" class="tgtrace"></canvas></div>
     <div class="bub tgbub"><h3>Settings</h3><div class="form">
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
-      <div class="full"><button data-tgcalreset>Reset correction</button></div></div>
-      <p class="bp tghelp">Amplitude needs your calibre’s lift angle (52° fits most; Omega Co-Axial 38°). Your iPhone’s own clock can be off by a second or two a day; a quartz watch on the microphone for a minute measures it. The app listens in four pitch bands at once and uses the one where the ticks stand out most. If Control Center shows a Mic Mode while measuring, choose Wide Spectrum or Standard, never Voice Isolation, which filters out sounds like ticking.</p></div>
+      <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div>
     <div class="bub tgbub"><h3>Atomic time</h3>
       <div class="hbox tgclock"><div class="tgtime" id="tgTime"><span>--:--:--</span><small>.-</small></div><div class="tgsub" id="tgSub"></div></div>
       <button class="tgcheck tgsec" data-tgcheck>Check accuracy</button></div></div>`;
