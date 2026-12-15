@@ -638,6 +638,7 @@ dt{color:var(--muted);font-size:14px}
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close">✕</button><div class="pic" id="pvpic"></div></div>
 <div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><svg class="camsvg" id="camsvg" aria-hidden="true"></svg><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
+<div class="confirm" id="jask" role="dialog" aria-modal="true" aria-labelledby="jTitle"><div class="cbox"><h2 id="jTitle">Add to Journal</h2><div class="jtypes" id="jtypes"><button data-jt="service">Service</button><button data-jt="strap">Strap</button><button data-jt="battery">Battery</button><button data-jt="polish">Polish</button><button data-jt="other">Other</button></div><label class="pin jpin"><span>Date</span><input id="jdate" type="date"></label><label class="pin jpin"><span>Note</span><input id="jnote" autocomplete="off" placeholder="Optional" enterkeyhint="done" maxlength="120"></label><div class="cbtns"><button id="jCancel">Cancel</button><button id="jOk" class="okb">Add</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Bought</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Bought</button></div></div></div>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
 
@@ -1848,6 +1849,16 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .jd{flex:none;font-size:15px;color:var(--muted)}
 .jnote{background:var(--card);border-radius:22px;padding:12px 16px;font-size:17px;white-space:pre-wrap}
 .jempty{margin:0;padding:14px 0;color:var(--muted);font-size:15px}
+/* Journal entries (owner, Dec 15 2026 23:00) */
+.jrow.jown{cursor:pointer}.jrow.jown:active{opacity:.6}
+.jadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--bh);margin:12px 0 0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font:inherit;font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.jadd svg{width:18px;height:18px}
+.jtypes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}
+.jtypes button{height:30px;padding:0 12px;border-radius:15px;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:inherit;font-size:15px;min-height:0!important}
+.jtypes button[aria-pressed=true]{background:var(--accv);color:var(--accink)}
+.jpin{margin:0 0 10px}.jpin span{flex:none;font-size:17px;color:var(--ink)}
+.jpin input{text-align:right;font-size:17px}
+#jask .cbtns{margin-top:6px}#jask .okb{color:var(--acc);font-weight:600}
 /* Overview / Specs / Journal as three separate, bolder buttons (owner, Dec 15 2026 22:00) */
 .cseg.dseg{background:transparent!important;padding:0!important;gap:8px;border-radius:0}
 .cseg.dseg button{height:100%;padding:0;border-radius:0;background:var(--card);color:var(--ink);font-size:16px;font-weight:600;box-shadow:none!important;-webkit-mask-box-image:var(--sq) 100 / 26px;transition:background .2s,color .2s}
@@ -3414,7 +3425,7 @@ function showDetail(id,keep){
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
     <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
     ${w.status==='wishlist'?'':list('Wear',[['Last worn',worn.length?fmtDate(worn[worn.length-1]):''],['Times worn',worn.length?String(worn.length):'']])}
-    ${list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
+    ${list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
   const grp=(h,keys)=>list(h,keys.map(row));
   const sp=grp('Movement',['caliber','baseMovement','movement','frequency','hz','powerReserve','jewels','functions','accuracy','hacking','handWinding','certification'])
@@ -3422,16 +3433,26 @@ function showDetail(id,keep){
   /* Journal: dated events, newest first; notes on top */
   const JI={worn:TABICON.collection,tg:TABICON.timegrapher,service:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
     bought:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+    strap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l-1 6H9zM9 16h6l1 6H8z"/><circle cx="12" cy="12" r="4"/></svg>',
+    battery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M11 9.5l-2 3h4l-2 3"/></svg>',
+    polish:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+    other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
     added:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>'};
+  const JK={service:'Service',strap:'Strap change',battery:'Battery change',polish:'Polish',other:'Other'};
   const ev=[];
   worn.forEach(d=>ev.push({d,k:'worn',t:'Worn'}));
   tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
-  if(w.lastService)ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service'});
+  /* own entries (owner, Dec 15 2026 23:00): services, strap, battery, polish, other; tap one to delete it */
+  const uev=Array.isArray(w.events)?w.events:[];
+  uev.forEach(e=>ev.push({d:String(e.d).slice(0,10),at:e.id,k:JK[e.k]?e.k:'other',t:JK[e.k]||'Other',s:e.n||'',id:e.id}));
+  if(w.lastService&&!uev.some(e=>e.k==='service'&&String(e.d).slice(0,10)===String(w.lastService).slice(0,10)))ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service'});
+  if(w.status==='sold'&&w.soldAt)ev.push({d:String(w.soldAt).slice(0,10),k:'sold',t:'Sold'});
   if(w.acquired)ev.push({d:String(w.acquired).slice(0,10),k:'bought',t:'Bought',s:[w.source,w.status!=='wishlist'&&w.paid?money(num(w.paid)):''].filter(Boolean).join(' · ')});
   if(w.created)ev.push({d:String(w.created).slice(0,10),at:String(w.created),k:'added',t:w.status==='wishlist'?'Added to Wishlist':'Added to My Watch Box'});
   ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));
-  const jr=ev.map(e=>`<div class="jrow"><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></div>`).join('');
-  const jn=`${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Wrist checks, Timegrapher measurements, services and purchases will show up here.</p></div></div>'}`;
+  const jr=ev.map(e=>`<div class="jrow${e.id?' jown':''}"${e.id?` data-jev="${esc(e.id)}" role="button"`:''}><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></div>`).join('');
+  const jn=`${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Wrist checks, Timegrapher measurements, services and purchases will show up here.</p></div></div>'}<button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button>`;
   if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
   const seg=`<div class="cseg dseg" role="radiogroup">${[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('')}</div>`;
   const body=`${seg}<div class="dpane" data-dp="overview"${DT==='overview'?'':' hidden'}>${ov}</div><div class="dpane" data-dp="specs"${DT==='specs'?'':' hidden'}>${sp}</div><div class="dpane" data-dp="journal"${DT==='journal'?'':' hidden'}>${jn}</div>`;
@@ -3455,7 +3476,7 @@ const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],[
 ['h','Case'],['caseSize','Diameter (mm)','num'],['thickness','Thickness (mm)','num'],['lugWidth','Lug width (mm)','num'],['material','Case material'],['bezel','Bezel'],['crystal','Crystal'],['caseBack','Case back'],['waterResistance','Water resistance (m)','num'],
 ['h','Strap / bracelet'],['strap','Type'],['clasp','Clasp'],
 ['h','My piece'],['year','Year made','num'],['serial','Serial number'],['condition','Condition','sel',0,['','Unworn','Excellent','Very good','Good','Fair']],['boxPapers','Box & papers','sel',0,['','Full set','Box only','Papers only','Watch only']],['lastService','Last service','date'],
-['h','Purchase'],['acquired','Date acquired','date'],['source','Bought from'],['paid','Price paid','num'],['retail','Retail price','num'],
+['h','Purchase'],['acquired','Date acquired','date'],['source','Bought from'],['paid','Price paid','num'],['soldAt','Date sold','date'],['retail','Retail price','num'],
 ['h','Notes'],['notes','Your notes','area']];
 const F=F0;for(const[k,l]of F)if(k!=='h')LABELS[k]=l.replace(/ \(.*\)$/,'');
 
@@ -3463,13 +3484,14 @@ const F=F0;for(const[k,l]of F)if(k!=='h')LABELS[k]=l.replace(/ \(.*\)$/,'');
 const CALIC='<svg class="calic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 /* date rows: the native date picker sits invisibly over the row; the row shows the date in the device's format, or a calendar icon when empty */
 function dateShow(el){const s=el.closest('.dfield')?.querySelector('.dval');if(s)s.innerHTML=el.value?esc(fmtDate(el.value)):CALIC}
-function paidVis(){const r=$('#f_paid')?.closest('label'),s=$('#f_status');if(r&&s)r.style.display=s.value==='wishlist'?'none':''}
+function paidVis(){const r=$('#f_paid')?.closest('label'),s=$('#f_status');if(r&&s)r.style.display=s.value==='wishlist'?'none':'';
+  const d=$('#f_soldAt')?.closest('label');if(d&&s)d.style.display=s.value==='sold'?'':'none'/* Date sold only for sold watches (owner, Dec 15 2026) */}
 /* Collection watches get a Sold button, wishlist watches a Bought button (bottom of the watch page). */
 async function markSold(id){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const name=[w.brand,w.model].filter(Boolean).join(' ')||'this watch';
   if(!await askConfirm('Mark as sold?',`${name} will move to Sold.`,'Sold',true))return;
-  const {id:_,...body}=w;body.status='sold';body.updated=new Date().toISOString();
+  const {id:_,...body}=w;body.status='sold';body.soldAt=dkey(new Date());body.updated=new Date().toISOString();
   try{await write(id,body);toast('Moved to Sold',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
@@ -3478,9 +3500,44 @@ async function markUnsold(id){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const name=[w.brand,w.model].filter(Boolean).join(' ')||'this watch';
   if(!await askConfirm('Move back to Collection?',`${name} will move from Sold to Collection.`,'Move',true))return;
-  const {id:_,...body}=w;body.status='collection';body.updated=new Date().toISOString();
+  const {id:_,...body}=w;body.status='collection';delete body.soldAt;body.updated=new Date().toISOString();
   try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
+}
+/* Journal entries (owner, Dec 15 2026 23:00): w.events = [{id, d:'YYYY-MM-DD', k:service|strap|battery|polish|other, n:note}];
+   a service entry also keeps Last service on the newest service date */
+function askJournal(){
+  return new Promise(res=>{
+    const c=$('#jask'),di=$('#jdate'),ni=$('#jnote');let k='service';
+    const pick=v=>{k=v;c.querySelectorAll('[data-jt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.jt===v)))};
+    pick('service');di.value=dkey(new Date());di.max=dkey(new Date());ni.value='';
+    c.querySelectorAll('[data-jt]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(b.dataset.jt)});
+    c.classList.add('open');
+    const done=v=>{c.classList.remove('open');$('#jOk').onclick=$('#jCancel').onclick=c.onclick=ni.onkeydown=null;ni.blur();res(v)};
+    $('#jOk').onclick=e=>{e.stopPropagation();if(!di.value){di.focus();return}done({k,d:di.value,n:ni.value.trim()})};
+    $('#jCancel').onclick=e=>{e.stopPropagation();done(null)};
+    c.onclick=e=>{if(e.target===c)done(null)};
+    ni.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#jOk').click()}};
+  });
+}
+/* keep an older Last service as its own entry before it gets replaced, so service history is never lost */
+const keepSvc=(evs,d)=>{d=String(d||'').slice(0,10);return d&&!evs.some(e=>e.k==='service'&&String(e.d).slice(0,10)===d)?[...evs,{id:'e'+Date.now().toString(36)+'s',k:'service',d,n:''}]:evs};
+const svcLast=(evs,old)=>{const s=evs.filter(e=>e.k==='service').map(e=>e.d).sort();return s.length?s[s.length-1]:old};
+async function addJournal(id){
+  const w=watches.find(x=>x.id===id);if(!w)return;
+  const r=await askJournal();if(!r)return;
+  const {id:_,...body}=w;const evs=[...(r.k==='service'?keepSvc(Array.isArray(w.events)?w.events:[],w.lastService):(Array.isArray(w.events)?w.events:[])),{id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...r}];
+  body.events=evs;if(r.k==='service'){const l=svcLast(evs,'');if(!w.lastService||l>String(w.lastService).slice(0,10))body.lastService=l}
+  body.updated=new Date().toISOString();
+  try{await write(id,body);toast('Added to Journal',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(e){toast('Could not save it. Try again.')}
+}
+async function delJournal(id,eid){
+  const w=watches.find(x=>x.id===id);if(!w)return;const evs=Array.isArray(w.events)?w.events:[],e=evs.find(x=>x.id===eid);if(!e)return;
+  if(!await askConfirm('Delete this entry?',`${{service:'Service',strap:'Strap change',battery:'Battery change',polish:'Polish',other:'Other'}[e.k]||'Entry'} · ${fmtDate(e.d)}${e.n?' · '+e.n:''}`,'Delete'))return;
+  const {id:_,...body}=w;body.events=evs.filter(x=>x.id!==eid);
+  if(e.k==='service'&&String(w.lastService||'').slice(0,10)===e.d){const l=svcLast(body.events,'');if(l)body.lastService=l;else delete body.lastService}
+  body.updated=new Date().toISOString();
+  try{await write(id,body);toast('Entry deleted',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(x){toast('Could not delete it. Try again.')}
 }
 /* Bought: a popup asks what was paid (it is also the confirmation), then the watch moves to Collection. */
 function askPrice(name){
@@ -3824,6 +3881,8 @@ function readForm(){
 async function save(){
   const o=readForm();
   if(!o.brand&&!o.model&&!o.photo){toast('Add a photo, or fill in the brand and model.');$('#f_brand').focus();return}
+  if(o.status==='sold'){if(!o.soldAt)o.soldAt=dkey(new Date())}else delete o.soldAt;
+  if(editing?.lastService&&String(o.lastService||'')!==String(editing.lastService))o.events=keepSvc(Array.isArray(o.events)?o.events:[],editing.lastService);/* Last service changed in the editor: the old date stays in the Journal *//* sold date (owner, Dec 15 2026) */
   if(o.specStatus==='pending'||o.specStatus==='working'){delete o.specStatus;delete o.specRequestedAt;delete o.specStartedAt}
   const id=o.id||db.collection('watches').doc().id;delete o.id;
   o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.baseCaliber;delete o.lastWorn;
@@ -4269,6 +4328,7 @@ async function shareApp(){
 document.addEventListener('click',e=>{
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
   if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
+  {const je=e.target.closest('[data-jev]');if(je&&detailId){delJournal(detailId,je.dataset.jev);return}}/* tap an own Journal entry to delete it */
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
   if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';scrollTo(0,0);render();return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;scrollTo(0,0);render();return}
@@ -4321,6 +4381,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
   else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
   else if(t.hasAttribute('data-unsold')){if(detailId)markUnsold(detailId)}
+  else if(t.hasAttribute('data-jadd')){if(detailId)addJournal(detailId)}
   else if(t.hasAttribute('data-bought')){if(detailId)markBought(detailId)}
   else if(t.dataset.accent){prefs.accent=t.dataset.accent;applyAccent(prefs.accent);db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}
   else if(t.hasAttribute('data-del'))del(editing?.id||detailId);
