@@ -1855,6 +1855,14 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .dtile .dtl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0}
 .dtile .dtl>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dtile .dtl em{flex:none;font-style:normal;font-size:12px;color:var(--muted)}
+/* Sticky watch title: no photo, reference right of the brand, one blurred band without a seam (owner, Dec 15 2026 22:18 / 22:31) */
+.panel>.phead .pmini{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
+.panel>.phead.mini::before{bottom:calc(-1 * var(--pmh,70px))!important}
+.pmini .pmtx{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline}
+.pmini .pmtx>div{display:contents}
+.pmini .pmtx .brand{grid-row:1;grid-column:1}
+.pmini .pmtx .pref{grid-row:1;grid-column:2;margin:0}
+.pmini .pmtx h2{grid-row:2;grid-column:1/-1}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3353,7 +3361,7 @@ function openSheet(html,keep){
     if(tt.classList.contains('under')){
       const hp=hero.querySelector('.hero .pic');
       mini=document.createElement('div');mini.className='pmini';mini.setAttribute('aria-hidden','true');
-      mini.innerHTML=`<div class="pmpic pic">${hp?hp.innerHTML.replace(/<div class="pdots"[\s\S]*$/,''):''}</div><div class="pmtx">${tt.innerHTML}</div>`;
+      mini.innerHTML=`<div class="pmtx">${tt.innerHTML}</div>`; /* no photo, ref next to the brand (owner, Dec 15 2026 22:18) */
       head.appendChild(mini);
     }
     const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
@@ -3361,7 +3369,7 @@ function openSheet(html,keep){
     const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);
       if(mini){const on=tt.getBoundingClientRect().top<head.getBoundingClientRect().bottom+2;if(on!==head.classList.contains('mini')){
         const a=hero.querySelector('.hero .pics'),b=mini.querySelector('.pics');if(a&&b){if(on)window.picsShow(b,+(a.dataset.i||0));else window.picsShow(a,+(b.dataset.i||0))}
-        head.classList.toggle('mini',on);mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
+        if(on)head.style.setProperty('--pmh',mini.offsetHeight+'px');head.classList.toggle('mini',on);mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
     body.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(onScroll);
   }
   const wasOpen=$('#sheet').classList.contains('open');if(wasOpen&&!keep)body.classList.add('swap');
