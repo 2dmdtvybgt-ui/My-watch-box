@@ -1773,6 +1773,22 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgcdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent);transition:background .2s}
 .tgcdots i.on{background:var(--ink)}
 .tgclock{padding-top:12px!important}
+/* simple Guide (owner, Dec 15 2026 19:43) */
+.tgg h4{margin:4px 16px 6px;font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
+.tgg h4~h4{margin-top:18px}
+.tggc{background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0}
+.tggr{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;font-size:16px;color:var(--ink)}
+.tggr+.tggr{box-shadow:inset 0 .5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.tggr span{flex:1;min-width:0}
+.tggr b{font-weight:400;color:var(--muted);text-align:right}
+.tggr i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accv);color:var(--accink);font:700 12px/22px -apple-system,system-ui,sans-serif;text-align:center;font-style:normal}
+.tggf{margin:6px 16px 0;font-size:13px;line-height:18px;color:var(--muted)}
+#tgGuide .tgg h4{margin:4px 16px 6px;font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
+#tgGuide .tgg h4~h4{margin-top:18px}
+#tgGuide .tggr b{color:var(--muted);font-weight:400}
+.tggr+.tggr{box-shadow:none;position:relative}
+.tggr+.tggr::before{content:"";position:absolute;top:0;right:0;left:16px;height:.5px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.tggc .tggr:has(i)+.tggr::before{left:50px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2563,29 +2579,29 @@ function renderTG(){
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
       <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div></div></div>
-      <div class="tgguide" id="tgGuide"><div><div class="tgtipc">
+      <div class="tgguide" id="tgGuide"><div><div class="tgg">
 <h4>How to measure</h4>
-<ol>
-<li>Wind the watch fully and take the iPhone out of its case.</li>
-<li>Lay the watch’s crown or case back right on the microphone at the bottom edge.</li>
-<li>Put both on a soft cloth in a quiet room.</li>
-<li>Choose <b>Beat rate</b> (Auto is fine), <b>Lift angle</b> and <b>Position</b>, then tap <b>Start</b>.</li>
-<li>Hold still. The first 5 seconds let the watch settle; the measurement then stops by itself once the reading is stable, usually after 20–30 seconds, and shows the average of the last 20 seconds.</li>
-<li>Tap <b>Save … to a watch</b>. Position moves on to the next one, so turn the watch and measure again.</li>
-</ol>
-<h4>Reading the results</h4>
-<ul>
-<li><b>Rate:</b> seconds a day the watch gains (+) or loses (−).</li>
-<li><b>Amplitude:</b> how far the balance swings. Around 270–310° dial up, fully wound, is healthy.</li>
-<li><b>Beat error:</b> how unevenly the tick and the tock are spaced; lower is better.</li>
-<li><b>Beat trace:</b> each dot is a beat. The gap between the two lines is beat error; a slope means the watch runs fast or slow.</li>
-</ul>
-<h4>Settings and tips</h4>
-<ul>
-<li><b>Lift angle:</b> 52° fits most calibres; Omega Co-Axial uses 38°. Only amplitude depends on it.</li>
-<li><b>Phone correction:</b> your iPhone’s clock can be off by a second or two a day. Lay a quartz watch on the microphone for a minute with <b>Calibrate</b> to measure it.</li>
-<li><b>Mic Mode:</b> if Control Center shows it while measuring, choose Wide Spectrum or Standard, never Voice Isolation, which filters out ticking.</li>
-</ul></div></div></div>
+<div class="tggc">
+<div class="tggr"><i>1</i><span>Wind the watch fully</span></div>
+<div class="tggr"><i>2</i><span>Take the iPhone out of its case</span></div>
+<div class="tggr"><i>3</i><span>Lay the crown on the bottom microphone</span></div>
+<div class="tggr"><i>4</i><span>Tap Start and keep still (20–30 s)</span></div>
+<div class="tggr"><i>5</i><span>Tap Save to watch, turn it, repeat</span></div>
+</div>
+<h4>Good values</h4>
+<div class="tggc">
+<div class="tggr"><span>Rate</span><b>within ±10 s/d</b></div>
+<div class="tggr"><span>Amplitude</span><b>270–310°</b></div>
+<div class="tggr"><span>Beat error</span><b>under 0.5 ms</b></div>
+</div>
+<p class="tggf">Fully wound, dial up. Budget movements (e.g. NH35) are specified wider: −20 to +40 s/d.</p>
+<h4>Tips</h4>
+<div class="tggc">
+<div class="tggr"><span>Room</span><b>quiet, soft cloth</b></div>
+<div class="tggr"><span>Mic Mode</span><b>Standard</b></div>
+<div class="tggr"><span>Lift angle</span><b>52° (Omega Co-Axial 38°)</b></div>
+</div>
+</div></div></div>
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
       <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
