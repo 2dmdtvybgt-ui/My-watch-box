@@ -1496,6 +1496,7 @@ button.wsrow .wsplus{pointer-events:none}
 
 /* Lists, stuck header: the small Add watch is as wide as Home's (half the width minus half the 12 px gap), same height (owner) */
 .lstick>.bar #addBtn{width:calc(50% - 6px)!important;justify-content:center}
+.hstick.hsnow::before,.lstick.hsnow::before{transition:none!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1795,7 +1796,10 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
 /* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
 const pickDay=()=>{HOME.day=null};
 /* Home's sticky header shows its blurred band only once it is stuck at the top */
-function hsStuck(){const st=(el,on)=>{if(el)el.classList.toggle('stuck',on&&scrollY>20&&el.getBoundingClientRect().top<=parseFloat(getComputedStyle(el).top)+.5)};st(document.querySelector('#homeView .hstick'),tab==='home');st(document.querySelector('.pstick'),tab==='profile');st(document.querySelector('.lstick'),['collection','wishlist','sold'].includes(tab));st(document.querySelector('#analyticsView .atitle.hstick'),tab==='analytics')}
+function hsStuck(){const st=(el,on)=>{if(!el)return;const v=on&&scrollY>20&&el.getBoundingClientRect().top<=parseFloat(getComputedStyle(el).top)+.5;
+  /* a header just redrawn (e.g. Most / Least worn) shows its band at once instead of fading in, so nothing flashes through it (owner) */
+  if(!el.dataset.hs){el.dataset.hs=1;if(v){el.classList.add('hsnow');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('hsnow')))}}
+  el.classList.toggle('stuck',v)};st(document.querySelector('#homeView .hstick'),tab==='home');st(document.querySelector('.pstick'),tab==='profile');st(document.querySelector('.lstick'),['collection','wishlist','sold'].includes(tab));st(document.querySelector('#analyticsView .atitle.hstick'),tab==='analytics')}
 const WSTART=()=>[0,1,6].includes(prefs.weekStart)?prefs.weekStart:1,wOff=d=>(d.getDay()-WSTART()+7)%7; /* first weekday (owner's setting: Saturday 6, Sunday 0, Monday 1) */
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const wornOf=w=>Array.isArray(w?.worn)?w.worn:[];
