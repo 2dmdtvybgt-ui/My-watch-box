@@ -1644,6 +1644,16 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 /* smaller rate (owner, Dec 15 2026 18:11) */
 .tgrate span{font-size:clamp(46px,14.5vw,60px)}
 .tgrate small{font-size:17px}
+/* "How to measure" tip behind a round button next to the Timegrapher title, opens in place (owner, Dec 15 2026 18:12) */
+.tgh2{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px}
+.tgh2 .ltn{flex:1;min-width:0;width:auto!important}
+.tgtipb{flex:none;display:grid;place-items:center;width:var(--bh);height:var(--bh);min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted);transition:background .2s,color .2s}
+.tgtipb svg{width:22px;height:22px}
+.tgtipb[aria-expanded=true]{background:color-mix(in srgb,var(--accv) 16%,transparent);color:var(--acc)}
+.tgtip{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease,ease),margin .35s;margin:0}
+.tgtip>div{overflow:hidden}
+.tgtip.open{grid-template-rows:1fr;margin:0 0 12px}
+.tgtip p{margin:0;padding:12px 16px;background:var(--card);font-size:15px;line-height:20px;color:var(--muted);-webkit-mask-box-image:var(--sq) 100 / 26px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2312,7 +2322,7 @@ function tgTable(){
 function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
-    el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Timegrapher</span></h2><div class="anpage">
+    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><button class="tgtipb" data-tgtip aria-expanded="false" aria-label="How to measure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><p>Take the iPhone out of its case and lay the watch’s crown or case back right on the microphone at the bottom edge. Put both on a soft cloth in a quiet room, and let Stability reach Good before you stop.</p></div></div>
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
       <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -2324,7 +2334,6 @@ function renderTG(){
         <div class="tg3"><div><span>Amplitude</span><b id="tgAmp">–</b></div><div><span>Beat error</span><b id="tgBe">–</b></div><div><span>Beat rate</span><b id="tgBph">–</b></div></div>
         <div class="tgbars"><div><div class="tgbl"><span>Signal</span><b id="tgSigL"></b></div><div class="tgbar"><i id="tgSigB"></i></div></div>
           <div><div class="tgbl"><span>Stability</span><b id="tgStaL"></b></div><div class="tgbar"><i id="tgStaB"></i></div></div></div>
-        <p class="tghint">Take the iPhone out of its case and lay the watch’s crown or case back right on the microphone at the bottom edge. Put both on a soft cloth in a quiet room, and let Stability reach Good before you stop.</p>
         <button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Tap to stop</small></button>
       </div></div>
     <div class="tgposb"><div class="tgsv2"><button class="tgsave" data-tgsave disabled>Save</button><button class="tgsave" data-tgto disabled>Save to a watch</button></div><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
@@ -2363,6 +2372,7 @@ async function tgSaveTo(id){
   try{await write(id,body);tgPickClose();toast(`Saved to ${wname(w)}`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
   catch(e){toast('Could not save the measurement.')}}
 function tgClick(t){
+  if(t.hasAttribute('data-tgtip')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(o));$('#tgTip').classList.toggle('open',o);return true}
   if(t.hasAttribute('data-tgto')){tgPick();return true}
   if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
   if(t.dataset.tgw){tgSaveTo(t.dataset.tgw);return true}
