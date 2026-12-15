@@ -1451,6 +1451,25 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 /* Wrist log: big title sticky like Home and the lists, no compact title bar (owner) */
 .atitle.ahd.hstick{margin-top:0!important;overflow:visible!important}
 body.in-analytics .navbar{display:none!important}
+
+/* Lists (owner): Add watch and the price card are two squares side by side across the full width; the small Add watch
+   button only shows in the sticky header once it has stuck (absolute, so nothing below jumps) */
+.lstats{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important}
+.lstats .stat.main{grid-column:auto!important;width:auto!important}
+.lstats>.plist{grid-column:1/-1}
+.lstats .ladd,.lstats .stat.main{aspect-ratio:1;height:auto!important;min-height:0;margin:0!important;--sqe:38px;-webkit-mask-box-image:var(--sq) 100 / 38px;border-radius:0!important}
+.lstats .ladd{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:18px;background:var(--accv);color:var(--accink);font-size:20px;font-weight:700;text-align:left;border:0}
+.lstats .ladd .laddp{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accink) 14%,transparent)}
+.lstats .ladd .laddp svg{width:26px;height:26px}
+.lstats .stat.main{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:18px!important;position:relative;text-align:left}
+.lstats .stat.main b{font-size:24px!important;line-height:1.15;word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%}
+.lstats .stat.main>span{padding-right:22px}
+.lstats .stat.main .pchev{position:absolute!important;top:20px!important;right:16px!important;left:auto!important;margin:0!important;transform:none}
+.lstats .stat.main.open .pchev{transform:rotate(180deg)}
+.lstick>.bar{min-height:0!important;height:0;padding:0!important}
+.lstick>.bar #addBtn{position:absolute;left:0;top:calc(2px + 41px + 12px);opacity:0;pointer-events:none;transition:opacity .2s}
+.lstick.stuck>.bar #addBtn{opacity:1;pointer-events:auto}
+.lstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2031,7 +2050,8 @@ function renderStats(){
   const total=own.reduce((s,w)=>s+(num(w[f])||0),0);
   const rows=own.slice().sort((a,b)=>(num(b[f])??-1)-(num(a[f])??-1));
   const ch='<svg class="pchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-  $('#stats').innerHTML=`<button class="stat main${priceOpen?' open':''}" id="priceBtn" aria-expanded="${priceOpen}" aria-controls="plist"><span>${lbl}</span><b>${esc(money(total))}</b>${ch}</button>
+  const plusI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  $('#stats').innerHTML=`<button class="ladd" data-add aria-label="Add watch"><span class="laddp">${plusI}</span><span>Add watch</span></button><button class="stat main${priceOpen?' open':''}" id="priceBtn" aria-expanded="${priceOpen}" aria-controls="plist"><span>${lbl}</span><b>${esc(money(total)).replace(/[\u00a0\u202f]/g,' ')}</b>${ch}</button>
     <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<button class="prow" data-pw="${esc(w.id)}"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w[f])!=null?esc(money(num(w[f]))):'—'}</b></button>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
 }
 
