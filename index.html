@@ -185,19 +185,27 @@ body.in-settings .addc{display:none}
 .tile .pic{border:0}
 </style>
 <main class="band"><div class="wrap">
+  <h2 class="ltitle atitle ltl" id="listTitle"></h2>
+  <div class="lstick"><div class="ltn" id="listName"></div>
   <div class="bar">
-    <button class="addc" id="addBtn" aria-label="Add watch" title="Add watch" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <div class="vwrap">
-      <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
-      <button class="morebtn" id="cmpTop" aria-label="Compare watches" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button>
-      <button class="morebtn" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>
-      <div class="vmenu" id="vmenu" role="menu"></div>
+      <button class="haddw tadd" id="addBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
+      <div class="vwrap">
+        <div class="seg" id="seg" role="radiogroup" aria-label="View"></div>
+        <button class="morebtn" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button class="morebtn" id="cmpTop" aria-label="Compare watches" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button>
+      </div>
+      <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand, model, reference" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
     </div>
   </div>
   <div class="sync" id="sync">Opening your collection…</div>
   <div id="notice"></div>
+  <div class="stats lstats" id="stats"></div>
+  <div class="lsrow"><label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" placeholder="Search brand, model, reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div class="lsortw"><button class="lsort" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button><div class="vmenu" id="vmenu" role="menu"></div></div></div>
+  <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
-  <section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box</h2><div class="stats" id="stats"></div><div class="bub"><h3>Watches</h3><div class="pcards" id="pcounts"></div></div></section>
+  <div class="hstick pstick"><button class="morebtn glass pback" data-pback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box</h2></section>
+  <section id="homeView" aria-label="Home"></section>
+  <section id="analyticsView" aria-label="Analytics"></section>
   <section id="settingsView" aria-label="Settings"></section>
   <div id="empty"></div>
 </div></main>
@@ -229,11 +237,289 @@ body.in-settings .addc{display:none}
 main.band{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 .ltitle{font-size:clamp(20px,6vw,24px);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{flex-wrap:nowrap!important;justify-content:space-between}
+/* Home tab */
+#homeView{display:none;position:relative}
+#homeView .hprof{position:absolute!important;top:0;right:0;left:auto;z-index:2}.hprof svg{width:26px;height:26px}
+body.in-home #homeView{display:block;animation:fadeUp .4s var(--ease) both}
+#hres .wsrow{width:100%;border-left:0;border-right:0;border-top:0;background:transparent;margin:0;color:var(--ink);text-align:left;font-weight:400;min-height:0;border-radius:0}
+.hsearch{margin:0 0 16px!important}
+.hstats{margin-top:20px}
+#homeView .hdiv{margin-top:26px;margin-bottom:26px}
+#homeView #hres:not(:empty){margin-bottom:12px}
+#hres:empty{display:none}#hres{margin-top:4px}
+.gscount{margin:10px 2px 2px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.dsbtn{pointer-events:auto;flex:none;width:64px;height:64px;min-height:0;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.dsbtn svg{width:24px;height:24px}
+.dsbtn.on{color:var(--acc)}
+.dsbtn:active{transform:scale(1.08)}
+#analyticsView{display:none}
+body.in-analytics #analyticsView{display:block;animation:fadeUp .4s var(--ease) both}
+body.in-analytics .bar,body.in-analytics #grid,body.in-analytics #empty,body.in-analytics #notice{display:none}
+body.in-analytics main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-inset-top,0px))}
+.atitle{font-size:34px!important;line-height:41px;font-weight:700;margin:8px 0 16px!important}
+body.in-home .bar,body.in-home #grid,body.in-home #empty{display:none}
+body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + env(safe-area-inset-top,0px))}
+.donut{display:grid;place-items:center;margin:4px 0 10px}
+.donut svg{width:min(62vw,240px);height:auto;overflow:visible}
+.donut .dnum{text-anchor:middle;font-size:40px;font-weight:700;fill:var(--ink);letter-spacing:-1px}
+.donut .dlbl{text-anchor:middle;font-size:15px;fill:var(--muted)}
+.dleg{display:flex;flex-direction:column;gap:2px}
+.dl{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:15px}
+.dl i{width:12px;height:12px;border-radius:50%}
+.dl .hname{font-weight:500}
+.asince{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.astxt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.asdiv{display:block;height:0;border-top:.5px solid color-mix(in srgb,var(--ink) 22%,transparent);margin:6px 0 4px}
+.aslbl{font-size:15px;font-weight:600;color:var(--muted)}
+.asnum{flex:none;font-size:56px;line-height:1;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:var(--acc)}
+.assub{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.sfilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1*max(5vw,16px)) 14px;padding:2px max(5vw,16px)}
+.sfilter:empty{display:none}
+.sfilter::-webkit-scrollbar{display:none}
+.sfilter button{flex:none;min-height:0;height:34px;padding:0 14px;margin:0;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
+.sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
+.sfilter button:active{transform:scale(.95)}
+body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
+body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl,body.in-home .lsfield,body.in-analytics .lsfield,body.in-profile .lsfield,body.in-settings .lsfield,body.in-home .lsrow,body.in-analytics .lsrow,body.in-profile .lsrow,body.in-settings .lsrow,body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-settings .lstats{display:none}
+.lstats{margin:0 0 16px!important}
+.lsfield{margin:0!important;flex:1;min-width:0}
+.lsrow{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.lsortw{position:relative;flex:none}
+.lsfield input{font-size:16px}.lsfield input::placeholder{font-size:15px}.lsfield{gap:6px!important;padding:0 10px!important}
+.lsort{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;display:grid;place-items:center;background:var(--card);color:var(--muted);-webkit-mask-box-image:var(--sq) 100 / 18px}
+.lsort svg{width:20px;height:20px}
+.lsort:active{transform:scale(.94)}
+.lsortw .vmenu{top:52px}
+#sOpen{display:none!important} /* list search is the field under the title (owner) */
+.ltl{margin:4px 0 12px!important;display:flex;flex-direction:column;align-items:center;flex:none;overflow:visible;white-space:normal}
+.ltl .ltn{font-size:34px;line-height:41px;font-weight:700;text-align:center;margin-top:8px}
+/* Wrist log title like Home (owner, Dec 14): the live dial centred above, the name centred under it */
+.atitle.ahd{display:flex;flex-direction:column;align-items:center;margin:4px 0 16px!important;white-space:normal}.atitle.ahd .ltn{font-size:34px;line-height:41px;font-weight:700;text-align:center;margin-top:8px}
+.hwrist{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;margin:0 0 16px;padding:8px 44px;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--accv) 35%,transparent),inset 0 1px 0 #fff5}
+.hwrist small{font-size:13px;font-weight:500;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hwrist .hwchev{position:absolute;right:18px;top:50%;width:20px;height:20px;margin-top:-10px;transition:transform .3s var(--ease)}
+.hwrist.open .hwchev{transform:rotate(180deg)}
+.hwrist:active{transform:scale(.97)}
+.hwlist{padding:6px 14px;margin:-6px 0 16px;animation:fadeUp .3s var(--ease) both}
+.hwrow{padding:6px 0!important}
+.hwrow .hname{flex:1;font-size:16px}
+.hwck{flex:none;width:24px;height:24px;color:var(--acc)}.hwck svg{width:24px;height:24px}
+.hwrow.on .hname{font-weight:600}
+.wsheet{position:fixed;inset:0;z-index:70;visibility:hidden;pointer-events:none}
+.wsheet.open{visibility:visible;pointer-events:auto}
+.wsback{position:absolute;inset:0;border:0;margin:0;padding:0;min-height:0;border-radius:0;background:#000;opacity:0;transition:opacity .35s var(--ease)}
+.wsheet.open .wsback{opacity:.4}
+.wspanel{position:absolute;left:0;right:0;bottom:0;height:90vh;height:90dvh;display:flex;flex-direction:column;background:light-dark(#F2F2F7,#1C1C1E);--card:light-dark(#fff,#2C2C2E);border-radius:28px 28px 0 0;corner-shape:squircle;box-shadow:0 -10px 40px #0004;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.wsheet.open .wspanel{transform:none}
+.wsgrab{width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 25%,transparent);margin:8px auto 2px;flex:none}
+.wshead{display:flex;align-items:center;justify-content:space-between;padding:6px max(5vw,16px) 8px;flex:none}
+.wshead h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.4px}
+.wsdone{min-height:0;margin:0;padding:6px 2px;border:0;background:transparent;color:var(--acc);font-size:17px;font-weight:600}
+.wsbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px))}
+.wsweeks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1 * max(5vw,16px)) 18px}
+.wsweeks::-webkit-scrollbar{display:none}
+.wsweek{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 max(5vw,16px)}
+.wsday{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;height:84px;margin:0;padding:0;border:0;border-radius:0;background:var(--card);color:var(--ink);-webkit-mask-box-image:var(--sq) 100 / 13px}
+.wsday small{font-size:12px;color:var(--muted);font-weight:500}
+.wsday b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.wsdots{display:flex;gap:3px;height:6px}.wsdots i{width:6px;height:6px;border-radius:50%;background:var(--accv)}
+.wsday{position:relative;isolation:isolate}
+.wsday.sel{background:transparent}
+.wsday.sel::before,.wsday.sel::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--acc);-webkit-mask-box-image:var(--sq) 100 / 13px}
+.wsday.sel::after{inset:2px;background:color-mix(in srgb,var(--accv) 18%,var(--card));-webkit-mask-box-image:var(--sq) 100 / 11px}
+.wsday.sel b,.wsday.sel small{color:var(--acc)}
+.wsday.fut{opacity:.35}
+.wsh{margin:6px 2px 8px;font-size:15px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+.wscard,.wsrow{display:flex;align-items:center;gap:12px}
+.wscard{background:var(--card);padding:10px 10px 10px 12px;margin:0 0 8px;-webkit-mask-box-image:var(--sq) 100 / 30px}
+.wsrow{padding:8px 0;border-bottom:.5px solid var(--line)}
+.wsrow:last-child{border-bottom:0}
+.wsthumb{flex:none;width:52px;height:52px;background:#fff;display:grid;place-items:center;overflow:hidden;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.wsthumb img{width:100%;height:100%;object-fit:cover}.wsthumb svg{width:90%;height:90%}
+.wstx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wstx b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsph .wsthumb{background:color-mix(in srgb,var(--ink) 6%,transparent);color:color-mix(in srgb,var(--ink) 28%,transparent)}
+.wsph .wsthumb svg{width:58%;height:58%}
+.wsph .wstx{gap:9px}.wsph .wstx i{display:block;height:12px;width:62%;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wsph .wstx i+i{width:36%;height:10px}
+.wstx small{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsx,.wsplus{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center}
+.wsx{background:transparent;color:var(--muted)}.wsx svg{width:20px;height:20px}
+.wsplus{background:color-mix(in srgb,var(--accv) 16%,transparent);color:var(--acc)}.wsplus svg{width:20px;height:20px}
+.wsplus:active,.wsx:active{transform:scale(.9)}
+.wssearch{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;margin:0 0 6px;background:var(--card);color:var(--muted);-webkit-mask-box-image:var(--sq) 100 / 18px}
+.wssearch svg{width:18px;height:18px;flex:none}
+.wssearch input{flex:1;min-width:0;height:40px;border:0;background:transparent;color:var(--ink);font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
+.wsnone{color:var(--muted);font-size:15px;margin:6px 2px 14px}
+.atiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.atile span{font-size:13px;color:var(--muted);font-weight:500}
+.atile b{font-size:20px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.atile small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar.abar{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.abar:active{opacity:1}
+/* search sits in the top bar now (owner); the dock's round button is Analytics */
+#sOpen.on::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accv)}
+.bar.searching .seg,.bar.searching #cmpTop,.bar.searching #viewBtn,.bar.searching #sOpen{display:none}
+.hdial{display:flex;justify-content:center;margin:0 0 -14px}.hdial svg{width:132px;height:132px}
+.hhead{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 0}
+.hhead .ltitle{font-size:34px;line-height:41px;font-weight:700;margin:0;flex:none;justify-content:center;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:visible}
+.hcount{margin:2px 0 0;font-size:17px;color:var(--muted);text-align:center}
+.hbtns2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+/* Home: the title and the Add watch / Wrist log buttons stay at the top while scrolling (owner), on a blurred band from the screen's top edge */
+.hstick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:3;padding-top:2px}
+.hstick::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));
+  top:calc(-14px - env(safe-area-inset-top,0px));bottom:-12px;background:color-mix(in srgb,var(--bg) 55%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
+.hstick.stuck::before{opacity:1}
+body.in-home .navbar{display:none!important}
+/* list pages (owner, Dec 14): dial on top scrolls away; the name and the toolbar (Add watch, views, compare) under it stay at the top like Home's header */
+body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-settings .lstick{display:none}
+.lstick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:5;padding-top:2px;margin-bottom:16px}
+.lstick>.ltn{font-size:34px;line-height:41px;font-weight:700;text-align:center;margin:0 0 16px}
+.lstick>.bar{position:static!important;margin:0!important}
+.lstick>.bar::before{display:none!important}
+.lstick::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));
+  top:calc(-14px - env(safe-area-inset-top,0px));bottom:-12px;background:color-mix(in srgb,var(--bg) 55%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
+.lstick.stuck::before{opacity:1}
+#listTitle.ltl{margin:4px 0 8px!important}
+.hwlog{background:color-mix(in srgb,var(--accv) 16%,var(--card))!important;color:var(--acc)!important}
+.haddw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.haddw svg{width:20px;height:20px}
+.haddw:active{transform:scale(.97);opacity:.9}
+.haddw:disabled{opacity:.4}
+.bar .tadd{flex:none;width:auto;min-height:0;height:clamp(46px,13.3vw,52px);padding:0 18px 0 14px;font-size:17px;gap:6px} /* list pages: Add watch like Home's (owner) */
+.bar.searching .tadd{display:none}
+/* hairline across the whole screen width, edge to edge (like the one under the watch page title) */
+.hdiv{height:0;border-top:.5px solid color-mix(in srgb,var(--ink) 22%,transparent);margin:14px calc(-1*max(5vw,16px)) 16px}
+.hbox{background:var(--card);color:var(--ink);border-radius:26px;corner-shape:squircle;margin:0 0 16px}
+.hcal{padding:16px 14px 12px}
+.cview{overflow:hidden;min-width:0;touch-action:pan-y}
+.ctrack{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;transform:translate3d(-100%,0,0)}
+.cpane{min-width:0}
+.cmbv:not(.live) .cpane:not(:nth-child(2)){height:0}
+.cmtv .cpane:not(:nth-child(2)){visibility:hidden}.cmtv.live .cpane{visibility:visible}
+.cmhead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 0 12px}
+.cnav{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.cnav svg{width:20px;height:20px}.cnav:active{transform:scale(.92)}
+.cnav:disabled{opacity:.3}
+.csegrow{display:flex;gap:8px;align-items:center;margin:0 0 14px}.csegrow .cseg{flex:1;margin:0;height:44px;box-sizing:border-box}
+.cnav.ctoday{width:44px;height:44px;flex:none;color:var(--acc);-webkit-mask-box-image:var(--sq) 100 / 18px}.cnav.ctoday svg{width:26px;height:26px}
+.cmtitle{text-align:center;min-width:0}
+.cmtitle h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.cmtitle h2 span{font-weight:400;color:var(--muted)}
+.cmtitle small{display:block;margin-top:2px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cseg{display:grid;grid-template-columns:1fr 1fr;padding:3px;margin:0 0 14px;border-radius:12px;background:var(--fill,color-mix(in srgb,var(--ink) 8%,transparent))}
+.cseg button{min-height:0;margin:0;border:0;border-radius:9px;padding:7px 0;background:transparent;color:var(--muted);font-size:15px;font-weight:600}
+.cseg button[aria-checked=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0000001f}
+.hgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hwd{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:2px 0 2px;text-transform:uppercase}
+.hday{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;border-radius:0;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);display:grid;place-items:center;font-size:16px;font-weight:500;min-height:0;-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px)}
+.hday .hnum{position:relative;z-index:2;font-variant-numeric:tabular-nums}
+.hday .hplus{display:block;width:16px;height:16px}
+.hday.future{opacity:.35}
+.hday.worn .hnum{font-weight:700}
+/* today: an accent squircle ring (two masked layers; a border would be cut by the mask) */
+.hday.today::before,.hday.today::after{content:"";position:absolute;-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px);z-index:0;pointer-events:none}
+.hday.today::before{inset:0;background:var(--acc)}
+.hday.today::after{inset:2px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 14px}
+/* today with a wrist check: the same squircle ring, the watch colours inside it (the owner saw a square-cornered frame
+   from an inset shadow cut by the mask) */
+.hday.today.worn .hcols{inset:0}
+.hcols{position:absolute;inset:0;display:flex;z-index:1}
+.hcols{display:none} /* worn days are outlined, not filled (owner) */
+.hpills{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;z-index:2}
+.hpills i{width:9px;height:5px;border-radius:3px}
+/* a day with a wrist check: an accent squircle outline and an accent number (owner: outline, not a fill) */
+.hday.worn::before,.hday.worn::after{content:"";position:absolute;z-index:0;pointer-events:none;display:block}
+.hday.worn::before{inset:0;background:var(--accv);-webkit-mask-box-image:var(--sq) 100 / var(--dsq,16px)}
+.hday.worn::after{inset:2px;background:color-mix(in srgb,var(--ink) 6%,var(--card));-webkit-mask-box-image:var(--sq) 100 / 14px}
+.hday.worn .hnum{color:var(--acc)}
+/* today: filled with the accent (owner), with or without a wrist check */
+.hday.today{background:var(--accv)}
+.hday.today .hnum{color:var(--accink)!important}
+.hday.today::before,.hday.today::after{display:none!important}
+/* a picked day (with or without a check): accent fill with a + (first tap) */
+.hday.sel{background:var(--accv)}
+.hday.sel .hnum{color:var(--accink)!important}
+.hday.sel::before,.hday.sel::after{display:none!important}
+.hdot{flex:none;width:14px;height:14px;border-radius:50%;margin:0 11px}
+.hcleg{border-top:1px solid var(--line);margin:12px -14px 0;padding:6px 16px 0}
+.hday:active{transform:scale(.92)}
+.chint{margin:12px 2px 0;font-size:14px;color:var(--muted);text-align:center}
+.cyear{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px}
+.cym{min-height:0;margin:0;border:0;padding:0;background:transparent;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:7px;align-self:start}
+.cymh{display:flex;justify-content:space-between;align-items:baseline}.cymh small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cym.cur b{color:var(--acc)}
+.cym b{font-size:14px;font-weight:700}
+.cyg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cyg i{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.cyg i.cx{visibility:hidden}
+.cyg i.f{opacity:.35}
+.cym:active{transform:scale(.96)}
+.hdaylist{border-top:1px solid var(--line);margin:12px -14px 0;padding:10px 16px 0}
+.hdaylist>b{display:block;font-size:15px;margin:0 0 6px;text-transform:capitalize}
+.hrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:4px 0;margin:0;color:var(--ink);text-align:left;font-weight:500;min-height:0}
+.hthumb{flex:none;width:36px;height:36px;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 12px;overflow:hidden;background:#fff;display:grid;place-items:center}
+.hthumb img{width:100%;height:100%;object-fit:cover}.hthumb svg{width:85%;height:85%}
+.hname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnone{color:var(--muted);font-size:15px;margin:6px 0}
+.hchart{padding:14px 14px 10px}
+.hchead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.hchead h3{margin:0!important;padding:0!important}
+.hcal>.hchead{margin-bottom:14px}
+.hseg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:999px;padding:2px}
+.hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
+.hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.hbars{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
+.wtseg{margin:2px 0 10px}
+.wtchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px;padding:2px 0}
+.wtchips button{min-width:0;min-height:0;height:34px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;margin:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
+.wtchips button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
+.wtchips button:active{transform:scale(.95)}
+.lwsub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.wtop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 12px}
+.wtcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;border:0;margin:0;padding:8px 8px 10px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);text-align:left;font-weight:400;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 22px}
+.wtcard:active{opacity:.7}
+.wtpic{position:relative;display:block;aspect-ratio:1;background:#fff;overflow:hidden;-webkit-mask-box-image:var(--sq) 100 / 16px}
+.wtpic img{width:100%;height:100%;object-fit:cover;display:block}.wtpic>svg{width:100%;height:100%}
+.wtrank{position:absolute;left:6px;top:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--accv);color:var(--accink);font:700 13px/22px -apple-system,system-ui,sans-serif;text-align:center;font-style:normal}
+.wtname{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.wtval{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtval b{color:var(--ink);font-weight:700}
+.wtmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;border:0;border-radius:0;background:color-mix(in srgb,var(--accv) 14%,var(--card));color:var(--acc);font-size:16px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 18px}
+.wtmore svg{width:16px;height:16px}
+.hbar{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px;width:100%;border:0;background:transparent;margin:0;padding:6px 0;color:var(--ink);text-align:left;min-height:0;font-weight:400}
+.hbar:active{opacity:.6}
+.hbw{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hbw .hname{font-size:15px;font-weight:500}
+.htrack{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
+.htrack i{display:block;height:100%;border-radius:4px;background:var(--accv)}
+.hval{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.hval small{font-size:13px;font-weight:500;color:var(--muted)}
+.hsec{margin:22px 0 0}
+#homeView>.hsec:first-of-type{margin-top:8px}
+.hsh{display:flex;align-items:center;gap:6px;border:0;background:transparent;margin:0 0 8px;padding:0;color:var(--ink);font-size:22px;font-weight:700;min-height:0}
+.wth{margin:32px 0 8px!important;padding:0!important;color:var(--ink);font-size:22px;font-weight:700;line-height:1.25} /* Wrist time title sits outside its card like Home's section headings (owner) */
+.hsh small{font-size:17px;font-weight:500;color:var(--muted)}
+.hsh svg{width:18px;height:18px;color:var(--muted)}
+.hslider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding:2px max(5vw,16px) 8px;scroll-padding-inline:max(5vw,16px)}
+.hslider::-webkit-scrollbar{display:none}
+/* cards in a horizontal scroller: no masks or filters (Safari draws black blocks), plain rounded corners */
+.hcard{flex:0 0 min(40vw,170px);scroll-snap-align:start;display:flex;flex-direction:column;border:0;margin:0;padding:0;background:var(--card);color:var(--ink);border-radius:20px;corner-shape:squircle;overflow:hidden;text-align:left;min-height:0;font-weight:400}
+.hcard:active{transform:scale(.97)}
+.hcard .pic{border-radius:0}.hcard .pic img{width:100%;height:100%;object-fit:cover}
+.hcard .cbody{display:flex;flex-direction:column;padding:8px 12px 10px;min-width:0}
+.hcard .brand{font-size:13px;color:var(--muted)}.hcard .model{font-size:15px;font-weight:600}
+.hcard .brand,.hcard .model{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Wrist check: sticky at the bottom of a collection watch's page */
+.wristbtn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:16px 0 0;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 8px 24px #0003,inset 0 1px 0 #fff5}
+.wristbtn svg{width:20px;height:20px}
+.wristbtn.on{background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--acc);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:0 8px 24px #0002,inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+.wristbtn:active{transform:scale(.97)}
 </style>
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
-  <button class="sbtn glass" id="sOpen" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-  <div class="sfield glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search brand or model" aria-label="Search" enterkeyhint="search"><button id="sClose" aria-label="Close search">×</button></div>
 </nav>
 
 <style>
@@ -344,8 +630,11 @@ dt{color:var(--muted);font-size:14px}
 .tinfo{flex:1 1 140px}.tinfo .model{font-weight:600}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
-<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="name"><span>Search by name</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button></div>
-<input type="file" id="addphoto" accept="image/*" style="display:none">
+<div class="wsheet" id="wsheet" aria-hidden="true"><button class="wsback" data-wsclose aria-label="Close" tabindex="-1"></button><div class="wspanel" role="dialog" aria-label="Wrist check"><div class="wsgrab"></div><div class="wshead"><h2>Wrist check</h2><button class="wsdone" data-wsclose>Done</button></div><div class="wsbody" id="wsbody"></div></div></div>
+<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="manual"><span>Add manually</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button></div>
+<input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
+<div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close">✕</button><div class="pic" id="pvpic"></div></div>
+<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><svg class="camsvg" id="camsvg" aria-hidden="true"></svg><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Bought</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Bought</button></div></div></div>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
@@ -505,6 +794,7 @@ button:active{transform:scale(.97)}
 .sbtn{width:64px;height:64px;color:var(--ink)}
 .dock.mini .tabs button:not([aria-pressed=true]){display:none}
 .dock.mini .tabs .ind{opacity:0}
+.tabs.noact .ind{opacity:0!important}
 .dock.mini .tabs{cursor:pointer}
 </style>
 <style>
@@ -582,6 +872,9 @@ body.in-profile #settingsView{display:block;animation:fadeUp .4s var(--ease) bot
 #settingsView .stitle{display:none}
 #profileView .stitle{font-size:34px;line-height:41px;font-weight:700;margin:8px 0 14px}
 #profileView .stats{margin:0}
+#analyticsView .stats{margin:0 0 16px}#homeView .stats{margin:0}
+#analyticsView .bub.awatch,#homeView .bub.awatch{margin:0 0 16px}
+#analyticsView .bub.awatch h3,#homeView .bub.awatch h3{margin-top:0}
 #profileView .bub{margin-top:26px}
 #pcounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #pcounts .pcard{aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;margin:0;padding:14px 14px 12px;min-height:0;background:var(--card);color:var(--ink);border:0;border-radius:20px;box-shadow:none;text-align:left;font:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
@@ -591,7 +884,7 @@ body.in-profile #settingsView{display:block;animation:fadeUp .4s var(--ease) bot
 #pcounts .pcard b{font-size:30px;font-weight:700;line-height:1;letter-spacing:-.5px;margin-top:auto}
 #pcounts .plbl{font-size:15px;color:var(--muted);margin-top:4px}
 .navbar{height:calc(76px + env(safe-area-inset-top,0px));align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 11px);font-size:17px}
-body.in-settings .navbar,body.in-profile .navbar{height:calc(44px + env(safe-area-inset-top,0px));align-items:center;padding-top:env(safe-area-inset-top,0px)}
+body.in-settings .navbar,body.in-profile .navbar,body.in-home .navbar,body.in-analytics .navbar{height:calc(44px + env(safe-area-inset-top,0px));align-items:center;padding-top:env(safe-area-inset-top,0px)}
 .navbar:empty{border-bottom:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 85%,transparent) 55%,transparent);-webkit-mask-image:none}
 /* search in the toolbar */
 .bar .sfield{display:none;flex:1;height:52px;padding:0 6px 0 16px;border-radius:999px}
@@ -637,6 +930,22 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 /* Add menu (blue +): iOS context menu in glass, two ways to add a watch */
 .addmenu{position:fixed;z-index:60;min-width:236px;padding:6px;border-radius:24px;background:light-dark(rgba(250,250,252,.86),rgba(40,40,44,.86));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:0 18px 50px #0000003d,inset 0 0 0 .5px var(--gedge),inset 0 1px 0 var(--grim2);opacity:0;transform:scale(.25);pointer-events:none;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
 .addmenu.open{opacity:1;transform:none;pointer-events:auto}
+.hdaylist .dphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;min-height:32px}
+.hdaylist .dphead b{font-size:15px;margin:0;text-transform:capitalize}
+.dpedit{min-height:0;margin:0;padding:4px 2px;border:0;background:transparent;color:var(--acc);font-size:15px;font-weight:600}
+.dprow{display:flex;align-items:center;gap:12px;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;border-bottom:.5px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:16px;font-weight:400;text-align:left}
+.dprow:last-child{border-bottom:0}
+.dpname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dprow .hdot{width:12px;height:12px;margin:0 4px 0 2px}
+.dpbox{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center}
+.dpbox.on{background:var(--accv);color:var(--accink);box-shadow:none}
+.dpbox svg{width:14px;height:14px}
+.dpadd{color:var(--acc)}
+.dpplus{width:18px;height:18px;flex:none;display:grid;place-items:center}.dpplus svg{width:18px;height:18px}
+.dpaddlist{margin:0 0 0 30px}
+.dpaddlist .dprow{color:var(--ink)}
+.dpdel{display:block;width:100%;min-height:44px;margin:10px 0 2px;border:0;border-radius:12px;background:light-dark(#FF3B30,#FF453A);color:#fff;font-size:16px;font-weight:600}
+.dpdel:disabled{opacity:.4}
 .addmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left}
 .addmenu button+button{box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
 .addmenu button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -739,7 +1048,7 @@ body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .calic{width:22px;height:22px;color:var(--acc)}
 
 /* nothing can be added straight to Sold */
-body.on-sold #addBtn{opacity:.35}
+/* owner (Dec 14): Add watch works on Sold too */
 
 /* bottom of the watch page: Sold / Bought, then Delete watch */
 .wacts{margin:48px 0 env(safe-area-inset-bottom,0px)}
@@ -784,9 +1093,9 @@ body.on-sold #addBtn{opacity:.35}
 .eph .pcenter svg{width:32px;height:32px}
 
 /* top-bar buttons in the catalog: same clean sharp edge as on the watch page, no soft glow on the top */
-.bar .addc,.bar .morebtn,.bar .seg{box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.18)),0 2px 10px rgba(0,0,0,.12)!important}
-.bar .addc{box-shadow:0 2px 10px rgba(0,0,0,.16)!important}
-.bar .morebtn::before,.bar .seg::before,.bar .addc::before{display:none!important}
+.bar .addc,.hhead .addc,.bar .morebtn,.bar .seg{box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.18)),0 2px 10px rgba(0,0,0,.12)!important}
+.bar .addc,.hhead .addc{box-shadow:0 2px 10px rgba(0,0,0,.16)!important}
+.bar .morebtn::before,.bar .seg::before,.bar .addc::before,.hhead .addc::before{display:none!important}
 /* Fill in specs: full-width blue button right under the photo, same shape as Sold / Delete watch */
 .fill.top{margin:0 0 20px;padding:0;background:none;border:0;box-shadow:none}
 .fill.top [data-fill]{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:20px;background:var(--accv);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center}
@@ -804,7 +1113,7 @@ body.on-sold #addBtn{opacity:.35}
 
 /* The blurred strip behind the catalog toolbar is drawn INSIDE the toolbar layer, underneath the buttons.
    (As a separate fixed layer, iPhone Safari painted it over the buttons and blurred their top half.) */
-body:not(.in-profile):not(.in-settings) .navbar{display:none!important}
+body:not(.in-profile):not(.in-settings):not(.in-home):not(.in-analytics) .navbar{display:none!important}
 
 
 
@@ -827,9 +1136,17 @@ html,body{overflow-x:clip;max-width:100%}
   background:light-dark(rgba(255,255,255,.22),rgba(44,44,48,.32))!important;
   -webkit-backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;
   box-shadow:inset 1.2px 1.2px 0 -.2px light-dark(rgba(255,255,255,.9),rgba(255,255,255,.45)),inset -1px -1px 0 -.2px light-dark(rgba(255,255,255,.45),rgba(255,255,255,.18)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.14)),0 4px 16px rgba(0,0,0,.16)!important}
-.bar .addc,.panel>.phead .hacts button.pri{background:color-mix(in srgb,var(--accv) 86%,transparent)!important;
+.bar .addc,.hhead .addc,.panel>.phead .hacts button.pri{background:color-mix(in srgb,var(--accv) 86%,transparent)!important;
   -webkit-backdrop-filter:blur(2.5px) saturate(1.8)!important;backdrop-filter:blur(2.5px) saturate(1.8)!important;
   box-shadow:inset 1.2px 1.2px 0 -.2px rgba(255,255,255,.6),inset -1px -1px 0 -.2px rgba(255,255,255,.25),0 4px 16px rgba(0,0,0,.18)!important}
+
+/* Watch page buttons are as big as the buttons on the list pages (owner, Dec 13): back, compare, Edit, and the ✕ ✓ in edit mode */
+.panel>.phead{--bs:clamp(46px,13.3vw,52px)}
+.panel>.phead .back,.panel>.phead .cmpbtn{width:var(--bs)!important;height:var(--bs)!important;min-height:var(--bs)!important}
+.panel>.phead .editbtn{height:var(--bs)!important;min-height:var(--bs)!important}
+.panel>.phead .hacts button{width:var(--bs)!important;height:var(--bs)!important}
+.panel>.phead.nav .back{margin-top:-2px!important}
+.panel>.phead .hacts button svg,.panel>.phead .cmpbtn svg,.panel>.phead .back svg{width:24px;height:24px}
 
 /* Blurred background under the top buttons: from the top of the screen to 12 px below the buttons.
    It lives inside the buttons' own layer (z-index -1), so it can never cover them. */
@@ -841,10 +1158,10 @@ html,body{overflow-x:clip;max-width:100%}
 .panel>.phead{padding-bottom:0!important}
 
 /* Profile's compact title bar: the title sits lower, out of the area iOS blurs under the status bar (same offset as the top buttons) */
-body.in-profile .navbar,body.in-settings .navbar{height:calc(var(--tg) + 44px + env(safe-area-inset-top,0px))!important;padding-top:calc(var(--tg) + env(safe-area-inset-top,0px))!important;align-items:center!important;box-sizing:border-box}
+body.in-profile .navbar,body.in-settings .navbar,body.in-home .navbar,body.in-analytics .navbar{height:calc(var(--tg) + 44px + env(safe-area-inset-top,0px))!important;padding-top:calc(var(--tg) + env(safe-area-inset-top,0px))!important;align-items:center!important;box-sizing:border-box}
 
 /* text on filled accent buttons follows the accent (dark on yellow) */
-.cgo,.fill.top [data-fill],.bar .addc,.addc,.panel>.phead .hacts button.pri,.cprow.on .ccheck,.tacts .pri{color:var(--accink)!important}
+.cgo,.fill.top [data-fill],.bar .addc,.hhead .addc,.addc,.panel>.phead .hacts button.pri,.cprow.on .ccheck,.tacts .pri{color:var(--accink)!important}
 /* accent colour picker */
 .accrow{flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding-top:12px;padding-bottom:14px}
 .swatches{display:grid;grid-template-columns:repeat(8,1fr);row-gap:12px;justify-items:center;padding:0 4px}
@@ -981,6 +1298,204 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .ptitle.under+.wchips{margin-top:16px}
 .ptitle .pref{font-size:15px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(calc(var(--ds0,170deg)))}
+#profileView .stitle:has(.betatag){display:flex;align-items:center;gap:8px;overflow:visible}
+.betatag{flex:none;display:flex;align-items:center;height:22px;font-size:12px;line-height:1;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:0 9px;border-radius:11px;background:#FF9500;color:#000;-webkit-mask-box-image:none!important}
+.fill.top:has(#fillstat:empty):not(:has(#variants *)){display:none}
+
+/* Beta: camera screen with a circle to line up the dial (the photo is cropped to it at full resolution) */
+.cam{position:fixed;inset:0;z-index:80;background:#000;display:none;color:#fff}
+.cam.open{display:block}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camring{position:absolute;left:50%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;visibility:hidden}
+.camsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.camhint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 28px);margin:0;text-align:center;font-size:17px;font-weight:600;text-shadow:0 1px 6px #000a;padding:0 24px}
+.cambar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px}
+.cambar button{background:none;border:0;color:#fff;font:inherit;font-size:17px;padding:12px 4px}
+.cambar [data-camclose]{justify-self:start}.cambar [data-camlib]{justify-self:end}
+.cambar .shutter{width:74px;height:74px;border-radius:50%;padding:0;background:#fff;box-shadow:0 0 0 4px #000,0 0 0 7px #fff}
+.cambar .shutter:active{transform:scale(.92)}
+.cambar .shutter:disabled{opacity:.4}
+/* Beta: "Which one is it?" after an unsure photo lookup */
+.cands{margin-top:12px;display:grid;gap:8px}
+.cands .ch{font-size:15px;color:var(--muted);margin:0}
+.cands button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-align:left}
+.cands button .cn{flex:1;min-width:0}.cands button small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.cands button.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.cands button.on::after{content:"✓";color:var(--acc);font-weight:700}
+.cands .clink{background:none;color:var(--acc);min-height:40px;padding:6px 2px}
+
+/* Beta: watch page photo 30 % smaller, brand / model / reference centred under it (owner's request) */
+.pbody>.sqs:has(+.ptitle.under){width:70%;max-width:294px;margin-inline:auto}
+.ptitle.under{text-align:center}
+.ptitle.under .pref{margin-top:2px}
+.pbody>.sqs:has(+.ptitle.under) .hero{cursor:zoom-in}
+/* sticky mini header on the watch page (owner): photo left, brand / model / reference left-aligned, under the top buttons */
+.panel>.phead .pmini{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px) 12px;pointer-events:none;opacity:0;transform:translate3d(0,-6px,0);transition:opacity .2s,transform .2s;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-bottom:.5px solid var(--line)}
+.panel>.phead.mini .pmini{opacity:1;transform:none;pointer-events:auto}
+.panel>.phead.mini::before{background:color-mix(in srgb,var(--bg) 86%,transparent)!important;bottom:0!important}
+.pmini .pmpic{position:relative;flex:none;width:64px;height:64px;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 16px;overflow:hidden;background:#fff;cursor:zoom-in;display:grid;place-items:center}
+.pmini .pmpic>img,.pmini .pmpic .pics img{width:100%;height:100%;object-fit:cover}.pmini .pmpic>svg{width:85%;height:85%}
+.pmini .pmpic .pics{position:absolute;inset:0;touch-action:pan-y}.pmini .pmpic .pics>div{position:absolute;inset:0}
+.pmini .pmtx{min-width:0;flex:1;text-align:left}
+.pmini .pmtx .brand{font-size:13px;color:var(--muted);margin:0}.pmini .pmtx h2{font-size:19px;line-height:1.2;font-weight:700;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmini .pmtx .pref{font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Beta: full-screen photo viewer, swiped like the small slider */
+.pview{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none}
+.pview.open{display:block}
+.pview{background:rgba(0,0,0,var(--pva,1))}
+.pview.closing .pic{transition:transform .26s cubic-bezier(.3,.7,.4,1)}
+.pview.closing{transition:background-color .26s}
+.pview .pic{position:absolute!important;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;z-index:1;background:#000!important}
+.pview .pic img,.pview .pics>div{background:#000!important}
+.pview .pics{-webkit-mask-box-image:none!important}
+.pview .pdots{bottom:calc(env(safe-area-inset-bottom) + 28px)}
+.pview .pvx{position:absolute;top:calc(env(safe-area-inset-top) + var(--tg,28px));right:16px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:20px;display:grid;place-items:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
+.pview .pvx:active{transform:scale(1.12)}
+
+/* Beta: previews fill their square (cropped, never stretched); the full-screen viewer shows the whole photo (owner's request) */
+.pic img,.pt img{object-fit:cover!important}
+.pview .pic img{object-fit:contain!important}
+
+/* List header rhythm (owner's request, Dec 14 2026): controls are all 48 high, filter chips 36, every gap 12, one corner size for rectangles */
+.lstick>.bar .tadd{height:48px;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.lstick>.bar .morebtn{width:48px;height:48px}
+.lstick>.bar .seg button{height:40px;width:clamp(38px,11.2vw,44px)}
+.lsrow .lsfield{height:48px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.lsort{width:48px;height:48px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.lsortw .vmenu{top:56px}
+.lstats .stat.main{--sqe:26px;margin-bottom:0!important}
+.lstick{margin-bottom:12px}
+.lstats{margin:0 0 12px!important}
+.lsrow{margin:0 0 12px;gap:12px}
+.sfilter{margin-bottom:12px;padding-top:0;padding-bottom:0}
+.sfilter button{height:36px}
+
+/* Titles left, no dial, Profile button in Home's title row (owner's request, Dec 14 2026) */
+#listTitle{display:none!important}
+.lstick{margin-top:16px}
+.lstick>.ltn{text-align:left}
+.atitle.ahd{align-items:flex-start;margin:4px 0 16px!important}
+.atitle.ahd .ltn{text-align:left;margin-top:0}
+.hhead{justify-content:space-between;margin-top:0}
+.hhead .ltitle{justify-content:flex-start}
+#homeView .hhead .hprof{position:relative!important;top:auto!important;right:auto!important;left:auto!important;flex:none;width:48px;height:48px;margin:0}
+
+/* Profile back button, like the watch page's (owner's request, Dec 14 2026) */
+.pstick{display:none}
+body.in-profile .pstick{display:flex}
+body.in-profile .navbar{display:none!important} /* Profile has no compact title bar: the sticky back button carries its own blurred band */
+.pstick{justify-content:flex-start}
+.pback svg{width:24px;height:24px}
+#profileView .stitle{margin-top:12px}
+
+/* One button height everywhere (owner's request, Dec 14 2026): --bh = the height of a calendar day tile (the grid is 7 columns,
+   6 px gaps, card padding 14). The bottom tab bar keeps its own size. Filter chips are 36. */
+:root{--bh:min(calc((90vw - 64px)/7),48px)}
+.cnav,.cnav.ctoday{width:var(--bh);height:var(--bh)}
+.csegrow .cseg,.cseg.wtseg{height:var(--bh);box-sizing:border-box}
+.wtmore{min-height:var(--bh);height:var(--bh)}
+.wtchips button{height:36px}
+#analyticsView .hthumb{width:var(--bh);height:var(--bh)}
+.lstick>.bar .tadd,.lstick>.bar .morebtn,.lsort,.lsrow .lsfield{height:var(--bh)}
+.lstick>.bar .morebtn,.lsort{width:var(--bh)}
+.lstick>.bar .seg button{height:calc(var(--bh) - 8px)}
+.haddw,.hbtns2 .haddw{min-height:var(--bh);height:var(--bh)}
+#homeView .hhead .hprof,.pback{width:var(--bh);height:var(--bh)}
+.panel>.phead{--bs:var(--bh)}
+.panel>.phead .back,.panel>.phead .cmpbtn,.panel>.phead .editbtn,.panel>.phead .hacts button{min-height:var(--bh)}
+.wacts .wact,.wacts .delwatch,.fill.top [data-fill],.fill button,.delwatch{min-height:var(--bh);height:var(--bh)}
+.cbtns button,.nbtns button,.cgo,.cchg{min-height:var(--bh);height:var(--bh)}
+.wsdone{min-height:var(--bh)}
+.wsx,.wsplus{width:var(--bh);height:var(--bh)}
+.pview .pvx{width:var(--bh);height:var(--bh)}
+
+/* All capsule chips share the lowest height (owner's request, Dec 14 2026): 30 */
+.sfilter button,.wtchips button,.stchip,.wchip{height:30px;min-height:0}
+
+/* Home: no divider; the search sits 12 px under the buttons like every other row (owner's request, Dec 14 2026) */
+#homeView .hsearch{margin:12px 0 16px!important;height:var(--bh)}
+
+/* Ghost card as tall as a watch card (Grid view): width + 65.7 px, content centred in the whole card */
+#grid:not(.v-photos):not(.v-slider) .ghost-card{min-height:0!important;box-sizing:border-box;justify-content:flex-start;gap:10px;padding:calc(50% - 8.15px) 16px}
+#grid:not(.v-photos):not(.v-slider) .ghost-card .glabel{display:block;height:20px;line-height:20px}
+
+/* Wrist time rows: thumbnail column as wide as the --bh thumbnail, 12 px gap to the name */
+#analyticsView .hbar{grid-template-columns:var(--bh) minmax(0,1fr);gap:12px}
+
+/* Home: search to the Collection heading = the gap between sections (22) */
+#homeView .hsearch{margin-bottom:22px!important}
+
+/* Lists: Grid / Photos switch and compare in the title row, on the right, centred on the title line (owner) */
+.lstick>.bar .vwrap{position:absolute;right:0;top:calc(2px + (41px - var(--bh))/2);margin:0}
+.lstick>.ltn{padding-right:170px}
+
+/* Wrist log title at the same height as Home and the lists (was 2 px lower) */
+.atitle.ahd{margin-top:2px!important}
+
+/* No scroll indicators anywhere (owner) */
+html,body,*{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+
+/* Add a watch title in the sheet header row (owner) */
+.panel>.phead .phtl{position:absolute;margin:0!important;display:flex;align-items:center;font-size:34px!important;line-height:41px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:var(--ink)}
+
+/* Add photo tile looks like the Add watch card (owner): plus in a tinted circle, same label */
+.pgrid .pt.padd{gap:10px;color:var(--muted);font-size:17px;font-weight:600}
+.pgrid .pt.padd .gplus{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent)!important;color:var(--acc)}
+.pgrid .pt.padd .gplus svg{width:26px;height:26px}
+/* Add a watch header: stronger band so rows behind the sticky title stay unreadable */
+.panel>.phead:has(.phtl)::before{background:color-mix(in srgb,var(--bg) 86%,transparent)!important}
+
+/* Wrist log: big title sticky like Home and the lists, no compact title bar (owner) */
+.atitle.ahd.hstick{margin-top:0!important;overflow:visible!important}
+body.in-analytics .navbar{display:none!important}
+
+/* Lists (owner): the price card sits next to a big Add watch button, both half the width and equally tall; the small
+   Add watch button in the sticky header only shows once the header has stuck (out of the flow, so nothing jumps) */
+.lstats{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important}
+body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-settings .lstats{display:none!important}
+.lstats>.plist{grid-column:1/-1}
+.lstats .stat.main{grid-column:auto!important;width:auto!important;margin:0!important;padding:14px 16px!important;justify-content:center}
+.lstats .stat.main .pchev{position:absolute!important;top:12px!important;right:12px!important;width:16px!important;height:16px!important;margin:0!important}
+.lstats .stat.main span{padding-right:18px}
+.lstats .stat.main b{font-size:22px;white-space:nowrap;overflow:hidden;max-width:100%}
+.lstats .stat.main span{font-size:14px}
+.lstats .ladd{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 12px;border:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0!important}
+.lstats .ladd svg{width:22px;height:22px;flex:none}
+.lstick>.bar{min-height:0!important;height:0;padding:0!important}
+.lstick>.bar #addBtn{position:absolute;left:0;top:calc(2px + 41px + 12px);opacity:0;pointer-events:none;transition:opacity .2s}
+.lstick.stuck>.bar #addBtn{opacity:1;pointer-events:auto}
+.lstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
+
+/* Wrist check sheet: the whole collection row adds the watch, not only the + (owner) */
+button.wsrow{width:100%;font:inherit;color:inherit;text-align:left;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.wsrow:active{opacity:.6}
+button.wsrow .wsplus{pointer-events:none}
+
+/* Home (owner): big Add watch / Wrist check buttons as tall as the list page's Add watch + price row; the small ones in the
+   sticky header only fade in once it has stuck (absolute, so nothing jumps) */
+#homeView .hbig{margin:12px 0 0;gap:12px}
+#homeView .hbig .haddw{height:71px!important;min-height:71px!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+#homeView .hstick>.hbtns2{position:absolute;left:0;right:0;top:calc(100% + 12px);margin:0;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+#homeView .hstick.stuck>.hbtns2{opacity:1;pointer-events:auto}
+#homeView .hstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
+
+/* Price list on the lists: no grid row gap under the buttons (it left 12 px extra and the inner 10 px margin snapped to 0
+   when closing, a visible jump, owner); the gap now opens and closes with the list itself */
+.lstats{row-gap:0!important}
+.lstats>.plist>div{margin-top:0;transition:margin-top .45s var(--ease)}
+.lstats>.plist.open>div{margin-top:12px}
+
+/* Lists, sticky header (owner): once stuck, the Grid / Photos switch and compare drop into the row of the small Add watch button */
+.lstick>.bar .vwrap{transition:top .2s var(--ease)}
+.lstick.stuck>.bar .vwrap{top:calc(2px + 41px + 12px)!important}
+
+/* Lists, stuck header (owner): Grid / Photos and compare move down into the Add watch row */
+.lstick.stuck>.bar .vwrap{top:calc(2px + 41px + 12px)}
+
+/* Lists, stuck header: the small Add watch is as wide as Home's (half the width minus half the 12 px gap), same height (owner) */
+.lstick>.bar #addBtn{width:calc(50% - 6px)!important;justify-content:center}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -999,7 +1514,7 @@ const num=v=>{
   const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
   if(c>=0&&d>=0)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
   else if(c>=0)s=/^\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
-  else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');
+  else if((s.match(/\./g)||[]).length>1||/^[1-9]\d{0,2}\.\d{3}$/.test(s))s=s.replace(/\./g,''); /* 15.000 = 15 000 (dot as thousands separator) */
   const n=parseFloat(s);return isFinite(n)?n:null};
 const goodColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#2b3440';
 /* Storage on this device: IndexedDB holds the watches, the photos (as image blobs) and the settings. Nothing leaves the phone. */
@@ -1057,10 +1572,10 @@ function renderNotice(){
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 
 
-let viewMode='grid',sortBy='value',trashOpen=false,db=null,assets=null,watches=[],prefs={currency:'CZK'},tab='collection',loaded=false,editing=null,detailId=null,lastDeleted=null,toastT=0;
-const TABICON={profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.4 18.4c1.3-2.1 3.2-3.2 5.6-3.2s4.3 1.1 5.6 3.2"/></svg>',collection:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg>',wishlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/></svg>',settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+let viewMode='grid',sortBy='value',trashOpen=false,db=null,assets=null,watches=[],prefs={currency:'CZK'},tab='home',loaded=false,editing=null,detailId=null,lastDeleted=null,toastT=0;
+const TABICON={analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></svg>',profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.4 18.4c1.3-2.1 3.2-3.2 5.6-3.2s4.3 1.1 5.6 3.2"/></svg>',collection:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg>',wishlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/></svg>',settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
 const STATUSES=[['collection','Collection'],['wishlist','Wishlist'],['sold','Sold']];
-const NAV=[...STATUSES,['profile','Profile']];
+const NAV=[['home','Home'],...STATUSES,['analytics','Wrist log'],['profile','Profile']];
 const navLabel=k=>(NAV.find(x=>x[0]===k)||NAV[0])[1];
 const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
 /* Accent colour (Settings): 12 colours (one neutral, Graphite). Each has a light- and a dark-mode shade chosen to meet WCAG AA:
@@ -1164,7 +1679,7 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
   const rest=(p,i)=>{p.classList.remove('moving');place(p,i,0,false,1)};
   document.addEventListener('pointerdown',e=>{
     const p=e.target.closest?.('.pics');if(!p||e.button>0||p.closest('#pgrid'))return;
-    if(!p.closest('.card')&&e.clientX<24)return; /* the left edge is the swipe-back gesture */
+    if(!p.closest('.card')&&!p.closest('#pview')&&e.clientX<24)return; /* the left edge is the swipe-back gesture */
     sw={p,x:e.clientX,y:e.clientY,t:performance.now(),i:+(p.dataset.i||0),n:p.children.length,w:p.clientWidth,on:false,off:false,raf:0,dx:0};
   },true);
   document.addEventListener('pointermove',e=>{
@@ -1177,11 +1692,12 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
     const dx=e&&e.type==='pointerup'?e.clientX-s.x:s.dx,v=dx/Math.max(1,performance.now()-s.t);
     let step=0;if(dx<-s.w*.2||v<-.4)step=1;else if(dx>s.w*.2||v>.4)step=-1;
     const i=((s.i+step)%s.n+s.n)%s.n;s.p.dataset.i=i;
-    place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?step:dx);dots(s.p,i);justSwiped=performance.now();
+    place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?step:dx);dots(s.p,i);justSwiped=window.picSwipedAt=performance.now();
     clearTimeout(s.p._rt);s.p._rt=setTimeout(()=>rest(s.p,i),400);
   };
   document.addEventListener('pointerup',end,true);
   document.addEventListener('pointercancel',end,true);
+  window.picsShow=(p,i)=>{p.dataset.i=i;dots(p,i);rest(p,i)};
   document.addEventListener('click',e=>{if(performance.now()-justSwiped<350&&e.target.closest?.('.card')){e.stopPropagation();e.preventDefault()}},true);
 }
 const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
@@ -1194,21 +1710,381 @@ function hideToast(){$('#toast').classList.remove('show')}
 
 let priceOpen=false;
 function renderProfile(){
+  if(!$('#pcounts'))return; /* the Watches cards live in Analytics now (owner) */
   const c=k=>watches.filter(w=>(w.status||'collection')===k).length;
   $('#pcounts').innerHTML=STATUSES.map(([k,l])=>`<button class="pcard" data-goto="${k}" aria-label="${l}: ${c(k)}"><span class="pic2">${TABICON[k]}</span><b>${c(k)}</b><span class="plbl">${l}</span></button>`).join('');
 }
+/* ---- Home tab (beta, owner's request, Dec 2026): month calendar of wrist checks, how often each watch is worn,
+   then sliders with Collection, Wishlist and Sold. Wrist checks are saved with the watch as w.worn = ['YYYY-MM-DD', …]
+   (one per day per watch; several watches a day are fine), so backups carry them. */
+const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:null,range:'month',cal:'month'};
+/* Calendar swipe (owner: "smooth like on the iPhone"): the finger moves the months 1:1, releasing hands its speed to a
+   critically damped spring (no bounce, like UIScrollView paging); where it lands is decided from the position the
+   speed would carry it to (iOS projection); the end with no next month stretches like iOS (rubber band); touching
+   while it still slides catches it where it is (the swap to the new month happens at once, nothing jumps). All
+   writes happen once per frame; after a slide only the calendar card is redrawn (no photo reloads further down). */
+(function(){
+  let st=null,an=null;
+  const tr=el=>el.querySelector('.ctrack');
+  const RESP=.32,K=(2*Math.PI/RESP)**2,C=2*Math.sqrt(K); /* stiffness and critical damping for a 0.36 s response */
+  const rubber=(x,W)=>{const s=Math.sign(x),a=Math.abs(x);return s*(1-1/(a*.55/W+1))*W};
+  const prep=card=>{const bv=card.querySelector('.cmbv'),tv=card.querySelector('.cmtv');if(!bv||!tv)return null;
+    const ps=[...bv.querySelectorAll('.cpane')],h=ps.map(p=>p.offsetHeight);
+    bv.classList.add('live');tv.classList.add('live');bv.style.height=h[1]+'px';
+    for(const e of [bv,tv,tr(bv),tr(tv)])e.style.transition='none';
+    return {card,bv,tv,bt:tr(bv),tt:tr(tv),W:bv.clientWidth||1,Wt:tv.clientWidth||1,h:[ps[0].offsetHeight,ps[1].offsetHeight,ps[2].offsetHeight],noNext:!ps[2].firstElementChild}};
+  const paint=(g,x)=>{g.x=x;g.bt.style.transform=`translate3d(${(-g.W+x).toFixed(2)}px,0,0)`;g.tt.style.transform=`translate3d(${(-g.Wt+x*g.Wt/g.W).toFixed(2)}px,0,0)`;
+    const p=Math.min(1,Math.abs(x)/g.W),ht=(x<0?g.h[2]:g.h[0])||g.h[1];g.bv.style.height=(g.h[1]+(ht-g.h[1])*p).toFixed(1)+'px'};
+  const cleanup=g=>{g.bv.classList.remove('live');g.tv.classList.remove('live');g.bv.style.cssText='';g.tv.style.cssText='';g.bt.style.cssText='';g.tt.style.cssText=''};
+  /* the month really changes: redraw only the calendar card, return the fresh one */
+  const swap=(g,dir)=>{const yv=HOME.cal==='year',m=HOME.m;HOME.m=new Date(m.getFullYear(),m.getMonth()+dir*(yv?12:1),1);pickDay();
+    const t=document.createElement('div');t.innerHTML=calHtml(watches.filter(w=>w.status!=='deleted'));const n=t.firstElementChild;g.card.replaceWith(n);return n};
+  const stop=()=>{if(an){cancelAnimationFrame(an.raf);const a=an;an=null;return a}return null};
+  const animate=(g,x,v,T,dir)=>{stop();let last=performance.now(),acc=0;
+    const a={g,x,v,T,dir,raf:0};an=a;
+    const step=now=>{if(an!==a)return;if(!g.card.isConnected){an=null;return} /* the calendar was redrawn (‹ ›, Today) */acc+=Math.min(.05,(now-last)/1000);last=now;const h=1/240;
+      while(acc>=h){const f=-K*(a.x-a.T)-C*a.v;a.v+=f*h;a.x+=a.v*h;acc-=h}
+      if(Math.abs(a.x-a.T)<.5&&Math.abs(a.v)<30){an=null;paint(g,a.T);
+        if(a.dir){const n=swap(g,a.dir);void n}else cleanup(g);return}
+      paint(g,a.x);a.raf=requestAnimationFrame(step)};
+    a.raf=requestAnimationFrame(step)};
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1){st=null;return}
+    const v=e.target.closest&&e.target.closest('.hcal .cview');if(!v){st=null;return}
+    const t=e.touches[0];let card=v.closest('.hcal'),base=0,locked=0;
+    const a=stop();
+    if(a&&a.g.card.isConnected){ /* caught mid-slide: keep it exactly where it is */
+      let x=a.x;if(a.dir){card=swap(a.g,a.dir);x-=a.T}else cleanup(a.g);
+      const g=prep(card);if(g){paint(g,x);base=x;locked=1;st={g,x0:t.clientX,y0:t.clientY,base,mode:1,samples:[[performance.now(),t.clientX]]};window.calSwipedAt=Date.now();return}
+    }
+    st={card,x0:t.clientX,y0:t.clientY,base:0,mode:locked,samples:[[performance.now(),t.clientX]]};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!st)return;const t=e.touches[0],dx=t.clientX-st.x0,dy=t.clientY-st.y0;
+    if(!st.mode){
+      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
+      if(Math.abs(dy)>=Math.abs(dx)){st=null;return}
+      st.g=prep(st.card);if(!st.g){st=null;return}st.mode=1;
+      st.x0=t.clientX; /* from here the months follow the finger 1:1, starting where they are (no jump) */
+    }
+    if(e.cancelable)e.preventDefault();
+    const now=performance.now();st.samples.push([now,t.clientX]);while(st.samples.length>2&&now-st.samples[0][0]>90)st.samples.shift();
+    const g=st.g;let x=st.base+(t.clientX-st.x0);
+    if(x<0&&g.noNext)x=rubber(x,g.W);
+    x=Math.max(-g.W,Math.min(g.W,x));
+    if(!st.f){st.f=1;requestAnimationFrame(()=>{if(st&&st.g===g){st.f=0;paint(g,st.px)}})}st.px=x;
+  },{passive:false});
+  const end=()=>{
+    if(!st)return;const s=st;st=null;if(!s.mode||!s.g)return;
+    window.calSwipedAt=Date.now();
+    const g=s.g,x=s.px!=null?s.px:s.base,sm=s.samples,f=sm[0],l=sm[sm.length-1];
+    let v=l[0]-f[0]>8?(l[1]-f[1])/(l[0]-f[0])*1000:0;if(performance.now()-l[0]>80)v=0; /* finger held still: no fling */
+    v=Math.max(-4000,Math.min(4000,v));
+    const proj=x+v*.2; /* where the speed would carry it */
+    let dir=0;if(v<-300||(v<=300&&proj<-g.W/2))dir=1;else if(v>300||proj>g.W/2)dir=-1; /* a flick goes the way the finger moved, wherever the months were (fast swipes in a row) */
+    if(dir>0&&g.noNext)dir=0;
+    if(dir){ /* commit the new month at once (owner: fast swipes one after another): the fresh card starts where the old one was */
+      const n=swap(g,dir),g2=prep(n);if(g2){const x2=x+dir*g.W;paint(g2,x2);animate(g2,x2,v,0,0)}return}
+    paint(g,x);animate(g,x,v*.5,0,0);
+  };
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',end,{passive:true});
+  /* the tap that ends a swipe must not press a day */
+  document.addEventListener('click',e=>{if(Date.now()-(window.calSwipedAt||0)<350&&e.target.closest&&e.target.closest('.hcal .cview')){e.stopPropagation();e.preventDefault()}},true);
+})();
+/* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
+const pickDay=()=>{HOME.day=null};
+/* Home's sticky header shows its blurred band only once it is stuck at the top */
+function hsStuck(){const st=(el,on)=>{if(el)el.classList.toggle('stuck',on&&scrollY>20&&el.getBoundingClientRect().top<=parseFloat(getComputedStyle(el).top)+.5)};st(document.querySelector('#homeView .hstick'),tab==='home');st(document.querySelector('.pstick'),tab==='profile');st(document.querySelector('.lstick'),['collection','wishlist','sold'].includes(tab));st(document.querySelector('#analyticsView .atitle.hstick'),tab==='analytics')}
+const WSTART=()=>[0,1,6].includes(prefs.weekStart)?prefs.weekStart:1,wOff=d=>(d.getDay()-WSTART()+7)%7; /* first weekday (owner's setting: Saturday 6, Sunday 0, Monday 1) */
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const wornOf=w=>Array.isArray(w?.worn)?w.worn:[];
+const wname=w=>[w.brand,w.model].filter(Boolean).join(' ')||'Untitled';
+function renderHome(){
+  const el=$('#homeView');if(!el)return;
+  $('#grid').before($('#notice')); /* take the notice out before the redraw, or it would be destroyed with it */
+  if(!loaded){el.innerHTML='';return}
+  const all=watches.filter(w=>w.status!=='deleted');
+  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
+  const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  /* how often: days worn per watch in the shown month, this year or all time; collection watches never worn are listed with 0 */
+  const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+    return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
+  const nc=all.filter(w=>(w.status||'collection')==='collection').length;
+  const hqF=document.activeElement?.id==='hq';
+  el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box</h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button></div>
+  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div></div><div class="hbtns2 hbig"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div>
+  <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
+  ${''/* the Wrist check button was removed from Home (owner) */}
+  ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
+  el.querySelector('#hres').after($('#notice'));
+  if(hqF){const i=$('#hq');i.focus();i.setSelectionRange(i.value.length,i.value.length)} /* the backup / Home Screen notice under the search */
+  hsStuck();
+}
+/* Analytics (beta, owner's request): the round button right of the tab bar (where search was) opens this page */
+function renderAnalytics(){
+  if(WS.open)queueMicrotask(renderWS);
+
+  const el=$('#analyticsView');if(!el)return;if(!loaded){el.innerHTML='';return}
+  const all=watches.filter(w=>w.status!=='deleted'),own=all.filter(w=>(w.status||'collection')==='collection');
+  const now=new Date(),m=HOME.m||now;
+  const paid=own.map(w=>num(w.paid)).filter(v=>v!=null&&v>0),tot=paid.reduce((a,b)=>a+b,0);
+  const top=own.filter(w=>num(w.paid)>0).sort((a,b)=>num(b.paid)-num(a.paid))[0];
+  const tile=(l,v,sub)=>`<div class="atile"><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+  const tiles=''; /* Average price and Most expensive were removed by the owner */
+  /* donut charts (owner's reference picture): one ring per breakdown, segments with a small gap and slightly rounded corners,
+     the total in the middle (Apple style: thin ring with fully rounded segment ends, owner's request), a legend with count and share under it. Colours: the validated 8-colour categorical palette
+     (dataviz skill; light and dark steps) in fixed order; more than 8 values fold the rest into "Other" (grey). */
+  const pt=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];
+  const donut=(h,pairs,unit)=>{let r=pairs.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])));if(!r.length)return '';
+    if(r.length>8){const o=r.slice(7).reduce((a,x)=>a+x[1],0);r=[...r.slice(0,7),['Other',o]]}
+    const sm=r.reduce((a,x)=>a+x[1],0),col=(i,k)=>k==='Other'&&i===7?'light-dark(#8e8e93,#8e8e93)':`light-dark(${PAL[i][0]},${PAL[i][1]})`;
+    /* Apple style (owner): thin ring, segments are arcs with fully rounded ends; the gap is measured between the round caps */
+    const R=88,W=14,cap=(W/2+3)/R;let a=0;
+    const paths=r.map(([k,n],i)=>{const a0=a,a1=a+n/sm*2*Math.PI;a=a1;const t=`<title>${esc(k)}: ${n} (${Math.round(n/sm*100)} %)</title>`;
+      if(r.length===1)return `<circle cx="100" cy="100" r="${R}" fill="none" stroke-width="${W}" style="stroke:${col(i,k)}">${t}</circle>`;
+      let b0=a0+cap,b1=a1-cap;if(b1<b0)b0=b1=(a0+a1)/2; /* a very small share is a round dot */
+      return `<path d="M${pt(R,b0)}A${R} ${R} 0 ${b1-b0>Math.PI?1:0} 1 ${pt(R,b1+1e-4)}" fill="none" stroke-width="${W}" stroke-linecap="round" style="stroke:${col(i,k)}">${t}</path>`}).join('');
+    return `<div class="hbox hchart"><div class="hchead"><h3>${esc(h)}</h3></div><div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(h)}">${paths}<text x="100" y="101" class="dnum">${sm}</text><text x="100" y="126" class="dlbl">${esc(unit||(sm===1?'watch':'watches'))}</text></svg></div>
+      <div class="dleg">${r.map(([k,n],i)=>`<div class="dl"><i style="background:${col(i,k)}"></i><span class="hname">${esc(k)}</span><span class="hval">${n}<small> · ${Math.round(n/sm*100)} %</small></span></div>`).join('')}</div></div>`};
+  const count=f=>{const c={};for(const w of own)for(const v of f(w))if(v)c[v]=(c[v]||0)+1;return Object.entries(c)};
+  /* first card (owner): days since the last watch was bought = newest 'Date acquired' of collection and sold watches */
+  const bought=all.filter(w=>w.status!=='wishlist'&&/^\d{4}-\d{2}-\d{2}/.test(String(w.acquired||''))).sort((a,b)=>String(b.acquired).localeCompare(String(a.acquired)));
+  const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
+  const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
+  /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
+  const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,now.getFullYear(),now.getMonth(),now) /* This month / This year / All time are the current ones (owner) *//* Least worn card replaced by the switch in Wrist time (owner) */; /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
+  el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Wrist log</span></h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
+  hsStuck();
+}
+/* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
+const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
+/* each worn watch keeps one colour in the calendar and in Wrist time (owner: the calendar shows colours, not photos):
+   watches with wrist checks in order of being added get the 8 palette colours; a 9th and later are grey */
+function wcolMap(all){const m={};all.filter(w=>wornOf(w).length).sort((a,b)=>(a.created||'').localeCompare(b.created||'')||String(a.id).localeCompare(String(b.id))).forEach((w,i)=>{m[w.id]=i<8?`light-dark(${PAL[i][0]},${PAL[i][1]})`:'#8e8e93'});return m}
+function calHtml(all){
+  /* Wrist-check calendar, laid out like the owner's reference (Dec 13): centred month + year with "N wears · M watches",
+     square nav buttons, a Month / Year switch, squircle day tiles (watch colours as soft bands, a solid pill per watch
+     at the bottom), today ringed in the accent, days after today faded, a hint line at the bottom. */
+  const WC=wcolMap(all);
+  const now=new Date(),today=dkey(now),loc=undefined;
+  const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
+  const yearV=HOME.cal==='year';
+  const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+(WSTART()+6)%7+i).toLocaleDateString(loc,{weekday:'narrow'}));
+  const pane=m=>{const y=m.getFullYear(),mo=m.getMonth();
+  const pre=yearV?`${y}-`:`${y}-${String(mo+1).padStart(2,'0')}-`;
+  let wears=0;const ws0={};for(const[k,ws]of Object.entries(byDay))if(k.startsWith(pre)){wears+=ws.length;for(const x of ws)ws0[x.id]=(ws0[x.id]||0)+1}
+  const nW=Object.keys(ws0).length;
+  const mn=m.toLocaleDateString(loc,{month:'long'}),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  const title=`<div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${wears} ${wears===1?'wear':'wears'} · ${nW} ${nW===1?'watch':'watches'}</small></div>`;
+  let body='';
+  if(!yearV){
+    const days=new Date(y,mo+1,0).getDate(),lead=wOff(new Date(y,mo,1)); /* weeks start on the chosen day */
+    let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
+    for(let d=1;d<=days;d++){
+      const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[];
+      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}">${ws.length?'<span class="hcols"></span>':''}<span class="hnum">${HOME.day===k?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
+    }
+    body=`<div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>`;
+  }else{
+    /* Year: 12 small months; a worn day is a dot in its first watch's colour; tapping a month opens it */
+    body=`<div class="cyear">${[...Array(12)].map((_,i)=>{const dd=new Date(y,i+1,0).getDate(),ld=wOff(new Date(y,i,1));let c='';for(let j=0;j<ld;j++)c+='<i class="cx"></i>';
+      let n=0;for(let d=1;d<=dd;d++){const k=dkey(new Date(y,i,d)),ws=byDay[k]||[];n+=ws.length;
+        /* like the reference: a worn day shows every watch worn that day as equal vertical stripes */
+        const bg=ws.length?'var(--accv)':''; /* owner: a wrist-check day is always the app's accent colour, never the watch colours */
+        c+=`<i class="${ws.length?'w':''}${k>today?' f':''}"${bg?` style="background:${bg}"`:''}></i>`}
+      return `<button class="cym${y===now.getFullYear()&&i===now.getMonth()?' cur':''}" data-hym="${i}" aria-label="${esc(new Date(y,i,1).toLocaleDateString(loc,{month:'long'}))}: ${n} ${n===1?'wear':'wears'}"><span class="cymh"><b>${esc(cap(new Date(y,i,1).toLocaleDateString(loc,{month:'short'})))}</b><small>${n}</small></span><span class="cyg">${c}</span></button>`}).join('')}</div>`;
+  }
+  return {title,body};};
+  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
+  const atEnd=yearV?y>=now.getFullYear():(y>now.getFullYear()||(y===now.getFullYear()&&mo>=now.getMonth()));
+  /* three panes (previous, this, next) side by side so a swipe can slide them (owner) */
+  const P=[pane(yearV?new Date(y-1,mo,1):new Date(y,mo-1,1)),pane(m),atEnd?null:pane(yearV?new Date(y+1,mo,1):new Date(y,mo+1,1))];
+  const head=`<div class="cmhead"><button class="cnav" data-hm="${yearV?-12:-1}" aria-label="${yearV?'Previous year':'Previous month'}">${chev('M15 5l-7 7 7 7')}</button>
+    <div class="cview cmtv"><div class="ctrack">${P.map(p=>`<div class="cpane">${p?p.title:''}</div>`).join('')}</div></div>
+    <button class="cnav" data-hm="${yearV?12:1}" aria-label="${yearV?'Next year':'Next month'}"${atEnd?' disabled':''}>${chev('M9 5l7 7-7 7')}</button></div>
+    <div class="csegrow"><button class="cnav ctoday" data-htoday="1" aria-label="Go to today" title="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/><text x="12" y="18.3" text-anchor="middle" font-size="9.4" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">${now.getDate()}</text></svg></button><div class="cseg" role="radiogroup"><button role="radio" aria-checked="${!yearV}" data-hcal="month">Month</button><button role="radio" aria-checked="${yearV}" data-hcal="year">Year</button></div></div>`;
+  const body=`<div class="cview cmbv"><div class="ctrack">${P.map(p=>`<div class="cpane">${p?p.body:''}</div>`).join('')}</div></div>`;
+  /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
+  const legend=''; /* no month/year legend any more (owner): only the picked day's or today's watches */
+  const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
+  /* one tap on a day: the watches logged that day under the calendar, nothing when none (owner); a second tap opens the sheet */
+  const dayList=dayLogged(!yearV&&HOME.day?HOME.day:dkey(new Date())); /* nothing picked: today's watches (owner) */
+
+  const hint=''; /* the hint lines were removed by the owner */
+  return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
+}
+/* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
+   the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
+   and Edit (round checkboxes + red Delete) to remove logs */
+function dayLogged(k){
+  const all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
+  const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  if(!logged.length)return '';
+  const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
+  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`).join('')}</div>`;
+}
+function dayPanel(k){
+  const today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
+  const onDay=new Set(all.filter(w=>wornOf(w).includes(k)).map(w=>w.id));
+  if(HOME.popDay!==k){HOME.popDay=k;HOME.popEdit=false;HOME.popSel=new Set();HOME.addOpen=false}
+  if(!onDay.size)HOME.popEdit=false;
+  const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
+  const logged=all.filter(w=>onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  let h=`<div class="dphead"><b>${date}</b>${onDay.size&&k<=today?`<button class="dpedit" data-${HOME.popEdit?'dpdone':'dpedit'}>${HOME.popEdit?'Done':'Edit'}</button>`:''}</div>`;
+  if(HOME.popEdit){
+    const n=HOME.popSel.size;
+    h+=logged.map(w=>{const on=HOME.popSel.has(w.id);return `<button class="dprow" data-dpsel="${esc(w.id)}" aria-pressed="${on}"><span class="dpbox${on?' on':''}">${on?ck:''}</span><span class="dpname">${esc(wname(w))}</span></button>`}).join('')
+      +`<button class="dpdel" data-dpdel${n?'':' disabled'}>${n?`Delete ${n}`:'Delete'}</button>`;
+    return `<div class="hdaylist">${h}</div>`;
+  }
+  h+=logged.length?logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`).join(''):`<p class="hnone">${k>today?'Wrist checks can’t be logged for future days.':'No wrist check this day.'}</p>`;
+  if(k<=today){
+    const rest=all.filter(w=>(w.status||'collection')==='collection'&&!onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+    if(rest.length){
+      h+=`<button class="dprow dpadd" data-dpadd aria-expanded="${!!HOME.addOpen}"><span class="dpplus">${plus}</span><span class="dpname">Add a watch</span></button>`;
+      if(HOME.addOpen)h+=`<div class="dpaddlist">${rest.map(w=>`<button class="dprow" data-dwpick="${esc(w.id)}"><span class="dpname">${esc(wname(w))}</span></button>`).join('')}</div>`;
+    }
+  }
+  return `<div class="hdaylist">${h}</div>`;
+}
+/* Wrist check sheet (owner's reference picture): tapping a calendar day slides up a full-width sheet, 90 % of the screen high.
+   The week of that day (Mon–Sun, accent dots for logged watches, future days faded), "On your wrist · <day>" with the logged
+   watches (photo, name, brand, ✕ removes, Undo in the toast), then the collection with a search field: photo, name,
+   "brand · N wears · last Xd ago", and a + that adds the watch to the day. Done, a tap above the sheet or a swipe down closes it. */
+const WS={open:false,q:''};
+function wsOpen(){WS.open=true;WS.q='';WS.keepX=false;renderWS();const s=$('#wsheet');s.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';requestAnimationFrame(()=>s.classList.add('open'))}
+function wsClose(){if(!WS.open)return;WS.open=false;const s=$('#wsheet');s.classList.remove('open');s.setAttribute('aria-hidden','true');$('.wspanel').style.transform='';document.body.style.overflow='';$('#wsq')?.blur();HOME.day=null;render()}
+function renderWS(){
+  const b=$('#wsbody');if(!b||!HOME.day)return;
+  const k=HOME.day,today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted');
+  const d0=new Date(k+'T12:00'),monOf=d=>{const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-wOff(m));return m};
+  /* weeks scroll sideways (owner): from the earliest of 52 weeks ago / the first wrist check / the picked day, up to this week */
+  const first=all.flatMap(w=>wornOf(w)).sort()[0],now=monOf(new Date());
+  let start=new Date(now);start.setDate(now.getDate()-7*52);
+  for(const x of [first,k])if(x){const m=monOf(new Date(x+'T12:00'));if(m<start)start=m}
+  const weeks=[];for(let m=new Date(start);m<=now;m.setDate(m.getDate()+7))weeks.push(new Date(m));
+  const kMon=dkey(monOf(d0)),selW=Math.max(0,weeks.findIndex(m=>dkey(m)===kMon));
+  const nOn=x=>all.filter(w=>wornOf(w).includes(x)).length;
+  const strip=`<div class="wsweeks" id="wsweeks">${weeks.map(mon=>`<div class="wsweek">${[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const x=dkey(d),n=nOn(x);return `<button class="wsday${x===k?' sel':''}${x>today?' fut':''}" data-wsday="${x}"${x>today?' disabled':''}><small>${esc(d.toLocaleDateString(undefined,{weekday:'short'}))}</small><b>${d.getDate()}</b><span class="wsdots">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('')}</div>`).join('')}</div>`;
+  const label=k===today?'Today':esc(d0.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
+  const x='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  const onw=`<h3 class="wsh">On your wrist · ${label}</h3>${logged.length?logged.map(w=>`<div class="wscard"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc(w.brand||'')}</small></span><button class="wsx" data-wsrm="${esc(w.id)}" aria-label="Remove ${esc(wname(w))}">${x}</button></div>`).join(''):'<div class="wscard wsph" aria-label="No watch logged yet"><span class="wsthumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg></span><span class="wstx"><i></i><i></i></span></div>'}`;
+  const ago=w=>{const p=wornOf(w).filter(d=>d<=today).sort().pop();if(!p)return 'Not worn yet';const n=Math.round((new Date(today+'T12:00')-new Date(p+'T12:00'))/864e5);const c=wornOf(w).length;return `${c} ${c===1?'wear':'wears'} · last ${n===0?'today':n+'d ago'}`};
+  const q=WS.q.trim().toLowerCase();
+  const rest=all.filter(w=>(w.status||'collection')==='collection'&&!wornOf(w).includes(k)&&(!q||[wname(w),w.ref].filter(Boolean).join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(wornOf(b).length-wornOf(a).length)||wname(a).localeCompare(wname(b)));
+  const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" placeholder="Search brand, model, reference" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
+    ${rest.length?rest.map(w=>`<button class="wsrow" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><span class="wsplus" aria-hidden="true">${plus}</span></button>`).join(''):`<p class="wsnone">${q?'No watch matches.':'Every watch in your collection is logged for this day.'}</p>`}`;
+  const keepFocus=document.activeElement?.id==='wsq',st=b.scrollTop,ow=$('#wsweeks'),sl=ow&&WS.keepX?ow.scrollLeft:null;WS.keepX=true;
+  b.innerHTML=strip+(k>today?'<p class="wsnone">Future days can’t be logged.</p>':onw+coll);
+  b.scrollTop=st;
+  const ww=$('#wsweeks');if(ww)ww.scrollLeft=sl!=null?sl:selW*ww.clientWidth;
+  const qi=$('#wsq');if(qi){qi.oninput=()=>{WS.q=qi.value;renderWS()};if(keepFocus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
+}
+/* swipe down to close (owner): from the grabber/title anywhere, or from the list when it is scrolled to the top */
+{
+  let y0=0,x0=0,lock=0,dy=0,drag=false,t0=0;
+  const pan=()=>$('.wspanel');
+  document.addEventListener('touchstart',e=>{
+    if(!WS.open||!e.target.closest('.wspanel'))return;
+    const body=$('#wsbody'),inHead=!!e.target.closest('.wsgrab,.wshead');
+    if(!inHead&&(body.scrollTop>0||e.target.closest('input,.wsweeks')))return;
+    drag=true;y0=e.touches[0].clientY;x0=e.touches[0].clientX;lock=0;dy=0;t0=performance.now();pan().style.transition='none';
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!drag)return;dy=e.touches[0].clientY-y0;
+    if(!lock){const dx=Math.abs(e.touches[0].clientX-x0);if(dx<8&&Math.abs(dy)<8)return;lock=dx>Math.abs(dy)?2:1}
+    if(lock===2){drag=false;pan().style.transform='';pan().style.transition='';return}
+    if(dy<=0){pan().style.transform='';return}
+    if(e.cancelable)e.preventDefault();
+    pan().style.transform=`translateY(${dy}px)`;
+  },{passive:false});
+  document.addEventListener('touchend',()=>{
+    if(!drag)return;drag=false;const p=pan(),v=dy/Math.max(1,performance.now()-t0);
+    p.style.transition='';
+    if(dy>120||(dy>40&&v>.6))wsClose();else p.style.transform='';
+  });
+}
+/* remove the day from the chosen watches' logs, with Undo */
+async function unlogDay(ids,k){
+  const before=watches.filter(w=>ids.includes(w.id)).map(w=>({...w}));
+  try{for(const w of before){const {id,...b}=w;b.worn=wornOf(w).filter(d=>d!==k);await write(id,b)}
+    toast(before.length===1?'Wrist check deleted':`${before.length} wrist checks deleted`,async()=>{for(const w of before){const {id,...b}=w;await write(id,b)}})}
+  catch(e){toast('Could not delete it. Try again.')}
+}
+function wristChart(all,y,mo,m){
+  const WC=wcolMap(all);
+  const loc=undefined;
+  const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
+  const today=dkey(new Date()),least=HOME.wtSort==='least';
+  const rows=all.map(w=>{const ds=wornOf(w).filter(d=>d<=today);return {w,n:wornOf(w).filter(inR).length,last:ds.sort().pop()||''}}).filter(r=>r.n||r.w.status==='collection')
+    .sort(least?(a,b)=>a.n-b.n||a.last.localeCompare(b.last)||wname(a.w).localeCompare(wname(b.w)):(a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w))); /* Most worn / Least worn switch (owner) */
+  const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
+  return `<h2 class="wth">Wrist time</h2><div class="hbox hchart">
+    <div class="cseg wtseg" role="radiogroup"><button role="radio" aria-checked="${!least}" data-wtsort="most">Most worn</button><button role="radio" aria-checked="${least}" data-wtsort="least">Least worn</button></div><div class="wtchips" role="radiogroup">${[['month','This month'],['year','This year'],['all','All time']].map(([k,l])=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${l}</button>`).join('')}</div>
+    ${(()=>{if(!rows.length)return '<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>';
+      /* the first 3 rows of the list, then More / Less shows the rest (owner: no cards, the same rows for all) */
+      const row=r=>`<button class="hbar" data-hw="${esc(r.w.id)}" aria-label="${esc(wname(r.w))}: ${r.n} ${r.n===1?'day':'days'}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><span class="htrack"><i style="width:${r.n?Math.max(3,r.n/max*100):0}%;background:var(--accv)"></i></span></span></button>`;
+      const chev=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOME.wtMore?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
+      return `<div class="hbars">${rows.slice(0,3).map(row).join('')}${HOME.wtMore?rows.slice(3).map(row).join(''):''}</div>`+(rows.length>3?`<button class="wtmore" data-wtmore aria-expanded="${!!HOME.wtMore}">${HOME.wtMore?'Less':'More'}${chev}</button>`:'');
+    })()}
+    ${tot?'':rows.length?'<p class="hnone">No wrist checks in this period yet. Open a watch and tap Wrist check.</p>':''}</div>`;
+}
+/* Least worn (owner's request): the 5 collection watches worn least in Wrist time's period (month / year / all time),
+   ties broken by the oldest last wear; each row: photo, name, "Last worn <date>" or "Never worn"; tapping opens the watch */
+function leastWorn(all,y,mo){
+  const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
+  const today=dkey(new Date());
+  const rows=all.filter(w=>(w.status||'collection')==='collection').map(w=>{const ds=wornOf(w).filter(d=>d<=today);return {w,n:ds.filter(inR).length,last:ds.sort().pop()||''}})
+    .sort((a,b)=>a.n-b.n||a.last.localeCompare(b.last)||wname(a.w).localeCompare(wname(b.w))).slice(0,5);
+  if(!rows.length)return '';
+  return `<div class="hbox hchart"><div class="hchead"><h3>Least worn</h3></div><div class="hbars">${rows.map(r=>`<button class="hbar lwrow" data-hw="${esc(r.w.id)}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><small class="lwsub">${r.last?'Last worn '+esc(fmtDate(r.last)):'Never worn'}</small></span></button>`).join('')}</div></div>`;
+}
+/* Wrist check: the sticky button at the bottom of a collection watch's page saves today for that watch */
+function wristBtn(w){const on=wornOf(w).includes(dkey(new Date()));return `<button type="button" class="wristbtn${on?' on':''}" data-wrist>${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Worn today':'Wrist check'}</button>`}
+async function wristCheck(id,day){
+  const w=watches.find(x=>x.id===id);if(!w)return;
+  const k=day||dkey(new Date()),had=wornOf(w).includes(k);
+  const {id:_,...body}=w;
+  body.worn=had?wornOf(w).filter(d=>d!==k):[...wornOf(w),k].sort();
+  try{await write(id,body);
+    toast(had?'Wrist check removed':day&&day!==dkey(new Date())?'Wrist check saved':'Wrist check saved for today',async()=>{const {id:__,...b}=w;await write(id,b)})}
+  catch(e){toast('Could not save it. Try again.')}
+}
+$('#lq').addEventListener('input',e=>{$('#q').value=e.target.value;render()});
+/* Home search (owner's request): one field under the buttons that searches Collection, Wishlist and Sold together */
+function homeResults(){
+  const q=(HOME.q||'').trim().toLowerCase();if(!q)return '';
+  const lbl={collection:'Collection',wishlist:'Wishlist',sold:'Sold'};
+  const all=watches.filter(w=>w.status!=='deleted'&&[w.brand,w.model,w.ref].filter(Boolean).join(' ').toLowerCase().includes(q)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  return all.length?`<p class="gscount">${all.length} ${all.length===1?'watch':'watches'}</p>`+all.map(w=>`<button class="wsrow" data-hw="${esc(w.id)}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,lbl[w.status||'collection'],w.ref].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<p class="hnone">No watch matches.</p>';
+}
+document.addEventListener('input',e=>{if(e.target.id!=='hq')return;HOME.q=e.target.value;const r=$('#hres');if(r)r.innerHTML=homeResults()});
 function renderStats(){
-  const own=watches.filter(w=>(w.status||'collection')==='collection');
-  const total=own.reduce((s,w)=>s+(num(w.paid)||0),0);
-  const rows=own.slice().sort((a,b)=>(num(b.paid)??-1)-(num(a.paid)??-1));
+  if(!$('#stats'))return; /* list price cell under each list's title (owner): Collection = paid, Wishlist = estimated (retail), Sold = paid */
+  const k=['collection','wishlist','sold'].includes(tab)?tab:'collection',f=k==='wishlist'?'retail':'paid';
+  if(window.PTAB!==k){window.PTAB=k;priceOpen=false} /* closed again on another list */
+  const lbl={collection:'Collection price',wishlist:'Estimated price',sold:'Sold watches price'}[k];
+  const own=watches.filter(w=>(w.status||'collection')===k);
+  const total=own.reduce((s,w)=>s+(num(w[f])||0),0);
+  const rows=own.slice().sort((a,b)=>(num(b[f])??-1)-(num(a[f])??-1));
   const ch='<svg class="pchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-  $('#stats').innerHTML=`<button class="stat main${priceOpen?' open':''}" id="priceBtn" aria-expanded="${priceOpen}" aria-controls="plist"><span>Collection price</span><b>${esc(money(total))}</b>${ch}</button>
-    <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<button class="prow" data-pw="${esc(w.id)}"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w.paid)!=null?esc(money(num(w.paid))):'—'}</b></button>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
+  const plusI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  $('#stats').innerHTML=`<button class="ladd" data-add aria-label="Add watch">${plusI}<span>Add watch</span></button><button class="stat main${priceOpen?' open':''}" id="priceBtn" aria-expanded="${priceOpen}" aria-controls="plist"><span>${lbl}</span><b>${esc(money(total))}</b>${ch}</button>
+    <div class="plist${priceOpen?' open':''}" id="plist"><div>${rows.length?rows.map(w=>`<button class="prow" data-pw="${esc(w.id)}"><span>${esc([w.brand,w.model].filter(Boolean).join(' ')||'Untitled')}</span><b>${num(w[f])!=null?esc(money(num(w[f]))):'—'}</b></button>`).join(''):'<div class="prow"><span>No watches yet</span></div>'}</div></div>`;
+  {const b=$('#priceBtn b');if(b){let f=22;b.style.fontSize=f+'px';while(b.scrollWidth>b.clientWidth+.5&&f>14){f-=1;b.style.fontSize=f+'px'}}} /* the amount shrinks to fit its half-width card (owner) */
 }
 
-let lastKey='',sortOpen=false;
+let lastKey='',sortOpen=false,styleF='';
 const VIEWS=[['grid','Grid','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'],['photos','Photos','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="15" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="8.5" cy="11" r="1.5"/><path d="M4 18l4-4 3 3 3-3 4 4"/></svg>']];
-const SORTS=[['value','Highest price'],['added','Newest first'],['brand','Brand A–Z']];
+const SORTS=[['value','Highest price'],['low','Lowest price'],['added','Newest'],['oldest','Oldest'],['brand','Brand A–Z'],['brandz','Brand Z–A']];
 function renderMenu(){
   $('#vmenu').innerHTML=`<div class="mhead">Sort by</div>`+SORTS.map(([k,l])=>`<button role="menuitemradio" aria-checked="${sortBy===k}" data-sort="${k}"><span class="ck">${sortBy===k?'✓':''}</span><span>${l}</span></button>`).join('');
   const sg=$('#seg');
@@ -1412,11 +2288,35 @@ function setMini(on){
   let lastY=scrollY,acc=0;
   addEventListener('scroll',()=>{
     const y=scrollY,d=y-lastY;lastY=y;
-    const nb=$('#navbar');if(nb){const ttl=tab==='profile'?'My Watch Box':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
+    hsStuck();
+    const nb=$('#navbar');if(nb){const ttl=tab==='profile'||tab==='home'?'My Watch Box':tab==='analytics'?'Wrist log':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
 }
 
+/* Profile is a pushed screen (owner's request, Dec 14 2026): swipe from the left edge goes back to the page it was opened from. */
+let profFrom='home';
+{
+  let sw=null;const pg=()=>document.querySelector('main');
+  document.addEventListener('touchstart',e=>{
+    if(tab!=='profile'||innerWidth>=700||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open)return;
+    const t=e.touches[0];if(t.clientX>24)return;
+    sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false,busy:false};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
+    if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx<8)return;sw.on=true;pg().style.transition='none'}
+    e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`;
+  },{passive:false});
+  const end=()=>{
+    if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;
+    const m=pg(),v=s0.dx/Math.max(1,performance.now()-s0.t0),go=s0.dx>innerWidth*0.35||(v>0.45&&s0.dx>40);
+    m.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';void m.offsetWidth;
+    m.style.transform=go?`translateX(${innerWidth}px)`:'';
+    setTimeout(()=>{m.style.transition='';m.style.transform='';if(go){tab=profFrom&&profFrom!=='profile'?profFrom:'home';scrollTo(0,0);render()}},go?290:0);
+  };
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+}
 /* Edge swipe back (iOS style): start within 24px of the left edge on a pushed screen. */
 {
   let sw=null;const panel=()=>$('#panel'),sheet=()=>$('#sheet');
@@ -1441,33 +2341,46 @@ function setMini(on){
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 }document.fonts?.ready?.then(()=>moveInd());
 function render(){
-  renderStats();
+  renderStats();if(WS.open)queueMicrotask(renderWS); /* the Wrist check sheet can be open over any tab (Home's Wrist log) */
   const ICON=TABICON;
   const tb=$('#tabs');
-  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
+  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.filter(([k])=>k!=='profile').map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
   for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(tab===k));}
+  tb.classList.toggle('noact',!tb.querySelector(`[data-tab="${tab}"]`)); /* on a list page no tab is lit */
   moveInd();
   document.body.classList.toggle('on-sold',tab==='sold');
-  const inSet=tab==='settings',inProf=tab==='profile';document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);
+  const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inAn=tab==='analytics';document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
+  {const n=$('#notice');if(!inHome&&n.nextElementSibling?.id!=='grid')$('#grid').before(n)} /* on Home the notice sits under the calendar (renderHome) */
+  if(inHome){renderNotice();renderHome();renderProfile();return}
+  if(inAn){renderAnalytics();return}
   if(inSet){renderSettings();return}
   if(inProf){renderProfile();renderSettings();return}
   $('#sOpen').classList.toggle('on',!!$('#q').value.trim());
   renderNotice();
   if(!loaded){$('#grid').innerHTML='';return}
+  {const lq=$('#lq');if(window.LQTAB!==tab){window.LQTAB=tab;lq.value='';$('#q').value=''}lq.placeholder='Search brand, model, reference'} /* each list searches only itself (owner) */
   const q=$('#q').value.trim().toLowerCase();
-  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model].join(' ').toLowerCase().includes(q)); // search: brand or model only (owner's choice)
+  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q)); // search: brand, model or reference, only in this list
+  /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
+  {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
+   {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
+   $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
+   if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
+  /* Highest price (owner: it sorted wrong): Wishlist has no price paid, so it sorts by the retail price; Collection and Sold
+     by the price paid, or the retail price when nothing was paid in; watches without any price go last */
+  const priceOf=w=>tab==='wishlist'?(num(w.retail)??num(w.paid)):(num(w.paid)??num(w.retail));
   const s=sortBy,view=viewMode;
-  const by={added:(a,b)=>(b.created||'').localeCompare(a.created||''),brand:(a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||''),value:(a,b)=>((num(b.paid)??0)-(num(a.paid)??0))||(b.created||'').localeCompare(a.created||'')};
-  list.sort(by[s]);
-  const key=tab+'|'+s+'|'+q+'|'+view,anim=key!==lastKey||!lastKey;lastKey=key;
+  const by={added:(a,b)=>(b.created||'').localeCompare(a.created||''),brand:(a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||''),value:(a,b)=>{const pa=priceOf(a),pb=priceOf(b);return (pa==null)-(pb==null)||(pb??0)-(pa??0)||(b.created||'').localeCompare(a.created||'')},low:(a,b)=>{const pa=priceOf(a),pb=priceOf(b);return (pa==null)-(pb==null)||(pa??0)-(pb??0)||(b.created||'').localeCompare(a.created||'')},oldest:(a,b)=>(a.created||'').localeCompare(b.created||''),brandz:(a,b)=>(b.brand||'').localeCompare(a.brand||'')||(b.model||'').localeCompare(a.model||'')};
+  list.sort(by[s]||by.value);
+  const key=tab+'|'+s+'|'+q+'|'+view+'|'+styleF,anim=key!==lastKey||!lastKey;lastKey=key;
   const g=$('#grid');g.className='grid v-'+view;if(anim&&view==='slider')g.scrollLeft=0;
   g.innerHTML=list.map((w,i)=>{
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
     if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${heroPics(w)}</div></button>`;
     return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
-  }).join('')+(db&&tab!=='sold'?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
-  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches get here only when you tap Sold on a watch in your collection.']}[tab];
-  $('#empty').innerHTML=list.length?'':(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:`<div class="empty">${dial('#24324a')}<h2>${msg[0]}</h2><p>${msg[1]}</p></div>`);
+  }).join('')+(db?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
+  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you sold: tap Sold on a watch in your collection, or add one here.']}[tab];
+  $('#empty').innerHTML=list.length?'':(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:'');
 }
 
 function backBtn(){const l=navLabel(tab);return `<button class="back" data-close aria-label="Back to ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${l}</span></button>`}
@@ -1486,11 +2399,30 @@ function openSheet(html,keep){
     for(const n of [...head.children])if(!n.matches('.back,.titlerow'))tt.appendChild(n);
     if(!head.classList.contains('nav'))tt.classList.add('modal');
     body.prepend(tt);
+    /* Add a watch (owner): the title stays in the header row, left of the ✕ ✓ buttons, centred on them, and doesn't scroll away */
+    if(tr&&tr.hasAttribute('data-stitle')){
+      const h=tt.querySelector('h2');if(h){h.classList.add('phtl');head.appendChild(h);tt.remove();
+        const place=()=>{const b=head.querySelector('.hacts');if(!b||!h.isConnected)return;const r=b.getBoundingClientRect(),hr=head.getBoundingClientRect(),pr=body.getBoundingClientRect(),cs=getComputedStyle(body);
+          h.style.top=(r.top-hr.top)+'px';h.style.height=r.height+'px';h.style.left=(pr.left-hr.left+parseFloat(cs.paddingLeft))+'px';h.style.right=(hr.right-r.left+12)+'px'};
+        requestAnimationFrame(place);addEventListener('resize',place)}
+    }
     /* watch page: brand and model sit under the photo (owner's request) */
     const hero=body.querySelector(':scope>.sqs');if(hero&&body.querySelector(':scope>.wacts')){hero.after(tt);tt.classList.add('under')}
+    /* watch page (owner): once brand, model and reference scroll up to the buttons they stay at the top, left-aligned,
+       with a small copy of the photo slider on their left (still swipeable, a tap opens the full-screen viewer) */
+    let mini=null;
+    if(tt.classList.contains('under')){
+      const hp=hero.querySelector('.hero .pic');
+      mini=document.createElement('div');mini.className='pmini';mini.setAttribute('aria-hidden','true');
+      mini.innerHTML=`<div class="pmpic pic">${hp?hp.innerHTML.replace(/<div class="pdots"[\s\S]*$/,''):''}</div><div class="pmtx">${tt.innerHTML}</div>`;
+      head.appendChild(mini);
+    }
     const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
     const pad=()=>{body.style.paddingTop=(head.offsetHeight+16)+'px'}/* +16: the blurred band reaches 12 px below the buttons; the brand starts 4 px further down (owner) */;pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
-    const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
+    const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);
+      if(mini){const on=tt.getBoundingClientRect().top<head.getBoundingClientRect().bottom+2;if(on!==head.classList.contains('mini')){
+        const a=hero.querySelector('.hero .pics'),b=mini.querySelector('.pics');if(a&&b){if(on)window.picsShow(b,+(a.dataset.i||0));else window.picsShow(a,+(b.dataset.i||0))}
+        head.classList.toggle('mini',on);mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
     body.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(onScroll);
   }
   const wasOpen=$('#sheet').classList.contains('open');if(wasOpen&&!keep)body.classList.add('swap');
@@ -1512,12 +2444,15 @@ function showDetail(id,keep){
     else if(t==='date')v=fmtDate(v);else if(k==='paid'||k==='value'||k==='retail')v=money(num(v));else if(UNITS[k])v=v+UNITS[k];
     (cur||(cur={h:'',rows:[]})).rows.push([k==='frequency'||k==='hz'?l:LABELS[k],v||'']);
   }
+  {/* Last worn (owner): the newest wrist check up to today, empty without one; shown in Notes, not editable */
+   const lw=wornOf(w).filter(d=>d<=dkey(new Date())).sort().pop();const ng=groups.find(g=>g.h==='Notes');if(ng)ng.rows.push(['Last worn',lw?fmtDate(lw):''])}
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub">${g.h==='Basics'?'':`<h3>${esc(g.h)}</h3>`}<dl>${g.rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`).join('');
-  openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2>${w.ref?`<div class="pref">${esc(w.ref)}</div>`:''}</div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
+  openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2>${w.ref?`<div class="pref">${esc(w.ref)}</div>`:''}</div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
   <div class="sqs"><div class="hero"><div class="pic">${heroPics(w)}</div></div></div>
   ${(()=>{const c=[w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean);return c.length?`<div class="wchips">${[...new Set(c)].map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''})()}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
   ${body||'<p class="brand">No details yet — tap Edit to add some.</p>'}
   <div class="wacts">${w.status==='collection'?'<button type="button" class="wact" data-sold>Sold</button>':w.status==='wishlist'?'<button type="button" class="wact" data-bought>Bought</button>':w.status==='sold'?'<button type="button" class="wact" data-unsold>Move to Collection</button>':''}<button type="button" class="delwatch" data-del>Delete watch</button></div>
+  ${''/* the sticky Wrist check button was removed from the watch page (owner) */}
 `,keep);
 }
 
@@ -1581,15 +2516,14 @@ async function markBought(id){
   try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
-function showEditor(w){lastVariants=[];
-  editing=w?{...w}:{status:tab==='wishlist'?'wishlist':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
+function showEditor(w){lastVariants=[];autoPending=!w;
+  editing=w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
-    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<button type="button" class="pri" data-fill>Fill in specs</button><div class="brand" id="fillstat">Looks up the official specs on the web from the photo, brand, model and reference. Only empty fields are filled.</div><div class="urlfill"><input type="url" id="specurl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Or paste a link to a web page"><button type="button" data-fillurl>Fill</button></div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div><details class="other"${SPECS_API?'':' open'}><summary>${SPECS_API?'Other ways':'Find specs with a free AI'}</summary><div class="askrow">${AIS.map(([k,l])=>`<button type="button" data-ask="${k}"${(META.ai||'claude')===k?' class="last"':''}>${l}</button>`).join('')}</div><button type="button" class="pri" data-paste>Paste answer</button><p class="brand">Opens the AI with a ready question; copy its reply, come back and tap Paste answer.</p></details><textarea id="pastebox" hidden placeholder="Paste the AI’s answer here"></textarea></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
+    if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<div class="brand" id="fillstat">${editing.id?'':'Specs are looked up automatically as soon as you add a photo, or the brand and model. Only empty fields are filled.'}</div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
     const id='f_'+k,full=t==='area'?' full':'';
     let input;
-    if(k==='status')opts=opts.filter(o=>o!=='sold'||editing.status==='sold'); // Sold only via the Sold button
     if(t==='sel')input=`<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${String(v(k))===o?'selected':''}>${esc(lab[o]||o||'—')}</option>`).join('')}</select>`;
     else if(t==='area')input=`<textarea id="${id}"${k==='about'?' rows="3" placeholder="A short description, filled by Fill in specs"':''}>${esc(v(k))}</textarea>`;
     else if(t==='chips'){const on=stylesOf(editing);return `<div class="full stylesrow"><span>${l}</span><input type="hidden" id="${id}" value="${esc(on.join(', '))}"><div class="stchips" role="group" aria-label="${l}">${STYLES.map(x=>`<button type="button" class="stchip${on.includes(x)?' on':''}" data-style="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(x)}</button>`).join('')}</div></div>`}
@@ -1597,7 +2531,7 @@ function showEditor(w){lastVariants=[];
     else input=`<input id="${id}" type="${t==='num'?'text':t||'text'}" ${t==='num'?'inputmode="decimal"':''} value="${esc(k==='dialColor'?goodColor(v(k)):v(k))}" ${req?'required':''}>`;
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
-  openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow"><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
+  openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow" data-stitle><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
   ${assets?`<div class="pgal"><div class="pghead"><h3>Photos</h3><button type="button" class="pgsel" data-pgsel>Select all</button></div><div class="pgrid" id="pgrid"></div><button type="button" class="pgdel" id="pgdel" data-pgdel hidden>Delete</button></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
   <form class="wf" id="wform" novalidate>
     ${fields}
@@ -1628,7 +2562,7 @@ function photoCtl(){
   const a=pics(e);for(const id of [...pgSel])if(!a.includes(id))pgSel.delete(id);const sel=pgSel;
   g.classList.toggle('selecting',a.length>0);g.classList.toggle('pgempty',!a.length);
   g.innerHTML=a.map((id,i)=>`<button type="button" class="pt${sel&&sel.has(id)?' on':''}" data-pt="${esc(id)}" aria-label="Photo ${i+1}${i?'':', cover'}"${sel?` aria-pressed="${sel.has(id)}"`:''}><img alt="" decoding="async" draggable="false" src="${esc(photoSrc(id))}">${i?'':'<span class="pcov">Cover</span>'}<span class="pchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span></button>`).join('')
-    +(`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add photo</span></button>`);
+    +(`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="glabel">Add photo</span></button>`);
   const b=$('[data-pgsel]');if(b){b.hidden=!a.length;b.textContent=a.length&&sel.size===a.length?'Deselect all':'Select all'}
   const d=$('#pgdel');if(d){const n=sel.size;d.hidden=!n;d.disabled=!n;d.textContent=n?`Delete ${n} photo${n>1?'s':''}`:'Delete'}
 }
@@ -1699,8 +2633,8 @@ async function uploadPhoto(files,mode='add'){
     const a=pics(ed);let go;
     if(mode==='replace'&&a.length){a.splice(at,1,...ids);go=at}else{go=a.length;a.push(...ids)}
     const coverChanged=a[0]!==ed.photo;setPics(ed,a);
-    if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;delete ed.photoOrig;delete ed.photoClean}
-    photoCtl();st.textContent=''
+    if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;pickedOrig=a[0]===ids[0]&&files[0] instanceof Blob?files[0]:null;delete ed.photoOrig;delete ed.photoClean}
+    photoCtl();st.textContent='';setTimeout(autoMaybe,0)
   }
   catch(e){st.textContent='The photo could not be uploaded. Try a smaller image.'}
   finally{const b=$('[data-save]');if(b)b.disabled=false}
@@ -1723,18 +2657,20 @@ Reply with only this JSON in one code block, filled in, so I can paste it into m
    (worker/specs-worker.js), which asks Google Gemini with Google Search and returns the specs with their sources.
    Empty = not set up yet: the manual "free AI" hand-off below is shown instead. */
 const SPECS_API='https://watchbox-specs.dapacut.workers.dev/specs';
-async function smallPhoto(){
-  let b=pickedBlob;
+/* Beta: the photo sent for recognition is sharper (1600 px, from the original picture, not the saved 1400 px copy),
+   so small print on the dial, a case back or a box label can be read. */
+async function smallPhoto(blob){
+  let b=blob||pickedOrig||pickedBlob;
   if(!b&&editing?.photo)b=await IDB.get('photos',editing.photo).catch(()=>null);
   if(!(b instanceof Blob))return null;
   try{
-    const bm=await createImageBitmap(b),k=Math.min(1,1024/Math.max(bm.width,bm.height));
+    const bm=await createImageBitmap(b),k=Math.min(1,1600/Math.max(bm.width,bm.height));
     const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
-    const url=c.toDataURL('image/jpeg',.82);return url.slice(url.indexOf(',')+1);
+    const url=c.toDataURL('image/jpeg',.86);return url.slice(url.indexOf(',')+1);
   }catch(e){return null}
 }
-let fillBusy=false;
+let fillBusy=false,pickedOrig=null,labelBlob=null,backBlob=null;
 /* Write the lookup result into the form. Empty fields are filled; when the photo shows a different watch, brand,
    model, reference and all specs are replaced (old ones cleared); figures read on real pages replace different ones.
    Strap and clasp are only filled when empty (the owner may have changed them); personal fields are never touched. */
@@ -1788,6 +2724,7 @@ function applyLookup(j){
   const miss=SPECS.filter(k=>$('#f_'+k)&&!$('#f_'+k).value.trim()).map(lab);
   const msg=[];
   if(changed)msg.push(`The photo looks like ${[j.identity.brand,j.identity.model].filter(Boolean).join(' ')}.`);
+  else if(j.identity&&(fillMode0==='photo'||fillMode0==='label')&&(j.identity.brand||j.identity.model))msg.push(`Recognised as ${[j.identity.brand,j.identity.model,j.identity.ref].filter(Boolean).join(' ')}${j.identity.confidence==='high'?'':' (not completely sure)'}.`);
   msg.push(filled||fixed?`Filled ${filled}${fixed?`, corrected ${fixed}`:''} field${filled+fixed===1?'':'s'} (highlighted).`:'Everything was already filled in correctly.');
   if(price)msg.push(`Current retail price: ${price}.`);
   if(srcs.length)msg.push(`Checked on ${srcs.length} web page${srcs.length>1?'s':''}.`);
@@ -1800,14 +2737,19 @@ function applyLookup(j){
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='specurl'){e.preventDefault();e.target.blur();const v=e.target.value.trim();if(v)autoFill(v)}});
 async function autoFill(link){
   if(fillBusy||!editing)return;
-  const o=readForm(),ed=editing,mode=link?null:fillMode;fillMode=null;
+  const o=readForm(),ed=editing,mode=link?null:fillMode;fillMode=null;fillMode0=mode;
+  if(!link)autoPending=false;
   if(link){link=link.trim();if(!/^https?:\/\//i.test(link))link='https://'+link;try{new URL(link)}catch(e){fillSay('That doesn’t look like a web address.');return}}
-  else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob){fillSay('Enter the brand and model (or add a photo) first.');return}
+  else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob&&!(mode==='label'&&labelBlob)){fillSay('Enter the brand and model (or add a photo) first.');return}
   const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
-  if(link)fillSay('Reading the page… a few seconds.');else fillSay((mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
+  if(link)fillSay('Reading the page… a few seconds.');else fillSay((mode==='label'?'Reading the box, papers or case back, then searching':mode==='photo'&&backBlob?'Recognising the watch from both photos, then searching':mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
   try{
-    const image=mode==='ref'||link?null:await smallPhoto();
-    const payload=JSON.stringify({url:link||undefined,mode:mode||undefined,brand:mode==='photo'?'':o.brand||'',model:mode==='photo'?'':o.model||'',ref:mode==='photo'?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,mime:'image/jpeg',currency:prefs.currency||'EUR'});
+    // label: only the box / papers / case-back photo is sent; pick: a model chosen from the list, text only;
+    // a case-back photo (backBlob) goes along with the cover photo as a second picture
+    const blank=mode==='photo'||mode==='label';
+    const image=mode==='ref'||mode==='pick'||link?null:mode==='label'?await smallPhoto(labelBlob):await smallPhoto();
+    const image2=mode==='photo'&&backBlob?await smallPhoto(backBlob):undefined;
+    const payload=JSON.stringify({url:link||undefined,mode:mode==='pick'?undefined:mode||undefined,brand:blank?'':o.brand||'',model:blank?'':o.model||'',ref:blank?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,image2,mime:'image/jpeg',currency:prefs.currency||'EUR'});
     let j=null,res=null,lastErr=null;
     /* one attempt: the lookup service answers within about 10 s */
     for(let attempt=0;attempt<1;attempt++){
@@ -1824,11 +2766,13 @@ async function autoFill(link){
     }
     if(editing!==ed)return;
     if(!j||!j.ok){
-      const why=lastErr?(lastErr.name==='AbortError'?'The lookup took too long. Try again, or use Other ways below.':'No connection to the lookup service. Check the internet and try again.')
-        :({limit:'Today’s free lookups are used up. Try again tomorrow, or use Other ways below.',bad_key:'The lookup service isn’t set up correctly (the Google key). Use Other ways below for now.',not_set_up:'The lookup service isn’t set up yet. Use Other ways below for now.',empty:'Enter the brand and model (or add a photo) first.',bad_url:'That doesn’t look like a web address.',page:'Couldn’t read that page: the site blocks apps or loads its content later. Try another link, for example the watch on watchbase.com or a shop’s page.',page_empty:'That page doesn’t show the watch’s specs. Try another link.'}[j&&j.error]||'The lookup didn’t work this time. Try again, or use Other ways below.');
+      const why=lastErr?(lastErr.name==='AbortError'?'The lookup took too long. You can fill in the details by hand.':'No connection to the lookup service. Check the internet and try again.')
+        :({limit:'Today’s free lookups are used up. Try again tomorrow, or fill in the details by hand.',bad_key:'The lookup service isn’t set up correctly (the Google key). Fill in the details by hand for now.',not_set_up:'The lookup service isn’t set up yet. Fill in the details by hand for now.',empty:'Enter the brand and model (or add a photo) first.',bad_url:'That doesn’t look like a web address.',page:'Couldn’t read that page: the site blocks apps or loads its content later. Try another link, for example the watch on watchbase.com or a shop’s page.',page_empty:'That page doesn’t show the watch’s specs. Try another link.'}[j&&j.error]||'The lookup didn’t work this time. You can fill in the details by hand.');
+      if(!editing.id&&!link)autoPending=true; /* beta: no button, so a changed brand / model tries again */
       fillSay(why);const d=$('details.other');if(d&&!(j&&['empty','bad_url','page','page_empty'].includes(j.error)))d.open=true;return;
     }
     applyLookup(j);
+    showCands(j,mode);
   }finally{fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}
 }
 /* Free spec lookup: hand the question to the AI the person already uses (Claude, ChatGPT, Gemini or Perplexity, all with free accounts).
@@ -1909,7 +2853,7 @@ function addMenu(anchor){
   const m=$('#addmenu');
   if(!anchor){m.classList.remove('open');return}
   const r=anchor.getBoundingClientRect(),W=Math.min(260,innerWidth-32),H=m.offsetHeight||164;
-  let x=Math.min(Math.max(16,r.left),innerWidth-16-W),y=r.bottom+8;
+  let x=Math.min(Math.max(16,r.width>W?r.left+(r.width-W)/2:r.left),innerWidth-16-W),y=r.bottom+8; /* a wide button (Home's Add watch) gets the menu centred under it */
   if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
   m.style.cssText=`left:${x}px;top:${y}px;width:${W}px;transform-origin:${r.left+r.width/2-x}px ${y>r.top?0:H}px`;
   requestAnimationFrame(()=>m.classList.add('open'));
@@ -1964,14 +2908,150 @@ document.addEventListener('keydown',e=>{if(e.target.id==='findq'&&e.key==='Enter
 /* style / purpose chips in the editor: tap to switch one on or off; the value is kept as "Diver, Sport" in #f_styles */
 function stylesSync(){const el=$('#f_styles');if(!el)return;const on=el.value.split(',').map(x=>x.trim()).filter(Boolean);document.querySelectorAll('.stchip').forEach(b=>{const x=on.includes(b.dataset.style);b.classList.toggle('on',x);b.setAttribute('aria-pressed',x)})}
 document.addEventListener('click',e=>{const b=e.target.closest?.('.stchip');if(!b)return;e.preventDefault();const el=$('#f_styles');if(!el)return;let on=el.value.split(',').map(x=>x.trim()).filter(Boolean);const x=b.dataset.style;on=on.includes(x)?on.filter(y=>y!==x):[...on,x];el.value=STYLES.filter(y=>on.includes(y)).join(', ');stylesSync()},true);
-let fillMode=null;
+let fillMode=null,fillMode0=null;
+/* Beta (owner's request): Fill in specs has no button any more; it runs by itself once when a watch is added:
+   right away for Photo / Reference / Search by name, and for a watch typed by hand as soon as the brand and model (or a photo) are in. */
+let autoPending=false;
+function autoMaybe(){
+  if(!autoPending||fillBusy||!editing||editing.id)return;
+  const o=readForm();
+  if(o.brand&&(o.model||o.ref))autoFill();
+  else if(o.photo&&!o.brand){fillMode='photo';autoFill()}
+}
+document.addEventListener('change',e=>{if(['f_brand','f_model','f_ref'].includes(e.target.id))autoMaybe()});
 async function startAdd(mode,x){
   if(!db)return;
-  showEditor();const ed=editing;
+  showEditor();const ed=editing;autoPending=mode==='name'&&!x.brand&&!x.ref;labelBlob=backBlob=pickedOrig=null;
   if(mode==='photo'){await uploadPhoto(x);if(editing!==ed||!ed.photo)return}
+  else if(mode==='label'){labelBlob=x}
   else if(mode==='name'){for(const k of ['brand','model','ref']){const f=$('#f_'+k);if(f&&x[k])f.value=x[k]}if(!x.brand&&!x.ref){setTimeout(()=>$('#f_brand')?.focus(),80);return}}
   else{const f=$('#f_ref');if(f)f.value=x}
   fillMode=mode==='name'?null:mode;autoFill();
+}
+
+
+/* Beta: tap the photo on the watch page to see it full screen; swipe there like on the small slider,
+   ✕ closes it and the small slider shows the photo you ended on. */
+function openPview(){
+  const src=document.querySelector('#panel .pbody>.sqs .hero .pic');if(!src)return;
+  const box=$('#pvpic'),sp=src.querySelector('.pics'),i=sp?+(sp.dataset.i||0):0;
+  box.innerHTML=src.innerHTML;
+  $('#pview').classList.add('open');
+  const p=box.querySelector('.pics');if(p)requestAnimationFrame(()=>window.picsShow(p,i));
+}
+/* swipe down to close, like the iPhone Photos app: the photo follows the finger, the black fades,
+   and letting go further than 110 px down (or with a quick flick) closes it, otherwise it springs back */
+{
+  let dn=null;
+  document.addEventListener('pointerdown',e=>{const v=e.target.closest?.('#pview');if(!v||!v.classList.contains('open')||e.target.closest('[data-pvclose]'))return;dn={x:e.clientX,y:e.clientY,t:performance.now(),on:false,off:false,dy:0,raf:0}},true);
+  document.addEventListener('pointermove',e=>{
+    if(!dn||dn.off)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;
+    if(!dn.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){dn.off=true;return}if(dy<10||Math.abs(dy)<Math.abs(dx))return;dn.on=true;$('#pview').classList.remove('closing')}
+    dn.dy=Math.max(0,dy);dn.dx=dx;
+    if(!dn.raf)dn.raf=requestAnimationFrame(()=>{if(!dn)return;dn.raf=0;const v=$('#pview'),k=Math.min(1,dn.dy/400);
+      v.querySelector('.pic').style.transform=`translate3d(${dn.dx*.4}px,${dn.dy}px,0) scale(${1-k*.25})`;v.style.setProperty('--pva',String(1-k*.85))});
+  },true);
+  const up=e=>{
+    if(!dn)return;const d=dn;dn=null;if(d.raf)cancelAnimationFrame(d.raf);if(!d.on)return;
+    const v=$('#pview'),pic=v.querySelector('.pic'),vel=d.dy/Math.max(1,performance.now()-d.t);
+    v.classList.add('closing');
+    if(d.dy>110||vel>.5){pic.style.transform=`translate3d(${d.dx*.4}px,${innerHeight}px,0) scale(.7)`;v.style.setProperty('--pva','0');setTimeout(()=>{closePview();v.classList.remove('closing');pic.style.transform='';v.style.removeProperty('--pva')},260)}
+    else{pic.style.transform='';v.style.removeProperty('--pva');setTimeout(()=>v.classList.remove('closing'),280)}
+    window.picSwipedAt=performance.now();
+  };
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+}
+function closePview(){
+  const p=$('#pvpic .pics'),sp=document.querySelector('#panel .pbody>.sqs .hero .pics');
+  if(p&&sp)window.picsShow(sp,+(p.dataset.i||0));
+  {const mq=document.querySelector('#panel .pmini .pics');if(p&&mq)window.picsShow(mq,+(p.dataset.i||0))}
+  $('#pview').classList.remove('open');$('#pvpic').innerHTML='';
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest?.('[data-pvclose]')){e.preventDefault();closePview();return}
+  const mp=e.target.closest?.('#panel .phead.mini .pmpic');
+  if(mp){if(performance.now()-(window.picSwipedAt||0)<350)return;const a=document.querySelector('#panel .pbody>.sqs .hero .pics'),b=mp.querySelector('.pics');if(a&&b)window.picsShow(a,+(b.dataset.i||0));openPview();return}
+  const h=e.target.closest?.('#panel .pbody>.sqs .hero');
+  if(!h||!h.closest('.pbody')?.querySelector(':scope>.ptitle.under'))return;
+  if(performance.now()-(window.picSwipedAt||0)<350)return;
+  openPview();
+});
+addEventListener('resize',()=>{const p=$('#pvpic .pics');if(p&&$('#pview').classList.contains('open'))window.picsShow(p,+(p.dataset.i||0))});
+/* Beta: camera screen for "Photo". A circle shows where to put the dial; the picture is cropped to the circle
+   (with a little room around it) at the camera's full resolution, so the dial is big and sharp for recognition.
+   Library picks a photo instead. If the camera can't start (no permission), only Library works. */
+let camStream=null;
+async function showCam(){
+  const c=$('#cam'),v=$('#camv'),shot=$('[data-camshot]');
+  c.classList.add('open');camLayout();$('#camhint').textContent='Hold the phone a bit further away and fit the dial inside the circle';shot.disabled=true;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
+    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+    if(!c.classList.contains('open')){camStop();return}
+    v.srcObject=camStream;await v.play().catch(()=>{});shot.disabled=false;
+  }catch(e){$('#camhint').textContent='The camera isn’t available. Tap Library to choose a photo, or allow the camera for this app in Settings.'}
+}
+function camLayout(){
+  /* a watch outline: round case, strap above and below, a small crown (owner: hint the watch and strap, and smaller); the photo is still cropped to the round case */
+  const r=$('#camring'),d=Math.round(Math.min(innerWidth*.46,innerHeight*.26)),cx=innerWidth/2,cy=Math.round(innerHeight*.46),R=d/2;
+  r.style.width=r.style.height=d+'px';r.style.top=cy+'px';
+  const w=d*.62,sl=d*.62,rr=d*.1,yc=Math.sqrt(R*R-(w/2)*(w/2)),x0=cx-w/2,x1=cx+w/2;
+  const up=`M${x0} ${cy-yc}V${cy-R-sl+rr}Q${x0} ${cy-R-sl} ${x0+rr} ${cy-R-sl}H${x1-rr}Q${x1} ${cy-R-sl} ${x1} ${cy-R-sl+rr}V${cy-yc}`;
+  const dn=`M${x0} ${cy+yc}V${cy+R+sl-rr}Q${x0} ${cy+R+sl} ${x0+rr} ${cy+R+sl}H${x1-rr}Q${x1} ${cy+R+sl} ${x1} ${cy+R+sl-rr}V${cy+yc}`;
+  const cr=`M${cx+R} ${cy-d*.09}H${cx+R+d*.05}Q${cx+R+d*.075} ${cy-d*.09} ${cx+R+d*.075} ${cy-d*.065}V${cy+d*.065}Q${cx+R+d*.075} ${cy+d*.09} ${cx+R+d*.05} ${cy+d*.09}H${cx+R}`;
+  $('#camsvg').innerHTML=`<defs><mask id="camcut"><rect width="100%" height="100%" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#000"/><path d="${up}Z" fill="#000"/><path d="${dn}Z" fill="#000"/></mask></defs>
+    <rect width="100%" height="100%" fill="rgba(0,0,0,.45)" mask="url(#camcut)"/>
+    <g fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="${cx}" cy="${cy}" r="${R}"/><path d="${up}"/><path d="${dn}"/><path d="${cr}"/></g>`;
+}
+addEventListener('resize',()=>{if($('#cam').classList.contains('open'))camLayout()});
+function camStop(){if(camStream){for(const t of camStream.getTracks())t.stop();camStream=null}const v=$('#camv');if(v)v.srcObject=null}
+function camClose(){camStop();$('#cam').classList.remove('open')}
+async function camShot(){
+  const v=$('#camv'),r=$('#camring').getBoundingClientRect();
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;
+  // the video fills the screen like object-fit:cover: map the circle from screen points to camera pixels
+  const sc=Math.max(innerWidth/vw,innerHeight/vh),ox=(innerWidth-vw*sc)/2,oy=(innerHeight-vh*sc)/2;
+  const cx=(r.left+r.width/2-ox)/sc,cy=(r.top+r.height/2-oy)/sc;
+  let half=r.width/2/sc*1.12;half=Math.min(half,cx,cy,vw-cx,vh-cy);
+  const side=Math.round(half*2),out=Math.min(side,2048),c=document.createElement('canvas');c.width=c.height=out;
+  c.getContext('2d').drawImage(v,Math.round(cx-half),Math.round(cy-half),side,side,0,0,out,out);
+  const b=await new Promise(res=>c.toBlob(res,'image/jpeg',.92));
+  camClose();if(b)startAdd('photo',b);
+}
+/* Beta: when the photo lookup isn't sure, the editor lists the 2–3 watches it could be. Tapping another one
+   swaps everything the lookup filled for that watch; "Add a photo of the case back" runs the recognition
+   again with a second picture; "Keep as it is" closes the list. Nothing the owner typed is changed. */
+let CANDS=null;
+function showCands(j,mode){
+  const box=$('#variants');if(!box)return;
+  if(j&&Array.isArray(j.candidates)&&j.candidates.length>1&&(mode==='photo'||mode==='label'))CANDS={list:j.candidates,at:0,mode};
+  else if(j&&Array.isArray(j.variants)&&j.variants.length>1&&!$('#f_ref')?.value.trim())CANDS={list:j.variants,at:-1,mode:'variant'};
+  else if(mode!=='pick')CANDS=null;
+  if(!CANDS){box.innerHTML='';return}
+  const nm=c=>[c.brand,c.model].filter(Boolean).join(' ');
+  const vr=CANDS.mode==='variant';
+  box.innerHTML=`<div class="cands"><p class="ch">${vr?'This model comes in several versions. Tap yours:':'Not completely sure which one it is. Tap the right one:'}</p>${CANDS.list.map((c,i)=>`<button type="button" data-cand="${i}" class="${i===CANDS.at?'on':''}"><span class="cn">${esc(vr?c.ref:nm(c))}${vr?(c.note?`<small>${esc(c.note)}</small>`:''):c.ref?`<small>${esc(c.ref)}</small>`:''}</span></button>`).join('')}${CANDS.mode==='photo'&&!backBlob?'<button type="button" class="clink" data-candback>Add a photo of the case back</button>':''}<button type="button" class="clink" data-candok>Keep as it is</button></div>`;
+}
+function clearAuto(){
+  const auto=editing.specAuto||{};
+  for(const f of Object.keys(auto)){const el=$('#f_'+f);if(el&&el.value.trim()===String(auto[f])){el.value='';el.classList.remove('filled');if(f==='styles')stylesSync()}}
+  editing.specAuto={};
+}
+function pickCand(i){
+  if(!CANDS||fillBusy||!editing)return;const c=CANDS.list[i];if(!c)return;
+  if(i===CANDS.at)return;
+  if(CANDS.mode==='variant'){
+    // a version of the model: only the reference changes, then the lookup runs again for that exact reference
+    const el=$('#f_ref');if(!el||el.value.trim())return;
+    const keep={brand:$('#f_brand').value,model:$('#f_model').value};
+    CANDS.at=i;clearAuto();$('#f_brand').value=keep.brand;$('#f_model').value=keep.model;el.value=c.ref;el.classList.add('filled');editing.specAuto={ref:c.ref};
+    showCands(null,'pick');fillMode='pick';autoFill();return;
+  }
+  const mine=f=>{const el=$('#f_'+f),v=el?el.value.trim():'',a=editing.specAuto||{};return !!v&&!(f in a&&String(a[f])===v)};
+  if(['brand','model','ref'].some(mine)){fillSay('You changed the brand, model or reference yourself, so it’s kept.');return}
+  CANDS.at=i;clearAuto();const auto={};
+  for(const k of ['brand','model','ref']){const el=$('#f_'+k);if(el){el.value=c[k]||'';if(c[k]){el.classList.add('filled');auto[k]=c[k]}}}
+  editing.specAuto=auto;showCands(null,'pick');fillMode='pick';autoFill();
 }
 /* Changing the currency converts every price at today's rate (European Central Bank, via the lookup service).
    The last rates are kept so it also works offline for a while. */
@@ -2071,7 +3151,7 @@ function cmpVal(w,k,t){
   return String(v);
 }
 /* Picking watches to compare: a list with checkboxes (choose two) and a search by brand or model. */
-const cmpMatch=(w,q)=>!q||[w.brand,w.model].join(' ').toLowerCase().includes(q.toLowerCase());
+const cmpMatch=(w,q)=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q.toLowerCase());
 function cmpList(){
   const box=$('#cmplist');if(!box||!cmp)return;
   const q=(cmp.q||'').trim(),lab=s=>(STATUSES.find(x=>x[0]===s)||[,''])[1];
@@ -2084,7 +3164,7 @@ function showComparePick(keep){
   cmp.view='pick';
   openSheet(`<div class="phead nav">${cmpBack('Back')}<div class="titlerow"><h2>Compare</h2><div class="hbtns"><button class="cgo" data-cmpgo disabled>Compare</button></div></div></div>
   <p class="brand" style="margin:-6px 0 10px">Tick two watches to compare.</p>
-  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cmpq" type="search" placeholder="Search brand or model" aria-label="Search brand or model" value="${esc(cmp.q||'')}" autocomplete="off" enterkeyhint="search"></label>
+  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cmpq" type="search" placeholder="Search brand, model, reference" aria-label="Search brand or model" value="${esc(cmp.q||'')}" autocomplete="off" enterkeyhint="search"></label>
   <div id="cmplist"></div>`,keep);
   cmpList();
 }
@@ -2122,7 +3202,7 @@ function renderSettings(){
   if(!v.dataset.built){
     v.dataset.built=1;
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
-    <div class="bub"><h3>Preferences</h3><div class="form"><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div></div>
+    <div class="bub"><h3>Preferences</h3><div class="form"><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div></div>
     <div class="bub"><h3>Backup</h3><p class="bp">Your watches and photos are stored only on this phone, inside this app. Save a backup now and then (to Files or iCloud Drive): you can restore it here or on another phone.</p>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button class="pri" data-export>Save backup (<span class="nW"></span>)</button></div>
       <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
@@ -2130,8 +3210,9 @@ function renderSettings(){
     <div class="bub"><h3>Recently deleted</h3><div class="form"><div class="full"><button data-trash>Open Recently deleted (<span class="nD"></span>)</button></div></div></div>`;
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(await f.text())});
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
+    $('#wstart').addEventListener('change',e=>{prefs.weekStart=+e.target.value;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'));render()});
   }
-  $('#cur').value=prefs.currency||'CZK';applyAccent(prefs.accent);
+  $('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());applyAccent(prefs.accent);
   v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');v.querySelector('.lastb').textContent=META.lastBackup?fmtDate(new Date(META.lastBackup).toISOString().slice(0,10)):'Never';v.querySelector('.nD').textContent=nd;
 }
 function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render()}
@@ -2166,7 +3247,7 @@ async function importBackup(text){
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
     try{await write(id,body);n++}catch(e){}
   }
-  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
+  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
   toast(`Restored ${n} of ${list.length} watches`);
@@ -2179,11 +3260,36 @@ async function shareApp(){
 
 document.addEventListener('click',e=>{
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
-  if(!e.target.closest('.vwrap')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
+  if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();return}
-  if(t.dataset.goto){tab=t.dataset.goto;scrollTo(0,0);render();return}
+  if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';scrollTo(0,0);render();return}
+  if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
+  if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
+  if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
+  if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
+  if(t.hasAttribute('data-wsclose')){wsClose();return}
+  if(t.dataset.wsday){if(t.dataset.wsday<=dkey(new Date())){HOME.day=t.dataset.wsday;renderWS()}return}
+  if(t.dataset.wsadd){wristCheck(t.dataset.wsadd,HOME.day);return}
+  if(t.dataset.wsrm){unlogDay([t.dataset.wsrm],HOME.day);return}
+  if(t.dataset.dwpick){const w=watches.find(x=>x.id===t.dataset.dwpick);if(HOME.day&&w&&!wornOf(w).includes(HOME.day)){HOME.addOpen=false;wristCheck(w.id,HOME.day)}return} /* adds only; removing is in Edit */
+  if(t.hasAttribute('data-dpadd')){HOME.addOpen=!HOME.addOpen;render();return}
+  if(t.hasAttribute('data-dpedit')){HOME.popEdit=true;HOME.popSel=new Set();render();return}
+  if(t.hasAttribute('data-dpdone')){HOME.popEdit=false;HOME.popSel=new Set();render();return}
+  if(t.dataset.dpsel){const id=t.dataset.dpsel;HOME.popSel.has(id)?HOME.popSel.delete(id):HOME.popSel.add(id);render();return}
+  if(t.hasAttribute('data-dpdel')){const ids=[...HOME.popSel];if(ids.length&&HOME.day){HOME.popEdit=false;HOME.popSel=new Set();unlogDay(ids,HOME.day)}return}
+  if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
+  if(t.dataset.htoday){const n=new Date();HOME.m=new Date(n.getFullYear(),n.getMonth(),1);HOME.cal='month';pickDay();render();return} /* calendar: back to today (owner) */
+  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
+  if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
+  if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
+  if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
+  if(t.hasAttribute('data-wlog')){HOME.day=dkey(new Date());wsOpen();return} /* Home's Wrist log button: the sheet for today (owner) */
+  if(t.dataset.hday){/* first tap picks the day and shows + on it, a second tap on it opens the sheet (owner) */if(HOME.day===t.dataset.hday)wsOpen();else{HOME.day=t.dataset.hday;render()}return}
+  if(t.hasAttribute('data-wtmore')){HOME.wtMore=!HOME.wtMore;render();return}
+  if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
+  if(t.dataset.hw){showDetail(t.dataset.hw);return}
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
   if(t.dataset.view){if(SEG.suppressed)return;viewMode=t.dataset.view;renderMenu();render();return}
@@ -2191,12 +3297,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.sort){sortBy=t.dataset.sort;renderMenu();render();setTimeout(()=>toggleMenu(false),180);return}
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
-  else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(tab==='sold'){toast('Watches get to Sold only with the Sold button on a watch in your collection.');return}if(db)addMenu(t);}
-  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')$('#addphoto').click();else if(t.dataset.addby==='name')showFind();else askRef().then(r=>r&&startAdd('ref',r))}
+  else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
+  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='name')showFind();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.dataset.findpick!=null){const x=FIND.res[+t.dataset.findpick];if(x)startAdd('name',x)}
   else if(t.hasAttribute('data-findown')){startAdd('name',{brand:'',model:FIND.q,ref:''})}
-  else if(t.id==='sOpen'){toggleMenu(false);if(tab==='profile'||tab==='settings'){tab='collection';render()}$('#dock').classList.add('searching');$('#q').focus();dockKb()}
-  else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('#dock').classList.remove('searching');dockKb();render()}
+  else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
+  else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('.bar').classList.remove('searching');render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
   else if(t.hasAttribute('data-close'))closeSheet();
   else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
@@ -2232,7 +3338,7 @@ document.addEventListener('click',e=>{
 /* search sits at the bottom (iOS 26 style); while typing it stays just above the keyboard */
 function dockKb(){
   const dk=$('#dock'),vv=window.visualViewport;
-  if(!dk.classList.contains('searching')||!vv){dk.style.bottom='';return}
+  dk.style.bottom='';return; /* search moved to the top bar (owner): the dock no longer rises with the keyboard */
   const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);
   dk.style.bottom=(kb>80?kb+10:24)+'px';
 }
@@ -2242,10 +3348,15 @@ document.addEventListener('click',e=>{const d=e.target.closest?.('.dfield input'
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
-$('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('photo',f)});
+$('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){camClose();startAdd('photo',f)}});
+$('#labelphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('label',f)});
+$('#backphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!editing||fillBusy)return;backBlob=f;CANDS=null;showCands(null,'photo');clearAuto();fillMode='photo';autoFill()});
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose],[data-camshot],[data-camlib],[data-cand],[data-candback],[data-candok]');if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.hasAttribute('data-camclose'))camClose();else if(t.hasAttribute('data-camshot'))camShot();else if(t.hasAttribute('data-camlib'))$('#addphoto').click();
+  else if(t.hasAttribute('data-cand'))pickCand(+t.dataset.cand);else if(t.hasAttribute('data-candback'))$('#backphoto').click();else{CANDS=null;showCands(null,'')}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
-  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('#dock').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
+  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
 document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
@@ -2271,6 +3382,7 @@ renderMenu();render();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
+
 </script>
 </body>
 </html>
