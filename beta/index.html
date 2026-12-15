@@ -2283,7 +2283,7 @@ function tgPaintTG(full){
   ip.classList.toggle('run',TGM.run); /* the text shimmers while the app is listening or measuring */
   /* rate */
   el('#tgRate',R?sgn(R.rate):'––');$('#tgRateW').classList.toggle('dim',!R||st<3);
-  el('#tgPill',!R?(TGM.run?'Listening…':'Idle'):st>=3?'Stable':'Settling…');$('#tgPill').classList.toggle('ok',!!R&&st>=3);
+  el('#tgPill',!R?(TGM.run?'Listening…':'Idle'):st>=3?'Stable':'Settling…');$('#tgPill')?.classList.toggle('ok',!!R&&st>=3);
   const mk=$('#tgMark');if(R){const x=Math.max(-20,Math.min(20,R.rate));mk.style.left=`${(x+20)/40*100}%`;mk.hidden=false}else mk.hidden=true;
   el('#tgAmp',R&&R.amp?Math.round(R.amp)+'°':'–');
   $('#tgBe').innerHTML=R?`${R.be.toFixed(R.be<10?2:1)}<small> ms</small>`:'–';
@@ -2330,7 +2330,6 @@ function renderTG(){
       <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
       <div class="tghead"><span class="tgip" id="tgIP"><span class="tgic" id="tgIc"></span><b id="tgHead"></b></span><span id="tgMeta"></span></div>
       <div class="tgbody">
-        <div class="tgrl"><span class="tgcap">Rate</span><span class="tgpill" id="tgPill"></span></div>
         <div class="tgrate" id="tgRateW"><span id="tgRate">––</span><small>s/d</small></div>
         <div class="tgscale"><div class="tgtrack"><i class="z15"></i><i class="z5"></i><b id="tgMark" hidden></b></div><div class="tgticks"><span>−20</span><span>−5</span><span>+5</span><span>+20</span></div></div>
         <div class="tg3"><div><span>Amplitude</span><b id="tgAmp">–</b></div><div><span>Beat error</span><b id="tgBe">–</b></div><div><span>Beat rate</span><b id="tgBph">–</b></div></div>
