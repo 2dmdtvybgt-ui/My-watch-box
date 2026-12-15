@@ -1468,6 +1468,11 @@ body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-s
 .lstick>.bar #addBtn{position:absolute;left:0;top:calc(2px + 41px + 12px);opacity:0;pointer-events:none;transition:opacity .2s}
 .lstick.stuck>.bar #addBtn{opacity:1;pointer-events:auto}
 .lstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
+
+/* Wrist check sheet: the whole collection row adds the watch, not only the + (owner) */
+button.wsrow{width:100%;font:inherit;color:inherit;text-align:left;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.wsrow:active{opacity:.6}
+button.wsrow .wsplus{pointer-events:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1952,7 +1957,7 @@ function renderWS(){
   const rest=all.filter(w=>(w.status||'collection')==='collection'&&!wornOf(w).includes(k)&&(!q||[wname(w),w.ref].filter(Boolean).join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(wornOf(b).length-wornOf(a).length)||wname(a).localeCompare(wname(b)));
   const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" placeholder="Search brand, model, reference" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
-    ${rest.length?rest.map(w=>`<div class="wsrow"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><button class="wsplus" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}">${plus}</button></div>`).join(''):`<p class="wsnone">${q?'No watch matches.':'Every watch in your collection is logged for this day.'}</p>`}`;
+    ${rest.length?rest.map(w=>`<button class="wsrow" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><span class="wsplus" aria-hidden="true">${plus}</span></button>`).join(''):`<p class="wsnone">${q?'No watch matches.':'Every watch in your collection is logged for this day.'}</p>`}`;
   const keepFocus=document.activeElement?.id==='wsq',st=b.scrollTop,ow=$('#wsweeks'),sl=ow&&WS.keepX?ow.scrollLeft:null;WS.keepX=true;
   b.innerHTML=strip+(k>today?'<p class="wsnone">Future days can’t be logged.</p>':onw+coll);
   b.scrollTop=st;
