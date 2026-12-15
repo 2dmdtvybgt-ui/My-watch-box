@@ -2650,9 +2650,9 @@ function renderTG(){
     $('#tgposs').addEventListener('change',e=>{TGM.pos=e.target.value;tgPaintTG()});
     $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)});
     tgWheels();
-    { const sw=$('#tgCsw'),dots=[...document.querySelectorAll('.tgcdots i')];let f=0;try{f=+localStorage.getItem('wb-beta-tgface')||0}catch(_){}
+    { const sw=$('#tgCsw'),dots=[...document.querySelectorAll('.tgcdots i')];const f=1; /* opens on the analog face (owner, Dec 15 2026 20:56) */
       requestAnimationFrame(()=>{sw.scrollLeft=f*sw.clientWidth;dots.forEach((x,i)=>x.classList.toggle('on',i===f))});
-      sw.addEventListener('scroll',()=>{const i=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth));dots.forEach((x,j)=>x.classList.toggle('on',j===i));try{localStorage.setItem('wb-beta-tgface',String(i))}catch(_){}},{passive:true}) }
+      sw.addEventListener('scroll',()=>{const i=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth));dots.forEach((x,j)=>x.classList.toggle('on',j===i));},{passive:true}) }
   }
   tgColors();tgPaintTG(true);tgPaint(true);tgLoop();hsStuck();
   if(!TG.at&&!TG.busy)tgSync()}
