@@ -1820,6 +1820,15 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .tggr:has(>i){align-items:flex-start}
 .tggr i{width:14px!important;height:auto!important;border-radius:0!important;background:none!important;color:var(--acc)!important;font:600 16px/21px -apple-system,system-ui,sans-serif!important;text-align:left!important}
 .tggc .tggr:has(i)+.tggr::before{left:42px}
+/* Dividers like iOS (owner, Dec 15 2026 21:39, Settings screenshot): every hairline in a grouped list has the same inset on the left and the right, lined up with the row text */
+.bub dl{padding:0 16px!important}
+.bub dl>dt{padding-left:0!important}
+.bub dl>dd{padding-right:0!important}
+.bub .form{padding:0 16px!important}
+.bub .form>label,.bub .form>div.full,.bub .form label.full{padding-left:0!important;padding-right:0!important}
+.plist>div{padding:0 20px!important}
+.plist .prow{padding-left:0!important;padding-right:0!important}
+.tggr+.tggr::before,.tggc .tggr:has(i)+.tggr::before{left:16px!important;right:16px!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
