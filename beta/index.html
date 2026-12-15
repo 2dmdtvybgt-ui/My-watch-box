@@ -1661,6 +1661,10 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 #tgTip .tgtipc p+p{margin-top:10px}
 #tgTip b{color:var(--ink)}
 .tgtw{margin:14px 4px 4px;font-size:15px;font-weight:600;color:var(--ink)}
+/* no status line; the running button shows the time and Stop (owner, Dec 15 2026 18:35) */
+.tgcard .tghead{display:none}
+#tgRunL{font-variant-numeric:tabular-nums}
+.tgrun.stop small{font-size:17px!important;font-weight:600!important;opacity:1!important;margin-left:6px!important;padding-left:12px;border-left:1.5px solid color-mix(in srgb,currentColor 35%,transparent)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2271,8 +2275,8 @@ function tgPaintTG(full){
   const secs=Math.round(((TGM.run?Date.now():TGM.t1||TGM.t0)-TGM.t0)/1000),tm=TGM.t0?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · `:'';
   /* auto stop (owner, Dec 15 2026): success once Stability is Excellent, or Good for 5 s in a row; failure after 60 s */
   if(TGM.run&&!TGM.cal&&S){const now=Date.now();
-    if(R&&st>=3){TGM.okSince=TGM.okSince||now;if(st===4||now-TGM.okSince>=5000){TGM.out={ok:true};tgStop();return}}else TGM.okSince=0;
-    if(secs>=60){TGM.out={ok:false,why:R?'unstable':'silent'};tgStop();return}}
+    if(R&&st>=3){TGM.okSince=TGM.okSince||now;if(st===4||now-TGM.okSince>=5000){TGM.out={ok:true};tgStop();toast('Measurement successful');return}}else TGM.okSince=0;
+    if(secs>=60){TGM.out={ok:false,why:R?'unstable':'silent'};tgStop();toast(R?'Measurement failed: the reading didn’t settle. Hold the watch still and try again.':'Measurement failed: no ticks heard. Press the watch closer to the microphone.');return}}
   let sub,head,ic='';
   if(TGM.out&&!TGM.run){const o=TGM.out;
     if(o.ok){sub='Save it to a position below, or measure again.';head='Measurement successful';ic='ok'}
@@ -2297,7 +2301,7 @@ function tgPaintTG(full){
   $('#tgSigB').style.transform=`scaleX(${sig})`;el('#tgSigL',TGM.run||R?SIGW(sig):'–');$('#tgSigL').dataset.l=sig>.45?'good':sig>.2?'fair':'low';
   $('#tgStaB').style.transform=`scaleX(${[0,.12,.45,.75,1][st]})`;el('#tgStaL',STAB[st]);$('#tgStaL').dataset.l=st>=3?'good':st===2?'fair':'low';
   /* button */
-  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run&&!TGM.cal?'Listening…':(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
+  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`:(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
   const sv=$('[data-tgsave]');sv.disabled=!R||(TGM.run&&st<3);sv.textContent=`Save ${TGM.pos.toLowerCase()} to a watch`;
   const cb=$('[data-tgcal]');if(cb)cb.textContent=TGM.cal?'Stop calibrating':'Calibrate with a quartz watch';
   if(TGM.cal&&S&&S.res&&secs>=60){const c=Math.round(-S.res.rate*100)/100;tgStop();
@@ -2341,7 +2345,7 @@ function renderTG(){
         <div class="tg3"><div><span>Amplitude</span><b id="tgAmp">–</b></div><div><span>Beat error</span><b id="tgBe">–</b></div><div><span>Beat rate</span><b id="tgBph">–</b></div></div>
         <div class="tgbars"><div><div class="tgbl"><span>Signal</span><b id="tgSigL"></b></div><div class="tgbar"><i id="tgSigB"></i></div></div>
           <div><div class="tgbl"><span>Stability</span><b id="tgStaL"></b></div><div class="tgbar"><i id="tgStaB"></i></div></div></div>
-        <button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Tap to stop</small></button>
+        <button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Stop</small></button>
       </div></div>
     <div class="tgcard tgtc"><div class="tgrl"><span class="tgcap">Beat trace</span><span class="tgmeta">last 30 s</span></div>
       <canvas id="tgTrace" class="tgtrace"></canvas></div>
