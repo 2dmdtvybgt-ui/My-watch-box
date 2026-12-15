@@ -1832,7 +1832,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* Watch page: Overview / Specs / Journal (owner, Dec 15 2026) */
 .cseg.dseg{grid-template-columns:repeat(3,1fr);height:var(--bh);box-sizing:border-box;margin:16px 0 0}
 .dpane[hidden]{display:none!important}
-.dtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+.dtiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;margin:16px 0 0}
 .dtile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 30px;border-radius:0;min-width:0}
 .dtile span{font-size:13px;color:var(--muted)}
 .dtile b{font-size:20px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3382,7 +3382,7 @@ function showDetail(id,keep){
   const tile=(l,v,sub)=>`<div class="dtile"><span>${esc(l)}</span><b>${v?esc(v):'–'}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
   const lastTg=tgs[0];
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
-    <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
+    <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'')}</div>
     ${w.status==='wishlist'?'':list('Wear',[['Last worn',worn.length?fmtDate(worn[worn.length-1]):''],['Times worn',worn.length?String(worn.length):'']])}
     ${list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
