@@ -1807,6 +1807,11 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .tggr{padding-top:11px!important;padding-bottom:11px!important;line-height:21px}
 /* smaller analog face (owner, Dec 15 2026 20:56) */
 .tgana{height:80%!important}
+/* lower Time zone & Moon cards, one line each (owner, Dec 15 2026 20:58; replaces the square cards) */
+.tgclock .tgxc{aspect-ratio:auto!important;justify-content:flex-start!important;padding:12px 14px!important;gap:2px!important}
+.tgclock .tgxc b{margin-top:6px!important;display:block;white-space:nowrap!important;overflow:hidden;text-overflow:clip;line-height:24px}
+.tgclock .tgxc small{display:block;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip}
+.tgclock .tgxc{padding:12px 12px!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2219,7 +2224,11 @@ function tgxPaint(d){
   const mo=MOON.now(d);$('#tgxMoon').textContent=mo.name;$('#tgxMoonS').textContent=`${Math.round(mo.illum*100)} % lit`;
   const f=mo.nextFull,day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),dd=Math.round((day(f)-day(d))/864e5);
   $('#tgxFull').textContent=dd===0?'Today':dd===1?'Tomorrow':f.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-  $('#tgxFullS').textContent=`${f.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}${dd>1?` · in ${dd} days`:''}`}
+  $('#tgxFullS').textContent=`${f.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}${dd>1?` · in ${dd} days`:''}`;tgxFit()}
+/* every line of the Time zone & Moon cards stays on one line: shrink the text until it fits (owner, Dec 15 2026 20:58) */
+function tgxFit(){ /* one size for all four values (and one for the grey lines), the largest at which every one fits */
+  for(const [sel,max,min] of [['#tgx .tgxc b',20,13],['#tgx .tgxc small',13,10]]){const els=[...document.querySelectorAll(sel)];if(!els.length||!els[0].clientWidth)continue;
+    let f=max;const set=()=>els.forEach(e=>e.style.fontSize=f+'px');set();while(f>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5)){f-=.5;set()}}}
 function tgPaint(full){
   const el=$('#tgTime');if(!el)return;
   const d=new Date(Date.now()+(TG.off||0)),p=n=>String(n).padStart(2,'0');
@@ -4187,7 +4196,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
   if(tgClick(t))return;
   if(t.hasAttribute('data-tgcheck')){tgSync();return}
-  if(t.hasAttribute('data-tgx')){TGX.open=!TGX.open;TGX.min=-1;t.setAttribute('aria-expanded',String(TGX.open));$('#tgx').classList.toggle('open',TGX.open);tgPaint();return}
+  if(t.hasAttribute('data-tgx')){TGX.open=!TGX.open;TGX.min=-1;setTimeout(tgxFit,60);setTimeout(tgxFit,400);t.setAttribute('aria-expanded',String(TGX.open));$('#tgx').classList.toggle('open',TGX.open);tgPaint();return}
   if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
