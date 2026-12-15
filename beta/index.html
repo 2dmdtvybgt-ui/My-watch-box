@@ -1473,6 +1473,14 @@ body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-s
 button.wsrow{width:100%;font:inherit;color:inherit;text-align:left;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.wsrow:active{opacity:.6}
 button.wsrow .wsplus{pointer-events:none}
+
+/* Home (owner): big Add watch / Wrist check buttons as tall as the list page's Add watch + price row; the small ones in the
+   sticky header only fade in once it has stuck (absolute, so nothing jumps) */
+#homeView .hbig{margin:12px 0 0;gap:12px}
+#homeView .hbig .haddw{height:71px!important;min-height:71px!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+#homeView .hstick>.hbtns2{position:absolute;left:0;right:0;top:calc(100% + 12px);margin:0;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+#homeView .hstick.stuck>.hbtns2{opacity:1;pointer-events:auto}
+#homeView .hstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1790,7 +1798,7 @@ function renderHome(){
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
   el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box <span class="betatag">Beta</span></h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button></div>
-  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div></div>
+  <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div></div><div class="hbtns2 hbig"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
   ${''/* the Wrist check button was removed from Home (owner) */}
   ${STATUSES.map(([k,l])=>slider(k,l)).join('')}`; /* Wrist time is only in Analytics (owner removed it from Home) */
