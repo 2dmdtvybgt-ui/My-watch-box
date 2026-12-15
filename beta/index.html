@@ -1695,15 +1695,25 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgclock{padding-bottom:16px!important;margin-bottom:0!important}
 .tgclock .tgcheck{margin-top:18px}
 .tgclock .tgxc{background:color-mix(in srgb,var(--ink) 6%,transparent);text-align:left}
-/* wheel pickers in the Timegrapher card (owner, Dec 15 2026 18:48) */
+/* wheel pickers in the Timegrapher card (owner, Dec 15 2026 18:48 / 18:52: open on tap) */
 .tgset select{display:none!important}
-.tgset label{padding:8px 0 6px!important;gap:0!important;cursor:default}
-.tgset label:active{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}
-.tgset label>span{padding:0 10px;text-align:center}
-.tgwh{position:relative;height:90px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
-.tgwi{padding:30px 0}
-.tgwo{height:30px;line-height:30px;text-align:center;font-size:15px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;scroll-snap-align:center;transition:color .15s}
-.tgwo.on{color:var(--ink);font-weight:600;font-size:16px}
+.tgset label{cursor:pointer;-webkit-user-select:none;user-select:none}
+.tgsv{display:flex;align-items:center;gap:4px;min-width:0}
+.tgsv b{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgsv svg{flex:none;width:10px;height:10px;color:var(--muted);transition:transform .3s}
+.tgset label.act{background:color-mix(in srgb,var(--accv) 14%,transparent)!important}
+.tgset label.act .tgsv b,.tgset label.act .tgsv svg{color:var(--acc)}
+.tgset label.act .tgsv svg{transform:rotate(180deg)}
+.tgwp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease,ease)}
+.tgwp.open{grid-template-rows:1fr}
+.tgwp>div{overflow:hidden}
+.tgwpi{margin:8px 16px 0;background:color-mix(in srgb,var(--ink) 7%,transparent);-webkit-mask-box-image:var(--sq) 100 / 26px;position:relative}
+.tgwpi::before{content:"";position:absolute;left:8px;right:8px;top:calc(50% - 16px);height:32px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:10px;pointer-events:none}
+.tgwh{position:relative;height:160px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);touch-action:pan-y}
+.tgwh[hidden]{display:none}
+.tgwi{padding:64px 0}
+.tgwo{height:32px;line-height:32px;text-align:center;font-size:19px;font-weight:500;color:var(--ink);white-space:nowrap;padding:0 8px;scroll-snap-align:center;font-variant-numeric:tabular-nums}
+.tgwo.on{font-weight:600}
 /* the four Time zone & Moon cards are equal squares (owner, Dec 15 2026 18:47) */
 .tgclock .tgxc{aspect-ratio:1;justify-content:space-between;padding:14px}
 .tgclock .tgxc b{margin-top:auto}
@@ -2449,26 +2459,38 @@ function tgTable(){
   $('[data-tgclear]').hidden=false}
 /* Wheel pickers (owner, Dec 15 2026 18:48): Beat rate, Lift angle and Position scroll up / down like the iPhone's alarm picker.
    Each hidden <select> keeps the value; the wheel is a scroll-snap list, settles, then sets the select and fires 'change'. */
-const TGW_H=30;
+const TGW_H=32;
+/* the tiles only show the value; tapping one opens its wheel in a panel under the row (owner, Dec 15 2026 18:52) */
+function tgTileVal(sel){const v=sel.closest('label')?.querySelector('.tgsv b');const t=sel.options[sel.selectedIndex]?.textContent||'';if(v&&v.textContent!==t)v.textContent=t}
+function tgWheelOpen(id){
+  const p=$('#tgwp');if(!p)return;const cur=p.dataset.for||'';const next=cur===id?'':id;p.dataset.for=next;p.classList.toggle('open',!!next);
+  document.querySelectorAll('.tgset label').forEach(l=>{const on=!!next&&l.querySelector('select')?.id===next;l.classList.toggle('act',on);l.setAttribute('aria-expanded',String(on))});
+  p.querySelectorAll('.tgwh').forEach(w=>{const on=w._sel.id===next;w.hidden=!on;if(on){w._user=false;w.scrollTop=w._sel.selectedIndex*TGW_H;w._look()}})}
 function tgWheels(){
+  const set=$('.tgset');if(!set||$('#tgwp'))return;
+  const p=document.createElement('div');p.id='tgwp';p.className='tgwp';p.innerHTML='<div><div class="tgwpi"></div></div>';set.after(p);
+  const host=p.querySelector('.tgwpi');
   document.querySelectorAll('.tgset select').forEach(sel=>{
-    const lab=sel.closest('label');if(!lab||lab.querySelector('.tgwh'))return;
-    const w=document.createElement('div');w.className='tgwh';w.setAttribute('role','listbox');
+    const lab=sel.closest('label');
+    const v=document.createElement('div');v.className='tgsv';v.innerHTML='<b></b><svg viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';lab.appendChild(v);
+    lab.setAttribute('role','button');lab.setAttribute('aria-expanded','false');
+    lab.addEventListener('click',e=>{e.preventDefault();tgWheelOpen(sel.id)});
+    const w=document.createElement('div');w.className='tgwh';w.hidden=true;w.setAttribute('role','listbox');w.setAttribute('aria-label',lab.querySelector('span')?.textContent||'');
     w.innerHTML=`<div class="tgwi">${[...sel.options].map((o,i)=>`<div class="tgwo" data-i="${i}">${esc(o.textContent)}</div>`).join('')}</div>`;
-    lab.appendChild(w);sel._wh=w;w._sel=sel;
+    host.appendChild(w);sel._wh=w;w._sel=sel;
     const items=[...w.querySelectorAll('.tgwo')];let t=0,raf=0;
-    const look=()=>{raf=0;const c=w.scrollTop/TGW_H;items.forEach((el,i)=>{const d=Math.min(Math.abs(i-c),2);el.style.opacity=String(1-d*.42);el.style.transform=`scale(${1-d*.12})`;el.classList.toggle('on',d<.5)})};
+    const look=()=>{raf=0;const c=w.scrollTop/TGW_H;items.forEach((el,i)=>{const d=Math.min(Math.abs(i-c),3);el.style.opacity=String(Math.max(.15,1-d*.32));el.style.transform=`scale(${1-d*.08})`;el.classList.toggle('on',d<.5)})};w._look=look;
     const settle=()=>{w._user=false;const i=Math.max(0,Math.min(items.length-1,Math.round(w.scrollTop/TGW_H)));
       if(Math.abs(w.scrollTop-i*TGW_H)>1)w.scrollTo({top:i*TGW_H,behavior:'smooth'});
-      if(sel.selectedIndex!==i){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}))}};
+      if(sel.selectedIndex!==i){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}))}tgTileVal(sel)};
     w.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(look);if(w._user){clearTimeout(t);t=setTimeout(settle,140)}},{passive:true});
     w.addEventListener('touchstart',()=>{w._user=true;clearTimeout(t)},{passive:true});
     w.addEventListener('touchend',()=>{clearTimeout(t);t=setTimeout(settle,140)},{passive:true});
     w.addEventListener('wheel',()=>{w._user=true},{passive:true});
     w.addEventListener('click',e=>{const o=e.target.closest('.tgwo');if(!o)return;e.preventDefault();w._user=true;w.scrollTo({top:+o.dataset.i*TGW_H,behavior:'smooth'});clearTimeout(t);t=setTimeout(settle,350)});
-    w.scrollTop=sel.selectedIndex*TGW_H;look()})}
+    tgTileVal(sel)})}
 function tgWheelSync(){
-  document.querySelectorAll('.tgset select').forEach(sel=>{const w=sel._wh;if(!w||w._user)return;
+  document.querySelectorAll('.tgset select').forEach(sel=>{tgTileVal(sel);const w=sel._wh;if(!w||w._user||w.hidden)return;
     const top=sel.selectedIndex*TGW_H;if(Math.abs(w.scrollTop-top)>1&&!w._sync){w._sync=1;w.scrollTo({top,behavior:'smooth'});setTimeout(()=>{w._sync=0},400)}})}
 function renderTG(){
   const el=$('#tgView');if(!el)return;
@@ -2560,6 +2582,7 @@ function tgClick(t){
   if(t.hasAttribute('data-tgto')){tgPick();return true}
   if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
   if(t.dataset.tgw){tgSaveTo(t.dataset.tgw);return true}
+  if(t.hasAttribute('data-tgrun')&&$('#tgwp')?.dataset.for)tgWheelOpen($('#tgwp').dataset.for);
   if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart(false);return true}
   if(t.dataset.tgpos){TGM.pos=t.dataset.tgpos;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));tgPaintTG();return true}
   if(t.hasAttribute('data-tgsave')){tgPick();return true}
