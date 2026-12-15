@@ -1487,6 +1487,13 @@ button.wsrow .wsplus{pointer-events:none}
 .lstats{row-gap:0!important}
 .lstats>.plist>div{margin-top:0;transition:margin-top .45s var(--ease)}
 .lstats>.plist.open>div{margin-top:12px}
+
+/* Lists, sticky header (owner): once stuck, the Grid / Photos switch and compare drop into the row of the small Add watch button */
+.lstick>.bar .vwrap{transition:top .2s var(--ease)}
+.lstick.stuck>.bar .vwrap{top:calc(2px + 41px + 12px)!important}
+
+/* Lists, stuck header (owner): Grid / Photos and compare move down into the Add watch row */
+.lstick.stuck>.bar .vwrap{top:calc(2px + 41px + 12px)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
