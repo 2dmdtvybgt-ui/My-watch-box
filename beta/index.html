@@ -1691,6 +1691,10 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgxc span{font-size:13px;color:var(--muted)}
 .tgxc b{font-size:20px;line-height:25px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tgxc small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px}
+/* Check accuracy and Time zone & Moon inside the clock card (owner, Dec 15 2026 18:46) */
+.tgclock{padding-bottom:16px!important;margin-bottom:0!important}
+.tgclock .tgcheck{margin-top:18px}
+.tgclock .tgxc{background:color-mix(in srgb,var(--ink) 6%,transparent);text-align:left}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2475,7 +2479,7 @@ function renderTG(){
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
       <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div>
     <div class="bub tgbub"><h3>Atomic time</h3>
-      <div class="hbox tgclock"><div class="tgtime" id="tgTime"><span>--:--:--</span><small>.-</small></div><div class="tgsub" id="tgSub"></div></div>
+      <div class="hbox tgclock"><div class="tgtime" id="tgTime"><span>--:--:--</span><small>.-</small></div><div class="tgsub" id="tgSub"></div>
       <button class="tgcheck tgsec" data-tgcheck>Check accuracy</button>
       <button class="tgxb" data-tgx aria-expanded="false" aria-controls="tgx"><span>Time zone &amp; Moon</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="tgxw" id="tgx"><div><div class="tgxg">
@@ -2483,7 +2487,7 @@ function renderTG(){
         <div class="tgxc"><span>GMT</span><b id="tgxGmt">–</b><small id="tgxGmtS"></small></div>
         <div class="tgxc"><span>Moon phase</span><b id="tgxMoon">–</b><small id="tgxMoonS"></small></div>
         <div class="tgxc"><span>Next full moon</span><b id="tgxFull">–</b><small id="tgxFullS"></small></div>
-      </div></div></div></div></div>`;
+      </div></div></div></div></div></div>`;
     $('#tgbph').addEventListener('change',e=>{prefs.tgBph=+e.target.value;tgSave();if(TGM.run&&!TGM.cal){tgSend({set:{bphSet:prefs.tgBph},reset:1});TGM.hist=[]}tgPaintTG(true)});
     $('#tgposs').addEventListener('change',e=>{TGM.pos=e.target.value;tgPaintTG()});
     $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)})}
