@@ -1718,6 +1718,19 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgclock .tgxc{aspect-ratio:1;justify-content:space-between;padding:14px}
 .tgclock .tgxc b{margin-top:auto}
 .tgclock .tgxc small{white-space:normal;overflow:visible}
+/* Beat trace above Start, Save next to Start (owner, Dec 15 2026 18:53) */
+.tgtin{margin:0 0 20px}
+.tgtin .tgtrace{height:120px}
+.tgact{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tgact .tgrun{min-width:0;padding:0 8px;gap:6px}
+.tgact .tgsave{margin:0!important;height:calc(var(--bh) + 12px);flex-direction:column;gap:0;line-height:1.15;min-width:0;padding:0 8px;background:color-mix(in srgb,var(--accv) 14%,transparent)}
+.tgact .tgsave small{font-size:13px;font-weight:500;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tgact .tgrun.stop small{font-size:16px!important;padding-left:8px!important;margin-left:2px!important}
+.tgposb #tgTable{margin-top:0}
+.tgposb:has(#tgTable:empty){display:none}
+.tgact .tgrun{font-size:16px;white-space:nowrap}.tgact .tgrun .tgmic svg{width:19px;height:19px}
+.tgact .tgsave span{font-size:16px;white-space:nowrap}
+.tgact .tgrun.again .tgmic{display:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2427,8 +2440,8 @@ function tgPaintTG(full){
   $('#tgSigB').style.transform=`scaleX(${sig})`;el('#tgSigL',TGM.run||R?SIGW(sig):'–');$('#tgSigL').dataset.l=sig>.45?'good':sig>.2?'fair':'low';
   $('#tgStaB').style.transform=`scaleX(${[0,.12,.45,.75,1][st]})`;el('#tgStaL',STAB[st]);$('#tgStaL').dataset.l=st>=3?'good':st===2?'fair':'low';
   /* button */
-  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`:(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
-  const sv=$('[data-tgsave]');sv.disabled=!R||(TGM.run&&st<3);sv.textContent=`Save ${TGM.pos.toLowerCase()} to a watch`;
+  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`:(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.classList.toggle('again',!TGM.run&&!!(R||TGM.out));btn.disabled=TGM.cal;
+  const sv=$('[data-tgsave]');sv.disabled=!R||(TGM.run&&st<3);el('#tgSvP',TGM.pos);
   const cb=$('[data-tgcal]');if(cb)cb.textContent=TGM.cal?'Stop calibrating':'Calibrate with a quartz watch';
   if(TGM.cal&&S&&S.res&&secs>=60){const c=Math.round(-S.res.rate*100)/100;tgStop();
     if(Math.abs(c)>30)toast('That didn’t look like a quartz watch. Try again.');else{prefs.tgCal=c;tgSave();toast(`Phone correction set to ${sgn(c,2)} s/d`)}}
@@ -2528,11 +2541,11 @@ function renderTG(){
         <div class="tg3"><div><span>Amplitude</span><b id="tgAmp">–</b></div><div><span>Beat error</span><b id="tgBe">–</b></div><div><span>Beat rate</span><b id="tgBph">–</b></div></div>
         <div class="tgbars"><div><div class="tgbl"><span>Signal</span><b id="tgSigL"></b></div><div class="tgbar"><i id="tgSigB"></i></div></div>
           <div><div class="tgbl"><span>Stability</span><b id="tgStaL"></b></div><div class="tgbar"><i id="tgStaB"></i></div></div></div>
-        <button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Stop</small></button>
+        <div class="tgtin"><div class="tgrl"><span class="tgcap">Beat trace</span><span class="tgmeta">last 30 s</span></div>
+          <canvas id="tgTrace" class="tgtrace"></canvas></div>
+        <div class="tgact"><button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Stop</small></button><button class="tgsave" data-tgsave disabled><span>Save to watch</span><small id="tgSvP"></small></button></div>
       </div></div>
-    <div class="tgcard tgtc"><div class="tgrl"><span class="tgcap">Beat trace</span><span class="tgmeta">last 30 s</span></div>
-      <canvas id="tgTrace" class="tgtrace"></canvas></div>
-    <div class="tgposb"><div class="tgsv2"><button class="tgsave" data-tgsave disabled>Save</button></div><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
+    <div class="tgposb"><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
     <div class="bub tgbub"><h3>Settings</h3><div class="form">
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
