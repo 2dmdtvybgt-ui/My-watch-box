@@ -10,9 +10,9 @@ function synth({fs=48000,bph=28800,rate=0,be=0,amp=280,lift=52,sec=40,noise=0.01
   for(let k=0,t=0.05;t<sec;k++,t=0.05+k*Pb){
     const tk=t+(k&1?be/1000:0)+(r()-.5)*2*jitter;
     const g=0.7+0.6*r();
-    burst(tk,0.25*g*weak,4200,0.0004);            // unlock
-    burst(tk+0.0018,1.0*g*weak,5200,0.0005);      // impulse
-    burst(tk+tp,0.6*g*weak,3800,0.0006);          // drop
+    burst(tk,0.3*g*weak,4200,0.0004);            // unlock
+    burst(tk+0.0018,0.5*g*weak,5200,0.0005);      // impulse
+    burst(tk+tp,1.0*g*weak,3800,0.0006);          // drop
   }
   for(let i=0;i<n;i++)x[i]+=noise*(r()*2-1)+hum*Math.sin(2*Math.PI*50*i/fs);
   return x;
@@ -39,4 +39,4 @@ for(const c of cases){const r=run(c.o);const R=r.res;
 // noise only: should never lock
 {const fs=48000,e=TGEngine(fs);const r=rnd(5);const x=new Float32Array(fs*15);for(let i=0;i<x.length;i++)x[i]=0.05*(r()*2-1)+0.1*Math.sin(2*Math.PI*50*i/fs);for(let i=0;i<x.length;i+=2048)e.push(x.subarray(i,i+2048));console.log('noise only: state',e.S.state,'res',!!e.S.res);}
 // quartz calibration: 3600 bph single tick per second
-{const r=run({bph:3600,rate:0,be:0,amp:280,sec:70,clockPpm:-15},{bph:3600,avg:60});console.log('quartz 3600, phone -15ppm (expect -1.30):',r.res&&r.res.rate.toFixed(2),r.state);}
+{const r=run({bph:3600,rate:0,be:0,amp:280,sec:70,clockPpm:-15},{bph:7200,avg:60});console.log('quartz 3600, phone -15ppm (expect -1.30):',r.res&&r.res.rate.toFixed(2),r.state);}
