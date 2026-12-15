@@ -1563,6 +1563,13 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tghelp{margin:10px 16px 0;font-size:13px;line-height:18px;color:var(--muted)}
 .tgbub .tgclock{margin:0 0 12px!important}
 .tgcheck:disabled{opacity:.5}
+/* Beat rate + Lift angle in the card's top row, the status row under it (owner, Dec 15 2026) */
+.tgset{display:grid;grid-template-columns:1fr 1fr;border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.tgset label{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 16px;min-width:0}
+.tgset label+label{border-left:.5px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.tgset span{font-size:13px;color:var(--muted)}
+.tgset select{appearance:none;-webkit-appearance:none;width:100%;margin:0;padding:0 18px 0 0;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center/12px no-repeat;color:var(--ink);font:600 17px/22px -apple-system,system-ui;min-height:0;height:22px}
+.tgset select:disabled{opacity:.5}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2176,7 +2183,7 @@ function tgPaintTG(full){
   else if(TGM.run&&!R){sub='Listening… hold the watch still on the microphone.';head=S&&S.state==='track'?'Locking on…':'Listening…'}
   else if(st>=3){sub=done?'Reading finished.':'The reading is stable.';head='Stable · ready to save';ic='ok'}
   else{sub=done?'The reading didn’t settle. Try again.':'Hold still while the reading settles.';head='Not stable enough to save';ic='warn'}
-  el('#tgSub2',sub);el('#tgHead',head);el('#tgMeta',tm+p.lift+'° lift');
+  el('#tgSub2',sub);el('#tgHead',head);el('#tgMeta',tm.replace(' · ',''));
   const hi=$('#tgIc');hi.className='tgic '+ic;hi.innerHTML=ic==='ok'?OKI:ic==='warn'?WARN:'';
   /* rate */
   el('#tgRate',R?sgn(R.rate):'––');$('#tgRateW').classList.toggle('dim',!R||st<3);
@@ -2224,6 +2231,7 @@ function renderTG(){
     el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Timegrapher</span></h2><div class="anpage">
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
+      <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b+' bph':'Automatic'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label></div>
       <div class="tghead"><span class="tgic" id="tgIc"></span><b id="tgHead"></b><span id="tgMeta"></span></div>
       <div class="tgbody">
         <div class="tgrl"><span class="tgcap">Rate</span><span class="tgpill" id="tgPill"></span></div>
@@ -2242,8 +2250,6 @@ function renderTG(){
       <div class="tgpos" role="radiogroup">${TG_POS.map(k=>`<button role="radio" aria-checked="${k===TGM.pos}" data-tgpos="${k}">${k}</button>`).join('')}</div>
       <button class="tgsave" data-tgsave disabled>Save</button><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div></div>
     <div class="bub tgbub"><h3>Settings</h3><div class="form">
-      <label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b+' bph':'Automatic'}</option>`).join('')}</select></label>
-      <label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°${a===52?' (most watches)':''}</option>`).join('')}</select></label>
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
       <div class="full"><button data-tgcalreset>Reset correction</button></div></div>
