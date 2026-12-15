@@ -1670,15 +1670,15 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgtipb .tgbook{width:20px!important;height:20px!important}
 .tgtipb .tgchev{width:16px!important;height:16px!important;transition:transform .3s}
 .tgtipb[aria-expanded=true] .tgchev{transform:rotate(180deg)}
-#tgTip .tgtipc{padding:4px 16px 14px;font-size:15px;line-height:21px;color:var(--muted)}
-#tgTip h4{margin:14px 0 6px;font-size:17px;font-weight:600;color:var(--ink)}
-#tgTip ol,#tgTip ul{margin:0;padding:0;list-style:none}
-#tgTip li{position:relative;padding-left:30px;margin:0 0 8px}
-#tgTip li:last-child{margin-bottom:0}
-#tgTip ol{counter-reset:g}
-#tgTip ol li{counter-increment:g}
-#tgTip ol li::before{content:counter(g);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--accv);color:var(--accink);font-size:12px;font-weight:700;line-height:21px;text-align:center}
-#tgTip ul li::before{content:"";position:absolute;left:8px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+#tgGuide .tgtipc,#tgTip .tgtipc{padding:4px 16px 14px;font-size:15px;line-height:21px;color:var(--muted)}
+#tgGuide h4,#tgTip h4{margin:14px 0 6px;font-size:17px;font-weight:600;color:var(--ink)}
+#tgGuide ol,#tgGuide ul,#tgTip ol,#tgTip ul{margin:0;padding:0;list-style:none}
+#tgGuide li,#tgTip li{position:relative;padding-left:30px;margin:0 0 8px}
+#tgGuide li:last-child,#tgTip li:last-child{margin-bottom:0}
+#tgGuide ol,#tgTip ol{counter-reset:g}
+#tgGuide ol li,#tgTip ol li{counter-increment:g}
+#tgGuide ol li::before,#tgTip ol li::before{content:counter(g);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--accv);color:var(--accink);font-size:12px;font-weight:700;line-height:21px;text-align:center}
+#tgGuide ul li::before,#tgTip ul li::before{content:"";position:absolute;left:8px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
 /* Time zone & Moon (owner, Dec 15 2026 18:42) */
 .tgxb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:var(--bh);margin:12px 0 0;padding:0 12px;border:0;background:color-mix(in srgb,var(--accv) 14%,transparent);color:var(--acc);font-size:17px;font-weight:600;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .tgxb svg{width:16px;height:16px;transition:transform .3s}
@@ -1748,6 +1748,15 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgsbub .form .full:has(.tggb){display:flex}
 /* Beat rate tile shows only the measured rate; dividers 1 px so iOS draws both (owner, Dec 15 2026 19:26) */
 .tg3>div+div{border-left:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+/* Guide as its own round button next to Settings (owner, Dec 15 2026 19:39) */
+.tgtbs{display:flex;gap:8px;flex:none}
+.tgtipb{padding:0 10px!important}
+.tgguide .tgtipc{margin-top:0}
+.tgguide.open{margin:0 0 12px}
+.tgh2 .ltn{font-size:clamp(28px,8.4vw,34px)!important}
+.tgtipb{padding:0 8px!important}
+.tgtbs{gap:6px}
+#tgGuide b{color:var(--ink)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2532,11 +2541,10 @@ function tgWheelSync(){
 function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
-    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><button class="tgtipb" data-tgtip aria-expanded="false" aria-controls="tgTip" aria-label="Settings"><svg class="tgbook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span><svg class="tgchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="bub tgsbub"><div class="form">
+    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><span class="tgtbs"><button class="tgtipb" data-tgtip aria-expanded="false" aria-controls="tgTip" aria-label="Settings"><svg class="tgbook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span><svg class="tgchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="tgtipb tggb2" data-tgguide aria-expanded="false" aria-controls="tgGuide" aria-label="Guide"><svg class="tgbook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg><svg class="tgchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></span></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="bub tgsbub"><div class="form">
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
-      <div class="full"><button data-tgcalreset>Reset correction</button></div>
-      <div class="full"><button class="tggb" data-tgguide aria-expanded="false"><span>Guide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div></div>
+      <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div></div></div>
       <div class="tgguide" id="tgGuide"><div><div class="tgtipc">
 <h4>How to measure</h4>
 <ol>
@@ -2559,7 +2567,7 @@ function renderTG(){
 <li><b>Lift angle:</b> 52° fits most calibres; Omega Co-Axial uses 38°. Only amplitude depends on it.</li>
 <li><b>Phone correction:</b> your iPhone’s clock can be off by a second or two a day. Lay a quartz watch on the microphone for a minute with <b>Calibrate</b> to measure it.</li>
 <li><b>Mic Mode:</b> if Control Center shows it while measuring, choose Wide Spectrum or Standard, never Voice Isolation, which filters out ticking.</li>
-</ul></div></div></div></div></div>
+</ul></div></div></div>
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
       <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -2616,7 +2624,9 @@ async function tgSaveTo(id){
     toast(nx?`Saved to ${wname(w)}. Now turn it to ${nx.toLowerCase()}.`:`Saved to ${wname(w)}. All positions done.`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
   catch(e){toast('Could not save the measurement.')}}
 function tgClick(t){
-  if(t.hasAttribute('data-tgguide')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(o));$('#tgGuide').classList.toggle('open',o);return true}
+  if(t.hasAttribute('data-tgguide')||t.hasAttribute('data-tgtip')){const g=t.hasAttribute('data-tgguide'),o=t.getAttribute('aria-expanded')!=='true';
+    const other=$(g?'[data-tgtip]':'[data-tgguide]');if(o&&other&&other.getAttribute('aria-expanded')==='true'){other.setAttribute('aria-expanded','false');$(g?'#tgTip':'#tgGuide').classList.remove('open')}
+    if(g){t.setAttribute('aria-expanded',String(o));$('#tgGuide').classList.toggle('open',o);return true}}
   if(t.hasAttribute('data-tgtip')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(o));$('#tgTip').classList.toggle('open',o);return true}
   if(t.hasAttribute('data-tgto')){tgPick();return true}
   if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
