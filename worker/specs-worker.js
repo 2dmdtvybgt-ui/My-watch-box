@@ -65,6 +65,9 @@ export default {
     if (request.method === 'GET') {
       const url = new URL(request.url);
       const out = { ok: true, app: 'My Watch Box spec lookup v3', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
+      // Server time for the app's Timegrapher (free, no AI): Cloudflare's clocks are kept in sync over NTP with stratum-1 time
+      // sources (atomic / GPS). Date.now() in a Worker is the time of the last I/O, here the moment the request arrived.
+      if (url.searchParams.has('time')) return new Response(JSON.stringify({ ok: true, t: Date.now() }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
       // Today's exchange rates (European Central Bank, free), used by the app to convert prices when the currency changes.
       if (url.searchParams.has('rates')) {
         const r = await rates();
