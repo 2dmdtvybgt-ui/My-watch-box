@@ -23,20 +23,38 @@
     matching the folded sound. */
 function TGEngine(fs){
   const D=fs>=88000?6:3,sr=fs/D;               /* envelope sample rate (16 kHz from 48 kHz) */
-  const LEN=Math.round(sr*17),env=new Float32Array(LEN),pw=new Float32Array(LEN); let cnt=0;
+  const LEN=Math.round(sr*17); let cnt=0;
+  /* Several listening bands at once (each a high-pass like tg's input filter, then the same envelope); every 2 s the
+     band in which the ticks stand out most from the noise is picked (tg leaves this to the user's filter settings).
+     A quiet watch or a noisy room often sounds clearer higher up, where hum, voices and the table don't reach. */
+  const BANDS=[1500,3000,5000,8000].filter(f=>f<fs*.42);
   /* tg's biquads: make_hpq(3000, 1/√2) on the input, make_lp(3000) on |x| */
   const hpq=(f,q)=>{const w=2*Math.PI*f,a=Math.sin(w)/(2*q),c=Math.cos(w),n=1/(1+a);return{a0:n*(1+c)/2,a1:-n*(1+c),a2:n*(1+c)/2,b1:-2*n*c,b2:n*(1-a),z1:0,z2:0}};
   const lp=f=>{const K=Math.tan(Math.PI*f),n=1/(1+K*Math.SQRT2+K*K);return{a0:K*K*n,a1:2*K*K*n,a2:K*K*n,b1:2*(K*K-1)*n,b2:(1-K*Math.SQRT2+K*K)*n,z1:0,z2:0}};
   const run=(f,x)=>{const o=x*f.a0+f.z1;f.z1=x*f.a1+f.z2-f.b1*o;f.z2=x*f.a2-f.b2*o;return o};
-  const HP=hpq(3000/fs,Math.SQRT1_2),LP=lp(3000/fs);let accE=0,accP=0,accN=0;
+  const BD=BANDS.map(f=>({f,hp:hpq(f/fs,Math.SQRT1_2),lp:lp(Math.min(3000,f)/fs),env:new Float32Array(LEN),pw:new Float32Array(LEN),aE:0,aP:0,snr:0}));
+  let band=BD.findIndex(b=>b.f===3000),accN=0,env=BD[band].env,pw=BD[band].pw,lastBand=0;
   const S={bphSet:0,lift:52,avg:20,cal:0,bph:0,state:'listen',res:null,level:0,snr:0,step:0,lastProc:0,events:[],wf:null,period:0,tic:0,toc:0,cnt:0};
   const STEPS=[2,4,8,16],PRESET=[12000,14400,17280,18000,19800,21600,25200,28800,36000,43200,72000];
   function reset(){S.state='listen';S.res=null;S.bph=0;S.events=[];S.wf=null;S.step=0;S.lastProc=cnt}
   function push(buf){let sq=0;
-    for(let i=0;i<buf.length;i++){const x=buf[i];sq+=x*x;const y=run(HP,x);accP+=y*y;accE+=run(LP,Math.abs(y));
-      if(++accN===D){const j=cnt%LEN;env[j]=accE/D;pw[j]=accP;cnt++;accE=0;accP=0;accN=0}}
+    const nb=BD.length;
+    for(let i=0;i<buf.length;i++){const x=buf[i];sq+=x*x;
+      for(let k=0;k<nb;k++){const b=BD[k],y=run(b.hp,x);b.aP+=y*y;b.aE+=run(b.lp,Math.abs(y))}
+      if(++accN===D){const j=cnt%LEN;for(let k=0;k<nb;k++){const b=BD[k];b.env[j]=b.aE/D;b.pw[j]=b.aP;b.aE=0;b.aP=0}cnt++;accN=0}}
     S.level=Math.sqrt(sq/buf.length);S.cnt=cnt;
+    if(cnt-lastBand>=sr*2&&cnt>=sr*4){lastBand=cnt;pickBand()}
     if(cnt-S.lastProc>=sr*.5){S.lastProc=cnt;process()}}
+  function pickBand(){ /* the folded sound's peak over its noise, per band, from the last 4 s */
+    const n=Math.round(sr*4),keepE=env,keepP=pw;
+    for(const b of BD){env=b.env;pw=b.pw;const A=analyse(prepare(n),S.bphSet||(S.res?S.bph:0));
+      /* without a lock: how much the loudest millisecond stands out (98th percentile over the median), scaled below any locked band */
+      if(A&&A.snr>2.5)b.snr=A.snr;else{const M=Math.round(sr/1000),m=[],st=cnt-n;for(let i=0;i+M<=n;i+=M){let v=0;for(let j=0;j<M;j++){const e=b.env[(st+i+j)%LEN];if(e>v)v=e}m.push(v)}
+        m.sort((x,y)=>x-y);b.snr=Math.min(1,(m[Math.floor(m.length*.98)]/(m[m.length>>1]||1e-12))/40)}}
+    env=keepE;pw=keepP;
+    let best=band;for(let k=0;k<BD.length;k++)if(BD[k].snr>BD[best].snr*1.25)best=k;
+    if(best!==band){band=best;env=BD[band].env;pw=BD[band].pw;S.step=0}
+    S.band=BD[band].f}
   /* ---- helpers ported from algo.c ---- */
   function vmax(v,a,b){let m=v[a],mi=a;for(let i=a+1;i<b;i++)if(v[i]>m){m=v[i];mi=i}return[m,mi]}
   function median(arr){const v=Float64Array.from(arr).sort();return v[v.length>>1]}
@@ -134,7 +152,7 @@ function TGEngine(fs){
     const srCal=sr*(1+S.cal/86400),bph=S.bphSet||nearest(7200/(A.period/srCal));
     S.bph=bph;S.period=A.period;S.wf=A.w;S.tic=A.tic;S.toc=A.toc;
     const rate=(7200/(bph*A.period/srCal)-1)*86400;
-    S.res={rate,be:Math.abs(A.be)/sr*1000,amp:A.amp,bph,span:STEPS[used],step:used,snr:A.snr,rateErr:A.sigma/A.period*86400};S.resAt=cnt;S.state='track';
+    S.res={band:BD[band].f,rate,be:Math.abs(A.be)/sr*1000,amp:A.amp,bph,span:STEPS[used],step:used,snr:A.snr,rateErr:A.sigma/A.period*86400};S.resAt=cnt;S.state='track';
     locate(B,A,n)}
   function nearest(b){let best=PRESET[0];for(const p of PRESET)if(Math.abs(p-b)<Math.abs(best-b))best=p;return best}
   /* beat positions in the newest part of the buffer, for the paper strip: each half of the folded sound is matched
