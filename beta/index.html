@@ -2387,7 +2387,7 @@ function tgSig(){const r=TGM.snap&&TGM.snap.S.res;if(!r)return TGM.run?Math.min(
 async function tgStart(cal){
   if(TGM.run)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia){toast('This browser can’t use the microphone.');return}
-  const ctx=new AC();TGM.ctx=ctx;TGM.cal=!!cal;TGM.out=null;TGM.okSince=0;TGM.run=true;TGM.snap=null;TGM.hist=[];TGM.t0=Date.now();tgPaintTG(true);
+  const ctx=new AC();TGM.ctx=ctx;TGM.cal=!!cal;TGM.out=null;TGM.okSince=0;TGM.warm=false;TGM.avg=[];TGM.run=true;TGM.snap=null;TGM.hist=[];TGM.t0=Date.now();tgPaintTG(true);
   try{
     /* every iPhone sound processing off (Safari turns echo cancellation on unless it is switched off explicitly); exact first, plain false if that is refused */
     try{TGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{exact:false},noiseSuppression:{exact:false},autoGainControl:{exact:false}}})}
@@ -2430,8 +2430,15 @@ function tgPaintTG(full){
   /* lines */
   const secs=Math.round(((TGM.run?Date.now():TGM.t1||TGM.t0)-TGM.t0)/1000),tm=TGM.t0?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · `:'';
   /* auto stop (owner, Dec 15 2026): success once Stability is Excellent, or Good for 5 s in a row; failure after 60 s */
-  if(TGM.run&&!TGM.cal&&S){const now=Date.now();
-    if(R&&st>=3){TGM.okSince=TGM.okSince||now;if(st===4||now-TGM.okSince>=5000){TGM.out={ok:true};tgStop();toast('Measurement successful');return}}else TGM.okSince=0;
+  /* owner, Dec 15 2026 19:37: the first 5 s are thrown away (the watch settles after being laid down / turned),
+     success needs at least 20 s since Start, and the result is the average of the stable readings of the last 20 s */
+  if(TGM.run&&!TGM.cal&&!TGM.warm&&Date.now()-TGM.t0>=5000){TGM.warm=true;tgSend({reset:1});TGM.snap=null;TGM.hist=[];TGM.avg=[];TGM.okSince=0;return tgPaintTG(full)}
+  if(TGM.run&&!TGM.cal&&S&&TGM.warm){const now=Date.now();
+    if(R&&st>=3){TGM.avg.push({t:now,rate:R.rate,amp:R.amp,be:R.be});TGM.avg=TGM.avg.filter(a=>a.t>=now-20000)}
+    if(R&&st>=3){TGM.okSince=TGM.okSince||now;if(now-TGM.t0>=20000&&(st===4||now-TGM.okSince>=5000)){
+      const A=TGM.avg,m=k=>{const v=A.map(a=>a[k]).filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((x,y)=>x+y,0)/v.length:R[k]};
+      if(A.length)TGM.snap={...TGM.snap,S:{...TGM.snap.S,res:{...R,rate:m('rate'),amp:R.amp?m('amp'):R.amp,be:m('be')}}};
+      TGM.out={ok:true};tgStop();toast('Measurement successful');return}}else TGM.okSince=0;
     if(secs>=60){TGM.out={ok:false,why:R?'unstable':'silent'};tgStop();toast(R?'Measurement failed: the reading didn’t settle. Hold the watch still and try again.':'Measurement failed: no ticks heard. Press the watch closer to the microphone.');return}}
   let sub,head,ic='';
   if(TGM.out&&!TGM.run){const o=TGM.out;
@@ -2537,7 +2544,7 @@ function renderTG(){
 <li>Lay the watch’s crown or case back right on the microphone at the bottom edge.</li>
 <li>Put both on a soft cloth in a quiet room.</li>
 <li>Choose <b>Beat rate</b> (Auto is fine), <b>Lift angle</b> and <b>Position</b>, then tap <b>Start</b>.</li>
-<li>Hold still. The measurement stops by itself once the reading is stable.</li>
+<li>Hold still. The first 5 seconds let the watch settle; the measurement then stops by itself once the reading is stable, usually after 20–30 seconds, and shows the average of the last 20 seconds.</li>
 <li>Tap <b>Save … to a watch</b>. Position moves on to the next one, so turn the watch and measure again.</li>
 </ol>
 <h4>Reading the results</h4>
@@ -2605,7 +2612,7 @@ async function tgSaveTo(id){
     if(TGM.watch!==id){TGM.saved={};TGM.watch=id}
     TGM.saved[TGM.pos]={rate:R.rate,amp:R.amp,be:R.be};
     const i=TG_POS.indexOf(TGM.pos),nx=TG_POS.slice(i+1).concat(TG_POS.slice(0,i)).find(k=>!TGM.saved[k]);if(nx){TGM.pos=nx;const ps=$('#tgposs');if(ps)ps.value=nx}
-    if(TGM.run){tgSend({reset:1});TGM.t0=Date.now()}TGM.snap=null;TGM.hist=[];TGM.out=null;TGM.t0=TGM.run?TGM.t0:0;tgPaintTG(true);
+    if(TGM.run){tgSend({reset:1});TGM.t0=Date.now();TGM.warm=false}TGM.avg=[];TGM.snap=null;TGM.hist=[];TGM.out=null;TGM.t0=TGM.run?TGM.t0:0;tgPaintTG(true);
     toast(nx?`Saved to ${wname(w)}. Now turn it to ${nx.toLowerCase()}.`:`Saved to ${wname(w)}. All positions done.`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
   catch(e){toast('Could not save the measurement.')}}
 function tgClick(t){
