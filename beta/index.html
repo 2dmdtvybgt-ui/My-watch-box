@@ -1447,6 +1447,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .pgrid .pt.padd .gplus svg{width:26px;height:26px}
 /* Add a watch header: stronger band so rows behind the sticky title stay unreadable */
 .panel>.phead:has(.phtl)::before{background:color-mix(in srgb,var(--bg) 86%,transparent)!important}
+
+/* Wrist log: big title sticky like Home and the lists, no compact title bar (owner) */
+.atitle.ahd.hstick{margin-top:0!important;overflow:visible!important}
+body.in-analytics .navbar{display:none!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1746,7 +1750,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
 /* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
 const pickDay=()=>{HOME.day=null};
 /* Home's sticky header shows its blurred band only once it is stuck at the top */
-function hsStuck(){const st=(el,on)=>{if(el)el.classList.toggle('stuck',on&&scrollY>20&&el.getBoundingClientRect().top<=parseFloat(getComputedStyle(el).top)+.5)};st(document.querySelector('#homeView .hstick'),tab==='home');st(document.querySelector('.pstick'),tab==='profile');st(document.querySelector('.lstick'),['collection','wishlist','sold'].includes(tab))}
+function hsStuck(){const st=(el,on)=>{if(el)el.classList.toggle('stuck',on&&scrollY>20&&el.getBoundingClientRect().top<=parseFloat(getComputedStyle(el).top)+.5)};st(document.querySelector('#homeView .hstick'),tab==='home');st(document.querySelector('.pstick'),tab==='profile');st(document.querySelector('.lstick'),['collection','wishlist','sold'].includes(tab));st(document.querySelector('#analyticsView .atitle.hstick'),tab==='analytics')}
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const wornOf=w=>Array.isArray(w?.worn)?w.worn:[];
 const wname=w=>[w.brand,w.model].filter(Boolean).join(' ')||'Untitled';
@@ -1804,7 +1808,8 @@ function renderAnalytics(){
   const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
   const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,now.getFullYear(),now.getMonth(),now) /* This month / This year / All time are the current ones (owner) *//* Least worn card replaced by the switch in Wrist time (owner) */; /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
-  el.innerHTML=`<h2 class="ltitle atitle ahd"><span class="ltn">Wrist log</span></h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
+  el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Wrist log</span></h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
+  hsStuck();
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
 const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
