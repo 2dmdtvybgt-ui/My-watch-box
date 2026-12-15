@@ -2630,7 +2630,7 @@ function renderTG(){
 <div class="tggr"><i>3</i><span>Set the watch in the chosen position</span></div>
 <div class="tggr"><i>4</i><span>Touch its case with the iPhone’s bottom microphone</span></div>
 <div class="tggr"><i>5</i><span>Tap Start and keep still (20–30 s)</span></div>
-<div class="tggr"><i>6</i><span>Tap Save to watch, turn it, repeat</span></div>
+<div class="tggr"><i>6</i><span>Tap Save to watch, switch position, repeat</span></div>
 </div>
 <h4>Good values</h4>
 <div class="tggc">
@@ -2641,7 +2641,7 @@ function renderTG(){
 <p class="tggf">Fully wound, dial up. Budget movements (e.g. NH35) are specified wider: −20 to +40 s/d.</p>
 <h4>Tips</h4>
 <div class="tggc">
-<div class="tggr"><span>Room</span><b>quiet, soft cloth</b></div>
+<div class="tggr"><span>Conditions</span><b>quiet room, soft pad</b></div>
 <div class="tggr"><span>Mic Mode</span><b>Standard</b></div>
 <div class="tggr"><span>Lift angle</span><b>52° (Omega Co-Axial 38°)</b></div>
 </div>
@@ -2703,7 +2703,7 @@ async function tgSaveTo(id){
     TGM.saved[TGM.pos]={rate:R.rate,amp:R.amp,be:R.be};
     const i=TG_POS.indexOf(TGM.pos),nx=TG_POS.slice(i+1).concat(TG_POS.slice(0,i)).find(k=>!TGM.saved[k]);if(nx){TGM.pos=nx;const ps=$('#tgposs');if(ps)ps.value=nx}
     if(TGM.run){tgSend({reset:1});TGM.t0=Date.now();TGM.warm=false}TGM.avg=[];TGM.snap=null;TGM.hist=[];TGM.out=null;TGM.t0=TGM.run?TGM.t0:0;tgPaintTG(true);
-    toast(nx?`Saved to ${wname(w)}. Now turn it to ${nx.toLowerCase()}.`:`Saved to ${wname(w)}. All positions done.`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
+    toast(nx?`Saved to ${wname(w)}. Now switch position to ${nx.toLowerCase()}.`:`Saved to ${wname(w)}. All positions done.`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
   catch(e){toast('Could not save the measurement.')}}
 function tgClick(t){
   if(t.hasAttribute('data-tgguide')||t.hasAttribute('data-tgtip')){const g=t.hasAttribute('data-tgguide'),o=t.getAttribute('aria-expanded')!=='true';
