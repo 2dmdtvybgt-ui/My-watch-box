@@ -1789,6 +1789,9 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tggr+.tggr{box-shadow:none;position:relative}
 .tggr+.tggr::before{content:"";position:absolute;top:0;right:0;left:16px;height:.5px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .tggc .tggr:has(i)+.tggr::before{left:50px}
+/* no tab bar on Profile (owner, Dec 15 2026 19:44): it slides away and comes back on the way out */
+#dock{transition:transform .35s var(--ease,ease),opacity .25s}
+body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
