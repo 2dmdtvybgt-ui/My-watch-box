@@ -1731,6 +1731,21 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgact .tgrun{font-size:16px;white-space:nowrap}.tgact .tgrun .tgmic svg{width:19px;height:19px}
 .tgact .tgsave span{font-size:16px;white-space:nowrap}
 .tgact .tgrun.again .tgmic{display:none}
+/* Settings behind the title button, Guide inside Settings (owner, Dec 15 2026 19:02) */
+.tgsbub{margin:0!important}
+.tgsbub .form{margin:0}
+.tggb{display:flex!important;align-items:center;justify-content:space-between;width:100%}
+.tggb svg{width:16px;height:16px;transition:transform .3s}
+.tggb[aria-expanded=true] svg{transform:rotate(180deg)}
+.tgguide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease,ease)}
+.tgguide.open{grid-template-rows:1fr}
+.tgguide>div{overflow:hidden}
+.tgguide .tgtipc{margin-top:12px}
+.tgtipb>span{display:none}
+.tgtipb{padding:0 12px!important;gap:4px!important}
+.tgtipb .tgbook{width:22px!important;height:22px!important}
+.tgsbub .form .full .tggb{flex:1;width:100%!important;justify-content:space-between!important;text-align:left}
+.tgsbub .form .full:has(.tggb){display:flex}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2508,7 +2523,12 @@ function tgWheelSync(){
 function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
-    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><button class="tgtipb" data-tgtip aria-expanded="false" aria-controls="tgTip"><svg class="tgbook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg><span>Guide</span><svg class="tgchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="tgtipc">
+    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><button class="tgtipb" data-tgtip aria-expanded="false" aria-controls="tgTip" aria-label="Settings"><svg class="tgbook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span><svg class="tgchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="bub tgsbub"><div class="form">
+      <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
+      <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
+      <div class="full"><button data-tgcalreset>Reset correction</button></div>
+      <div class="full"><button class="tggb" data-tgguide aria-expanded="false"><span>Guide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div></div>
+      <div class="tgguide" id="tgGuide"><div><div class="tgtipc">
 <h4>How to measure</h4>
 <ol>
 <li>Wind the watch fully and take the iPhone out of its case.</li>
@@ -2530,7 +2550,7 @@ function renderTG(){
 <li><b>Lift angle:</b> 52° fits most calibres; Omega Co-Axial uses 38°. Only amplitude depends on it.</li>
 <li><b>Phone correction:</b> your iPhone’s clock can be off by a second or two a day. Lay a quartz watch on the microphone for a minute with <b>Calibrate</b> to measure it.</li>
 <li><b>Mic Mode:</b> if Control Center shows it while measuring, choose Wide Spectrum or Standard, never Voice Isolation, which filters out ticking.</li>
-</ul></div></div></div>
+</ul></div></div></div></div></div>
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
       <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -2546,10 +2566,6 @@ function renderTG(){
         <div class="tgact"><button class="tgrun" data-tgrun><span class="tgmic">${MIC}</span><span class="tgwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tgRunL">Start</span><small id="tgRunS">Stop</small></button><button class="tgsave" data-tgsave disabled><span>Save to watch</span><small id="tgSvP"></small></button></div>
       </div></div>
     <div class="tgposb"><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div>
-    <div class="bub tgbub"><h3>Settings</h3><div class="form">
-      <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
-      <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
-      <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div>
     <div class="bub tgbub"><h3>Atomic time</h3>
       <div class="hbox tgclock"><div class="tgtime" id="tgTime"><span>--:--:--</span><small>.-</small></div><div class="tgsub" id="tgSub"></div>
       <button class="tgcheck tgsec" data-tgcheck>Check accuracy</button>
@@ -2591,6 +2607,7 @@ async function tgSaveTo(id){
     toast(nx?`Saved to ${wname(w)}. Now turn it to ${nx.toLowerCase()}.`:`Saved to ${wname(w)}. All positions done.`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
   catch(e){toast('Could not save the measurement.')}}
 function tgClick(t){
+  if(t.hasAttribute('data-tgguide')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(o));$('#tgGuide').classList.toggle('open',o);return true}
   if(t.hasAttribute('data-tgtip')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(o));$('#tgTip').classList.toggle('open',o);return true}
   if(t.hasAttribute('data-tgto')){tgPick();return true}
   if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
