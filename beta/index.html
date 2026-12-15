@@ -1613,6 +1613,13 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgset label{padding:8px 10px}
 .tgset span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tgset select{font-size:15px;padding-right:13px;background-size:10px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+/* status centred, no background (owner, Dec 15 2026 18:06): only the coloured icon and text show the state */
+.tghead{justify-content:center;gap:6px}
+.tgip,.tgip[data-s]{background:none!important;padding:0 4px}
+.tgip[data-s=idle]{color:var(--muted)}
+#tgMeta:empty{display:none}
+/* RATE and its pill centred over the centred rate (owner, Dec 15 2026 18:07) */
+.tgbody>.tgrl{justify-content:center;gap:10px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
