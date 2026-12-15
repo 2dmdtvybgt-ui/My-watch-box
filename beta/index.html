@@ -1874,6 +1874,11 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* No reference in the sticky title (owner, Dec 15 2026 22:40) */
 .pmini .pmtx .pref{display:none}
 .pmini .pmtx h2{grid-column:1/-1}
+/* Sticky Overview / Specs / Journal under the sticky title (owner, Dec 15 2026 22:54): its own band, same tint and blur as the title's, edge to edge and 12 px below */
+.pbody>.cseg.dseg{position:sticky;top:var(--segtop,0px);z-index:5}
+.pbody>.cseg.dseg::before{content:"";position:absolute;left:calc(-1 * max(4vw,16px));right:calc(-1 * max(4vw,16px));top:-1px;bottom:-12px;z-index:-1;pointer-events:none;opacity:0;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.pbody>.cseg.dseg.stuck::before{opacity:1}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3378,6 +3383,9 @@ function openSheet(html,keep){
     const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
     const pad=()=>{body.style.paddingTop=(head.offsetHeight+16)+'px'}/* +16: the blurred band reaches 12 px below the buttons; the brand starts 4 px further down (owner) */;pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
     const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);
+      /* Overview / Specs / Journal stay under the sticky title once they reach it (owner, Dec 15 2026 22:54) */
+      const dseg=mini&&body.querySelector(':scope>.dseg');if(dseg){const bt=head.getBoundingClientRect().bottom+mini.offsetHeight,st=Math.round(bt-body.getBoundingClientRect().top-parseFloat(getComputedStyle(body).paddingTop));/* sticky counts from inside the scroller's padding */body.style.setProperty('--segtop',st+'px');
+        dseg.classList.toggle('stuck',dseg.getBoundingClientRect().top<=bt+.5)}
       if(mini){const on=tt.getBoundingClientRect().top<head.getBoundingClientRect().bottom+2;if(on!==head.classList.contains('mini')){
         const a=hero.querySelector('.hero .pics'),b=mini.querySelector('.pics');if(a&&b){if(on)window.picsShow(b,+(a.dataset.i||0));else window.picsShow(a,+(b.dataset.i||0))}
         if(on)head.style.setProperty('--pmh',mini.offsetHeight+'px');head.classList.toggle('mini',on);mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
