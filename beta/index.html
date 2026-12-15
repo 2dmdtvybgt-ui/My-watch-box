@@ -1509,6 +1509,39 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgsub{margin-top:10px;font-size:15px;line-height:1.4;color:var(--muted)}
 .tgcheck{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);margin:0;padding:0 12px;border:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0!important}
 .tgcheck:disabled{opacity:.6}
+/* Timegrapher measuring screen (owner, Dec 15 2026) */
+.tgmain{padding:14px 16px 12px;margin:0 0 12px!important;-webkit-mask-box-image:var(--sq) 100 / 40px;border-radius:0!important}
+.tgst{display:flex;align-items:center;gap:8px;font-size:14px;line-height:18px;color:var(--muted);min-height:18px}
+.tgst #tgMsg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgdot{flex:none;width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.tgdot.wait{background:var(--accv);animation:tgpulse 1.2s ease-in-out infinite}.tgdot.on{background:var(--accv)}
+@keyframes tgpulse{50%{opacity:.25}}
+.tglvl{flex:none;width:36px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.tglvl b{display:block;height:100%;background:var(--accv);transform-origin:left;transform:scaleX(0);transition:transform .12s linear}
+.tgrate{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.tgrate span{font-size:clamp(52px,18vw,76px);line-height:1;font-weight:600;letter-spacing:-.02em}
+.tgrate small{font-size:20px;font-weight:600;color:var(--muted)}
+.tg3{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 12px;text-align:center}
+.tg3>div{display:flex;flex-direction:column;gap:2px}.tg3>div+div{border-left:.5px solid var(--line,color-mix(in srgb,var(--ink) 14%,transparent))}
+.tg3 b{font-size:20px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}.tg3 span{font-size:12px;color:var(--muted)}
+.tgtrace{display:block;width:100%;height:140px;margin-top:4px}
+.tgscope{display:block;width:100%;height:58px;margin-top:8px}
+.tgbub{margin-top:26px}
+.tgposg{padding:12px}
+.tgpos{display:flex;flex-wrap:wrap;gap:8px}
+.tgpos button{height:30px;min-height:0;margin:0;padding:0 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-size:14px;font-weight:500}
+.tgpos button[aria-checked=true]{background:var(--accv);color:var(--accink)}
+.tgsave{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);margin:12px 0 0;border:0;background:color-mix(in srgb,var(--accv) 14%,var(--card));color:var(--acc);font-size:16px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0!important}
+.tgsave:disabled{opacity:.45}
+.tgtab{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.tgtab th,.tgtab td{padding:7px 0;text-align:right;border-top:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);font-weight:400;white-space:nowrap}
+.tgtab th:first-child{text-align:left;color:var(--ink)}.tgtab tr:first-child th{border-top:0;color:var(--muted);font-size:12px;padding-top:0}
+.tgtab td{color:var(--ink)}.tgtab .sum th,.tgtab .sum td{font-weight:600}
+.tgclear{display:block;margin:10px auto 0;min-height:0;padding:6px 10px;border:0;background:none;color:var(--acc);font-size:15px}
+.tgcv{color:var(--muted);font-variant-numeric:tabular-nums}
+.tghelp{margin:10px 16px 0;font-size:13px;line-height:18px;color:var(--muted)}
+.tgbub .tgclock{margin:0 0 12px!important}
+.tgcheck:disabled{opacity:.5}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -1867,13 +1900,283 @@ function tgPaint(full){
     sub.innerHTML=`Atomic time · ±${f(TG.err)}<br>${ph}${TG.fail?'<br>Last check failed, showing the previous result.':''}`}}
 function tgLoop(){cancelAnimationFrame(TG.raf);const f=()=>{if(tab!=='timegrapher'||document.hidden)return;tgPaint();TG.raf=requestAnimationFrame(f)};TG.raf=requestAnimationFrame(f)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='timegrapher')tgLoop()});
+/* TG-ENGINE-START */
+/* Timegrapher engine (owner's request, Dec 15 2026). Plain JS, no DOM, so it can be tested on its own.
+   How it works (like tg by M. Mamino and the Witschi / Weishi machines):
+   1. The microphone signal is high-passed (2 × biquad at 2 kHz: removes hum, voices, handling noise), squared and
+      smoothed into an energy envelope, kept at a quarter of the sample rate (12 kHz on an iPhone).
+   2. Beat rate: autocorrelation of the last 3 s of envelope against the standard beat periods (14 400 … 36 000 bph);
+      the highest rate whose beat period AND double period both correlate wins (a 28 800 watch also repeats every
+      0.25 s, an 18 000 watch never repeats at 0.1 s).
+   3. Each beat is first found by its loudest point, then, once 16 beats are in, a tic and a toc template (average sound
+      of each half-swing) is built and every later beat is located by cross-correlation with its template (sub-sample
+      interpolation). Timestamps are the onset of the first sound (unlocking) taken from the template, so tic and toc
+      use the same feature.
+   4. Over the averaging window a least-squares fit t = a + b·k + c·(k odd) gives the beat period b and the tic/toc
+      offset c: rate = (nominal period / b − 1) · 86 400 s/d (+ phone correction), beat error = |c| (tg: period/2 − tic_to_toc).
+   5. Amplitude (tg's formula): A = lift angle / (2 · sin(π · t / T)), T = one full oscillation (2 beats),
+      t = time from the first sound (unlocking) to the last one (drop) in the template; kept only between 120° and 360°
+      with tic and toc within 60°. */
+function TGEngine(fs){
+  const D=4,fsd=fs/D,N=Math.round(fsd*8),ring=new Float32Array(N);
+  let cnt=0,acc=0,accn=0,lp=0;
+  const hp=()=>{const w=2*Math.PI*2000/fs,cs=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a0=1+al;
+    return{b0:(1+cs)/2/a0,b1:-(1+cs)/a0,b2:(1+cs)/2/a0,a1:-2*cs/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}};
+  const f1=hp(),f2=hp(),bq=(f,x)=>{const y=f.b0*x+f.b1*f.x1+f.b2*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;return y};
+  const lpa=1-Math.exp(-2*Math.PI*3000/fs);
+  const E=i=>ring[((i%N)+N)%N];
+  const S={bphSet:0,lift:52,avg:20,cal:0,bph:0,state:'listen',P:0,next:0,k:0,beats:[],seg:[[],[]],tpl:[null,null],on:[0,0],
+    miss:0,lastDetect:0,res:null,level:0,snr:0,start:0,peakLvl:0};
+  const PRE=Math.round(fsd*0.020),TL=Math.round(fsd*0.050); /* template: 20 ms before the loudest point to 30 ms after */
+  const STD=[14400,18000,19800,21600,25200,28800,36000];
+  function reset(){S.state='listen';S.bph=0;S.beats=[];S.seg=[[],[]];S.tpl=[null,null];S.k=0;S.miss=0;S.res=null;S.lastDetect=cnt}
+  function push(buf){
+    let sq=0;
+    for(let i=0;i<buf.length;i++){const x=buf[i];sq+=x*x;const y=bq(f2,bq(f1,x));lp+=lpa*(y*y-lp);acc+=lp;
+      if(++accn===D){ring[cnt%N]=acc/D;cnt++;acc=0;accn=0}}
+    S.level=Math.sqrt(sq/buf.length);
+    step();
+  }
+  /* noise floor: 20th percentile of a stretch of envelope */
+  function floor(a,b){const v=[];const st=Math.max(1,Math.floor((b-a)/400));for(let i=a;i<b;i+=st)v.push(E(i));v.sort((x,y)=>x-y);return v[Math.floor(v.length*.2)]||1e-12}
+  function detect(){
+    const len=Math.round(fsd*3);if(cnt<len)return 0;
+    const M=Math.round(fsd/1000),n=Math.floor(len/M),x=new Float64Array(n),st=cnt-n*M;let mx=0;
+    for(let i=0;i<n;i++){let m=0;for(let j=0;j<M;j++){const v=E(st+i*M+j);if(v>m)m=v}x[i]=Math.sqrt(m);if(x[i]>mx)mx=x[i]}
+    const sorted=Array.from(x).sort((a,b)=>a-b),med=sorted[n>>1]||1e-12;S.snr=mx*mx/(med*med);
+    if(S.snr<8)return 0;
+    let mean=0;for(let i=0;i<n;i++)mean+=x[i];mean/=n;for(let i=0;i<n;i++)x[i]-=mean;
+    let a0=0;for(let i=0;i<n;i++)a0+=x[i]*x[i];if(!a0)return 0;
+    const ac=L=>{let best=-1;for(let l=Math.floor(L*.985);l<=Math.ceil(L*1.015);l++){let s=0;for(let i=0;i+l<n;i++)s+=x[i]*x[i+l];s/=a0*(n-l)/n;if(s>best)best=s}return best};
+    const cands=S.bphSet?[S.bphSet]:STD;let pick=0;
+    for(const b of cands){const L=3600000/b;if(2*L>=n-100)continue;const s1=ac(L),s2=ac(2*L);if(s1>.2&&s2>.25&&b>pick)pick=b}
+    if(S.bphSet&&!pick&&S.snr>15)pick=S.bphSet;
+    return pick;
+  }
+  function peakIn(a,b){let pi=a,pv=-1;for(let i=a;i<b;i++){const v=E(i);if(v>pv){pv=v;pi=i}}return[pi,pv]}
+  function corrBest(t,a,b){let bi=a,bv=-Infinity;const sc=new Float64Array(b-a+1);
+    for(let s=a;s<=b;s++){let v=0;for(let j=0;j<TL;j++)v+=t[j]*E(s+j);sc[s-a]=v;if(v>bv){bv=v;bi=s}}
+    let fr=0;const i=bi-a;if(i>0&&i<sc.length-1){const y0=sc[i-1],y1=sc[i],y2=sc[i+1],d=y0-2*y1+y2;if(d<0)fr=.5*(y0-y2)/d}
+    return bi+fr}
+  function segAt(s){const o=new Float32Array(TL);const b=Math.round(s);for(let j=0;j<TL;j++)o[j]=E(b+j);return o}
+  function onsetOf(t0){ /* the first sound: first local maximum above 15 % of the template's peak (on the signal amplitude, the square
+       root of the energy, so a soft unlocking sound is not lost), then its 50 % rising point */
+    /* noise energy adds to the sound's energy, so the template's noise floor (30th percentile) is subtracted first;
+       averaging many beats then leaves the soft unlocking sound visible even in a noisy room */
+    const eb=Array.from(t0).sort((a,b)=>a-b)[Math.floor(TL*.3)]*1.1;
+    const t=t0.map(v=>Math.sqrt(Math.max(0,v-eb)));let mx=0;for(let j=0;j<TL;j++)if(t[j]>mx)mx=t[j];
+    const base=0,thr=.12*mx;
+    const pk=[];for(let j=2;j<TL-2;j++){const v=t[j];if(v>thr&&v>=t[j-1]&&v>=t[j+1]&&v>=t[j-2]&&v>=t[j+2]){if(pk.length&&j-pk[pk.length-1]<fsd*.0008){if(v>t[pk[pk.length-1]])pk[pk.length-1]=j}else pk.push(j)}}
+    if(!pk.length)return{on:PRE,pulse:0};
+    const cross=p=>{const h=base+.5*(t[p]-base);let j=p;while(j>0&&t[j-1]>h)j--;return j>0?j-1+(h-t[j-1])/(t[j]-t[j-1]||1):j};
+    const on=cross(pk[0]),T=2*3600/(S.bph||28800),maxP=fsd*T/Math.PI*Math.asin(Math.min(1,S.lift/220));
+    let last=pk[0];for(const p of pk)if(p-pk[0]<=maxP)last=p;
+    return{on,pulse:last>pk[0]?cross(last)-on:0}}
+  function build(){
+    for(const p of[0,1]){const L=S.seg[p];if(L.length<4)return false;let t=new Float32Array(TL);
+      for(const g of L)for(let j=0;j<TL;j++)t[j]+=g.v[j]/L.length;
+      for(let it=0;it<2;it++){const nt=new Float32Array(TL);for(const g of L){g.s=corrBest(t,Math.round(g.s)-12,Math.round(g.s)+12);const v=segAt(g.s);for(let j=0;j<TL;j++)nt[j]+=v[j]/L.length}t=nt}
+      S.tpl[p]=t}
+    for(const p of[0,1])S.on[p]=onsetOf(S.tpl[p]).on;
+    S.beats=[];for(const p of[0,1])for(const g of S.seg[p])S.beats.push({k:g.k,s:g.s,p:g.k&1});S.beats.sort((a,b)=>a.k-b.k);
+    return true}
+  function step(){
+    if(S.state==='listen'){
+      if(cnt-S.lastDetect<fsd*.5)return;S.lastDetect=cnt;
+      const b=detect();if(!b)return;
+      S.bph=b;S.P=fsd*3600/b;const[pi]=peakIn(cnt-Math.round(2.2*S.P),cnt-Math.round(.2*S.P));
+      S.state='acquire';S.k=0;S.next=pi;S.seg=[[],[]];S.tpl=[null,null];S.beats=[];S.miss=0;S.t0=pi;return}
+    const W=S.state==='acquire'?Math.round(S.P*.3):Math.round(Math.min(S.P*.25,fsd*.006));
+    while(cnt>S.next+W+TL+2){
+      const a=Math.round(S.next-W),b=Math.round(S.next+W);
+      const fl=floor(Math.round(S.next-S.P*.5),Math.round(S.next+S.P*.5));
+      const[pi,pv]=peakIn(a,b+PRE);
+      const ok=pv>fl*10;
+      if(S.state==='acquire'){
+        if(ok){S.miss=0;const s=pi-PRE;S.seg[S.k&1].push({k:S.k,s,v:segAt(s)});S.next=pi+S.P}else{S.miss++;S.next+=S.P}
+        S.k++;
+        if(S.miss>6){reset();return}
+        if(S.seg[0].length>=8&&S.seg[1].length>=8){if(build()){S.state='track';S.next=S.beats[S.beats.length-1].s+PRE+S.P;S.lastFit=cnt;S.start=S.beats[0].s;S.peakLvl=pv}else{reset();return}}
+        continue}
+      /* track */
+      const p=S.k&1,t=S.tpl[p];
+      if(ok){const s=corrBest(t,a-PRE,b-PRE);S.beats.push({k:S.k,s,p});S.miss=0;
+        const v=segAt(s);for(let j=0;j<TL;j++)t[j]+=.03*(v[j]-t[j]);
+        S.next=s+PRE+(S.Pfit||S.P);S.peakLvl=pv}
+      else{S.miss++;S.next+=(S.Pfit||S.P);if(S.miss>12){reset();return}}
+      S.k++}
+    const keep=cnt-fsd*Math.max(S.avg,30)-fsd;while(S.beats.length&&S.beats[0].s<keep)S.beats.shift();
+    if(S.state==='track'&&cnt-S.lastFit>fsd*.25){S.lastFit=cnt;fit()}
+  }
+  function fit(){
+    for(const p of[0,1])S.on[p]=onsetOf(S.tpl[p]).on;
+    const from=cnt-fsd*S.avg;let B=S.beats.filter(x=>x.s>=from);if(B.length<12){return}
+    const solve=B=>{let n=0,sk=0,sp=0,st=0,skk=0,skp=0,spp=0,skt=0,spt=0;
+      for(const x of B){const t=x.s+S.on[x.p],k=x.k,p=x.p;n++;sk+=k;sp+=p;st+=t;skk+=k*k;skp+=k*p;spp+=p*p;skt+=k*t;spt+=p*t}
+      const A=[[n,sk,sp],[sk,skk,skp],[sp,skp,spp]],y=[st,skt,spt];
+      const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+      const d=det(A);if(!d)return null;const r=[];for(let c=0;c<3;c++){const m=A.map((row,i)=>row.map((v,j)=>j===c?y[i]:v));r.push(det(m)/d)}return r};
+    let r=solve(B);if(!r)return;
+    const res=B.map(x=>x.s+S.on[x.p]-(r[0]+r[1]*x.k+r[2]*x.p)),ab=res.map(Math.abs).sort((a,b)=>a-b),mad=ab[ab.length>>1]||1e-9;
+    const B2=B.filter((x,i)=>Math.abs(res[i])<=Math.max(5*mad,fsd*.00005));if(B2.length>=12&&B2.length<B.length){r=solve(B2)||r;B=B2}
+    const[a,b,c]=r;S.Pfit=b;
+    const Pn=fsd*3600/S.bph;
+    const rate=(Pn/b-1)*86400+S.cal;
+    /* standard error of the slope, for "settled" */
+    let ss=0;for(const x of B){const e=x.s+S.on[x.p]-(a+b*x.k+c*x.p);ss+=e*e}
+    let mk=0;for(const x of B)mk+=x.k;mk/=B.length;let sxx=0;for(const x of B)sxx+=(x.k-mk)**2;
+    const seB=Math.sqrt(ss/Math.max(1,B.length-3)/sxx),rateErr=Pn/(b*b)*seB*86400;
+    const be=Math.abs(c)/fsd*1000;
+    const T=2*3600/S.bph;let amp=null;
+    const o0=onsetOf(S.tpl[0]),o1=onsetOf(S.tpl[1]);
+    const A=o=>o.pulse>0?S.lift/(2*Math.sin(Math.PI*(o.pulse/fsd)/T)):0,A0=A(o0),A1=A(o1);
+    if(A0>120&&A0<360&&A1>120&&A1<360&&Math.abs(A0-A1)<60)amp=(A0+A1)/2;
+    else if(S.bph===3600)amp=null;
+    const span=(B[B.length-1].s-B[0].s)/fsd;
+    S.res={rate,rateErr,be,amp,bph:S.bph,span,n:B.length};
+  }
+  function trace(sec){ /* beat deviations from the nominal grid, ms (positive = watch ahead) */
+    if(S.state!=='track'||!S.beats.length)return[];
+    const Pn=fsd*3600/S.bph*(1+S.cal/86400),last=S.beats[S.beats.length-1],from=last.s-fsd*sec,b0=S.beats.find(x=>x.s>=from)||last;
+    return S.beats.filter(x=>x.s>=from).map(x=>({x:(x.s-last.s)/fsd,y:-((x.s+S.on[x.p])-(b0.s+S.on[b0.p])-(x.k-b0.k)*Pn)/fsd*1000,p:x.p}))}
+  function scope(){ /* the averaged tic and toc sounds, from 2 ms before the first sound, for drawing */
+    if(!S.tpl[0])return null;return[0,1].map(p=>{const t=S.tpl[p],o=Math.max(0,Math.floor(S.on[p]-fsd*.002));return{v:t.slice(o),fsd}})}
+  return{push,S,reset,trace,scope,fsd,set(o){Object.assign(S,o)}};
+}
+/* TG-ENGINE-END */
+/* Timegrapher screen (owner's request, Dec 15 2026): listens to the watch through the microphone and shows rate, amplitude,
+   beat error and beat rate, a paper-strip trace, the averaged tic / toc sounds, a 6-position test and settings.
+   Settings are saved in prefs (tgBph 0 = auto, tgLift, tgAvg, tgCal = phone correction in s/d), so backups carry them. */
+const TGM={run:false,cal:false,ctx:null,stream:null,node:null,eng:null,wake:null,raf:0,last:0,pos:'Dial up',saved:{},col:null};
+const TG_POS=['Dial up','Dial down','Crown down','Crown up','Crown left','Crown right'];
+const TG_BPH=[0,14400,18000,19800,21600,25200,28800,36000];
+const tgPref=()=>({bph:TG_BPH.includes(prefs.tgBph)?prefs.tgBph:0,lift:prefs.tgLift>=20&&prefs.tgLift<=70?prefs.tgLift:52,avg:[10,20,30,60].includes(prefs.tgAvg)?prefs.tgAvg:20,cal:Number.isFinite(prefs.tgCal)?prefs.tgCal:0});
+const tgSave=()=>{db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))};
+const sgn=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
+function tgColors(){ /* CSS colours resolved to rgb (custom properties can hold light-dark()) */
+  const p=document.createElement('i');document.body.appendChild(p);const g=v=>{p.style.color=v;return getComputedStyle(p).color};
+  TGM.col={acc:g('var(--accv)'),ink:g('var(--ink)'),mut:g('var(--muted)'),line:g('color-mix(in srgb,var(--ink) 10%,transparent)')};p.remove()}
+async function tgStart(cal){
+  if(TGM.run)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia){toast('This browser can’t use the microphone.');return}
+  const ctx=new AC();TGM.ctx=ctx;TGM.cal=!!cal;TGM.run=true;tgPaintTG(true); /* created inside the tap, as iOS requires */
+  try{
+    TGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+    await ctx.resume();
+    const p=tgPref(),eng=TGEngine(ctx.sampleRate);TGM.eng=eng;
+    eng.set(cal?{bphSet:3600,lift:p.lift,avg:60,cal:0}:{bphSet:p.bph,lift:p.lift,avg:p.avg,cal:p.cal});
+    const src=ctx.createMediaStreamSource(TGM.stream),mute=ctx.createGain();mute.gain.value=0;
+    let node;
+    try{const code=`class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('tgcap',P)`;
+      const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+      node=new AudioWorkletNode(ctx,'tgcap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});node.port.onmessage=e=>{if(TGM.eng===eng)eng.push(e.data)}}
+    catch(e){node=ctx.createScriptProcessor(2048,1,1);node.onaudioprocess=e=>{if(TGM.eng===eng)eng.push(new Float32Array(e.inputBuffer.getChannelData(0)))}} /* older Safari */
+    src.connect(node);node.connect(mute);mute.connect(ctx.destination);TGM.node=node;
+    try{TGM.wake=await navigator.wakeLock?.request('screen')}catch(e){} /* keep the screen on while measuring */
+    tgRunLoop()}
+  catch(e){tgStop();toast(e&&e.name==='NotAllowedError'?'Microphone access is off. Allow it in Settings → Safari (or this app) → Microphone.':'The microphone couldn’t start.')}
+}
+function tgStop(){
+  TGM.run=false;cancelAnimationFrame(TGM.raf);
+  try{TGM.stream&&TGM.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{TGM.node&&TGM.node.disconnect()}catch(e){}
+  try{TGM.ctx&&TGM.ctx.close()}catch(e){}
+  try{TGM.wake&&TGM.wake.release()}catch(e){}
+  TGM.stream=TGM.node=TGM.ctx=TGM.wake=null;
+  if(TGM.cal)TGM.eng=null; /* a calibration run leaves no result on screen */
+  TGM.cal=false;tgPaintTG(true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&TGM.run)tgStop()});
+function tgRunLoop(){cancelAnimationFrame(TGM.raf);const f=t=>{if(!TGM.run)return;if(t-TGM.last>120){TGM.last=t;tgPaintTG()}TGM.raf=requestAnimationFrame(f)};TGM.raf=requestAnimationFrame(f)}
+function tgMsg(){
+  const e=TGM.eng,S=e&&e.S;
+  if(!TGM.run)return S&&S.res?['','Stopped']:['','Lay the watch on the bottom of your iPhone, then tap Start'];
+  if(!S)return['wait','Starting the microphone…'];
+  if(TGM.cal){const sp=S.res?Math.min(60,Math.round(S.res.span)):0;return S.state==='track'?['on',`Calibrating with the quartz watch · ${sp} of 60 s`]:['wait','Listening for the quartz watch…']}
+  if(S.state==='listen')return['wait',S.snr>3?'Listening… hold the watch still':'Listening… place the watch on the microphone'];
+  if(S.state==='acquire')return['wait',`Found ${S.bph} bph, locking on…`];
+  if(!S.res)return['on','Measuring…'];
+  const sp=Math.round(S.res.span);return['on',sp>=S.avg-1?`Measured over the last ${S.avg} s`:`Measuring · ${sp} s`]}
+function tgPaintTG(full){
+  const v=$('#tgView');if(!v||!v.dataset.v2)return;
+  const e=TGM.eng,S=e&&e.S,R=S&&S.res&&!TGM.cal?S.res:null,p=tgPref();
+  const [st,msg]=tgMsg();const m=$('#tgMsg');if(m.textContent!==msg)m.textContent=msg;$('#tgDot').className='tgdot '+st;
+  $('#tgLvl').style.transform=`scaleX(${TGM.run&&S?Math.min(1,Math.sqrt(S.level)*3):0})`;
+  $('#tgRate').textContent=R?sgn(R.rate):'––';
+  $('#tgAmp').textContent=R&&R.amp?Math.round(R.amp)+'°':'–';
+  $('#tgBe').textContent=R?R.be.toFixed(1)+' ms':'–';
+  $('#tgBph').textContent=S&&S.bph&&!TGM.cal?String(S.bph):p.bph?String(p.bph):'Auto';
+  const run=$('[data-tgrun]');run.textContent=TGM.run&&!TGM.cal?'Stop':'Start';run.disabled=TGM.cal;
+  const sv=$('[data-tgsave]');sv.disabled=!R;sv.textContent=`Save ${TGM.pos.toLowerCase()}`;
+  const cb=$('[data-tgcal]');if(cb)cb.textContent=TGM.cal?'Stop calibrating':'Calibrate with a quartz watch';
+  if(TGM.cal&&S&&S.res&&S.res.span>=58&&S.res.rateErr<.25){const c=Math.round(-S.res.rate*100)/100;tgStop();
+    if(Math.abs(c)>30)toast('That didn’t look like a quartz watch. Try again.');else{prefs.tgCal=c;tgSave();toast(`Phone correction set to ${sgn(c,2)} s/d`);tgPaintTG(true)}}
+  tgTrace(e);tgScope(e);
+  if(full){const c=$('#tgCalv');if(c)c.textContent=sgn(p.cal,2)+' s/d';tgTable()}}
+function tgCanvas(id){const c=$(id);if(!c)return null;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return{g,w,h}}
+function tgTrace(e){ /* paper strip: each beat's offset from a perfect watch; a rising line = gaining, two lines apart = beat error */
+  const C=tgCanvas('#tgTrace');if(!C)return;const{g,w,h}=C,col=TGM.col;const sec=Math.max(15,tgPref().avg);
+  g.strokeStyle=col.line;g.lineWidth=1;g.beginPath();g.moveTo(0,h/2+.5);g.lineTo(w,h/2+.5);g.stroke();
+  const pts=e&&!TGM.cal?e.trace(sec):[];
+  if(!pts.length){g.fillStyle=col.mut;g.font='13px -apple-system,system-ui';g.textAlign='center';g.fillText('Trace',w/2,h/2-8);return}
+  let lo=Infinity,hi=-Infinity;for(const q of pts){if(q.y<lo)lo=q.y;if(q.y>hi)hi=q.y}
+  const mid=(lo+hi)/2,half=Math.max(2,(hi-lo)/2*1.25),Y=y=>h/2-(y-mid)/half*(h/2-8),X=x=>w-6+(x/sec)*(w-12);
+  for(const q of pts){g.fillStyle=col.acc;g.globalAlpha=q.p?.45:1;g.beginPath();g.arc(X(q.x),Y(q.y),1.7,0,7);g.fill()}
+  g.globalAlpha=1;g.fillStyle=col.mut;g.font='11px -apple-system,system-ui';g.textAlign='left';g.fillText(`±${half.toFixed(half<10?1:0)} ms`,4,12);g.textAlign='right';g.fillText(`${sec} s`,w-4,h-4)}
+function tgScope(e){ /* the averaged sound of a tic and a toc: unlocking, impulse and drop */
+  const C=tgCanvas('#tgScope');if(!C)return;const{g,w,h}=C,col=TGM.col;const sc=e&&e.scope&&!TGM.cal?e.scope():null;
+  const half=(w-12)/2;g.fillStyle=col.mut;g.font='11px -apple-system,system-ui';g.textAlign='left';g.fillText('Tic',2,11);g.fillText('Toc',half+14,11);
+  if(!sc)return;const ms=Math.min(40,1000*sc[0].v.length/sc[0].fsd);
+  sc.forEach((s,i)=>{const n=Math.min(s.v.length,Math.round(s.fsd*ms/1000)),a=Array.from(s.v.slice(0,n),Math.sqrt),mx=Math.max(...a)||1,x0=i?half+12:0;
+    g.beginPath();g.moveTo(x0,h-2);a.forEach((v,j)=>g.lineTo(x0+j/(n-1)*half,h-2-v/mx*(h-18)));g.lineTo(x0+half,h-2);g.closePath();
+    g.fillStyle=col.acc;g.globalAlpha=.22;g.fill();g.globalAlpha=1;g.strokeStyle=col.acc;g.lineWidth=1.2;g.stroke()})}
+function tgTable(){
+  const el=$('#tgTable');if(!el)return;const rows=TG_POS.filter(k=>TGM.saved[k]).map(k=>[k,TGM.saved[k]]);
+  if(!rows.length){el.innerHTML='';$('[data-tgclear]').hidden=true;return}
+  const rs=rows.map(r=>r[1].rate),am=rows.map(r=>r[1].amp).filter(Boolean),avg=rs.reduce((a,b)=>a+b,0)/rs.length;
+  const td=v=>`<td>${v}</td>`;
+  el.innerHTML=`<table class="tgtab"><tr><th></th><th>Rate</th><th>Amp.</th><th>B.err.</th></tr>${rows.map(([k,r])=>`<tr><th>${k}</th>${td(sgn(r.rate)+' s/d')}${td(r.amp?Math.round(r.amp)+'°':'–')}${td(r.be.toFixed(1)+' ms')}</tr>`).join('')}
+    ${rows.length>1?`<tr class="sum"><th>Average</th>${td(sgn(avg)+' s/d')}${td(am.length?Math.round(am.reduce((a,b)=>a+b,0)/am.length)+'°':'–')}${td('')}</tr><tr class="sum"><th>Delta</th>${td((Math.max(...rs)-Math.min(...rs)).toFixed(1)+' s/d')}${td(am.length>1?Math.round(Math.max(...am)-Math.min(...am))+'°':'–')}${td('')}</tr>`:''}</table>`;
+  $('[data-tgclear]').hidden=false}
 function renderTG(){
   const el=$('#tgView');if(!el)return;
-  if(!el.firstChild)el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Timegrapher</span></h2><div class="anpage">
-    <div class="hbox tgclock"><div class="tgtime" id="tgTime"><span>--:--:--</span><small>.-</small></div><div class="tgsub" id="tgSub"></div></div>
-    <button class="tgcheck" data-tgcheck>Check accuracy</button></div>`;
-  tgPaint(true);tgLoop();hsStuck();
-  if(!TG.at&&!TG.busy)tgSync()} /* the first open checks by itself; the button checks again */
+  if(!el.dataset.v2){el.dataset.v2=1;const p=tgPref();
+    el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Timegrapher</span></h2><div class="anpage">
+    <div class="hbox tgmain">
+      <div class="tgst"><i class="tgdot" id="tgDot"></i><span id="tgMsg"></span><span class="tglvl"><b id="tgLvl"></b></span></div>
+      <div class="tgrate"><span id="tgRate">––</span><small>s/d</small></div>
+      <div class="tg3"><div><b id="tgAmp">–</b><span>Amplitude</span></div><div><b id="tgBe">–</b><span>Beat error</span></div><div><b id="tgBph">–</b><span>Beat rate</span></div></div>
+      <canvas id="tgTrace" class="tgtrace"></canvas><canvas id="tgScope" class="tgscope"></canvas>
+    </div>
+    <button class="tgcheck" data-tgrun>Start</button>
+    <div class="bub tgbub"><h3>Positions</h3><div class="grp tgposg">
+      <div class="tgpos" role="radiogroup">${TG_POS.map(k=>`<button role="radio" aria-checked="${k===TGM.pos}" data-tgpos="${k}">${k}</button>`).join('')}</div>
+      <button class="tgsave" data-tgsave disabled>Save</button><div id="tgTable"></div><button class="tgclear" data-tgclear hidden>Clear positions</button></div></div>
+    <div class="bub tgbub"><h3>Settings</h3><div class="form">
+      <label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b+' bph':'Automatic'}</option>`).join('')}</select></label>
+      <label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°${a===52?' (most watches)':''}</option>`).join('')}</select></label>
+      <label><span>Averaging</span><select id="tgavg">${[10,20,30,60].map(a=>`<option value="${a}"${a===p.avg?' selected':''}>${a} s</option>`).join('')}</select></label>
+      <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
+      <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
+      <div class="full"><button data-tgcalreset>Reset correction</button></div></div>
+      <p class="bp tghelp">Lay the watch on the bottom edge of your iPhone, where the microphone is, case back or crown touching it, in a quiet room. Results settle after the averaging time. Amplitude needs the right lift angle for your calibre (52° fits most; Omega Co-Axial 38°). Phone correction: your iPhone’s own clock can be off by a second or two a day; a quartz watch on the microphone for a minute measures it.</p></div>
+    <div class="bub tgbub"><h3>Atomic time</h3>
+      <div class="hbox tgclock"><div class="tgtime" id="tgTime"><span>--:--:--</span><small>.-</small></div><div class="tgsub" id="tgSub"></div></div>
+      <button class="tgcheck tgsec" data-tgcheck>Check accuracy</button></div></div>`;
+    $('#tgbph').addEventListener('change',e=>{prefs.tgBph=+e.target.value;tgSave();if(TGM.eng&&!TGM.cal){TGM.eng.set({bphSet:prefs.tgBph});TGM.eng.reset()}tgPaintTG(true)});
+    $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();TGM.eng&&TGM.eng.set({lift:prefs.tgLift})});
+    $('#tgavg').addEventListener('change',e=>{prefs.tgAvg=+e.target.value;tgSave();if(TGM.eng&&!TGM.cal)TGM.eng.set({avg:prefs.tgAvg})})}
+  tgColors();tgPaintTG(true);tgPaint(true);tgLoop();hsStuck();
+  if(!TG.at&&!TG.busy)tgSync()} /* the atomic clock checks by itself on the first open; its button checks again */
+function tgClick(t){
+  if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart(false);return true}
+  if(t.dataset.tgpos){TGM.pos=t.dataset.tgpos;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));tgPaintTG();return true}
+  if(t.hasAttribute('data-tgsave')){const R=TGM.eng&&TGM.eng.S.res;if(!R)return true;TGM.saved[TGM.pos]={rate:R.rate,amp:R.amp,be:R.be};
+    const i=TG_POS.indexOf(TGM.pos),nx=TG_POS.slice(i+1).concat(TG_POS.slice(0,i)).find(k=>!TGM.saved[k]);if(nx){TGM.pos=nx;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tgpos===nx)))}
+    if(TGM.eng)TGM.eng.reset();tgPaintTG(true);toast(nx?`Saved. Now turn the watch to ${nx.toLowerCase()}.`:'All positions saved.');return true}
+  if(t.hasAttribute('data-tgclear')){TGM.saved={};tgPaintTG(true);return true}
+  if(t.hasAttribute('data-tgcal')){if(TGM.cal){tgStop();return true}if(TGM.run)tgStop();tgStart(true);return true}
+  if(t.hasAttribute('data-tgcalreset')){prefs.tgCal=0;tgSave();if(TGM.eng&&!TGM.cal)TGM.eng.set({cal:0});tgPaintTG(true);toast('Phone correction reset');return true}
+  return false}
 function renderAnalytics(){
   if(WS.open)queueMicrotask(renderWS);
 
@@ -2404,6 +2707,7 @@ function render(){
   const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inTg=tab==='timegrapher',inAn=tab==='analytics'||inTg;document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('in-tg',inTg);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
   {const n=$('#notice');if(!inHome&&n.nextElementSibling?.id!=='grid')$('#grid').before(n)} /* on Home the notice sits under the calendar (renderHome) */
   if(inHome){renderNotice();renderHome();renderProfile();return}
+  if(!inTg&&TGM.run)tgStop(); /* leaving the tab stops the microphone */
   if(inTg){renderTG();return}
   if(inAn){renderAnalytics();return}
   if(inSet){renderSettings();return}
@@ -3321,7 +3625,7 @@ async function importBackup(text){
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
     try{await write(id,body);n++}catch(e){}
   }
-  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
+  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgAvg','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
   toast(`Restored ${n} of ${list.length} watches`);
@@ -3356,6 +3660,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
   if(t.dataset.htoday){const n=new Date();HOME.m=new Date(n.getFullYear(),n.getMonth(),1);HOME.cal='month';pickDay();render();return} /* calendar: back to today (owner) */
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
+  if(tgClick(t))return;
   if(t.hasAttribute('data-tgcheck')){tgSync();return}
   if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
