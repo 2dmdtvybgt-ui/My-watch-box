@@ -1584,6 +1584,15 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 @keyframes tgpulse2{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1.15);opacity:1}}
 .tgip.run b{background:linear-gradient(90deg,currentColor 0%,currentColor 38%,color-mix(in srgb,currentColor 35%,transparent) 50%,currentColor 62%,currentColor 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:tgshim 1.8s linear infinite}
 @keyframes tgshim{from{background-position:100% 0}to{background-position:-150% 0}}
+.tgip[data-s=fail]{background:color-mix(in srgb,light-dark(#D70015,#FF453A) 13%,transparent);color:light-dark(#D70015,#FF453A)}
+.tgic.fail{display:block}
+/* Beat rate / Lift angle as grey buttons (owner, Dec 15 2026): the native picker covers the whole button */
+.tgset{gap:12px;padding:16px 16px 0;border-bottom:0}
+.tgset label{padding:9px 14px;background:color-mix(in srgb,var(--ink) 7%,transparent);-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0}
+.tgset label+label{border-left:0}
+.tgset label:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.tgset select{position:static}
+.tghead{border-bottom:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);padding:12px 16px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2138,6 +2147,7 @@ const tgSave=()=>{db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('
 const sgn=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const WARN='<svg viewBox="0 0 24 24"><path d="M12 3.2 1.8 20.5h20.4z" fill="currentColor"/><path d="M12 9.5v5M12 17.4v.1" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const FAILI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8.5 8.5 7 7m0-7-7 7" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const OKI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function tgColors(){const p=document.createElement('i');document.body.appendChild(p);const g=v=>{p.style.color=v;return getComputedStyle(p).color};
   TGM.col={acc:g('var(--accv)'),ink:g('var(--ink)'),mut:g('var(--muted)'),grid:g('color-mix(in srgb,var(--ink) 9%,transparent)')};p.remove()}
@@ -2150,7 +2160,7 @@ function tgSig(){const r=TGM.snap&&TGM.snap.S.res;if(!r)return TGM.run?Math.min(
 async function tgStart(cal){
   if(TGM.run)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia){toast('This browser can’t use the microphone.');return}
-  const ctx=new AC();TGM.ctx=ctx;TGM.cal=!!cal;TGM.run=true;TGM.snap=null;TGM.hist=[];TGM.t0=Date.now();tgPaintTG(true);
+  const ctx=new AC();TGM.ctx=ctx;TGM.cal=!!cal;TGM.out=null;TGM.okSince=0;TGM.run=true;TGM.snap=null;TGM.hist=[];TGM.t0=Date.now();tgPaintTG(true);
   try{
     /* every iPhone sound processing off (Safari turns echo cancellation on unless it is switched off explicitly); exact first, plain false if that is refused */
     try{TGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{exact:false},noiseSuppression:{exact:false},autoGainControl:{exact:false}}})}
@@ -2191,15 +2201,22 @@ function tgPaintTG(full){
   const el=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
   /* lines */
   const secs=Math.round(((TGM.run?Date.now():TGM.t1||TGM.t0)-TGM.t0)/1000),tm=TGM.t0?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · `:'';
+  /* auto stop (owner, Dec 15 2026): success once Stability is Excellent, or Good for 5 s in a row; failure after 60 s */
+  if(TGM.run&&!TGM.cal&&S){const now=Date.now();
+    if(R&&st>=3){TGM.okSince=TGM.okSince||now;if(st===4||now-TGM.okSince>=5000){TGM.out={ok:true};tgStop();return}}else TGM.okSince=0;
+    if(secs>=60){TGM.out={ok:false,why:R?'unstable':'silent'};tgStop();return}}
   let sub,head,ic='';
-  if(TGM.cal){sub='Calibrating with a quartz watch.';head=S&&S.res?`Calibrating · ${Math.min(60,secs)} of 60 s`:'Listening for the quartz watch…'}
+  if(TGM.out&&!TGM.run){const o=TGM.out;
+    if(o.ok){sub='Save it to a position below, or measure again.';head='Measurement successful';ic='ok'}
+    else{sub=o.why==='silent'?'No ticks were heard. Press the watch closer to the microphone, in a quiet room, and try again.':'The reading kept moving. Hold the watch still in a quiet room and try again.';head='Measurement failed';ic='fail'}}
+  else if(TGM.cal){sub='Calibrating with a quartz watch.';head=S&&S.res?`Calibrating · ${Math.min(60,secs)} of 60 s`:'Listening for the quartz watch…'}
   else if(!TGM.run&&!R){sub='Lay the watch on the bottom of your iPhone, then tap Start.';head='Ready to measure'}
   else if(TGM.run&&!R){sub='Listening… hold the watch still on the microphone.';head=S&&S.state==='track'?'Locking on…':'Listening…'}
   else if(st>=3){sub=done?'Reading finished.':'The reading is stable.';head='Stable · ready to save';ic='ok'}
   else{sub=done?'The reading didn’t settle. Try again.':'Hold still while the reading settles.';head='Not stable enough to save';ic='warn'}
   el('#tgSub2',sub);el('#tgHead',head);el('#tgMeta',tm.replace(' · ',''));
   const st2=ic||(TGM.run?'busy':'idle'),hi=$('#tgIc'),ip=$('#tgIP');
-  if(ip.dataset.s!==st2){ip.dataset.s=st2;hi.className='tgic '+(ic||(TGM.run?'busy':''));hi.innerHTML=ic==='ok'?OKI:ic==='warn'?WARN:TGM.run?'<i></i>':''}
+  if(ip.dataset.s!==st2){ip.dataset.s=st2;hi.className='tgic '+(ic||(TGM.run?'busy':''));hi.innerHTML=ic==='ok'?OKI:ic==='warn'?WARN:ic==='fail'?FAILI:TGM.run?'<i></i>':''}
   ip.classList.toggle('run',TGM.run); /* the text shimmers while the app is listening or measuring */
   /* rate */
   el('#tgRate',R?sgn(R.rate):'––');$('#tgRateW').classList.toggle('dim',!R||st<3);
@@ -2212,7 +2229,7 @@ function tgPaintTG(full){
   $('#tgSigB').style.transform=`scaleX(${sig})`;el('#tgSigL',TGM.run||R?SIGW(sig):'–');$('#tgSigL').dataset.l=sig>.45?'good':sig>.2?'fair':'low';
   $('#tgStaB').style.transform=`scaleX(${[0,.12,.45,.75,1][st]})`;el('#tgStaL',STAB[st]);$('#tgStaL').dataset.l=st>=3?'good':st===2?'fair':'low';
   /* button */
-  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run&&!TGM.cal?'Stop':R?'Measure again':'Start';btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
+  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run&&!TGM.cal?'Stop':(R||TGM.out)?'Measure again':'Start';btn.classList.toggle('stop',TGM.run);btn.disabled=TGM.cal;
   const sv=$('[data-tgsave]');sv.disabled=!R||st<3;sv.textContent=`Save ${TGM.pos.toLowerCase()}`;
   const cb=$('[data-tgcal]');if(cb)cb.textContent=TGM.cal?'Stop calibrating':'Calibrate with a quartz watch';
   if(TGM.cal&&S&&S.res&&secs>=60){const c=Math.round(-S.res.rate*100)/100;tgStop();
@@ -2282,7 +2299,7 @@ function tgClick(t){
   if(t.dataset.tgpos){TGM.pos=t.dataset.tgpos;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));tgPaintTG();return true}
   if(t.hasAttribute('data-tgsave')){const R=TGM.snap&&TGM.snap.S.res;if(!R)return true;TGM.saved[TGM.pos]={rate:R.rate,amp:R.amp,be:R.be};
     const i=TG_POS.indexOf(TGM.pos),nx=TG_POS.slice(i+1).concat(TG_POS.slice(0,i)).find(k=>!TGM.saved[k]);if(nx){TGM.pos=nx;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tgpos===nx)))}
-    if(TGM.run){tgSend({reset:1});TGM.snap=null;TGM.hist=[];TGM.t0=Date.now()}tgPaintTG(true);toast(nx?`Saved. Now turn the watch to ${nx.toLowerCase()}.`:'All positions saved.');return true}
+    if(TGM.run){tgSend({reset:1});TGM.snap=null;TGM.hist=[];TGM.t0=Date.now()}TGM.out=null;tgPaintTG(true);toast(nx?`Saved. Now turn the watch to ${nx.toLowerCase()}.`:'All positions saved.');return true}
   if(t.hasAttribute('data-tgclear')){TGM.saved={};tgPaintTG(true);return true}
   if(t.hasAttribute('data-tgcal')){if(TGM.cal){tgStop();return true}if(TGM.run)tgStop();tgStart(true);return true}
   if(t.hasAttribute('data-tgcalreset')){prefs.tgCal=0;tgSave();if(TGM.run&&!TGM.cal)tgSend({set:{cal:0}});tgPaintTG(true);toast('Phone correction reset');return true}
