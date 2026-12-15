@@ -1481,6 +1481,12 @@ button.wsrow .wsplus{pointer-events:none}
 #homeView .hstick>.hbtns2{position:absolute;left:0;right:0;top:calc(100% + 12px);margin:0;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s}
 #homeView .hstick.stuck>.hbtns2{opacity:1;pointer-events:auto}
 #homeView .hstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
+
+/* Price list on the lists: no grid row gap under the buttons (it left 12 px extra and the inner 10 px margin snapped to 0
+   when closing, a visible jump, owner); the gap now opens and closes with the list itself */
+.lstats{row-gap:0!important}
+.lstats>.plist>div{margin-top:0;transition:margin-top .45s var(--ease)}
+.lstats>.plist.open>div{margin-top:12px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
