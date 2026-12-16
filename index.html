@@ -1934,6 +1934,14 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .panel>.phead.mini.segstuck::before{opacity:0!important}
 .ptitle.under{transition:opacity .18s}
 .ptitle.under.ttgone{opacity:0}
+
+/* Recently deleted: squircle buttons like the rest of the app, 30-day note (Dec 16 2026) */
+.tnote{margin:0 0 8px;color:var(--muted);font-size:15px;line-height:1.35}
+.trow .tacts{gap:12px}
+.trow .tacts button{height:var(--bh);min-height:0;padding:0 12px;font-size:16px;font-weight:600;border:0!important;border-radius:0!important;-webkit-mask-box-image:var(--sq) 100 / 26px;mask-border:var(--sq) 100 / 26px}
+.trow .tacts .pri{background:var(--accv);color:var(--accink)!important}
+.trow .tacts .danger{background:light-dark(#FF3B30,#FF453A);color:#fff}
+.trow .tacts button:active{filter:brightness(.92)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -4305,7 +4313,7 @@ function askConfirm(title,msg,ok,safe){
 async function del(id){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const name=[w.brand,w.model].filter(Boolean).join(' ')||'this watch';
-  if(!await askConfirm('Delete this watch?',`${name} will move to Recently deleted. You can bring it back from there at any time.`,'Delete'))return;
+  if(!await askConfirm('Delete this watch?',`${name} will move to Recently deleted. You can bring it back from there within 30 days; after that it is deleted permanently.`,'Delete'))return;
   const {id:_,...body}=w;body.prevStatus=w.status||'collection';body.status='deleted';body.deletedAt=new Date().toISOString();
   try{await write(id,body);closeSheet();toast('Moved to Recently deleted',()=>restoreW(id))}
   catch(e){toast('Could not delete. Try again.')}
@@ -4373,11 +4381,25 @@ function showCompare(keep){
   ${body||`<p class="brand" style="text-align:center">Nothing to compare yet. Fill in specs for these watches first.</p>`}`,keep);
 }
 
+/* Recently deleted keeps a watch 30 days after deletedAt, then removes it for good (owner's request, Dec 16 2026) */
+const TRASH_DAYS=30,DAYMS=864e5;
+function trashLeft(w){const t=Date.parse(w.deletedAt||'');const d=isNaN(t)?TRASH_DAYS:Math.max(1,Math.ceil((t+TRASH_DAYS*DAYMS-Date.now())/DAYMS));return d===1?'1 day left':d+' days left'}
+let purgingOld=false;
+async function purgeOld(){
+  if(purgingOld)return;purgingOld=true;
+  try{for(const w of watches.filter(x=>x.status==='deleted')){
+    const t=Date.parse(w.deletedAt||'');
+    if(isNaN(t)){const {id:_,...body}=w;body.deletedAt=new Date().toISOString();await write(w.id,body).catch(()=>{});continue}
+    if(Date.now()-t>=TRASH_DAYS*DAYMS)await db.collection('watches').doc(w.id).delete().catch(()=>{});
+  }}finally{purgingOld=false}
+}
 function showTrash(keep){
+  purgeOld().catch(()=>{});
   const list=watches.filter(w=>w.status==='deleted').sort((a,b)=>(b.deletedAt||'').localeCompare(a.deletedAt||''));
   trashOpen=true;
   openSheet(`<div class="phead nav">${backBtn()}<h2>Recently deleted</h2></div>
-  ${list.length?list.map(w=>`<div class="trow"><div class="pic">${picHtml(w)}</div><div class="tinfo"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div><div class="brand">Deleted ${esc(fmtDate((w.deletedAt||'').slice(0,10))||'')}</div></div><div class="tacts"><button class="pri" data-restorew="${esc(w.id)}">Restore</button><button class="danger" data-purge="${esc(w.id)}">Delete forever</button></div></div>`).join(''):'<div class="empty"><h2>Nothing here</h2><p>Watches you delete will appear here, so you can bring them back.</p></div>'}`,keep);
+  <p class="tnote">Watches are kept here for 30 days, then deleted permanently by themselves.</p>
+  ${list.length?list.map(w=>`<div class="trow"><div class="pic">${picHtml(w)}</div><div class="tinfo"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div><div class="brand">Deleted ${esc(fmtDate((w.deletedAt||'').slice(0,10))||'')} · ${trashLeft(w)}</div></div><div class="tacts"><button class="pri" data-restorew="${esc(w.id)}">Restore</button><button class="danger" data-purge="${esc(w.id)}">Delete forever</button></div></div>`).join(''):'<div class="empty"><h2>Nothing here</h2><p>Watches you delete will appear here for 30 days, so you can bring them back.</p></div>'}`,keep);
 }
 
 function renderSettings(){
@@ -4606,7 +4628,7 @@ renderMenu();render();
     render();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
-    if(first){first=false;cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{})}
+    if(first){first=false;purgeOld().catch(()=>{});cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{})}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render()});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
