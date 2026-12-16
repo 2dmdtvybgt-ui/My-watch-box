@@ -3555,6 +3555,9 @@ function addToCalendar(d,title){
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(navigator.userAgent);
   const url=android?`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${ymd}/${nd}`
     :SPECS_API.replace(/\/specs$/,'')+`/?ics&d=${ymd}&t=${encodeURIComponent(title)}`;
+  /* in the Home Screen app iOS shows the .ics in an in-app view as a blank page (owner saw it); x-safari-https:// hands it to real Safari, which offers Add to Calendar */
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(ios&&standalone){location.href='x-safari-'+url;return}
   const win=window.open(url,'_blank');if(!win)location.href=url;
 }
 /* Delete one Journal entry (owner, Dec 16 2026): own entries, wrist checks (w:day), Timegrapher readings (t:at),
