@@ -1913,6 +1913,8 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* Wear heading above Times worn / Last worn, like Timeline (owner, Dec 16 2026) */
 .jbtns{margin-top:16px}
 .bub.jwear .dtiles.jtiles{margin-top:0}
+/* editor parts (owner, Dec 16 2026): the same three buttons as the watch page, not sticky here */
+.pbody>.cseg.dseg.eseg{position:static;margin-top:16px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3648,6 +3650,23 @@ function showEditor(w){lastVariants=[];autoPending=!w;
   </form>${w?'<button type="button" class="delwatch" data-del>Delete watch</button>':''}`);
   $('#f_photo')?.addEventListener('change',e=>{uploadPhoto([...e.target.files],photoMode);e.target.value=''});pgSel=null;photoCtl();paidVis();
   {const fb=$('#panel .fill');if(fb){fb.classList.add('top');const ps=$('#panel #pstat');if(ps)ps.after(fb);else $('#panel #wform')?.before(fb)}}
+  /* the editor is split like the watch page: Overview / Specs / Journal (owner, Dec 16 2026); it opens on the part the watch page showed */
+  {const fm=$('#panel #wform');if(fm){
+    const DT=w?(window.DTAB||'overview'):'overview';
+    const P={};for(const k of ['overview','specs','journal']){const d=document.createElement('div');d.className='dpane';d.dataset.dp=k;d.hidden=DT!==k;P[k]=d}
+    const MAP={Basics:'overview','My piece':'overview',Purchase:'overview',Movement:'specs',Case:'specs','Strap / bracelet':'specs',Notes:'journal'};
+    const group=(h,ids,k)=>{const g=document.createElement('div');g.className='bub';g.innerHTML=`<h3>${h}</h3><div class="form"></div>`;const f=g.lastChild;
+      ids.forEach(id=>{const l=$('#'+id)?.closest('label');if(l)f.appendChild(l)});if(f.children.length)P[k].appendChild(g)};
+    const bubs=[...fm.querySelectorAll(':scope>.bub')];
+    bubs.forEach(b=>{const h=b.querySelector('h3')?.textContent||'';(P[MAP[h]||'overview']).appendChild(b)});
+    fm.append(P.overview,P.specs,P.journal); /* in the page first, so the fields below can be found */
+    group('Production & price',['f_produced','f_retail'],'specs'); /* as on the watch page */
+    const notes=P.journal.firstChild;group('Service',['f_lastService'],'journal');if(notes)P.journal.appendChild(notes);
+    [...fm.querySelectorAll('.bub')].forEach(b=>{if(!b.querySelector('label,.stylesrow,input,select,textarea'))b.remove()});
+    const seg=document.createElement('div');seg.className='cseg dseg eseg';seg.setAttribute('role','radiogroup');
+    seg.innerHTML=[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('');
+    fm.before(seg);
+  }}
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
 
@@ -3946,14 +3965,14 @@ function readForm(){
 }
 async function save(){
   const o=readForm();
-  if(!o.brand&&!o.model&&!o.photo){toast('Add a photo, or fill in the brand and model.');$('#f_brand').focus();return}
+  if(!o.brand&&!o.model&&!o.photo){toast('Add a photo, or fill in the brand and model.');$('#panel [data-dtab=overview]')?.click();$('#f_brand').focus();return}
   if(o.status==='sold'){if(!o.soldAt)o.soldAt=dkey(new Date())}else delete o.soldAt;
   if(editing?.lastService&&String(o.lastService||'')!==String(editing.lastService))o.events=keepSvc(Array.isArray(o.events)?o.events:[],editing.lastService);/* Last service changed in the editor: the old date stays in the Journal *//* sold date (owner, Dec 15 2026) */
   if(o.specStatus==='pending'||o.specStatus==='working'){delete o.specStatus;delete o.specRequestedAt;delete o.specStartedAt}
   const id=o.id||db.collection('watches').doc().id;delete o.id;
   o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.baseCaliber;delete o.lastWorn;
   const btn=$('[data-save]');btn.disabled=true;
-  try{await write(id,o);const wasExisting=!!editing?.id;editing=null;if(wasExisting){detailId=id;showDetail(id)}else closeSheet()}
+  try{await write(id,o);const wasExisting=!!editing?.id;editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet()}
   catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'Could not save. Check your connection and try again.')}
 }
 async function write(id,o){
