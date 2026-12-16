@@ -1903,6 +1903,9 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .pbody>.cseg.dseg::before{content:"";position:absolute;left:calc(-1 * max(4vw,16px));right:calc(-1 * max(4vw,16px));top:-1px;bottom:-12px;z-index:-1;pointer-events:none;opacity:0;
   background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .pbody>.cseg.dseg.stuck::before{opacity:1}
+/* Add service date (owner, Dec 16 2026): service-only dialog, future dates allowed */
+#jask.svconly .jtypes{display:none}
+.jadd.jsvc{margin-top:10px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3458,13 +3461,13 @@ function showDetail(id,keep){
   tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),id:'t:'+r.at,k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
   /* own entries (owner, Dec 15 2026 23:00): services, strap, battery, polish, other; tap one to delete it */
   const uev=Array.isArray(w.events)?w.events:[];
-  uev.forEach(e=>ev.push({d:String(e.d).slice(0,10),at:e.id,k:JK[e.k]?e.k:'other',t:JK[e.k]||'Other',s:e.n||'',id:e.id}));
+  uev.forEach(e=>ev.push({d:String(e.d).slice(0,10),at:e.id,k:JK[e.k]?e.k:'other',t:(JK[e.k]||'Other')+(e.k==='service'&&String(e.d).slice(0,10)>today?' (planned)':''),s:e.n||'',id:e.id}));
   if(w.lastService&&!uev.some(e=>e.k==='service'&&String(e.d).slice(0,10)===String(w.lastService).slice(0,10)))ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service',id:'s:'});
   if(w.status==='sold'&&w.soldAt)ev.push({d:String(w.soldAt).slice(0,10),k:'sold',t:'Sold',id:'x:sold'});
   /* Timeline = Timegrapher readings and service only (owner, Dec 16 2026): wear is in the Wrist log calendar, purchase in Overview */
   ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));
   const jr=ev.map(e=>`<div class="jrow${e.id?' jown':''}"${e.id?` data-jev="${esc(e.id)}" role="button"`:''}><span class="jin"><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></span>${e.id?`<button type="button" class="jdel" data-jdel="${esc(e.id)}" aria-label="Delete">Delete</button>`:''}</div>`).join('');
-  const jn=`${w.status==='wishlist'?'':`<div class="dtiles jtiles">${tile('Times worn',worn.length?String(worn.length):'')}${tile('Last worn',worn.length?fmtDate(worn[worn.length-1]):'')}</div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Timegrapher measurements and services will show up here.</p></div></div>'}<button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button>`;
+  const jn=`${w.status==='wishlist'?'':`<div class="dtiles jtiles">${tile('Times worn',worn.length?String(worn.length):'')}${tile('Last worn',worn.length?fmtDate(worn[worn.length-1]):'')}</div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Timegrapher measurements and services will show up here.</p></div></div>'}<button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button><button class="jadd jsvc" data-jsvc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add service date</button>`;
   if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
   const seg=`<div class="cseg dseg" role="radiogroup">${[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('')}</div>`;
   const body=`${seg}<div class="dpane" data-dp="overview"${DT==='overview'?'':' hidden'}>${ov}</div><div class="dpane" data-dp="specs"${DT==='specs'?'':' hidden'}>${sp}</div><div class="dpane" data-dp="journal"${DT==='journal'?'':' hidden'}>${jn}</div>`;
@@ -3518,11 +3521,12 @@ async function markUnsold(id){
 }
 /* Journal entries (owner, Dec 15 2026 23:00): w.events = [{id, d:'YYYY-MM-DD', k:service|strap|battery|polish|other, n:note}];
    a service entry also keeps Last service on the newest service date */
-function askJournal(){
+function askJournal(svc){
   return new Promise(res=>{
     const c=$('#jask'),di=$('#jdate'),ni=$('#jnote');let k='service';
+    c.classList.toggle('svconly',!!svc);$('#jTitle').textContent=svc?'Service date':'Add to Journal';
     const pick=v=>{k=v;c.querySelectorAll('[data-jt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.jt===v)));ni.placeholder=v==='note'?'Write your note':'Optional';ni.maxLength=v==='note'?500:120};
-    pick('service');di.value=dkey(new Date());di.max=dkey(new Date());ni.value='';
+    pick('service');di.value=dkey(new Date());if(svc)di.removeAttribute('max');else di.max=dkey(new Date());ni.value='';
     c.querySelectorAll('[data-jt]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(b.dataset.jt)});
     c.classList.add('open');
     const done=v=>{c.classList.remove('open');$('#jOk').onclick=$('#jCancel').onclick=c.onclick=null;ni.blur();res(v)};
@@ -3533,14 +3537,25 @@ function askJournal(){
 }
 /* keep an older Last service as its own entry before it gets replaced, so service history is never lost */
 const keepSvc=(evs,d)=>{d=String(d||'').slice(0,10);return d&&!evs.some(e=>e.k==='service'&&String(e.d).slice(0,10)===d)?[...evs,{id:'e'+Date.now().toString(36)+'s',k:'service',d,n:''}]:evs};
-const svcLast=(evs,old)=>{const s=evs.filter(e=>e.k==='service').map(e=>e.d).sort();return s.length?s[s.length-1]:old};
-async function addJournal(id){
+const svcLast=(evs,old)=>{const s=evs.filter(e=>e.k==='service'&&String(e.d).slice(0,10)<=dkey(new Date())).map(e=>e.d).sort();return s.length?s[s.length-1]:old};
+async function addJournal(id,svc){
   const w=watches.find(x=>x.id===id);if(!w)return;
-  const r=await askJournal();if(!r)return;
+  const r=await askJournal(svc);if(!r)return;
   const {id:_,...body}=w;const evs=[...(r.k==='service'?keepSvc(Array.isArray(w.events)?w.events:[],w.lastService):(Array.isArray(w.events)?w.events:[])),{id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...r}];
   body.events=evs;if(r.k==='service'){const l=svcLast(evs,'');if(!w.lastService||l>String(w.lastService).slice(0,10))body.lastService=l}
   body.updated=new Date().toISOString();
-  try{await write(id,body);toast('Added to Journal',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(e){toast('Could not save it. Try again.')}
+  try{await write(id,body);toast('Added to Journal',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(e){toast('Could not save it. Try again.');return}
+  if(svc){const name=[w.brand,w.model].filter(Boolean).join(' ')||'Watch';
+    if(await askConfirm('Add to your calendar?',`An all-day event “Service - ${name}” on ${fmtDate(r.d)} will be added to your phone's calendar.`,'Add',true))addToCalendar(r.d,'Service - '+name)}
+}
+/* Phone calendar (owner, Dec 16 2026): iPhone opens the worker's .ics, which iOS offers to add to Calendar;
+   Android opens Google Calendar's new-event screen; both as one all-day event */
+function addToCalendar(d,title){
+  const ymd=String(d).slice(0,10).replace(/-/g,''),nx=new Date(+ymd.slice(0,4),+ymd.slice(4,6)-1,+ymd.slice(6,8)+1),nd=dkey(nx).replace(/-/g,'');
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(navigator.userAgent);
+  const url=android?`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${ymd}/${nd}`
+    :SPECS_API.replace(/\/specs$/,'')+`/?ics&d=${ymd}&t=${encodeURIComponent(title)}`;
+  const win=window.open(url,'_blank');if(!win)location.href=url;
 }
 /* Delete one Journal entry (owner, Dec 16 2026): own entries, wrist checks (w:day), Timegrapher readings (t:at),
    a Last service without an entry (s:), the sold date (x:sold) and the purchase date (x:bought). "Added" can't be deleted.
@@ -4423,6 +4438,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
   else if(t.hasAttribute('data-unsold')){if(detailId)markUnsold(detailId)}
   else if(t.hasAttribute('data-jadd')){if(detailId)addJournal(detailId)}
+  else if(t.hasAttribute('data-jsvc')){if(detailId)addJournal(detailId,true)}
   else if(t.hasAttribute('data-bought')){if(detailId)markBought(detailId)}
   else if(t.dataset.accent){prefs.accent=t.dataset.accent;applyAccent(prefs.accent);db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}
   else if(t.hasAttribute('data-del'))del(editing?.id||detailId);

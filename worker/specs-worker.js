@@ -68,6 +68,20 @@ export default {
       // Server time for the app's Timegrapher (free, no AI): Cloudflare's clocks are kept in sync over NTP with stratum-1 time
       // sources (atomic / GPS). Date.now() in a Worker is the time of the last I/O, here the moment the request arrived.
       if (url.searchParams.has('time')) return new Response(JSON.stringify({ ok: true, t: Date.now() }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      // Calendar event for a planned service (free, no AI): the app opens this .ics on iPhone, iOS shows "Add to Calendar".
+      // ?ics&d=YYYYMMDD&t=title  -> one all-day busy event with a reminder the day before.
+      if (url.searchParams.has('ics')) {
+        const d = (url.searchParams.get('d') || '').replace(/\D/g, '').slice(0, 8);
+        if (!/^\d{8}$/.test(d)) return new Response('Bad date', { status: 400 });
+        const t = (url.searchParams.get('t') || 'Service').replace(/[\r\n]+/g, ' ').slice(0, 120);
+        const esc = x => x.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,');
+        const nx = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + 1)).toISOString().slice(0, 10).replace(/-/g, '');
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+        const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Watch Box//Service//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+          'UID:' + d + '-' + crypto.randomUUID() + '@mywatchbox', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + nx,
+          'SUMMARY:' + esc(t), 'TRANSP:OPAQUE', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(t), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+        return new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="service.ics"', 'Cache-Control': 'no-store' } });
+      }
       // Today's exchange rates (European Central Bank, free), used by the app to convert prices when the currency changes.
       if (url.searchParams.has('rates')) {
         const r = await rates();
