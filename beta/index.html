@@ -3473,7 +3473,7 @@ function showDetail(id,keep){
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
     <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
     <!-- Wear (Last worn / Times worn) removed from Overview at the owner's request, Dec 16 2026 -->
-    ${list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
+    ${w.status==='wishlist'?'':list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
   const grp=(h,keys)=>list(h,keys.map(row));
   const sp=grp('Movement',['caliber','baseMovement','movement','frequency','hz','powerReserve','jewels','functions','accuracy','hacking','handWinding','certification'])
@@ -3691,7 +3691,8 @@ function showEditor(w){lastVariants=[];autoPending=!w;
     /* Overview: chips (origin, movement type, style), About, the three tiles, My piece */
     group('',['f_origin',twin('f_movement'),'f_styles'],'overview');group('',['f_about'],'overview');
     group('',[twin('f_caseSize'),twin('f_waterResistance'),twin('f_powerReserve')],'overview');
-    group('My piece',['f_paid','f_acquired','f_soldAt','f_source','f_condition','f_boxPapers','f_serial','f_year'],'overview');
+    const mp=group('My piece',['f_paid','f_acquired','f_soldAt','f_source','f_condition','f_boxPapers','f_serial','f_year'],'overview');
+    if(editing&&editing.status==='wishlist'&&mp){mp.hidden=true;mp.style.display='none'} /* a wishlist watch isn't yours yet: no My piece (owner, Dec 16 2026) */
     /* Specs */
     group('Movement',['f_caliber','f_baseMovement','f_movement','f_frequency','f_hz','f_powerReserve','f_jewels','f_functions','f_accuracy','f_hacking','f_handWinding','f_certification'],'specs');
     group('Case',['f_caseSize','f_thickness','f_lugWidth','f_material','f_bezel','f_crystal','f_caseBack','f_waterResistance'],'specs');
