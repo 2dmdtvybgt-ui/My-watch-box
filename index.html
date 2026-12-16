@@ -1945,6 +1945,10 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 
 /* Alert buttons: squircle like the app's other buttons, not capsules (owner, Dec 16 2026) */
 .cbtns button{border-radius:0!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px;mask-border:var(--sq) 100 / 26px;white-space:nowrap}
+
+/* Toast without Undo: same padding left and right, text centred (owner, Dec 16 2026) */
+.toast:has(#toastBtn[hidden]){padding:8px 18px;justify-content:center;text-align:center}
+.toast #toastBtn[hidden]{display:none!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
