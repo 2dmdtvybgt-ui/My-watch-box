@@ -1855,7 +1855,12 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .jnote{background:var(--card);border-radius:22px;padding:12px 16px;font-size:17px;white-space:pre-wrap}
 .jempty{margin:0;padding:14px 0;color:var(--muted);font-size:15px}
 /* Journal entries (owner, Dec 15 2026 23:00) */
-.jrow.jown{cursor:pointer}.jrow.jown:active{opacity:.6}
+.jrow.jown{cursor:pointer}
+.jrow{position:relative;padding:0!important;display:block}
+.jin{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 0;background:var(--card);will-change:transform}
+.jrow.jown .jin:active{opacity:.6}
+.jdel{position:absolute;top:0;bottom:0;right:-16px;width:104px;padding:0 0 0 16px;border:0;border-radius:0!important;min-height:0!important;background:light-dark(#FF3B30,#FF453A);color:#fff;font:inherit;font-size:16px;font-weight:600;z-index:0}
+.jrow:not(.jswipe):not(.jopen) .jdel{visibility:hidden}
 .jadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--bh);margin:12px 0 0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font:inherit;font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .jadd svg{width:18px;height:18px}
 .jtypes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}
@@ -3451,17 +3456,17 @@ function showDetail(id,keep){
     added:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>'};
   const JK={service:'Service',battery:'Battery change',note:'Note',strap:'Strap change',polish:'Polish',other:'Other'};/* new entries: service, battery, note (owner, 23:05); the others only for entries made before */
   const ev=[];
-  worn.forEach(d=>ev.push({d,k:'worn',t:'Worn'}));
-  tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
+  worn.forEach(d=>ev.push({d,k:'worn',t:'Worn',id:'w:'+d}));
+  tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),id:'t:'+r.at,k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
   /* own entries (owner, Dec 15 2026 23:00): services, strap, battery, polish, other; tap one to delete it */
   const uev=Array.isArray(w.events)?w.events:[];
   uev.forEach(e=>ev.push({d:String(e.d).slice(0,10),at:e.id,k:JK[e.k]?e.k:'other',t:JK[e.k]||'Other',s:e.n||'',id:e.id}));
-  if(w.lastService&&!uev.some(e=>e.k==='service'&&String(e.d).slice(0,10)===String(w.lastService).slice(0,10)))ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service'});
-  if(w.status==='sold'&&w.soldAt)ev.push({d:String(w.soldAt).slice(0,10),k:'sold',t:'Sold'});
-  if(w.acquired)ev.push({d:String(w.acquired).slice(0,10),k:'bought',t:'Bought',s:[w.source,w.status!=='wishlist'&&w.paid?money(num(w.paid)):''].filter(Boolean).join(' · ')});
+  if(w.lastService&&!uev.some(e=>e.k==='service'&&String(e.d).slice(0,10)===String(w.lastService).slice(0,10)))ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service',id:'s:'});
+  if(w.status==='sold'&&w.soldAt)ev.push({d:String(w.soldAt).slice(0,10),k:'sold',t:'Sold',id:'x:sold'});
+  if(w.acquired)ev.push({d:String(w.acquired).slice(0,10),k:'bought',t:'Bought',id:'x:bought',s:[w.source,w.status!=='wishlist'&&w.paid?money(num(w.paid)):''].filter(Boolean).join(' · ')});
   if(w.created)ev.push({d:String(w.created).slice(0,10),at:String(w.created),k:'added',t:w.status==='wishlist'?'Added to Wishlist':'Added to My Watch Box'});
   ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));
-  const jr=ev.map(e=>`<div class="jrow${e.id?' jown':''}"${e.id?` data-jev="${esc(e.id)}" role="button"`:''}><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></div>`).join('');
+  const jr=ev.map(e=>`<div class="jrow${e.id?' jown':''}"${e.id?` data-jev="${esc(e.id)}" role="button"`:''}><span class="jin"><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></span>${e.id?`<button type="button" class="jdel" data-jdel="${esc(e.id)}" aria-label="Delete">Delete</button>`:''}</div>`).join('');
   const jn=`${w.status==='wishlist'?'':`<div class="dtiles jtiles">${tile('Times worn',worn.length?String(worn.length):'')}${tile('Last worn',worn.length?fmtDate(worn[worn.length-1]):'')}</div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Wrist checks, Timegrapher measurements, services and purchases will show up here.</p></div></div>'}<button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button>`;
   if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
   const seg=`<div class="cseg dseg" role="radiogroup">${[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('')}</div>`;
@@ -3540,14 +3545,35 @@ async function addJournal(id){
   body.updated=new Date().toISOString();
   try{await write(id,body);toast('Added to Journal',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(e){toast('Could not save it. Try again.')}
 }
-async function delJournal(id,eid){
-  const w=watches.find(x=>x.id===id);if(!w)return;const evs=Array.isArray(w.events)?w.events:[],e=evs.find(x=>x.id===eid);if(!e)return;
-  if(!await askConfirm('Delete this entry?',`${{service:'Service',battery:'Battery change',note:'Note',strap:'Strap change',polish:'Polish',other:'Other'}[e.k]||'Entry'} · ${fmtDate(e.d)}${e.n?' · '+e.n:''}`,'Delete'))return;
-  const {id:_,...body}=w;body.events=evs.filter(x=>x.id!==eid);
-  if(e.k==='service'&&String(w.lastService||'').slice(0,10)===e.d){const l=svcLast(body.events,'');if(l)body.lastService=l;else delete body.lastService}
+/* Delete one Journal entry (owner, Dec 16 2026): own entries, wrist checks (w:day), Timegrapher readings (t:at),
+   a Last service without an entry (s:), the sold date (x:sold) and the purchase date (x:bought). "Added" can't be deleted.
+   Tap a row: asks first. Swipe it left: a red Delete appears, which deletes at once (Undo in the toast). */
+async function delJournal(id,eid,sure){
+  const w=watches.find(x=>x.id===id);if(!w)return;const {id:_,...body}=w;const evs=Array.isArray(w.events)?w.events:[];
+  const JKN={service:'Service',battery:'Battery change',note:'Note',strap:'Strap change',polish:'Polish',other:'Other'};
+  let what='',msg='';
+  if(eid.startsWith('w:')){const d=eid.slice(2);what='Worn · '+fmtDate(d);body.worn=wornOf(w).filter(x=>x!==d)}
+  else if(eid.startsWith('t:')){const at=eid.slice(2),r=(w.tg||[]).find(x=>String(x.at)===at);if(!r)return;what='Timegrapher'+(r.pos?' · '+r.pos:'')+' · '+fmtDate(String(r.at).slice(0,10));body.tg=(w.tg||[]).filter(x=>String(x.at)!==at)}
+  else if(eid==='s:'){what='Service · '+fmtDate(String(w.lastService).slice(0,10));msg='Last service will be empty.';const l=svcLast(evs.filter(e=>String(e.d).slice(0,10)!==String(w.lastService).slice(0,10)),'');if(l)body.lastService=l;else delete body.lastService}
+  else if(eid==='x:sold'){what='Sold · '+fmtDate(String(w.soldAt).slice(0,10));msg='The watch stays in Sold, only the date is removed.';delete body.soldAt}
+  else if(eid==='x:bought'){what='Bought · '+fmtDate(String(w.acquired).slice(0,10));msg='Date acquired will be empty. Price and shop stay.';delete body.acquired}
+  else{const e=evs.find(x=>x.id===eid);if(!e)return;what=`${JKN[e.k]||'Entry'} · ${fmtDate(e.d)}${e.n?' · '+e.n:''}`;body.events=evs.filter(x=>x.id!==eid);
+    if(e.k==='service'&&String(w.lastService||'').slice(0,10)===e.d){const l=svcLast(body.events,'');if(l)body.lastService=l;else delete body.lastService}}
+  if(!sure&&!await askConfirm('Delete this entry?',what+(msg?'. '+msg:''),'Delete'))return;
   body.updated=new Date().toISOString();
   try{await write(id,body);toast('Entry deleted',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(x){toast('Could not delete it. Try again.')}
 }
+/* swipe a Journal row left to show Delete, like iOS Mail */
+(()=>{let r=null,x0=0,y0=0,dx=0,mode=0,base=0;const W=88;
+  const set=(el,x,anim)=>{const i=el.querySelector('.jin');if(!x&&anim)setTimeout(()=>{if(!el.classList.contains('jopen'))el.classList.remove('jswipe')},300);i.style.transition=anim?'transform .28s cubic-bezier(.2,.8,.2,1)':'none';i.style.transform=x?`translate3d(${x}px,0,0)`:''};
+  const closeAll=ex=>document.querySelectorAll('.jrow.jopen').forEach(o=>{if(o!==ex){o.classList.remove('jopen');set(o,0,1)}});
+  document.addEventListener('touchstart',e=>{const t=e.target.closest?.('.jrow[data-jev]');if(!t||e.target.closest('.jdel')){if(!e.target.closest?.('.jdel'))closeAll();r=null;return}
+    closeAll(t);r=t;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;mode=0;base=t.classList.contains('jopen')?-W:0},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!r)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
+    if(!mode){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2)mode=1;else if(Math.abs(my)>8){mode=2;r=null;return}else return}
+    e.preventDefault();r.classList.add('jswipe');dx=Math.min(0,base+mx);if(dx<-W)dx=-W+(dx+W)*.3;set(r,dx)},{passive:false});
+  document.addEventListener('touchend',()=>{if(!r)return;if(mode===1){const open=dx<-W/2;r.classList.toggle('jopen',open);set(r,open?-W:0,1);window.jSwipedAt=performance.now()}r=null});
+})();
 /* Bought: a popup asks what was paid (it is also the confirmation), then the watch moves to Collection. */
 function askPrice(name){
   return new Promise(res=>{
@@ -4337,7 +4363,8 @@ async function shareApp(){
 document.addEventListener('click',e=>{
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
   if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
-  {const je=e.target.closest('[data-jev]');if(je&&detailId){delJournal(detailId,je.dataset.jev);return}}/* tap an own Journal entry to delete it */
+  {const jd=e.target.closest('[data-jdel]');if(jd&&detailId){delJournal(detailId,jd.dataset.jdel,true);return}
+   const je=e.target.closest('[data-jev]');if(je&&detailId){if(performance.now()-(window.jSwipedAt||0)<400)return;if(je.classList.contains('jopen')){je.classList.remove('jopen','jswipe');je.querySelector('.jin').style.transform='';return}delJournal(detailId,je.dataset.jev);return}}/* tap an own Journal entry to delete it */
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
   if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';scrollTo(0,0);render();return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;scrollTo(0,0);render();return}
