@@ -1921,6 +1921,13 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* editor groups without a heading sit 16 px apart (owner, Dec 16 2026) */
 #panel .bub.enoh{margin-top:16px}
 #panel .pbody>.bub.enoh{margin-top:16px}
+/* editor Journal: round checkboxes left of the Timeline rows, Delete under it (owner, Dec 16 2026) */
+.ejrow .jin{display:flex;align-items:center;gap:10px;min-height:52px;padding:9px 0}
+.ejchk{flex:none;width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;box-sizing:border-box;border-radius:50%!important;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);background:transparent;display:grid;place-items:center;color:transparent;-webkit-mask-box-image:none!important}
+.ejchk svg{width:14px;height:14px}
+.ejchk.on{background:var(--accv);border-color:var(--accv);color:var(--accink)}
+.ejchk.off{visibility:hidden}
+.ejdel{margin-top:12px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3473,7 +3480,7 @@ function showDetail(id,keep){
     sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
     added:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>'};
   const JK={service:'Service',battery:'Battery change',note:'Note',strap:'Strap change',polish:'Polish',other:'Other'};/* new entries: service, battery, note (owner, 23:05); the others only for entries made before */
-  const ev=[];
+  const mkEv=w=>{const tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));const ev=[]; /* also used by the editor's Journal (owner, Dec 16 2026) */
   tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),id:'t:'+r.at,k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
   /* own entries (owner, Dec 15 2026 23:00): services, strap, battery, polish, other; tap one to delete it */
   const uev=Array.isArray(w.events)?w.events:[];
@@ -3481,7 +3488,7 @@ function showDetail(id,keep){
   if(w.lastService&&!uev.some(e=>e.k==='service'&&String(e.d).slice(0,10)===String(w.lastService).slice(0,10)))ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service',id:'s:'});
   if(w.status==='sold'&&w.soldAt)ev.push({d:String(w.soldAt).slice(0,10),k:'sold',t:'Sold',id:'x:sold'});
   /* Timeline = Timegrapher readings and service only (owner, Dec 16 2026): wear is in the Wrist log calendar, purchase in Overview */
-  ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));
+  ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));return ev};window.jEvents=mkEv;window.jIcons=JI;const ev=mkEv(w);
   const jr=ev.map(e=>`<div class="jrow${e.id?' jown':''}"${e.id?` data-jev="${esc(e.id)}" role="button"`:''}><span class="jin"><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></span>${e.id?`<button type="button" class="jdel" data-jdel="${esc(e.id)}" aria-label="Delete">Delete</button>`:''}</div>`).join('');
   const jn=`<div class="jbtns"><button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button><button class="jadd jsvc" data-jsvc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add service date</button></div>${w.status==='wishlist'?'':`<div class="bub jwear"><h3>Wear</h3><div class="dtiles jtiles">${tile('Times worn',worn.length?String(worn.length):'')}${tile('Last worn',worn.length?fmtDate(worn[worn.length-1]):'')}</div></div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Timegrapher measurements and services will show up here.</p></div></div>'}`;
   if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
@@ -3680,8 +3687,21 @@ function showEditor(w){lastVariants=[];autoPending=!w;
     group('Movement',['f_caliber','f_baseMovement','f_movement','f_frequency','f_hz','f_powerReserve','f_jewels','f_functions','f_accuracy','f_hacking','f_handWinding','f_certification'],'specs');
     group('Case',['f_caseSize','f_thickness','f_lugWidth','f_material','f_bezel','f_crystal','f_caseBack','f_waterResistance'],'specs');
     group('Strap / bracelet',['f_strap','f_clasp'],'specs');group('Production & price',['f_produced','f_retail'],'specs');
-    /* Journal: Notes, then the service date (the Timeline's service row) */
-    group('Notes',['f_notes'],'journal');group('Service',['f_lastService'],'journal');
+    /* Journal: the watch page's Timeline with a checkbox left of each row; ticked rows are removed with Delete under it (owner, Dec 16 2026 07:27).
+       Notes and Last service are not shown here (owner: no notes in edit); their fields stay hidden so their values are kept. */
+    {const hid=document.createElement('div');hid.hidden=true;hid.style.display='none';['f_notes','f_lastService'].forEach(id=>{const l=lab(id);if(l)hid.appendChild(l)});fm.appendChild(hid);
+     const box=document.createElement('div');box.className='bub ejl';P.journal.appendChild(box);const sel=new Set();
+     const draw=()=>{const ev=(window.jEvents?window.jEvents(editing):[]);for(const k of [...sel])if(!ev.some(e=>e.id===k))sel.delete(k);
+       box.innerHTML=`<h3>Timeline</h3>${ev.length?`<div class="jlist">${ev.map(e=>{const can=e.id&&e.id!=='x:sold';return `<div class="jrow ejrow"><span class="jin">${can?`<button type="button" class="ejchk${sel.has(e.id)?' on':''}" data-ejsel="${esc(e.id)}" aria-pressed="${sel.has(e.id)}" aria-label="Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></button>`:'<span class="ejchk off"></span>'}<span class="jic">${(window.jIcons||{})[e.k]||''}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></span></div>`}).join('')}</div>`:'<div class="jlist"><p class="jempty">Nothing here yet. Timegrapher measurements and services will show up here.</p></div>'}<button type="button" class="pgdel ejdel" data-ejdel${sel.size?'':' hidden'}>Delete ${sel.size>1?sel.size+' entries':'entry'}</button>`};
+     /* deleting changes only the open editor: ✓ saves it, ✕ throws it away */
+     const del=()=>{const e=editing;if(!e||!sel.size)return;let evs=Array.isArray(e.events)?e.events.slice():[];
+       for(const id of sel){
+         if(id.startsWith('t:')){const at=id.slice(2);e.tg=(e.tg||[]).filter(x=>String(x.at)!==at)}
+         else if(id==='s:'){const ls=String(e.lastService||'').slice(0,10);const l=svcLast(evs.filter(x=>String(x.d).slice(0,10)!==ls),'');if(l)e.lastService=l;else delete e.lastService}
+         else{const x=evs.find(v=>v.id===id);if(!x)continue;evs=evs.filter(v=>v.id!==id);if(x.k==='service'&&String(e.lastService||'').slice(0,10)===x.d){const l=svcLast(evs,'');if(l)e.lastService=l;else delete e.lastService}}}
+       e.events=evs;const f=$('#f_lastService');if(f)f.value=e.lastService||'';sel.clear();draw()};
+     box.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.ejsel!=null){const k=t.dataset.ejsel;sel.has(k)?sel.delete(k):sel.add(k);draw()}else if(t.hasAttribute('data-ejdel'))del()});
+     draw()}
     old.forEach(b=>{if(!b.querySelector('label:not([hidden]),.stylesrow,input,select,textarea'))b.remove();else{b.hidden=true;b.style.display='none'}});
     /* twins follow values filled in by a lookup */
     if(twins.length){const iv=setInterval(()=>{if(!fm.isConnected){clearInterval(iv);return}for(const[o,m]of twins)if(document.activeElement!==m&&m.value!==o.value)m.value=o.value},400)}
