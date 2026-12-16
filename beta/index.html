@@ -44,6 +44,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pri{background:var(--accv);color:var(--accink);border-color:transparent}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
+/* Sold / Bought / Move to Collection and Delete watch side by side, as tall as the big Add watch (71 px) (owner, Dec 16 2026) */
+.wacts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.wacts>.wact,.wacts>.delwatch{height:71px!important;min-height:71px!important;margin:0!important;padding:0 10px;border-radius:0!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px;line-height:1.2}
+.wacts>:only-child{grid-column:1/-1}
 </style>
 </head>
 <body>
