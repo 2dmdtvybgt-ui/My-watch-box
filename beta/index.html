@@ -1933,6 +1933,8 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .pbody>.cseg.dseg::before{background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .pbody>.cseg.dseg.stuck::before{top:calc(-1 * var(--segup,0px))}
 .panel>.phead.mini.segstuck::before{opacity:0!important}
+.ptitle.under{transition:opacity .18s}
+.ptitle.under.ttgone{opacity:0}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3445,7 +3447,7 @@ function openSheet(html,keep){
         {const st=dseg.classList.contains('stuck');if(st)dseg.style.setProperty('--segup',dseg.getBoundingClientRect().top+'px');head.classList.toggle('segstuck',st)}}
       if(mini){const on=tt.getBoundingClientRect().top<head.getBoundingClientRect().bottom+2;if(on!==head.classList.contains('mini')){
         const a=hero.querySelector('.hero .pics'),b=mini.querySelector('.pics');if(a&&b){if(on)window.picsShow(b,+(a.dataset.i||0));else window.picsShow(a,+(b.dataset.i||0))}
-        if(on)head.style.setProperty('--pmh',mini.offsetHeight+'px');head.classList.toggle('mini',on);mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
+        if(on)head.style.setProperty('--pmh',mini.offsetHeight+'px');head.classList.toggle('mini',on);tt.classList.toggle('ttgone',on)/* the big title hides under the see-through band while the sticky one shows (owner saw it flicker through, Dec 16 2026) */;mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
     body.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(onScroll);
   }
   const wasOpen=$('#sheet').classList.contains('open');if(wasOpen&&!keep)body.classList.add('swap');
