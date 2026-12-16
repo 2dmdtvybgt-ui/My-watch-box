@@ -1928,6 +1928,11 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .ejchk.on{background:var(--accv);border-color:var(--accv);color:var(--accink)}
 .ejchk.off{visibility:hidden}
 .ejdel{margin-top:12px}
+/* sticky title and part buttons on the watch page: the same see-through blur as the plain header band, not the 86 % tint (owner's screenshots, Dec 16 2026 07:32) */
+.panel>.phead.mini::before{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important}
+.pbody>.cseg.dseg::before{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.pbody>.cseg.dseg.stuck::before{top:calc(-1 * var(--segup,0px))}
+.panel>.phead.mini.segstuck::before{opacity:0!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3435,7 +3440,9 @@ function openSheet(html,keep){
     const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);
       /* Overview / Specs / Journal stay under the sticky title once they reach it (owner, Dec 15 2026 22:54) */
       const dseg=mini&&body.querySelector(':scope>.dseg');if(dseg){const bt=head.getBoundingClientRect().bottom+mini.offsetHeight,st=Math.round(bt-body.getBoundingClientRect().top-parseFloat(getComputedStyle(body).paddingTop));/* sticky counts from inside the scroller's padding */body.style.setProperty('--segtop',st+'px');
-        dseg.classList.toggle('stuck',dseg.getBoundingClientRect().top<=bt+.5)}
+        dseg.classList.toggle('stuck',dseg.getBoundingClientRect().top<=bt+.5);
+        /* one blurred band for the title and the stuck buttons: while stuck, the row's band reaches up to the top of the screen and the header's own band is hidden, so there is no seam between two blur layers (owner, Dec 16 2026) */
+        {const st=dseg.classList.contains('stuck');if(st)dseg.style.setProperty('--segup',dseg.getBoundingClientRect().top+'px');head.classList.toggle('segstuck',st)}}
       if(mini){const on=tt.getBoundingClientRect().top<head.getBoundingClientRect().bottom+2;if(on!==head.classList.contains('mini')){
         const a=hero.querySelector('.hero .pics'),b=mini.querySelector('.pics');if(a&&b){if(on)window.picsShow(b,+(a.dataset.i||0));else window.picsShow(a,+(b.dataset.i||0))}
         if(on)head.style.setProperty('--pmh',mini.offsetHeight+'px');head.classList.toggle('mini',on);mini.setAttribute('aria-hidden',String(!on))}}head.classList.toggle('scrolled',!!h2&&h2.getBoundingClientRect().bottom<head.getBoundingClientRect().bottom-4)};
