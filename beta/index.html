@@ -2228,7 +2228,8 @@ function renderHome(){
   const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
   const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   /* how often: days worn per watch in the shown month, this year or all time; collection watches never worn are listed with 0 */
-  const slider=(k,l)=>{const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+  const slider=(k,l)=>{const pr=w=>k==='wishlist'?(num(w.retail)??num(w.paid)):(num(w.paid)??num(w.retail)); /* most expensive first, same price as the lists' Highest price (owner, Dec 16 2026) */
+    const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>{const pa=pr(a),pb=pr(b);return (pa==null)-(pb==null)||(pb??0)-(pa??0)||(b.created||'').localeCompare(a.created||'')});
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
