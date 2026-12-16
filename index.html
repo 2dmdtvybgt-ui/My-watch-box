@@ -1942,6 +1942,9 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .trow .tacts .pri{background:var(--accv);color:var(--accink)!important}
 .trow .tacts .danger{background:light-dark(#FF3B30,#FF453A);color:#fff}
 .trow .tacts button:active{filter:brightness(.92)}
+
+/* Alert buttons: squircle like the app's other buttons, not capsules (owner, Dec 16 2026) */
+.cbtns button{border-radius:0!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px;mask-border:var(--sq) 100 / 26px;white-space:nowrap}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2201,7 +2204,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
     const a=stop();
     if(a&&a.g.card.isConnected){ /* caught mid-slide: keep it exactly where it is */
       let x=a.x;if(a.dir){card=swap(a.g,a.dir);x-=a.T}else cleanup(a.g);
-      const g=prep(card);if(g){paint(g,x);base=x;locked=1;st={g,x0:t.clientX,y0:t.clientY,base,mode:1,samples:[[performance.now(),t.clientX]]};window.calSwipedAt=Date.now();return}
+      const g=prep(card);if(g){paint(g,x);base=x;locked=1;st={g,x0:t.clientX,y0:t.clientY,base,mode:1,caught:1,samples:[[performance.now(),t.clientX]]};window.calSwipedAt=Date.now();return}
     }
     st={card,x0:t.clientX,y0:t.clientY,base:0,mode:locked,samples:[[performance.now(),t.clientX]]};
   },{passive:true});
@@ -2213,6 +2216,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
       st.g=prep(st.card);if(!st.g){st=null;return}st.mode=1;
       st.x0=t.clientX; /* from here the months follow the finger 1:1, starting where they are (no jump) */
     }
+    if(st.caught){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)>Math.abs(dx)){end();return}st.caught=0}
     if(e.cancelable)e.preventDefault();
     const now=performance.now();st.samples.push([now,t.clientX]);while(st.samples.length>2&&now-st.samples[0][0]>90)st.samples.shift();
     const g=st.g;let x=st.base+(t.clientX-st.x0);
@@ -3330,8 +3334,8 @@ let profFrom='home';
   },{passive:true});
   document.addEventListener('touchmove',e=>{
     if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
-    if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx<8)return;sw.on=true;pg().style.transition='none'}
-    e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`;
+    if(!sw.on){if(Math.abs(dy)>=8&&Math.abs(dy)*1.5>=Math.abs(dx)){sw=null;return}if(dx<12||dx<Math.abs(dy)*2||!e.cancelable)return;sw.on=true;pg().style.transition='none'}
+    if(e.cancelable)e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`;
   },{passive:false});
   const end=()=>{
     if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;
@@ -3352,8 +3356,8 @@ let profFrom='home';
   },{passive:true});
   document.addEventListener('touchmove',e=>{
     if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
-    if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx<8)return;sw.on=true;panel().style.transition='none';sheet().style.transition='none'}
-    e.preventDefault();sw.dx=Math.max(0,dx);sw.lastT=performance.now();sw.lastX=t.clientX;
+    if(!sw.on){if(Math.abs(dy)>=8&&Math.abs(dy)*1.5>=Math.abs(dx)){sw=null;return}if(dx<12||dx<Math.abs(dy)*2||!e.cancelable)return;sw.on=true;panel().style.transition='none';sheet().style.transition='none'}
+    if(e.cancelable)e.preventDefault();sw.dx=Math.max(0,dx);sw.lastT=performance.now();sw.lastX=t.clientX;
     const w=innerWidth;panel().style.transform=`translateX(${sw.dx}px)`;sheet().style.backgroundColor=`rgba(0,0,0,${(0.53*(1-sw.dx/w)).toFixed(3)})`;
   },{passive:false});
   const end=()=>{
@@ -4326,7 +4330,7 @@ async function restoreW(id){
 async function purge(id){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const name=[w.brand,w.model].filter(Boolean).join(' ')||'this watch';
-  if(!await askConfirm('Delete forever?',`${name} will be permanently removed and can’t be brought back.`,'Delete forever'))return;
+  if(!await askConfirm('Delete forever?',`${name} will be deleted forever. This can’t be undone.`,'Delete'))return;
   try{await db.collection('watches').doc(id).delete();toast('Permanently deleted')}catch(e){toast('Could not delete. Try again.')}
 }
 /* Compare two watches: from the watch page (compare button next to Edit) pick another watch, then both are shown
@@ -4399,7 +4403,7 @@ function showTrash(keep){
   trashOpen=true;
   openSheet(`<div class="phead nav">${backBtn()}<h2>Recently deleted</h2></div>
   <p class="tnote">Watches are kept here for 30 days, then deleted permanently by themselves.</p>
-  ${list.length?list.map(w=>`<div class="trow"><div class="pic">${picHtml(w)}</div><div class="tinfo"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div><div class="brand">Deleted ${esc(fmtDate((w.deletedAt||'').slice(0,10))||'')} · ${trashLeft(w)}</div></div><div class="tacts"><button class="pri" data-restorew="${esc(w.id)}">Restore</button><button class="danger" data-purge="${esc(w.id)}">Delete forever</button></div></div>`).join(''):'<div class="empty"><h2>Nothing here</h2><p>Watches you delete will appear here for 30 days, so you can bring them back.</p></div>'}`,keep);
+  ${list.length?list.map(w=>`<div class="trow"><div class="pic">${picHtml(w)}</div><div class="tinfo"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div><div class="brand">Deleted ${esc(fmtDate((w.deletedAt||'').slice(0,10))||'')} · ${trashLeft(w)}</div></div><div class="tacts"><button class="pri" data-restorew="${esc(w.id)}">Restore</button><button class="danger" data-purge="${esc(w.id)}">Delete</button></div></div>`).join(''):'<div class="empty"><h2>Nothing here</h2><p>Watches you delete will appear here for 30 days, so you can bring them back.</p></div>'}`,keep);
 }
 
 function renderSettings(){
@@ -4597,7 +4601,7 @@ window.visualViewport?.addEventListener('resize',dockKb);window.visualViewport?.
 document.addEventListener('click',e=>{const d=e.target.closest?.('.dfield input');if(d&&d.showPicker){try{d.showPicker()}catch(_){}}},true);
 /* Safari ignores user-scalable=no, so pinch gestures are stopped here (iOS sends gesture* events for pinches) */
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
-document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
 $('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){camClose();startAdd('photo',f)}});
 $('#labelphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('label',f)});
