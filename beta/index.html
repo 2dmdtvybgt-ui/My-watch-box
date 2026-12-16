@@ -1915,6 +1915,9 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .bub.jwear .dtiles.jtiles{margin-top:0}
 /* editor parts (owner, Dec 16 2026): the same three buttons as the watch page, not sticky here */
 .pbody>.cseg.dseg.eseg{position:static;margin-top:16px}
+/* the editor's part buttons have no sticky band (its edge-to-edge layer made the editor slide sideways, owner Dec 16 2026); sheets never scroll sideways */
+.pbody>.cseg.dseg.eseg::before{display:none}
+.pbody{overflow-x:hidden}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
