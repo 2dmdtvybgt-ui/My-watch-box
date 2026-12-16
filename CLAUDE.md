@@ -24,6 +24,8 @@ A watch collection web app hosted free on GitHub Pages at https://2dmdtvybgt-ui.
 
 ## Beta (`beta/`, owner's request)
 
+**Dec 16 2026, 07:49: the owner said "Pushni vsetky zmeny na main": `index.html` is again a copy of `beta/index.html` with only the usual differences (IndexedDB `watchbox`, `localStorage` `wb-accent`, Home Screen name "Watch Box", title "My Watch Box" without the BETA capsule (also the compact title), backups `watch-box-backup-…`, icons from the root, the beta header comment dropped). So every beta entry below up to this date also describes the main app. New work still goes to the beta first.**
+
 **Dec 15 2026, 07:19: the owner said "Odteraz pracuj v bete": new work goes into the beta again (beta first, port to main only when the owner says so), replacing the 07:13 rule in the next paragraph.**
 
 **Dec 15 2026, 07:13: the owner said "Odteraz pracuj v main": from now on all new work goes straight into the main app (`index.html`, and `sw.js` / manifest when needed); the beta is no longer updated unless the owner asks for it. This replaces the "beta first, port only when asked" rule below. The Timegrapher tab was ported to main at the same time, so main = beta again (apart from the usual name / storage differences).**
