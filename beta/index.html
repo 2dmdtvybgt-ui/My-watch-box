@@ -3428,7 +3428,7 @@ function showDetail(id,keep){
   const lastTg=tgs[0];
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
     <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
-    ${w.status==='wishlist'?'':list('Wear',[['Last worn',worn.length?fmtDate(worn[worn.length-1]):''],['Times worn',worn.length?String(worn.length):'']])}
+    <!-- Wear (Last worn / Times worn) removed from Overview at the owner's request, Dec 16 2026 -->
     ${list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
   const grp=(h,keys)=>list(h,keys.map(row));
