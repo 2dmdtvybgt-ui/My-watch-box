@@ -1858,7 +1858,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .jrow.jown{cursor:default}
 .jrow{position:relative;padding:0!important;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .jin{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 0;background:var(--card);will-change:transform}
-.jdel{position:absolute;top:0;bottom:0;right:-16px;width:104px;padding:0 0 0 16px;border:0;border-radius:0!important;min-height:0!important;background:light-dark(#FF3B30,#FF453A);color:#fff;font:inherit;font-size:16px;font-weight:600;z-index:0}
+.jdel{position:absolute;top:50%;right:0;transform:translateY(-50%);height:36px;min-height:0!important;padding:0 16px;border:0;border-radius:12px!important;background:light-dark(#FF3B30,#FF453A);color:#fff;font:inherit;font-size:16px;font-weight:600;line-height:36px;z-index:0}/* a normal rounded button, behind the row's content (owner, Dec 16 2026 06:10) */
 .jrow:not(.jswipe):not(.jopen) .jdel{visibility:hidden}
 .jadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--bh);margin:12px 0 0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font:inherit;font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .jadd svg{width:18px;height:18px}
@@ -3564,20 +3564,21 @@ async function delJournal(id,eid,sure){
 }
 /* swipe a Journal row left to show Delete, like iOS Mail (owner, Dec 16 2026: swipe only, no tap-to-delete).
    Pointer events + touch-action:pan-y on the row, so iOS leaves sideways drags to us and still scrolls the page up / down. */
-(()=>{let r=null,pid=null,x0=0,y0=0,dx=0,mode=0,base=0;const W=88;
+(()=>{let r=null,pid=null,x0=0,y0=0,dx=0,mode=0,base=0,W=96;
+  const wOf=el=>{const b=el.querySelector('.jdel');return (b?b.offsetWidth:76)+20}/* button + 20 px gap to the date */;
   const set=(el,x,anim)=>{const i=el.querySelector('.jin');if(!i)return;i.style.transition=anim?'transform .3s cubic-bezier(.2,.8,.2,1)':'none';i.style.transform=x?`translate3d(${x}px,0,0)`:'';
     if(!x&&anim)setTimeout(()=>{if(!el.classList.contains('jopen'))el.classList.remove('jswipe')},320)};
   const closeAll=ex=>document.querySelectorAll('.jrow.jopen').forEach(o=>{if(o!==ex){o.classList.remove('jopen');set(o,0,1)}});
   window.jClose=closeAll;
   document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;const t=e.target.closest?.('.jrow[data-jev]');
     if(e.target.closest?.('.jdel'))return;if(!t){closeAll();return}
-    closeAll(t);r=t;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;mode=0;base=t.classList.contains('jopen')?-W:0},true);
+    closeAll(t);r=t;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;mode=0;W=wOf(t);base=t.classList.contains('jopen')?-W:0},true);
   document.addEventListener('pointermove',e=>{if(!r||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
     if(!mode){if(Math.abs(mx)>6&&Math.abs(mx)>Math.abs(my))mode=1;else if(Math.abs(my)>6){mode=2;r=null;return}else return;
       r.classList.add('jswipe');try{r.setPointerCapture(pid)}catch(_){}}
     dx=Math.min(0,base+mx);if(dx<-W)dx=-W+(dx+W)*.3;set(r,dx)},true);
   const up=e=>{if(!r||e.pointerId!==pid)return;const t=r;r=null;if(mode!==1){if(t.classList.contains('jopen')){t.classList.remove('jopen');set(t,0,1)}return}
-    const open=dx<-W/2;t.classList.toggle('jopen',open);set(t,open?-W:0,1);window.jSwipedAt=performance.now()};
+    const open=dx<-W/2;t.classList.toggle('jopen',open);if(!open)t.classList.remove('jswipe');set(t,open?-W:0,1);window.jSwipedAt=performance.now()};
   document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',e=>{if(r&&e.pointerId===pid){const t=r;r=null;t.classList.remove('jopen');set(t,0,1)}},true);
 })();
 /* Bought: a popup asks what was paid (it is also the confirmation), then the watch moves to Collection. */
