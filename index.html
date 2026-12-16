@@ -1949,6 +1949,11 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* Toast without Undo: same padding left and right, text centred (owner, Dec 16 2026) */
 .toast:has(#toastBtn[hidden]){padding:8px 18px;justify-content:center;text-align:center}
 .toast #toastBtn[hidden]{display:none!important}
+
+/* calendar: the day list's wrapper is what shrinks during a month swipe; the old list fades on top of the new one */
+.hdlw{position:relative;display:flow-root;margin:0 -14px}
+.hdlw>.hdaylist{margin-left:0;margin-right:0}
+.hdlw>.hdlghost{position:absolute;left:0;right:0;top:0;pointer-events:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2185,13 +2190,23 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
     const ps=[...bv.querySelectorAll('.cpane')],h=ps.map(p=>p.offsetHeight);
     bv.classList.add('live');tv.classList.add('live');bv.style.height=h[1]+'px';
     for(const e of [bv,tv,tr(bv),tr(tv)])e.style.transition='none';
-    return {card,bv,tv,bt:tr(bv),tt:tr(tv),W:bv.clientWidth||1,Wt:tv.clientWidth||1,h:[ps[0].offsetHeight,ps[1].offsetHeight,ps[2].offsetHeight],noNext:!ps[2].firstElementChild}};
+    /* the picked day's list under the grid (owner: it must shrink smoothly, not jump): its height goes from this card's
+       list to the list the neighbour month will show (today's, since the pick is cleared), crossfading the two */
+    const lw=card.querySelector('.hdlw');let l1=0,l2=0,ghost=null;
+    if(lw){l1=lw.offsetHeight;
+      if(card._prevList){l2=card._prevList.h;if(card._prevList.html){ghost=document.createElement('div');ghost.className='hdlghost';ghost.innerHTML=card._prevList.html;lw.prepend(ghost)}delete card._prevList}
+      else{const nh=dayLogged(dkey(new Date()));if(nh===lw.innerHTML)l2=l1;else{const m=document.createElement('div');m.className='hdlw';m.style.cssText=`position:absolute;visibility:hidden;width:${lw.offsetWidth}px;height:auto`;m.innerHTML=nh;card.append(m);l2=m.offsetHeight;m.remove()}}
+      lw.style.height=l1+'px';lw.style.overflow='hidden'}
+    return {card,bv,tv,bt:tr(bv),tt:tr(tv),W:bv.clientWidth||1,Wt:tv.clientWidth||1,h:[ps[0].offsetHeight,ps[1].offsetHeight,ps[2].offsetHeight],noNext:!ps[2].firstElementChild,lw,l1,l2,ghost,own:lw?[...lw.children].filter(c=>c!==ghost):[]}};
   const paint=(g,x)=>{g.x=x;g.bt.style.transform=`translate3d(${(-g.W+x).toFixed(2)}px,0,0)`;g.tt.style.transform=`translate3d(${(-g.Wt+x*g.Wt/g.W).toFixed(2)}px,0,0)`;
-    const p=Math.min(1,Math.abs(x)/g.W),ht=(x<0?g.h[2]:g.h[0])||g.h[1];g.bv.style.height=(g.h[1]+(ht-g.h[1])*p).toFixed(1)+'px'};
-  const cleanup=g=>{g.bv.classList.remove('live');g.tv.classList.remove('live');g.bv.style.cssText='';g.tv.style.cssText='';g.bt.style.cssText='';g.tt.style.cssText=''};
+    const p=Math.min(1,Math.abs(x)/g.W),ht=(x<0?g.h[2]:g.h[0])||g.h[1];g.bv.style.height=(g.h[1]+(ht-g.h[1])*p).toFixed(1)+'px';
+    if(g.lw&&(g.l1!==g.l2||g.ghost)){g.lw.style.height=(g.l1+(g.l2-g.l1)*p).toFixed(1)+'px';const o=(1-p).toFixed(3);for(const c of g.own)c.style.opacity=o;if(g.ghost)g.ghost.style.opacity=p.toFixed(3)}};
+  const cleanup=g=>{if(g.lw){g.lw.style.cssText='';g.ghost?.remove();for(const c of g.own)c.style.opacity=''}g.bv.classList.remove('live');g.tv.classList.remove('live');g.bv.style.cssText='';g.tv.style.cssText='';g.bt.style.cssText='';g.tt.style.cssText=''};
   /* the month really changes: redraw only the calendar card, return the fresh one */
   const swap=(g,dir)=>{const yv=HOME.cal==='year',m=HOME.m;HOME.m=new Date(m.getFullYear(),m.getMonth()+dir*(yv?12:1),1);pickDay();
-    const t=document.createElement('div');t.innerHTML=calHtml(watches.filter(w=>w.status!=='deleted'));const n=t.firstElementChild;g.card.replaceWith(n);return n};
+    const t=document.createElement('div');t.innerHTML=calHtml(watches.filter(w=>w.status!=='deleted'));const n=t.firstElementChild;
+    if(g.lw){const own=g.own.map(c=>c.outerHTML).join('');n._prevList={h:g.l1,html:own}}
+    g.card.replaceWith(n);return n};
   const stop=()=>{if(an){cancelAnimationFrame(an.raf);const a=an;an=null;return a}return null};
   const animate=(g,x,v,T,dir)=>{stop();let last=performance.now(),acc=0;
     const a={g,x,v,T,dir,raf:0};an=a;
@@ -2248,6 +2263,11 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
 })();
 /* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
 const pickDay=()=>{HOME.day=null};
+/* redraw, then let the calendar card grow / shrink smoothly to its new height instead of jumping (owner, Dec 16 2026) */
+function calFlip(fn){const c=document.querySelector('.hcal'),h0=c?c.offsetHeight:0;fn();const n=document.querySelector('.hcal');if(!c||!n)return;
+  const h1=n.offsetHeight;if(Math.abs(h1-h0)<1)return;n.style.height=h0+'px';n.style.overflow='hidden';void n.offsetHeight;
+  n.style.transition='height .34s cubic-bezier(.32,.72,0,1)';n.style.height=h1+'px';
+  const done=()=>{n.style.height='';n.style.overflow='';n.style.transition=''};n.addEventListener('transitionend',done,{once:true});setTimeout(done,420)}
 /* Home's sticky header shows its blurred band only once it is stuck at the top */
 function hsStuck(){const st=(el,on)=>{if(!el)return;const v=on&&scrollY>20&&el.getBoundingClientRect().top<=parseFloat(getComputedStyle(el).top)+.5;
   /* a header just redrawn (e.g. Most / Least worn) shows its band at once instead of fading in, so nothing flashes through it (owner) */
@@ -2946,7 +2966,7 @@ function calHtml(all){
   const dayList=dayLogged(!yearV&&HOME.day?HOME.day:dkey(new Date())); /* nothing picked: today's watches (owner) */
 
   const hint=''; /* the hint lines were removed by the owner */
-  return `<div class="hbox hcal">${head}${body}${dayList}${legend}${hint}</div>`;
+  return `<div class="hbox hcal">${head}${body}<div class="hdlw">${dayList}</div>${legend}${hint}</div>`;
 }
 /* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
    the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
@@ -4532,8 +4552,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.dpsel){const id=t.dataset.dpsel;HOME.popSel.has(id)?HOME.popSel.delete(id):HOME.popSel.add(id);render();return}
   if(t.hasAttribute('data-dpdel')){const ids=[...HOME.popSel];if(ids.length&&HOME.day){HOME.popEdit=false;HOME.popSel=new Set();unlogDay(ids,HOME.day)}return}
   if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
-  if(t.dataset.htoday){const n=new Date();HOME.m=new Date(n.getFullYear(),n.getMonth(),1);HOME.cal='month';pickDay();render();return} /* calendar: back to today (owner) */
-  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();render();return}
+  if(t.dataset.htoday){const n=new Date();HOME.m=new Date(n.getFullYear(),n.getMonth(),1);HOME.cal='month';pickDay();calFlip(render);return} /* calendar: back to today (owner) */
+  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();calFlip(render);return}
   if(tgClick(t))return;
   if(t.hasAttribute('data-tgcheck')){tgSync();return}
   if(t.hasAttribute('data-tgx')){TGX.open=!TGX.open;TGX.min=-1;setTimeout(tgxFit,60);setTimeout(tgxFit,400);t.setAttribute('aria-expanded',String(TGX.open));$('#tgx').classList.toggle('open',TGX.open);tgPaint();return}
