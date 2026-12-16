@@ -1918,6 +1918,9 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* the editor's part buttons have no sticky band (its edge-to-edge layer made the editor slide sideways, owner Dec 16 2026); sheets never scroll sideways */
 .pbody>.cseg.dseg.eseg::before{display:none}
 .pbody{overflow-x:hidden}
+/* editor groups without a heading sit 16 px apart (owner, Dec 16 2026) */
+#panel .bub.enoh{margin-top:16px}
+#panel .pbody>.bub.enoh{margin-top:16px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3657,15 +3660,31 @@ function showEditor(w){lastVariants=[];autoPending=!w;
   {const fm=$('#panel #wform');if(fm){
     const DT=w?(window.DTAB||'overview'):'overview';
     const P={};for(const k of ['overview','specs','journal']){const d=document.createElement('div');d.className='dpane';d.dataset.dp=k;d.hidden=DT!==k;P[k]=d}
-    const MAP={Basics:'overview','My piece':'overview',Purchase:'overview',Movement:'specs',Case:'specs','Strap / bracelet':'specs',Notes:'journal'};
-    const group=(h,ids,k)=>{const g=document.createElement('div');g.className='bub';g.innerHTML=`<h3>${h}</h3><div class="form"></div>`;const f=g.lastChild;
-      ids.forEach(id=>{const l=$('#'+id)?.closest('label');if(l)f.appendChild(l)});if(f.children.length)P[k].appendChild(g)};
-    const bubs=[...fm.querySelectorAll(':scope>.bub')];
-    bubs.forEach(b=>{const h=b.querySelector('h3')?.textContent||'';(P[MAP[h]||'overview']).appendChild(b)});
-    fm.append(P.overview,P.specs,P.journal); /* in the page first, so the fields below can be found */
-    group('Production & price',['f_produced','f_retail'],'specs'); /* as on the watch page */
-    const notes=P.journal.firstChild;group('Service',['f_lastService'],'journal');if(notes)P.journal.appendChild(notes);
-    [...fm.querySelectorAll('.bub')].forEach(b=>{if(!b.querySelector('label,.stylesrow,input,select,textarea'))b.remove()});
+    /* exactly the watch page's parts and order (owner, Dec 16 2026 07:09): no Basics etc. unless the watch page shows it */
+    const lab=id=>$('#'+id)?.closest('label,.stylesrow');
+    const group=(h,ids,k)=>{const g=document.createElement('div');g.className='bub'+(h?'':' enoh');g.innerHTML=`${h?`<h3>${h}</h3>`:''}<div class="form"></div>`;const f=g.lastChild;
+      ids.forEach(id=>{const l=typeof id==='string'?lab(id):id;if(l)f.appendChild(l)});if(f.children.length)(k.appendChild?k:P[k]).appendChild(g);return g};
+    /* a field the watch page shows in two parts (movement type, diameter, water resistance, power reserve) gets a twin in Overview that writes to the real one in Specs */
+    const twins=[];const twin=id=>{const o=$('#'+id),l=o?.closest('label');if(!l)return null;const c=l.cloneNode(true),m=c.querySelector('input,select');m.removeAttribute('id');m.value=o.value;
+      const push=()=>{o.value=m.value;o.dispatchEvent(new Event('input',{bubbles:true}));o.dispatchEvent(new Event('change',{bubbles:true}))};m.addEventListener('input',push);m.addEventListener('change',push);twins.push([o,m]);return c};
+    fm.append(P.overview,P.specs,P.journal);
+    const old=[...fm.querySelectorAll(':scope>.bub')];
+    /* title fields like the title under the photo (brand, model, reference); status is changed with Sold / Bought / Move to Collection */
+    const tg=group('',['f_brand','f_model','f_ref'],fm);fm.before(tg);
+    const st=lab('f_status');if(st){st.hidden=true;st.style.display='none';fm.appendChild(st)}
+    /* Overview: chips (origin, movement type, style), About, the three tiles, My piece */
+    group('',['f_origin',twin('f_movement'),'f_styles'],'overview');group('',['f_about'],'overview');
+    group('',[twin('f_caseSize'),twin('f_waterResistance'),twin('f_powerReserve')],'overview');
+    group('My piece',['f_paid','f_acquired','f_soldAt','f_source','f_condition','f_boxPapers','f_serial','f_year'],'overview');
+    /* Specs */
+    group('Movement',['f_caliber','f_baseMovement','f_movement','f_frequency','f_hz','f_powerReserve','f_jewels','f_functions','f_accuracy','f_hacking','f_handWinding','f_certification'],'specs');
+    group('Case',['f_caseSize','f_thickness','f_lugWidth','f_material','f_bezel','f_crystal','f_caseBack','f_waterResistance'],'specs');
+    group('Strap / bracelet',['f_strap','f_clasp'],'specs');group('Production & price',['f_produced','f_retail'],'specs');
+    /* Journal: Notes, then the service date (the Timeline's service row) */
+    group('Notes',['f_notes'],'journal');group('Service',['f_lastService'],'journal');
+    old.forEach(b=>{if(!b.querySelector('label:not([hidden]),.stylesrow,input,select,textarea'))b.remove();else{b.hidden=true;b.style.display='none'}});
+    /* twins follow values filled in by a lookup */
+    if(twins.length){const iv=setInterval(()=>{if(!fm.isConnected){clearInterval(iv);return}for(const[o,m]of twins)if(document.activeElement!==m&&m.value!==o.value)m.value=o.value},400)}
     const seg=document.createElement('div');seg.className='cseg dseg eseg';seg.setAttribute('role','radiogroup');
     seg.innerHTML=[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('');
     fm.before(seg);
