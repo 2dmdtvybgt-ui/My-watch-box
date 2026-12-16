@@ -1953,7 +1953,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* calendar: the day list's wrapper is what shrinks during a month swipe; the old list fades on top of the new one */
 .hdlw{position:relative;display:flow-root;margin:0 -14px}
 .hdlw>.hdaylist{margin-left:0;margin-right:0}
-.hdlw>.hdlghost{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.hdlw>.hdlghost{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2196,7 +2196,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
     if(lw){l1=lw.offsetHeight;
       if(card._prevList){l2=card._prevList.h;if(card._prevList.html){ghost=document.createElement('div');ghost.className='hdlghost';ghost.innerHTML=card._prevList.html;lw.prepend(ghost)}delete card._prevList}
       else{const nh=dayLogged(dkey(new Date()));if(nh===lw.innerHTML)l2=l1;else{const m=document.createElement('div');m.className='hdlw';m.style.cssText=`position:absolute;visibility:hidden;width:${lw.offsetWidth}px;height:auto`;m.innerHTML=nh;card.append(m);l2=m.offsetHeight;m.remove()}}
-      lw.style.height=l1+'px';lw.style.overflow='hidden'}
+      lw.style.height=l1+'px';lw.style.overflow='hidden';lw.style.display='flex';lw.style.flexDirection='column';lw.style.justifyContent='flex-end' /* the list rides on the card's bottom edge (owner: it must leave the same way the card shrinks) */}
     return {card,bv,tv,bt:tr(bv),tt:tr(tv),W:bv.clientWidth||1,Wt:tv.clientWidth||1,h:[ps[0].offsetHeight,ps[1].offsetHeight,ps[2].offsetHeight],noNext:!ps[2].firstElementChild,lw,l1,l2,ghost,own:lw?[...lw.children].filter(c=>c!==ghost):[]}};
   const paint=(g,x)=>{g.x=x;g.bt.style.transform=`translate3d(${(-g.W+x).toFixed(2)}px,0,0)`;g.tt.style.transform=`translate3d(${(-g.Wt+x*g.Wt/g.W).toFixed(2)}px,0,0)`;
     const p=Math.min(1,Math.abs(x)/g.W),ht=(x<0?g.h[2]:g.h[0])||g.h[1];g.bv.style.height=(g.h[1]+(ht-g.h[1])*p).toFixed(1)+'px';
