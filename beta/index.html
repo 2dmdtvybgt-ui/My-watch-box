@@ -1834,6 +1834,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .cseg.dseg{grid-template-columns:repeat(3,1fr);height:var(--bh);box-sizing:border-box;margin:16px 0 0}
 .dpane[hidden]{display:none!important}
 .dtiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;margin:16px 0 0}
+.dtiles.jtiles{margin-top:16px}
 .dtile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 30px;border-radius:0;min-width:0}
 .dtile span{font-size:13px;color:var(--muted)}
 .dtile b{font-size:20px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3457,7 +3458,7 @@ function showDetail(id,keep){
   if(w.created)ev.push({d:String(w.created).slice(0,10),at:String(w.created),k:'added',t:w.status==='wishlist'?'Added to Wishlist':'Added to My Watch Box'});
   ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));
   const jr=ev.map(e=>`<div class="jrow${e.id?' jown':''}"${e.id?` data-jev="${esc(e.id)}" role="button"`:''}><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></div>`).join('');
-  const jn=`${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Wrist checks, Timegrapher measurements, services and purchases will show up here.</p></div></div>'}<button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button>`;
+  const jn=`${w.status==='wishlist'?'':`<div class="dtiles jtiles">${tile('Times worn',worn.length?String(worn.length):'')}${tile('Last worn',worn.length?fmtDate(worn[worn.length-1]):'')}</div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Wrist checks, Timegrapher measurements, services and purchases will show up here.</p></div></div>'}<button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button>`;
   if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
   const seg=`<div class="cseg dseg" role="radiogroup">${[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('')}</div>`;
   const body=`${seg}<div class="dpane" data-dp="overview"${DT==='overview'?'':' hidden'}>${ov}</div><div class="dpane" data-dp="specs"${DT==='specs'?'':' hidden'}>${sp}</div><div class="dpane" data-dp="journal"${DT==='journal'?'':' hidden'}>${jn}</div>`;
