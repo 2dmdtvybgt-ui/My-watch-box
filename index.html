@@ -1981,9 +1981,9 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .tgdz,.tgdd{font-size:15px;color:var(--muted);white-space:nowrap}
 .tgdz{text-transform:uppercase;font-size:13px;letter-spacing:.02em}
 /* Timegrapher Settings: title + sticky back button exactly like Profile (owner, Dec 19 2026) */
-.tgpage{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
-.tgpage .tgpbar{margin:0;justify-content:flex-start}
-.tgpage .tgpbar::before{left:-16px;right:-16px}
+.tgpage{padding:calc(env(safe-area-inset-top,0px) + 14px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 28px)}
+.tgpage .tgpbar{top:0;margin:10px 0 0;justify-content:flex-start}
+.tgpage .tgpbar::before{left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));top:calc(-14px - env(safe-area-inset-top,0px))}
 .tgpage .ltitle.tgpt{font-size:34px;line-height:41px;font-weight:700;margin:12px 0 14px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
