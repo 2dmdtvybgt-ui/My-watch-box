@@ -239,3 +239,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: profile photo placeholder icon smaller, off the circle's edge.
 - Dec 19: Profile photo button smaller with space above/below in its row.
 - Dec 19: Profile photo sheet (Cancel/Done, Choose/Remove Photo) + Move and Scale circle crop (pan, pinch, double-tap reset); saved only on Done.
+- Dec 19: Choose / Remove Photo as side-by-side filled squircle buttons (accent / red).
