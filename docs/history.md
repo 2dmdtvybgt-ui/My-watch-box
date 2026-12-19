@@ -222,4 +222,3 @@ The owner wants the app to look and behave like a native iOS app (iOS 26, Liquid
 Edit `index.html`, check the script parses (for example extract the last `<script>` and run `node --check`), test in a phone-sized headless browser if available, then commit and push to `main`. Tell the owner to close and reopen the Home Screen app to see the change.
 - Dec 19: wrist checks in the calendar day list can be deleted by swiping left (Delete, like the Journal).
 - Dec 19: Timegrapher Guide + Settings merged into one cogwheel button that opens a page sliding in from the right (like Profile).
-- Dec 19: editor photos are a swipeable slider (detail-photo size) instead of a 3-column grid; tick, select all, delete, add, hold-and-drag reorder (edge auto-scroll) unchanged.
