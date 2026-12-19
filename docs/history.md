@@ -230,3 +230,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: Atomic time analog dial shows day (3 letters) + date window at 3 o'clock; digital time has time zone above and date below.
 - Dec 19: day and date share one window on the Atomic time dial.
 - Dec 19: more space between the digital time and its zone/date lines.
+- Dec 19: day+date centred evenly in its window (window fits the text).
