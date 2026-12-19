@@ -1985,6 +1985,17 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .tgpage .tgpbar{top:0;margin:10px 0 0;justify-content:flex-start}
 .tgpage .tgpbar::before{left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));top:calc(-14px - env(safe-area-inset-top,0px))}
 .tgpage .ltitle.tgpt{font-size:34px;line-height:41px;font-weight:700;margin:12px 0 14px}
+/* Profile photo (owner, Dec 19 2026) */
+.avrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.avbtns{display:flex;align-items:center;gap:14px}
+.avrow>span:first-child{white-space:nowrap}
+.avpick{flex:none;width:44px!important;height:44px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0;border:0;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--muted);display:grid;place-items:center;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.avpick:active{transform:scale(1.1)}
+.avprev{display:grid;place-items:center;width:100%;height:100%}.avprev svg{width:24px;height:24px}
+.avprev img,.hprof img.hav{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avdel{flex:none;width:auto!important;min-height:0!important;height:auto!important;margin:0!important;border:0;background:none!important;padding:0;font:inherit;font-size:17px;color:light-dark(#FF3B30,#FF453A)}
+.avdel[hidden]{display:none}
+.hprof:has(img.hav){padding:0;overflow:hidden}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2084,6 +2095,17 @@ try{applyAccent(localStorage.getItem('wb-accent')||'blue')}catch(e){}
 const MNY=new Set();
 const money=v=>{if(v==null)return '—';const r=new Intl.NumberFormat(undefined,{style:'currency',currency:prefs.currency||'CZK',maximumFractionDigits:0}).format(v);MNY.add(r);return r};
 /* Meetup mode (owner, Dec 19 2026): blurs every price in the app. Every price is made by money(), so any element whose text holds one gets .mny */
+/* Profile photo (owner, Dec 19 2026): picked in Profile → Preferences, cropped square, kept small in prefs, shown in Home's profile button */
+function avIcon(){return prefs&&prefs.avatar?`<img class="hav" src="${prefs.avatar}" alt="">`:TABICON.profile}
+function avSync(){const pv=$('.avprev');if(pv)pv.innerHTML=prefs.avatar?`<img src="${prefs.avatar}" alt="">`:TABICON.profile;const d=$('[data-avdel]');if(d)d.hidden=!prefs.avatar;
+  document.querySelectorAll('.hprof').forEach(b=>{const h=avIcon();if(b.innerHTML!==h)b.innerHTML=h})}
+function avSave(){avSync();db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-avpick]'))$('#avIn')?.click();else if(e.target.closest?.('[data-avdel]')){delete prefs.avatar;avSave()}});
+document.addEventListener('change',async e=>{if(e.target.id!=='avIn')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const url=URL.createObjectURL(f),img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+    const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=240;
+    c.getContext('2d').drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,240,240);URL.revokeObjectURL(url);prefs.avatar=c.toDataURL('image/jpeg',.85);avSave()}
+  catch(_){toast('Could not open the photo.')}});
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-meetup]');if(!t)return;
   prefs.meetup=!prefs.meetup;t.setAttribute('aria-checked',String(prefs.meetup));
   /* the blur animates only when the switch is flipped; prices on a new screen are blurred from their first frame */
@@ -2333,7 +2355,7 @@ function renderHome(){
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
-  el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box</h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${TABICON.profile}</button></div>
+  el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box</h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${avIcon()}</button></div>
   <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div></div><div class="hbtns2 hbig"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
   ${''/* the Wrist check button was removed from Home (owner) */}
@@ -4518,7 +4540,7 @@ function renderSettings(){
   if(!v.dataset.built){
     v.dataset.built=1;
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
-    <div class="bub"><h3>Preferences</h3><div class="form"><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div></div>
+    <div class="bub"><h3>Preferences</h3><div class="form"><div class="full avrow"><span>Profile photo</span><span class="avbtns"><button type="button" class="avdel" data-avdel>Remove</button><button type="button" class="avpick" data-avpick aria-label="Choose profile photo"><span class="avprev"></span></button></span><input type="file" accept="image/*" id="avIn" hidden></div><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div></div>
     <div class="bub"><h3>Backup</h3><p class="bp">Your watches and photos are stored only on this phone, inside this app. Save a backup now and then (to Files or iCloud Drive): you can restore it here or on another phone.</p>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button class="pri" data-export>Save backup (<span class="nW"></span>)</button></div>
       <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div><div class="full"><button data-importworn>Import wrist log and Journal from a backup file</button><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
@@ -4529,7 +4551,7 @@ function renderSettings(){
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
     $('#wstart').addEventListener('change',e=>{prefs.weekStart=+e.target.value;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'));render()});
   }
-  $('[data-meetup]')?.setAttribute('aria-checked',String(!!prefs.meetup));$('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());applyAccent(prefs.accent);
+  $('[data-meetup]')?.setAttribute('aria-checked',String(!!prefs.meetup));avSync();$('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());applyAccent(prefs.accent);
   v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');v.querySelector('.lastb').textContent=META.lastBackup?fmtDate(new Date(META.lastBackup).toISOString().slice(0,10)):'Never';v.querySelector('.nD').textContent=nd;
 }
 function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render()}
@@ -4600,7 +4622,7 @@ async function importBackup(text){
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
     try{await write(id,body);n++}catch(e){}
   }
-  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
+  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&d.prefs.avatar.startsWith('data:image/'))prefs.avatar=d.prefs.avatar;try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
   toast(`Restored ${n} of ${list.length} watches`);
