@@ -1980,6 +1980,11 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .tgdig{display:flex;flex-direction:column;align-items:center;gap:18px}
 .tgdz,.tgdd{font-size:15px;color:var(--muted);white-space:nowrap}
 .tgdz{text-transform:uppercase;font-size:13px;letter-spacing:.02em}
+/* Timegrapher Settings: title + sticky back button exactly like Profile (owner, Dec 19 2026) */
+.tgpage{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.tgpage .tgpbar{margin:0;justify-content:flex-start}
+.tgpage .tgpbar::before{left:-16px;right:-16px}
+.tgpage .ltitle.tgpt{font-size:34px;line-height:41px;font-weight:700;margin:12px 0 14px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2917,8 +2922,8 @@ function tgPageOpen(on){
   if(on){
     if(pg&&document.querySelectorAll('#tgTip').length>1){pg.remove();pg=null}
     if(!pg){pg=document.createElement('div');pg.id='tgPage';pg.className='tgpage';
-      pg.innerHTML='<div class="tgpbar"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle">Settings</h2><div class="tgpbody"></div>';
-      const b=pg.querySelector('.tgpbody');['#tgTip','#tgGuide'].forEach(q=>{const n=$(q);if(n)b.appendChild(n)});document.body.appendChild(pg)}
+      pg.innerHTML='<div class="tgpbar hstick"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle stitle tgpt">Settings</h2><div class="tgpbody"></div>';
+      const b=pg.querySelector('.tgpbody');['#tgTip','#tgGuide'].forEach(q=>{const n=$(q);if(n)b.appendChild(n)});pg.addEventListener('scroll',()=>{const b=pg.querySelector('.tgpbar');b.classList.toggle('stuck',pg.scrollTop>20)},{passive:true});document.body.appendChild(pg)}
     void pg.offsetWidth;pg.style.transform='';pg.classList.add('open')}
   else if(pg){pg.style.transition='';pg.style.transform='';pg.classList.remove('open')}
 }
