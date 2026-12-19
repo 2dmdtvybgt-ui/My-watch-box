@@ -2020,6 +2020,56 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .avcbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-between;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 16px)}
 .avcbar button{border:0;background:none!important;color:#fff;font:inherit;font-size:17px;padding:12px 4px;min-height:44px;width:auto;margin:0}
 .avcbar [data-cok]{font-weight:600}
+/* Edit mode on the watch page (owner, Dec 19 2026): pills = editable; sticky Cancel · Editing · Done */
+#panel.emode .phead.ebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 8px;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 .5px 0 var(--line)}
+#panel.emode .ebtxt{justify-self:start;min-height:44px;width:auto;margin:0;padding:0 8px;border:0;background:none!important;font:inherit;font-size:17px;color:var(--accv)}
+#panel.emode .ebt{text-align:center;min-width:0;line-height:1.2}
+#panel.emode .ebt b{display:block;font-size:17px;font-weight:600}
+#panel.emode .ebt small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#panel.emode .ebdone{justify-self:end;min-height:44px;height:44px;width:auto;margin:0;padding:0 20px;border:0;border-radius:22px;background:var(--accv)!important;color:var(--accink);font:inherit;font-size:17px;font-weight:600;opacity:1!important;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#panel.emode .ebdone:active{transform:scale(1.06)}
+#panel.emode .form label:not(.dfield),#panel.emode .form .dfield{display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:0;padding:6px 0}
+#panel.emode .form label>span:first-child{flex:none;max-width:45%}
+#panel.emode .form label input:not([type=hidden]):not([type=date]),#panel.emode .form label select,#panel.emode .form label textarea,#panel.emode .epill,#panel.emode .dfield .dval{
+  min-height:38px;margin:0;padding:7px 12px;border:1.5px solid transparent!important;border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;color:var(--ink);font:inherit;font-size:17px;box-shadow:none!important;outline:0;transition:border-color .2s,background .2s}
+#panel.emode .form label input:not([type=hidden]):not([type=date]),#panel.emode .form label select{flex:1 1 auto;min-width:0;max-width:62%;width:auto;text-align:right}
+#panel.emode .epill{display:inline-flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;max-width:62%;justify-content:flex-end}
+#panel.emode .form label .epill input:not([type=hidden]){flex:1;min-width:0;max-width:none!important;padding:0!important;border:0!important;background:none!important;min-height:0!important;border-radius:0;text-align:right}
+#panel.emode .eunit{flex:none;color:var(--muted);font-size:15px}
+#panel.emode .form label select{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:14px!important}
+#panel.emode .dfield .dval{display:inline-flex;align-items:center;gap:6px;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:14px!important}
+#panel.emode .form label.etxt{flex-direction:column;align-items:stretch}
+#panel.emode .form label.etxt>span:first-child{max-width:none;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+#panel.emode .form label textarea{width:100%;max-width:none;text-align:left;line-height:1.4;min-height:96px;resize:vertical}
+#panel.emode .form label:focus-within input:not([type=hidden]),#panel.emode .form label:focus-within select,#panel.emode .form label:focus-within textarea,#panel.emode .form label:focus-within .epill{border-color:var(--accv)!important}
+#panel.emode .form label.eerr input:not([type=hidden]),#panel.emode .form label.eerr select,#panel.emode .form label.eerr .epill,#panel.emode .form label.eerr textarea{border-color:light-dark(#FF3B30,#FF453A)!important;background:color-mix(in srgb,light-dark(#FF3B30,#FF453A) 16%,var(--card))!important}
+#panel.emode .emsg{display:flex;align-items:center;gap:6px;margin:6px 4px 12px;font-size:13px;color:light-dark(#D70015,#FF6961)}
+#panel.emode .emsg svg{flex:none;width:14px;height:14px}
+/* tags */
+#panel.emode .etagbub .form{display:none!important}
+#panel.emode .etags{display:flex;flex-wrap:wrap;gap:8px}
+#panel.emode .etag{display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 0 0 14px;border-radius:17px;background:color-mix(in srgb,var(--accv) 16%,transparent);color:var(--accv);font-size:15px;font-weight:600}
+#panel.emode .etag button{display:grid;place-items:center;width:34px;height:34px;min-height:0;margin:0;padding:0;border:0;background:none!important;color:inherit}
+#panel.emode .etag button svg{width:12px;height:12px}
+#panel.emode .etadd{height:34px;min-height:0;width:auto;margin:0;padding:0 14px;border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent)!important;border-radius:17px;background:none!important;color:var(--muted);font:inherit;font-size:15px;font-weight:600}
+/* tiles: number + unit, accuracy locked */
+#panel.emode .etiles .form{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+#panel.emode .etiles .form label,#panel.emode .elock{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;padding:10px 12px!important;min-height:0!important;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 18px;background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:none!important}
+#panel.emode .etiles .form label>span:first-child{max-width:none;font-size:13px;color:var(--muted)}
+#panel.emode .etiles .epill{max-width:none;justify-content:flex-start}
+#panel.emode .etiles .form label .epill input:not([type=hidden]){text-align:left;font-size:22px;font-weight:600}
+#panel.emode .elock{-webkit-mask-box-image:none;border:1.5px dashed color-mix(in srgb,var(--ink) 25%,transparent);border-radius:18px;background:none}
+#panel.emode .elk{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}#panel.emode .elk svg{width:14px;height:14px}
+#panel.emode .elock b{font-size:22px;font-weight:600;color:var(--muted)}#panel.emode .elock small{font-size:12px;color:var(--muted)}
+/* Delete watch: red outline */
+#panel.emode .delwatch{background:none!important;color:light-dark(#FF3B30,#FF453A)!important;box-shadow:inset 0 0 0 1.5px light-dark(#FF3B30,#FF453A)!important;-webkit-mask-box-image:none!important;border-radius:var(--bh)!important}
+/* Add tag sheet */
+.etpanel .etsec{background:var(--bg);-webkit-mask-box-image:var(--sq) 100 / 18px;padding:0 16px;margin-bottom:16px}
+.etrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}.etrow+.etrow{box-shadow:inset 0 .5px 0 var(--line)}
+.etrow input,.etrow select{flex:1;max-width:60%;min-height:38px;margin:0;padding:7px 12px;border:1.5px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:inherit;font-size:17px;text-align:right}
+.etrow input:focus,.etrow select:focus{border-color:var(--accv);outline:0}
+.eth{margin:0 4px 8px;font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
+.etchips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3609,6 +3659,7 @@ function render(){
 
 function backBtn(){const l=navLabel(tab);return `<button class="back" data-close aria-label="Back to ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${l}</span></button>`}
 function openSheet(html,keep){
+  $('#panel')?.classList.remove('emode');
   const p=$('#panel'),old=p.querySelector('.pbody')?.scrollTop||0;p.innerHTML=html;
   const head=p.querySelector('.phead'),body=document.createElement('div');body.className='pbody';
   while(head&&head.nextSibling)body.appendChild(head.nextSibling);p.appendChild(body);
@@ -3924,9 +3975,84 @@ function showEditor(w){lastVariants=[];autoPending=!w;
     const seg=document.createElement('div');seg.className='cseg dseg eseg';seg.setAttribute('role','radiogroup');
     seg.innerHTML=[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('');
     fm.before(seg);
+    if(w)eMode(w,fm,P);
   }}
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
+
+/* Edit mode on the watch page (owner, Dec 19 2026): the same page, values become "pills". Sticky bar Cancel · Editing · Done;
+   Done is always active and checks first (old rule: a brand, model or photo; numbers must be numbers); Cancel asks when changed.
+   Add a watch keeps the plain editor. */
+let eSnap='';
+function eName(){return [$('#f_brand')?.value,$('#f_model')?.value].map(x=>String(x||'').trim()).filter(Boolean).join(' ')||'Untitled'}
+function eMode(w,fm,P){
+  const pn=$('#panel');pn.classList.add('emode');
+  const head=pn.querySelector('.phead');
+  if(head){head.className='phead ebar';head.innerHTML=`<button type="button" class="ebtxt" data-cancel>Cancel</button><div class="ebt"><b>Editing</b><small id="ebName">${esc(eName())}</small></div><button type="button" class="ebdone" data-save>Done</button>`}
+  pn.querySelector('.pbody>.ptitle')?.remove();
+  /* tags: origin, movement type and styles as chips with ×; + Add tag opens a small sheet */
+  const st=$('#f_styles'),og=$('#f_origin'),mv=$('#f_movement');
+  const g1=$('#f_styles')?.closest('.bub');
+  if(g1){g1.classList.add('etagbub');const tw=document.createElement('div');tw.className='etags';tw.setAttribute('role','group');tw.setAttribute('aria-label','Tags');g1.prepend(tw);eTags()}
+  /* tiles: diameter, water resistance, power reserve + locked accuracy */
+  const tl=P.overview.querySelectorAll(':scope>.bub')[2];
+  if(tl){tl.classList.add('etiles');const tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))),r=tgs[0];
+    const lk=document.createElement('div');lk.className='elock';lk.setAttribute('aria-label','Accuracy, from Journal, not editable');
+    lk.innerHTML=`<span class="elk"><span>Accuracy</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>${r?esc((r.rate>0?'+':r.rate<0?'−':'±')+Math.abs(r.rate).toFixed(1)+' s/d'):'–'}</b><small>${r?'From Journal · '+esc(fmtDate(String(r.at).slice(0,10))):'From Journal'}</small>`;
+    tl.querySelector('.form')?.appendChild(lk)}
+  /* units next to numbers (twins too) */
+  const cur=prefs.currency||'CZK';
+  pn.querySelectorAll('.form label').forEach(l=>{const i=l.querySelector('input:not([type=hidden]):not([type=date]),select,textarea');if(!i)return;
+    const k=(i.id||'').replace(/^f_/,'')||[...F].find(([kk])=>{const o=$('#f_'+kk);return o&&o.closest('label')&&o.closest('label').querySelector('span')?.textContent===l.querySelector('span')?.textContent})?.[0];
+    const u=UNITS[k]?UNITS[k].trim():(k==='paid'||k==='retail')?cur:'';
+    if(u&&!l.querySelector('.eunit')){const ls=l.querySelector('span');if(ls&&ls.firstChild&&ls.firstChild.nodeType===3)ls.firstChild.textContent=ls.firstChild.textContent.replace(/\s*\([^)]*\)\s*$/,'');const wr=document.createElement('span');wr.className='epill';i.before(wr);wr.appendChild(i);const e=document.createElement('span');e.className='eunit';e.textContent=u;wr.appendChild(e)}
+    if(i.tagName==='SELECT')l.classList.add('esel');if(i.tagName==='TEXTAREA')l.classList.add('etxt')});
+  tl?.querySelectorAll('label>span:first-child').forEach(x=>{x.textContent=x.textContent.replace(/\s*\(.*\)\s*$/,'')});
+  if(w.status!=='sold'){const sl=$('#f_soldAt')?.closest('label');if(sl)sl.style.display='none'}
+  pn.querySelectorAll('input[inputmode=decimal]').forEach(i=>i.setAttribute('enterkeyhint','done'));
+  $('#f_year')?.setAttribute('inputmode','numeric');
+  setTimeout(()=>{eSnap=JSON.stringify(readForm())},0);
+}
+function eTags(){const tw=$('#panel .etags');if(!tw)return;const og=$('#f_origin')?.value.trim(),mv=$('#f_movement')?.value.trim(),on=($('#f_styles')?.value||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const x='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const tag=(l,k,v)=>`<span class="etag">${esc(l)}<button type="button" data-etx="${k}" data-etv="${esc(v||'')}" aria-label="Remove ${esc(l)}">${x}</button></span>`;
+  tw.innerHTML=(og?tag(og,'origin'):'')+(mv?tag(mv,'movement'):'')+on.map(v=>tag(v,'style',v)).join('')+'<button type="button" class="etadd" data-etadd>+ Add tag</button>'}
+function eSet(id,v){const o=$('#'+id);if(!o)return;o.value=v;o.dispatchEvent(new Event('input',{bubbles:true}));o.dispatchEvent(new Event('change',{bubbles:true}))}
+function eTagSheet(){let sh=$('#etSheet');if(sh)sh.remove();sh=document.createElement('div');sh.id='etSheet';sh.className='avsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Add tag');
+  const mv=$('#f_movement');
+  sh.innerHTML=`<div class="avpanel etpanel"><div class="avhead"><span></span><b>Add tag</b><button type="button" class="avtxt avdone" data-etok>Done</button></div>
+    <div class="etsec"><label class="etrow"><span>Country of origin</span><input id="etOrigin" value="${esc($('#f_origin')?.value||'')}" autocomplete="off" placeholder="e.g. Switzerland"></label>
+    <label class="etrow"><span>Movement type</span><select id="etMove">${mv?[...mv.options].map(o=>`<option value="${esc(o.value)}"${o.value===mv.value?' selected':''}>${esc(o.textContent)}</option>`).join(''):''}</select></label></div>
+    <h4 class="eth">Style</h4><div class="stchips etchips">${STYLES.map(x=>`<button type="button" class="stchip" data-style="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(sh);stylesSync();void sh.offsetWidth;sh.classList.add('open')}
+function eTagClose(){const sh=$('#etSheet');if(!sh)return;const o=$('#etOrigin'),m=$('#etMove');if(o)eSet('f_origin',o.value.trim());if(m)eSet('f_movement',m.value);
+  $('#panel .etagbub label:has(select)')?.querySelector('select')&&($('#panel .etagbub label:has(select) select').value=m?m.value:'');
+  sh.classList.remove('open');setTimeout(()=>sh.remove(),400);eTags()}
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-etx],[data-etadd],[data-etok]')||(e.target.id==='etSheet'?e.target:null);if(!t)return;
+  if(t.id==='etSheet'||t.hasAttribute('data-etok'))return eTagClose();
+  if(t.hasAttribute('data-etadd'))return eTagSheet();
+  const k=t.dataset.etx;if(k==='origin')eSet('f_origin','');else if(k==='movement')eSet('f_movement','');else{const b=$('#panel .stchip[data-style="'+CSS.escape(t.dataset.etv)+'"]');b?.click()}
+  setTimeout(eTags,0)});
+document.addEventListener('click',e=>{if(e.target.closest?.('.stchip'))setTimeout(eTags,0)});
+/* checks before saving; the first wrong field is shown in red with a line under its card; it clears as soon as it's fixed */
+function eErrs(){const out=[];const val=id=>($('#'+id)?.value||'').trim();
+  if(!val('f_brand')&&!val('f_model')&&!(editing&&(editing.photo||pics(editing).length)))out.push(['f_model',"Add a brand or model (or a photo). Fix it to save."]);
+  for(const[k,l,t]of F){if(k==='h'||t!=='num')continue;const v=val('f_'+k);if(v!==''&&num(v)==null)out.push(['f_'+k,`${LABELS[k]||l} must be a number. Fix it to save.`])}
+  return out}
+function eClear(){document.querySelectorAll('#panel .eerr').forEach(x=>x.classList.remove('eerr'));document.querySelectorAll('#panel .emsg').forEach(x=>x.remove())}
+function eShow(id,msg){const o=$('#'+id);if(!o)return;const act=$('#panel .dpane:not([hidden])');
+  /* a field with a twin on the open part is shown there */
+  let el=o;if(act&&!act.contains(o)){const tw=[...act.querySelectorAll('input,select')].find(m=>!m.id&&m.closest('label')?.querySelector('span')?.textContent===o.closest('label')?.querySelector('span')?.textContent);
+    if(tw)el=tw;else{const pane=o.closest('.dpane');if(pane)$('#panel [data-dtab='+pane.dataset.dp+']')?.click()}}
+  const l=el.closest('label');l?.classList.add('eerr');const card=el.closest('.bub')||l;const m=document.createElement('p');m.className='emsg';m.setAttribute('role','alert');
+  m.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>${esc(msg)}`;card.after(m);
+  setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
+function eCheck(){eClear();const er=eErrs();if(!er.length)return true;eShow(er[0][0],er[0][1]);return false}
+document.addEventListener('input',e=>{if(!$('#panel.emode'))return;const n=$('#ebName');if(n&&/^f_(brand|model)$/.test(e.target.id||''))n.textContent=eName();
+  if($('#panel .eerr')){const er=eErrs();const shown=$('#panel .emsg');if(!er.length||(shown&&!er.some(([,m])=>shown.textContent===m)))eClear()}});
+function eDirty(){try{return !!eSnap&&JSON.stringify(readForm())!==eSnap}catch(_){return false}}
+/* the open field stays above the keyboard */
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.closest?.('#panel.emode')||!t.matches('input,select,textarea'))return;setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),320)});
 
 async function shrink(file){
   try{
@@ -4222,6 +4348,7 @@ function readForm(){
   return o;
 }
 async function save(){
+  if($('#panel.emode')&&!eCheck())return;
   const o=readForm();
   if(!o.brand&&!o.model&&!o.photo){toast('Add a photo, or fill in the brand and model.');$('#panel [data-dtab=overview]')?.click();$('#f_brand').focus();return}
   if(o.status==='sold'){if(!o.soldAt)o.soldAt=dkey(new Date())}else delete o.soldAt;
@@ -4752,7 +4879,8 @@ document.addEventListener('click',e=>{
   else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('.bar').classList.remove('searching');render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
   else if(t.hasAttribute('data-close'))closeSheet();
-  else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
+  else if(t.hasAttribute('data-cancel')){const go=()=>{const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()};
+    if($('#panel.emode')&&eDirty())askConfirm('Discard changes?','Your changes to this watch will be lost.','Discard').then(ok=>{if(ok)go()});else go()}
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
   else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
   else if(t.hasAttribute('data-unsold')){if(detailId)markUnsold(detailId)}
