@@ -5,7 +5,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 ## Colours (CSS variables only, never hex in new code)
 - Page `--bg`, card `--card`, text `--ink`, secondary text `--muted`, separators `--line`, grey fills `--fill` / `--slot`.
 - Accent `--acc` (text/icons), `--accv` (filled backgrounds), `--accink` (text on `--accv`). Tinted button: `color-mix(in srgb,var(--acc) 16%,transparent)` + `color:var(--acc)`.
-- Destructive: `--bad` / `light-dark(#FF3B30,#FF453A)`. iOS switch on: `light-dark(#34C759,#30D158)`.
+- Destructive: `--bad` / `light-dark(#FF3B30,#FF453A)`. iOS switch on: accent `var(--accv)`.
 - Everything works in light and dark (`light-dark()`).
 
 ## Shapes
