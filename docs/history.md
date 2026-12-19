@@ -225,3 +225,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: Meetup mode switch in Profile → Preferences; blurs every price (anything made by money(), plus the price fields in Edit) with a smooth transition.
 - Dec 19: Meetup mode: prices marked synchronously (no flash on screen change), blur animates only when switching; iOS-style green switch.
 - Dec 19: calendar wrist-check row clipped while swiping (didn't stay inside the card).
+- Dec 19: calendar swipe now slides to the card edge (clip on the day list, like the Journal).
