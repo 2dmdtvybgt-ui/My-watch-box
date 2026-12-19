@@ -1,0 +1,40 @@
+# Watch Box design system (follow for every edit and new feature)
+
+Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own apps, then reuse an existing class from `index.html` instead of inventing one.
+
+## Colours (CSS variables only, never hex in new code)
+- Page `--bg`, card `--card`, text `--ink`, secondary text `--muted`, separators `--line`, grey fills `--fill` / `--slot`.
+- Accent `--acc` (text/icons), `--accv` (filled backgrounds), `--accink` (text on `--accv`). Tinted button: `color-mix(in srgb,var(--acc) 16%,transparent)` + `color:var(--acc)`.
+- Destructive: `--bad` / `light-dark(#FF3B30,#FF453A)`. iOS switch on: `light-dark(#34C759,#30D158)`.
+- Everything works in light and dark (`light-dark()`).
+
+## Shapes
+- Corners are squircles: `-webkit-mask-box-image:var(--sq) 100 / Rpx` (+ `border-radius:0`). R: cards/sections 26px, big photo 40px, tiles 21px, small rows/inputs 18px, mini 16px.
+- Round things (icon buttons, pills, switches): `border-radius:999px` / 50%.
+- Round icon buttons: `.morebtn glass`, size `var(--bh)`, icon 24px. One button height everywhere: `--bh`.
+- Floating controls use `.glass` (blur 22px, 62% card, hairline border, soft shadow).
+
+## Spacing
+- Gaps: 6 / 8 / 10 / 12px (12 default between items). Card padding 12–16px vertical, 16px horizontal. Between cards/sections 16px.
+- Section label above a card: 13px uppercase, `--muted`, 16px side inset (`.pghead h3`, `.bub h3`).
+- Rows: min 44px tall (52px with subtitle), `.5px solid var(--line)` separator, none on the last row.
+
+## Type
+- Inter / system. Large title 34/41 bold (`.ltitle`). Body 17px. Secondary 15px. Small/labels 13px. Nothing smaller than 11px.
+
+## Motion
+- Default easing `--ease` = `cubic-bezier(.32,.72,0,1)`, 0.28–0.35s. Springy pop (buttons, knobs): `cubic-bezier(.3,1.6,.5,1)`.
+- Pressed buttons: `transform:scale(1.1)` on `:active`.
+- Animate only transform/opacity/filter. Never animate on screen change, only on the user's action (no flashes).
+
+## Gestures (all like iOS)
+- Pushed page (Profile, Timegrapher Settings): slides in from the right, Back button top-left, swipe from the left edge (≤24px) goes back.
+- Sheets: slide up, grabber, swipe down / Done / tap above closes.
+- Delete in lists: swipe row left → red rounded Delete button (`.jrow` / `.jin` / `.jdel`), row content slides to the card edge (clip on the card/list, not the row), tap Delete = delete at once + Undo toast.
+- Bulk delete: Edit → tick circles → red "Delete N" button; always asks first.
+- Sideways sliders: own pointer swipe (not CSS scroll-snap, it sticks on iPhone); finger moves 1:1, release keeps velocity.
+- Every change gets a toast; destructive ones offer Undo.
+
+## Controls
+- Switch: iOS 51×31 track, 27px white knob (`.mtsw`). Selects show as tiles with a chevron. Primary button: tinted accent (`.pri`). Destructive text button: `.pgdel`.
+- UI text in English, short, sentence case.
