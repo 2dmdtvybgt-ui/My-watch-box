@@ -1956,6 +1956,11 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .hdlw>.hdaylist{margin-left:0;margin-right:0}
 .hdlw>.hdlghost{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
 .dwrow{border-bottom:.5px solid var(--line)}.dwrow:last-child{border-bottom:0}.dwrow .jin{min-height:44px;padding:0}.dwrow .dprow{border-bottom:0}
+.tgcog{width:var(--bh);height:var(--bh);flex:none}.tgcog svg{width:24px;height:24px}
+.tgpage{position:fixed;inset:0;z-index:500;overflow-y:auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 28px);transform:translateX(100%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
+.tgpage.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.tgpage .tgpbar{display:flex;margin:0 0 6px}.tgpage .ltitle{margin:0 0 14px}
+.tgpage .tgtip,.tgpage .tgguide{grid-template-rows:1fr;margin:0 0 12px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2774,7 +2779,7 @@ function tgWheelSync(){
 function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
-    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><span class="tgtbs"><button class="tgtipb" data-tgtip aria-expanded="false" aria-controls="tgTip" aria-label="Settings"><svg class="tgbook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span><svg class="tgchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="tgtipb tggb2" data-tgguide aria-expanded="false" aria-controls="tgGuide" aria-label="Guide"><svg class="tgbook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg><svg class="tgchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></span></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="bub tgsbub"><div class="form">
+    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><span class="tgtbs"><button class="morebtn glass tgcog" data-tgpage aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="bub tgsbub"><div class="form">
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
       <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div></div></div>
@@ -2876,7 +2881,28 @@ async function tgSaveTo(id){
     if(TGM.run){tgSend({reset:1});TGM.t0=Date.now();TGM.warm=false}TGM.avg=[];TGM.snap=null;TGM.hist=[];TGM.out=null;TGM.t0=TGM.run?TGM.t0:0;tgPaintTG(true);
     toast(nx?`Saved to ${wname(w)}. Now switch position to ${nx.toLowerCase()}.`:`Saved to ${wname(w)}. All positions done.`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
   catch(e){toast('Could not save the measurement.')}}
+/* Timegrapher Settings + Guide: one round cogwheel button opens them as their own page that slides in from the right, like Profile (owner, Dec 19 2026) */
+function tgPageOpen(on){
+  let pg=$('#tgPage');
+  if(on){
+    if(pg&&document.querySelectorAll('#tgTip').length>1){pg.remove();pg=null}
+    if(!pg){pg=document.createElement('div');pg.id='tgPage';pg.className='tgpage';
+      pg.innerHTML='<div class="tgpbar"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle">Settings</h2><div class="tgpbody"></div>';
+      const b=pg.querySelector('.tgpbody');['#tgTip','#tgGuide'].forEach(q=>{const n=$(q);if(n)b.appendChild(n)});document.body.appendChild(pg)}
+    void pg.offsetWidth;pg.style.transform='';pg.classList.add('open')}
+  else if(pg){pg.style.transition='';pg.style.transform='';pg.classList.remove('open')}
+}
+{let sw=null;const pg=()=>$('#tgPage');
+  document.addEventListener('touchstart',e=>{const p=pg();if(!p||!p.classList.contains('open')||e.touches[0].clientX>24)return;const t=e.touches[0];sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
+    if(!sw.on){if(Math.abs(dy)>=8&&Math.abs(dy)*1.5>=Math.abs(dx)){sw=null;return}if(dx<12||dx<Math.abs(dy)*2||!e.cancelable)return;sw.on=true;pg().style.transition='none'}
+    if(e.cancelable)e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`},{passive:false});
+  const end=()=>{if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;const m=pg(),v=s0.dx/Math.max(1,performance.now()-s0.t0),go=s0.dx>innerWidth*.35||(v>.45&&s0.dx>40);
+    m.style.transition='';if(go)tgPageOpen(false);else m.style.transform=''};
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)}
 function tgClick(t){
+  if(t.hasAttribute('data-tgpage')){tgPageOpen(true);return true}
+  if(t.hasAttribute('data-tgpback')){tgPageOpen(false);return true}
   if(t.hasAttribute('data-tgguide')||t.hasAttribute('data-tgtip')){const g=t.hasAttribute('data-tgguide'),o=t.getAttribute('aria-expanded')!=='true';
     const other=$(g?'[data-tgtip]':'[data-tgguide]');if(o&&other&&other.getAttribute('aria-expanded')==='true'){other.setAttribute('aria-expanded','false');$(g?'#tgTip':'#tgGuide').classList.remove('open')}
     if(g){t.setAttribute('aria-expanded',String(o));$('#tgGuide').classList.toggle('open',o);return true}}
