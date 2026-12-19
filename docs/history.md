@@ -227,3 +227,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: calendar wrist-check row clipped while swiping (didn't stay inside the card).
 - Dec 19: calendar swipe now slides to the card edge (clip on the day list, like the Journal).
 - Dec 19: design system written to docs/design.md, referenced from CLAUDE.md.
+- Dec 19: Atomic time analog dial shows day (3 letters) + date window at 3 o'clock; digital time has time zone above and date below.
