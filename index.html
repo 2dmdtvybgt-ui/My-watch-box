@@ -1961,6 +1961,12 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .tgpage.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1)}
 .tgpage .tgpbar{display:flex;margin:0 0 6px}.tgpage .ltitle{margin:0 0 14px}
 .tgpage .tgtip,.tgpage .tgguide{grid-template-rows:1fr;margin:0 0 12px}
+/* Editor photos as a slider the size of the detail photo (owner, Dec 19 2026) */
+.pgrid{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pgrid::-webkit-scrollbar{display:none}
+.pgrid .pt{flex:none;width:min(100%,420px)!important;scroll-snap-align:center;scroll-snap-stop:always}
+.pgrid.pgempty .pt.padd{width:100%!important;aspect-ratio:5/2}
+@supports (-webkit-mask-box-image: none){.pgrid .pt{-webkit-mask-box-image:var(--sq) 100 / 40px}.pgrid .pt.padd{-webkit-mask-box-image:none}}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3824,9 +3830,10 @@ function photoCtl(){
   const e=editing,g=$('#pgrid');if(!e||!g)return;
   if(!pgSel)pgSel=new Set();
   const a=pics(e);for(const id of [...pgSel])if(!a.includes(id))pgSel.delete(id);const sel=pgSel;
-  g.classList.toggle('selecting',a.length>0);g.classList.toggle('pgempty',!a.length);
+  const sl=g.scrollLeft;g.classList.toggle('selecting',a.length>0);g.classList.toggle('pgempty',!a.length);
   g.innerHTML=a.map((id,i)=>`<button type="button" class="pt${sel&&sel.has(id)?' on':''}" data-pt="${esc(id)}" aria-label="Photo ${i+1}${i?'':', cover'}"${sel?` aria-pressed="${sel.has(id)}"`:''}><img alt="" decoding="async" draggable="false" src="${esc(photoSrc(id))}">${i?'':'<span class="pcov">Cover</span>'}<span class="pchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span></button>`).join('')
     +(`<button type="button" class="pt padd" data-addphoto aria-label="Add photos"><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="glabel">Add photo</span></button>`);
+  g.scrollLeft=sl;
   const b=$('[data-pgsel]');if(b){b.hidden=!a.length;b.textContent=a.length&&sel.size===a.length?'Deselect all':'Select all'}
   const d=$('#pgdel');if(d){const n=sel.size;d.hidden=!n;d.disabled=!n;d.textContent=n?`Delete ${n} photo${n>1?'s':''}`:'Delete'}
 }
@@ -3845,8 +3852,11 @@ async function pgDelete(){
   let dr=null;
   const tiles=()=>[...document.querySelectorAll('#pgrid .pt[data-pt]')];
   const place=(n,dx,dy,extra='')=>{n.style.transform=`translate3d(${dx}px,${dy}px,0)${extra}`};
-  const frame=()=>{if(!dr)return;dr.raf=0;place(dr.t,dr.fx-dr.x,dr.fy-dr.y,' scale(1.08)');
-    let best=dr.cur,bd=1e9;dr.slots.forEach((r,k)=>{const d=Math.hypot(dr.fx-r.cx,dr.fy-r.cy);if(d<bd){bd=d;best=k}});
+  const frame=()=>{if(!dr)return;dr.raf=0;const g=dr.g,gr=g.getBoundingClientRect();
+    if(dr.fx<gr.left+56)g.scrollLeft-=14;else if(dr.fx>gr.right-56)g.scrollLeft+=14;
+    const sd=g.scrollLeft-dr.sl0,fcx=dr.fx+g.scrollLeft-dr.sl0;if(dr.fx<gr.left+56||dr.fx>gr.right-56)dr.raf=requestAnimationFrame(frame);
+    place(dr.t,dr.fx-dr.x+sd,dr.fy-dr.y,' scale(1.08)');
+    let best=dr.cur,bd=1e9;dr.slots.forEach((r,k)=>{const d=Math.abs(fcx-(r.cx-dr.sl0));if(d<bd){bd=d;best=k}});
     if(best===dr.cur)return;dr.cur=best;
     const ord=dr.all.map((_,k)=>k).filter(k=>k!==dr.from);ord.splice(best,0,dr.from);
     ord.forEach((k,pos)=>{if(k===dr.from)return;const a=dr.slots[k],b=dr.slots[pos];place(dr.all[k],b.l-a.l,b.t-a.t)});
@@ -3854,8 +3864,8 @@ async function pgDelete(){
   };
   const start=t=>{
     const all=tiles(),from=all.indexOf(t);if(from<0)return;
-    const slots=all.map(n=>{const r=n.getBoundingClientRect();return{l:r.left,t:r.top,cx:r.left+r.width/2,cy:r.top+r.height/2}});
-    Object.assign(dr,{on:true,all,from,cur:from,slots,ord:all.map((_,k)=>k)});
+    const g=document.getElementById('pgrid'),sl0=g.scrollLeft,slots=all.map(n=>{const r=n.getBoundingClientRect();return{l:r.left+sl0,t:r.top,cx:r.left+sl0+r.width/2,cy:r.top+r.height/2}});
+    g.style.scrollSnapType='none';Object.assign(dr,{g,sl0,on:true,all,from,cur:from,slots,ord:all.map((_,k)=>k)});
     document.getElementById('pgrid').classList.add('dragging');t.classList.add('lift');place(t,0,0,' scale(1.08)');
     try{navigator.vibrate?.(8)}catch(_){}
   };
@@ -3863,7 +3873,7 @@ async function pgDelete(){
     if(!dr)return;clearTimeout(dr.timer);if(dr.raf)cancelAnimationFrame(dr.raf);const d=dr;dr=null;if(!d.on)return;pgDragAt=performance.now();
     const a=d.slots[d.from],b=d.slots[d.cur];d.t.classList.add('drop');place(d.t,b.l-a.l,b.t-a.t);
     setTimeout(()=>{
-      const g=document.getElementById('pgrid');if(g)g.classList.remove('dragging');
+      const g=document.getElementById('pgrid');if(g){g.classList.remove('dragging');g.style.scrollSnapType=''}
       const ed=editing;if(!ed)return;
       if(d.cur!==d.from){const ids=d.all.map(n=>n.dataset.pt),old=ed.photo;setPics(ed,d.ord.map(k=>ids[k]));coverCheck(ed,old)}
       photoCtl();
