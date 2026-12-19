@@ -241,4 +241,3 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: Profile photo sheet (Cancel/Done, Choose/Remove Photo) + Move and Scale circle crop (pan, pinch, double-tap reset); saved only on Done.
 - Dec 19: Choose / Remove Photo as side-by-side filled squircle buttons (accent / red).
 - Dec 19: switches use the chosen accent colour when on.
-- Dec 19: new Edit mode on the watch page (existing watches only; Add a watch unchanged): sticky Cancel · Editing · Done bar, pills for every value, tags with × / + Add tag sheet, tiles with units + locked Accuracy, red-outlined Delete watch, Discard changes? on Cancel, Done always active with inline errors (old brand/model/photo rule + numbers). Photos, Fill in specs and Journal editing as before.
