@@ -7,6 +7,7 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - No code in the chat. After each change: 1–2 sentences on what was done + one sentence on how to try it.
 - Verify current or niche facts online and cite them; say so if you can't. End with "Istota: Vysoká/Stredná/Nízka".
 - Open only the files the task really needs.
+- Minimise token use: search (grep) instead of reading whole files, no extra checks or re-reads, no subagents unless needed.
 - If something fails twice, stop and propose a different approach.
 - Keep this file short (max one page); move details to `docs/history.md`.
 - After a change say: "Zavri Watch Box úplne, aj z prepínača aplikácií, a otvor ho znova z plochy." (WB Beta likewise when the beta changed.)
