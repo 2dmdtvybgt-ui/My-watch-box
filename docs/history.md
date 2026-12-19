@@ -237,3 +237,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: scroll stutter fix: dial clock variables set per dial (not on <html>, which restyled the whole app every second); Settings page swipe listener only on that page.
 - Dec 19: Profile photo in Profile → Preferences (square crop 240 px in prefs, restored from backups), shown in Home's profile button.
 - Dec 19: profile photo placeholder icon smaller, off the circle's edge.
+- Dec 19: Profile photo button smaller with space above/below in its row.
