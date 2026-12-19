@@ -234,3 +234,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: year window at 9 o'clock on the Atomic dial; date windows without fill.
 - Dec 19: Timegrapher Settings title and sticky back button styled like Profile.
 - Dec 19: Settings header fixed to match Profile exactly (side margin, button/title positions, sticky).
+- Dec 19: scroll stutter fix: dial clock variables set per dial (not on <html>, which restyled the whole app every second); Settings page swipe listener only on that page.

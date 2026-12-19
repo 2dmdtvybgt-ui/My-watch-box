@@ -2104,8 +2104,9 @@ function dial(){
 
 /* The placeholder dial shows the real time. Hours and minutes: CSS variables on <html>, set once a second; paused while the app is hidden. The seconds hand sweeps smoothly (owner's request) with a Web Animation per hand, its start aligned to the clock so every dial shows the same second; new dials are picked up by a MutationObserver. */
 function dialTick(){
-  const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=d.getHours()%12+m/60,r=document.documentElement.style;
-  r.setProperty('--dh',h*30+'deg');r.setProperty('--dm',m*6+'deg');
+  const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=d.getHours()%12+m/60,hv=h*30+'deg',mv=m*6+'deg';
+  /* set on each dial only: a variable on <html> restyled the whole app every second and made scrolling stutter (Dec 19 2026) */
+  document.querySelectorAll('svg.dial').forEach(el=>{const r=el.style;if(r.getPropertyValue('--dh')!==hv)r.setProperty('--dh',hv);if(r.getPropertyValue('--dm')!==mv)r.setProperty('--dm',mv)});
 }
 function dialSweep(resync){
   const t0=document.timeline.currentTime-(Date.now()%60000);
@@ -2119,7 +2120,7 @@ function dialSweep(resync){
 let dialT=0;
 function dialRun(){clearTimeout(dialT);if(document.hidden)return;dialTick();dialT=setTimeout(dialRun,1000-new Date().getMilliseconds()+5)}
 document.addEventListener('visibilitychange',()=>{dialRun();if(!document.hidden)dialSweep(true)});dialRun();
-let dialQ=0;new MutationObserver(()=>{if(!dialQ)dialQ=requestAnimationFrame(()=>{dialQ=0;dialSweep()})}).observe(document.documentElement,{childList:true,subtree:true});
+let dialQ=0;new MutationObserver(()=>{if(!dialQ)dialQ=requestAnimationFrame(()=>{dialQ=0;dialTick();dialSweep()})}).observe(document.documentElement,{childList:true,subtree:true});
 requestAnimationFrame(()=>dialSweep());
 
 /* "Add watch" and "Add photo" cards: no background, a dashed outline drawn as an SVG squircle (Apple's corner curve) so the dashes follow the same corners as every other card. */
@@ -2923,15 +2924,15 @@ function tgPageOpen(on){
     if(pg&&document.querySelectorAll('#tgTip').length>1){pg.remove();pg=null}
     if(!pg){pg=document.createElement('div');pg.id='tgPage';pg.className='tgpage';
       pg.innerHTML='<div class="tgpbar hstick"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle stitle tgpt">Settings</h2><div class="tgpbody"></div>';
-      const b=pg.querySelector('.tgpbody');['#tgTip','#tgGuide'].forEach(q=>{const n=$(q);if(n)b.appendChild(n)});pg.addEventListener('scroll',()=>{const b=pg.querySelector('.tgpbar');b.classList.toggle('stuck',pg.scrollTop>20)},{passive:true});document.body.appendChild(pg)}
+      const b=pg.querySelector('.tgpbody');['#tgTip','#tgGuide'].forEach(q=>{const n=$(q);if(n)b.appendChild(n)});pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>{const b=pg.querySelector('.tgpbar');b.classList.toggle('stuck',pg.scrollTop>20)},{passive:true});document.body.appendChild(pg)}
     void pg.offsetWidth;pg.style.transform='';pg.classList.add('open')}
   else if(pg){pg.style.transition='';pg.style.transform='';pg.classList.remove('open')}
 }
 {let sw=null;const pg=()=>$('#tgPage');
   document.addEventListener('touchstart',e=>{const p=pg();if(!p||!p.classList.contains('open')||e.touches[0].clientX>24)return;const t=e.touches[0];sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false}},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
+  window.tgPgMove=(e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
     if(!sw.on){if(Math.abs(dy)>=8&&Math.abs(dy)*1.5>=Math.abs(dx)){sw=null;return}if(dx<12||dx<Math.abs(dy)*2||!e.cancelable)return;sw.on=true;pg().style.transition='none'}
-    if(e.cancelable)e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`},{passive:false});
+    if(e.cancelable)e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`});
   const end=()=>{if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;const m=pg(),v=s0.dx/Math.max(1,performance.now()-s0.t0),go=s0.dx>innerWidth*.35||(v>.45&&s0.dx>40);
     m.style.transition='';if(go)tgPageOpen(false);else m.style.transform=''};
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)}
