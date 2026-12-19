@@ -220,3 +220,4 @@ The owner wants the app to look and behave like a native iOS app (iOS 26, Liquid
 ## Working on it
 
 Edit `index.html`, check the script parses (for example extract the last `<script>` and run `node --check`), test in a phone-sized headless browser if available, then commit and push to `main`. Tell the owner to close and reopen the Home Screen app to see the change.
+- Dec 19: wrist checks in the calendar day list can be deleted by swiping left (Delete, like the Journal).

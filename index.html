@@ -1955,6 +1955,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .hdlw{position:relative;display:flow-root;margin:0 -14px}
 .hdlw>.hdaylist{margin-left:0;margin-right:0}
 .hdlw>.hdlghost{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.dwrow{border-bottom:.5px solid var(--line)}.dwrow:last-child{border-bottom:0}.dwrow .jin{min-height:44px;padding:0}.dwrow .dprow{border-bottom:0}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2987,12 +2988,15 @@ function calHtml(all){
 /* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
    the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
    and Edit (round checkboxes + red Delete) to remove logs */
+/* a wrist check in the day list: swipe it left to show Delete, like the Journal (owner, Dec 19 2026) */
+function dwRow(w,k){const r=`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`;
+  return `<div class="jrow dwrow" data-dw="${esc(w.id)}"><span class="jin">${r}</span><button type="button" class="jdel" data-dwdel="${esc(w.id)}" data-dwday="${k}" aria-label="Delete">Delete</button></div>`}
 function dayLogged(k){
   const all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
   const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
   if(!logged.length)return '';
   const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
-  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`).join('')}</div>`;
+  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>dwRow(w,k)).join('')}</div>`;
 }
 function dayPanel(k){
   const today=dkey(new Date()),all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
@@ -3010,7 +3014,7 @@ function dayPanel(k){
       +`<button class="dpdel" data-dpdel${n?'':' disabled'}>${n?`Delete ${n}`:'Delete'}</button>`;
     return `<div class="hdaylist">${h}</div>`;
   }
-  h+=logged.length?logged.map(w=>`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`).join(''):`<p class="hnone">${k>today?'Wrist checks can’t be logged for future days.':'No wrist check this day.'}</p>`;
+  h+=logged.length?logged.map(w=>dwRow(w,k)).join(''):`<p class="hnone">${k>today?'Wrist checks can’t be logged for future days.':'No wrist check this day.'}</p>`;
   if(k<=today){
     const rest=all.filter(w=>(w.status||'collection')==='collection'&&!onDay.has(w.id)).sort((a,b)=>wname(a).localeCompare(wname(b)));
     if(rest.length){
@@ -3670,7 +3674,7 @@ async function delJournal(id,eid,sure){
     if(!x&&anim)setTimeout(()=>{if(!el.classList.contains('jopen'))el.classList.remove('jswipe')},320)};
   const closeAll=ex=>document.querySelectorAll('.jrow.jopen').forEach(o=>{if(o!==ex){o.classList.remove('jopen');set(o,0,1)}});
   window.jClose=closeAll;
-  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;const t=e.target.closest?.('.jrow[data-jev]');
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;const t=e.target.closest?.('.jrow[data-jev],.jrow[data-dw]');
     if(e.target.closest?.('.jdel'))return;if(!t){closeAll();return}
     closeAll(t);r=t;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;mode=0;W=wOf(t);base=t.classList.contains('jopen')?-W:0},true);
   document.addEventListener('pointermove',e=>{if(!r||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
@@ -3679,6 +3683,7 @@ async function delJournal(id,eid,sure){
     dx=Math.min(0,base+mx);if(dx<-W)dx=-W+(dx+W)*.3;set(r,dx)},true);
   const up=e=>{if(!r||e.pointerId!==pid)return;const t=r;r=null;if(mode!==1){if(t.classList.contains('jopen')){t.classList.remove('jopen');set(t,0,1)}return}
     const open=dx<-W/2;t.classList.toggle('jopen',open);if(!open)t.classList.remove('jswipe');set(t,open?-W:0,1);window.jSwipedAt=performance.now()};
+  document.addEventListener('click',e=>{if(performance.now()-(window.jSwipedAt||0)<350&&e.target.closest?.('.dwrow')){e.stopPropagation();e.preventDefault()}},true);
   document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',e=>{if(r&&e.pointerId===pid){const t=r;r=null;t.classList.remove('jopen');set(t,0,1)}},true);
 })();
 /* Bought: a popup asks what was paid (it is also the confirmation), then the watch moves to Collection. */
@@ -4563,6 +4568,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.wsrm){unlogDay([t.dataset.wsrm],HOME.day);return}
   if(t.dataset.dwpick){const w=watches.find(x=>x.id===t.dataset.dwpick);if(HOME.day&&w&&!wornOf(w).includes(HOME.day)){HOME.addOpen=false;wristCheck(w.id,HOME.day)}return} /* adds only; removing is in Edit */
   if(t.hasAttribute('data-dpadd')){HOME.addOpen=!HOME.addOpen;render();return}
+  if(t.dataset.dwdel){wristCheck(t.dataset.dwdel,t.dataset.dwday);return}
   if(t.hasAttribute('data-dpedit')){HOME.popEdit=true;HOME.popSel=new Set();render();return}
   if(t.hasAttribute('data-dpdone')){HOME.popEdit=false;HOME.popSel=new Set();render();return}
   if(t.dataset.dpsel){const id=t.dataset.dpsel;HOME.popSel.has(id)?HOME.popSel.delete(id):HOME.popSel.add(id);render();return}
