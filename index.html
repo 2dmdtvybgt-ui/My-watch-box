@@ -2053,6 +2053,7 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .pcname{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:20px;font-weight:600;outline:0}
 .pcname::placeholder{color:var(--muted);font-weight:600}
 .pcnl svg{flex:none;width:18px;height:18px}.pcnl:focus-within svg{color:var(--accv)}
+#xpSheet .avgrp{margin-top:8px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -4726,7 +4727,7 @@ function spOpen(id,title,html){let pg=document.getElementById(id);if(pg)pg.remov
   document.body.appendChild(pg);void pg.offsetWidth;pg.classList.add('open')}
 function spClose(pg){if(!pg)return;pg.style.transition='';pg.style.transform='';pg.classList.remove('open');setTimeout(()=>{if(!pg.classList.contains('open'))pg.remove()},450)}
 function expMenu(){let sh=$('#xpSheet');if(!sh){sh=document.createElement('div');sh.id='xpSheet';sh.className='avsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Export data');
-    sh.innerHTML='<div class="avpanel"><div class="avhead"><button type="button" class="avtxt" data-xpx>Cancel</button><b>Export Data</b><span></span></div><div class="xpgrp"><button type="button" data-expk="csv"><b>CSV</b><small>Spreadsheet for Numbers or Excel</small></button><button type="button" data-expk="json"><b>JSON</b><small>All watch data, for other apps</small></button></div><p class="bp xpnote">Photos aren’t included, and an export can’t be restored. To keep everything safe, use Save backup.</p></div>';
+    sh.innerHTML='<div class="avpanel"><div class="avhead"><button type="button" class="avtxt" data-xpx>Cancel</button><b>Export Data</b><span></span></div><div class="avgrp"><button type="button" data-expk="csv">CSV</button><button type="button" data-expk="json">JSON</button></div><p class="bp xpnote">CSV opens in Numbers or Excel; JSON holds all watch data for other apps. Photos aren’t included, and an export can’t be restored. To keep everything safe, use Save backup.</p></div>';
     document.body.appendChild(sh)}
   void sh.offsetWidth;sh.classList.add('open')}
 /* Danger Zone (owner, Dec 20 2026): deletes every watch (Recently deleted too) with its photos, wrist log and Journal; asks twice; settings stay */

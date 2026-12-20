@@ -253,3 +253,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: Profile card shows only the photo and an editable name (prefs.name, saved on leaving the field, in backups); backup status stays in the Backup section.
 - Dec 20: Export Data sheet closes on a tap outside it; removed a stray duplicate of JS code from the CSS.
 - Dec 20: swipe left/right on a tab page moves between the tab-bar items.
+- Dec 20: Export Data sheet uses CSV/JSON buttons like Profile Photo; rule saved: buttons always that style.
