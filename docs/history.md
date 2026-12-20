@@ -255,3 +255,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: swipe left/right on a tab page moves between the tab-bar items.
 - Dec 20: Export Data sheet uses CSV/JSON buttons like Profile Photo; rule saved: buttons always that style.
 - Dec 20: profile name edits only via the pencil (iOS-style accent pencil, 44px tap target); tapping the name does nothing.
+- Dec 20: all sticky bars use one band gap under the button (--sbgap 28px, like the lists): Home, Wrist log, Timegrapher (+Settings), Profile + sub pages, watch page, editor.

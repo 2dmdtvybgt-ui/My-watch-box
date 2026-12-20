@@ -19,7 +19,7 @@
    PICTURE: the collection grid itself; pieces without a photo get a drawn dial in their dial colour.
    COLOUR and TYPE: graphite lid, brushed-steel slots, one sapphire accent; Inter throughout.
    LAYOUT: lid band with totals, tabs + search, slot grid; sheets for detail and editing; one column under 600px. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0e1013);--ink:light-dark(#16181c,#eceae6);--muted:light-dark(#5b5f66,#9ba1a9);--slot:light-dark(#eceae5,#1a1d22);--card:light-dark(#fff,#15181d);--line:light-dark(#d9d6d0,#2b2f36);--lid:#1b1f26;--lidink:#f2f0ec;--acc:light-dark(#1f4fd6,#86a6ff);--accink:light-dark(#fff,#0b1020);--bad:light-dark(#b42318,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0e1013);--ink:light-dark(#16181c,#eceae6);--muted:light-dark(#5b5f66,#9ba1a9);--slot:light-dark(#eceae5,#1a1d22);--card:light-dark(#fff,#15181d);--line:light-dark(#d9d6d0,#2b2f36);--lid:#1b1f26;--lidink:#f2f0ec;--acc:light-dark(#1f4fd6,#86a6ff);--accink:light-dark(#fff,#0b1020);--bad:light-dark(#b42318,#ff8a80);--sbgap:28px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
@@ -374,7 +374,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 /* Home: the title and the Add watch / Wrist log buttons stay at the top while scrolling (owner), on a blurred band from the screen's top edge */
 .hstick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:3;padding-top:2px}
 .hstick::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));
-  top:calc(-14px - env(safe-area-inset-top,0px));bottom:-12px;background:color-mix(in srgb,var(--bg) 55%,transparent);
+  top:calc(-14px - env(safe-area-inset-top,0px));bottom:calc(-1*var(--sbgap));background:color-mix(in srgb,var(--bg) 55%,transparent);
   -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
 .hstick.stuck::before{opacity:1}
 body.in-home .navbar{display:none!important}
@@ -385,7 +385,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .lstick>.bar{position:static!important;margin:0!important}
 .lstick>.bar::before{display:none!important}
 .lstick::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));
-  top:calc(-14px - env(safe-area-inset-top,0px));bottom:-12px;background:color-mix(in srgb,var(--bg) 55%,transparent);
+  top:calc(-14px - env(safe-area-inset-top,0px));bottom:calc(16px - var(--sbgap));background:color-mix(in srgb,var(--bg) 55%,transparent);
   -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
 .lstick.stuck::before{opacity:1}
 #listTitle.ltl{margin:4px 0 8px!important}
@@ -1159,7 +1159,7 @@ html,body{overflow-x:clip;max-width:100%}
 .bar::before{content:"";position:absolute;z-index:-1;pointer-events:none;
   left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));top:calc(-1 * var(--tg) - env(safe-area-inset-top,0px));bottom:-12px;
   background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
-.panel>.phead::before{bottom:-12px!important;opacity:1!important;background:color-mix(in srgb,var(--bg) 55%,transparent)!important;
+.panel>.phead::before{bottom:calc(-1*var(--sbgap))!important;opacity:1!important;background:color-mix(in srgb,var(--bg) 55%,transparent)!important;
   -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-mask-image:none!important;mask-image:none!important}
 .panel>.phead{padding-bottom:0!important}
 
@@ -1472,7 +1472,7 @@ body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-s
 .lstick>.bar{min-height:0!important;height:0;padding:0!important}
 .lstick>.bar #addBtn{position:absolute;left:0;top:calc(2px + 41px + 12px);opacity:0;pointer-events:none;transition:opacity .2s}
 .lstick.stuck>.bar #addBtn{opacity:1;pointer-events:auto}
-.lstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
+.lstick.stuck::before{bottom:calc(4px - var(--sbgap) - var(--bh))!important}
 
 /* Wrist check sheet: the whole collection row adds the watch, not only the + (owner) */
 button.wsrow{width:100%;font:inherit;color:inherit;text-align:left;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1485,7 +1485,7 @@ button.wsrow .wsplus{pointer-events:none}
 #homeView .hbig .haddw{height:71px!important;min-height:71px!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px}
 #homeView .hstick>.hbtns2{position:absolute;left:0;right:0;top:calc(100% + 12px);margin:0;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s}
 #homeView .hstick.stuck>.hbtns2{opacity:1;pointer-events:auto}
-#homeView .hstick.stuck::before{bottom:calc(-24px - var(--bh))!important}
+#homeView .hstick.stuck::before{bottom:calc(-12px - var(--sbgap) - var(--bh))!important}
 
 /* Price list on the lists: no grid row gap under the buttons (it left 12 px extra and the inner 10 px margin snapped to 0
    when closing, a visible jump, owner); the gap now opens and closes with the list itself */
@@ -1900,7 +1900,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .pmini .pmtx h2{grid-column:1/-1}
 /* Sticky Overview / Specs / Journal under the sticky title (owner, Dec 15 2026 22:54): its own band, same tint and blur as the title's, edge to edge and 12 px below */
 .pbody>.cseg.dseg{position:sticky;top:var(--segtop,0px);z-index:5}
-.pbody>.cseg.dseg::before{content:"";position:absolute;left:calc(-1 * max(4vw,16px));right:calc(-1 * max(4vw,16px));top:-1px;bottom:-12px;z-index:-1;pointer-events:none;opacity:0;
+.pbody>.cseg.dseg::before{content:"";position:absolute;left:calc(-1 * max(4vw,16px));right:calc(-1 * max(4vw,16px));top:-1px;bottom:calc(-1*var(--sbgap));z-index:-1;pointer-events:none;opacity:0;
   background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .pbody>.cseg.dseg.stuck::before{opacity:1}
 /* Add service date (owner, Dec 16 2026): service-only dialog, future dates allowed */
