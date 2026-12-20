@@ -2032,6 +2032,17 @@ async function factoryReset(){
     try{localStorage.removeItem('wb-accent')}catch(_){}
     location.reload()}
   catch(e){toast('Could not reset the app. Try again.')}}
+const APPV='2026.12.20';
+/* Profile sub pages (owner, Dec 20 2026): slide in from the right like Timegrapher Settings, same header, edge swipe back */
+function spOpen(id,title,html){let pg=document.getElementById(id);if(pg)pg.remove();pg=document.createElement('div');pg.id=id;pg.className='tgpage spage';
+  pg.innerHTML=`<div class="tgpbar hstick"><button class="morebtn glass pback" data-spback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle stitle tgpt">${esc(title)}</h2><div class="tgpbody">${html}</div>`;
+  pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>pg.querySelector('.tgpbar').classList.toggle('stuck',pg.scrollTop>20),{passive:true});
+  document.body.appendChild(pg);void pg.offsetWidth;pg.classList.add('open')}
+function spClose(pg){if(!pg)return;pg.style.transition='';pg.style.transform='';pg.classList.remove('open');setTimeout(()=>{if(!pg.classList.contains('open'))pg.remove()},450)}
+function expMenu(){let sh=$('#xpSheet');if(!sh){sh=document.createElement('div');sh.id='xpSheet';sh.className='avsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Export data');
+    sh.innerHTML='<div class="avpanel"><div class="avhead"><button type="button" class="avtxt" data-xpx>Cancel</button><b>Export Data</b><span></span></div><div class="xpgrp"><button type="button" data-expk="csv"><b>CSV</b><small>Spreadsheet for Numbers or Excel</small></button><button type="button" data-expk="json"><b>JSON</b><small>All watch data, for other apps</small></button></div><p class="bp xpnote">Photos aren’t included, and an export can’t be restored. To keep everything safe, use Save backup.</p></div>';
+    document.body.appendChild(sh)}
+  void sh.offsetWidth;sh.classList.add('open')}
 /* Danger Zone (owner, Dec 20 2026) */
 .dzbtn{display:flex!important;align-items:center;gap:14px;justify-content:flex-start!important;text-align:left;color:light-dark(#FF3B30,#FF453A)!important}
 .dzbtn svg{flex:none;width:22px;height:22px;color:var(--ink)}
@@ -2039,6 +2050,23 @@ async function factoryReset(){
 /* Save backup: its own button, like the other filled buttons (owner, Dec 20 2026) */
 .bkbtn{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);min-height:var(--bh);margin:0 0 8px;padding:0 16px;border:0;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 26px;background:var(--accv);color:var(--accink);font:inherit;font-size:17px;font-weight:600;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .bkbtn:active{transform:scale(1.04)}.bkbtn:disabled{opacity:.6}
+/* Profile layout (owner, Dec 20 2026): profile card, footers under cards, rows with chevrons, sub pages, export sheet */
+.pcard{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 26px;padding:12px 16px;border:0;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 26px;background:var(--card);color:var(--ink);font:inherit;text-align:left;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.pcard:active{transform:scale(1.02)}
+.pcav{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--muted)}
+.pcav svg{width:34px;height:34px}.pcav img{width:100%;height:100%;object-fit:cover;display:block}
+.pctx{display:flex;flex-direction:column;gap:2px;min-width:0}.pctx b{font-size:20px;font-weight:600}.pctx small{font-size:15px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.stale{color:light-dark(#C93400,#FF9F0A)!important;display:inline-flex;align-items:center;gap:5px}.stale svg,.pctx small svg{width:15px;height:15px;flex:none}
+#settingsView .bub>.form+.bp{margin:8px 0 0}
+.nrow{display:flex!important;align-items:center;justify-content:space-between!important;gap:12px;width:100%;text-align:left;color:var(--ink)!important;text-decoration:none}
+.nrow .chev{flex:none;width:16px;height:16px;color:var(--muted);opacity:.7}
+.nval{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.spage .tgpbody .bub{margin-bottom:26px}
+.lictx{margin:0 0 8px!important}
+.xpgrp{background:var(--bg);-webkit-mask-box-image:var(--sq) 100 / 18px;overflow:hidden}
+.xpgrp button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:60px;margin:0;padding:10px 16px;border:0;border-radius:0;background:none;color:var(--accv);font:inherit;text-align:left}
+.xpgrp button+button{box-shadow:inset 0 .5px 0 var(--line)}.xpgrp b{font-size:17px;font-weight:600}.xpgrp small{font-size:13px;color:var(--muted)}
+.xpnote{margin:8px 16px 0!important;font-size:13px!important;line-height:1.35!important;color:var(--muted)!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3034,13 +3062,13 @@ function tgPageOpen(on){
     void pg.offsetWidth;pg.style.transform='';pg.classList.add('open')}
   else if(pg){pg.style.transition='';pg.style.transform='';pg.classList.remove('open')}
 }
-{let sw=null;const pg=()=>$('#tgPage');
+{let sw=null;const pg=()=>[...document.querySelectorAll('.tgpage.open')].pop()||null;
   document.addEventListener('touchstart',e=>{const p=pg();if(!p||!p.classList.contains('open')||e.touches[0].clientX>24)return;const t=e.touches[0];sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false}},{passive:true});
   window.tgPgMove=(e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
     if(!sw.on){if(Math.abs(dy)>=8&&Math.abs(dy)*1.5>=Math.abs(dx)){sw=null;return}if(dx<12||dx<Math.abs(dy)*2||!e.cancelable)return;sw.on=true;pg().style.transition='none'}
     if(e.cancelable)e.preventDefault();sw.dx=Math.max(0,dx);pg().style.transform=`translateX(${sw.dx}px)`});
   const end=()=>{if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;const m=pg(),v=s0.dx/Math.max(1,performance.now()-s0.t0),go=s0.dx>innerWidth*.35||(v>.45&&s0.dx>40);
-    m.style.transition='';if(go)tgPageOpen(false);else m.style.transform=''};
+    m.style.transition='';if(go){if(m.id==='tgPage')tgPageOpen(false);else spClose(m)}else m.style.transform=''};
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)}
 function tgClick(t){
   if(t.hasAttribute('data-tgpage')){tgPageOpen(true);return true}
@@ -4626,22 +4654,28 @@ function renderSettings(){
   if(!v.dataset.built){
     v.dataset.built=1;
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
-    <div class="bub"><h3>Preferences</h3><div class="form"><div class="full avrow"><span>Profile photo</span><span class="avbtns"><button type="button" class="avpick" data-avpick aria-label="Choose profile photo"><span class="avprev"></span></button></span></div><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div></div>
-    <div class="bub"><h3>Backup</h3><p class="bp">Your watches, photos, wrist log and Journal are stored only on this phone, inside this app. Save a backup now and then (to Files or iCloud Drive): restoring it brings all of them back, here or on another phone.</p>
-      <button type="button" class="bkbtn" data-export>Save backup (<span class="nW"></span>)</button>
-      <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div>
-      <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div><div class="full"><button data-importworn>Import wrist log and Journal from a backup file</button><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
-    <div class="bub"><h3>Export</h3><p class="bp">Your watch data to open in Numbers, Excel or another app. Photos aren’t included, and an export can’t be restored: use Save backup for that.</p><div class="form"><div class="full"><button data-expjson>Export as JSON</button></div><div class="full"><button data-expcsv>Export as CSV</button></div></div></div>
-    <div class="bub"><h3>Share</h3><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div></div>
-    <div class="bub"><h3>Recently deleted</h3><div class="form"><div class="full"><button data-trash>Open Recently deleted (<span class="nD"></span>)</button></div></div></div>
-    <div class="bub dzone"><h3>Danger Zone</h3><div class="form"><div class="full"><button type="button" class="dzbtn" data-wipe><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg><span>Delete All Data</span></button></div><div class="full"><button type="button" class="dzbtn" data-factory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset to Factory Settings</span></button></div></div><p class="bp dznote">Delete All Data permanently deletes all watches, photos, wrist log and Journal, including Recently deleted; your settings stay. Reset to Factory Settings also clears every setting (profile photo, accent colour, currency, Timegrapher calibration), so the app starts as new.</p></div>`;
-    $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(await f.text())});
+    <button type="button" class="pcard" data-avpick aria-label="Change profile photo"><span class="pcav avprev"></span><span class="pctx"><b class="pcn"></b><small class="pcb"></small></span></button>
+    <div class="bub"><h3>Preferences</h3><div class="form"><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div><p class="bp">Meetup mode hides all prices, so you can show your collection to others.</p></div>
+    <div class="bub"><h3>Backup</h3><button type="button" class="bkbtn" data-export>Save backup (<span class="nW"></span>)</button>
+      <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button type="button" class="nrow" data-sprestore><span>Restore &amp; Import</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+      <p class="bp">Your watches, photos, wrist log and Journal are stored only on this phone. Save a backup now and then (to Files or iCloud Drive); restoring it brings all of them back, here or on another phone.</p></div>
+    <div class="bub"><h3>Data</h3><div class="form"><div class="full"><button type="button" data-expmenu>Export Data…</button></div><div class="full"><button type="button" class="nrow" data-trash><span>Recently deleted</span><span class="nval"><span class="nD"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button></div></div>
+      <p class="bp">An export holds your watch data without photos, to open in Numbers, Excel or another app; it can’t be restored. Deleted watches stay in Recently deleted for 30 days.</p></div>
+    <div class="bub"><h3>Share</h3><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p></div>
+    <div class="bub"><h3>About</h3><div class="form"><div class="full"><span>Version</span><span class="nval">${APPV}</span></div><div class="full"><button type="button" class="nrow" data-splic><span>Licences</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+      <p class="bp">Your watches and photos stay on this phone. Only a spec lookup sends that watch’s brand, model, reference and photo to find its specs.</p></div>
+    <div class="bub dzone"><h3>Danger Zone</h3><div class="form"><div class="full"><button type="button" class="dzbtn" data-wipe><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg><span>Delete All Data</span></button></div><div class="full"><button type="button" class="dzbtn" data-factory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset to Factory Settings</span></button></div></div><p class="bp dznote">Delete All Data permanently deletes all watches, photos, wrist log and Journal, including Recently deleted; your settings stay. Reset to Factory Settings also clears every setting (profile photo, accent colour, currency, Timegrapher calibration), so the app starts as new.</p></div>
+    <input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none">`;
+    $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f&&await askConfirm('Restore this backup?','Watches in the backup replace the same watches here, with their photos, wrist log and Journal. Watches added since the backup stay.','Restore',true))importBackup(await f.text())});
     $('#impworn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importWorn(await f.text())});
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
     $('#wstart').addEventListener('change',e=>{prefs.weekStart=+e.target.value;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'));render()});
   }
   $('[data-meetup]')?.setAttribute('aria-checked',String(!!prefs.meetup));avSync();$('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());applyAccent(prefs.accent);
-  v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');v.querySelector('.lastb').textContent=META.lastBackup?fmtDate(new Date(META.lastBackup).toISOString().slice(0,10)):'Never';v.querySelector('.nD').textContent=nd;
+  v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');{const lb=META.lastBackup,d=lb?Math.round((new Date().setHours(0,0,0,0)-new Date(lb).setHours(0,0,0,0))/864e5):null,rel=d==null?'Never':d<=0?'Today':d===1?'Yesterday':d+' days ago',stale=nw>0&&(d==null||d>14);
+    const warn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
+    const L=v.querySelector('.lastb');L.innerHTML=(stale?warn:'')+esc(rel);L.classList.toggle('stale',stale);
+    v.querySelector('.pcn').textContent=nw+(nw===1?' watch':' watches');const B=v.querySelector('.pcb');B.innerHTML=(stale?warn:'')+esc(d==null?'Never backed up':'Last backup '+rel.toLowerCase());B.classList.toggle('stale',stale)}v.querySelector('.nD').textContent=nd;
 }
 function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render()}
 /* Export (owner, Dec 20 2026): the watches as plain data to open elsewhere (no photos, can't be restored): JSON, or CSV for Numbers / Excel */
@@ -4666,6 +4700,17 @@ async function factoryReset(){
     try{localStorage.removeItem('wb-accent')}catch(_){}
     location.reload()}
   catch(e){toast('Could not reset the app. Try again.')}}
+const APPV='2026.12.20';
+/* Profile sub pages (owner, Dec 20 2026): slide in from the right like Timegrapher Settings, same header, edge swipe back */
+function spOpen(id,title,html){let pg=document.getElementById(id);if(pg)pg.remove();pg=document.createElement('div');pg.id=id;pg.className='tgpage spage';
+  pg.innerHTML=`<div class="tgpbar hstick"><button class="morebtn glass pback" data-spback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle stitle tgpt">${esc(title)}</h2><div class="tgpbody">${html}</div>`;
+  pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>pg.querySelector('.tgpbar').classList.toggle('stuck',pg.scrollTop>20),{passive:true});
+  document.body.appendChild(pg);void pg.offsetWidth;pg.classList.add('open')}
+function spClose(pg){if(!pg)return;pg.style.transition='';pg.style.transform='';pg.classList.remove('open');setTimeout(()=>{if(!pg.classList.contains('open'))pg.remove()},450)}
+function expMenu(){let sh=$('#xpSheet');if(!sh){sh=document.createElement('div');sh.id='xpSheet';sh.className='avsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Export data');
+    sh.innerHTML='<div class="avpanel"><div class="avhead"><button type="button" class="avtxt" data-xpx>Cancel</button><b>Export Data</b><span></span></div><div class="xpgrp"><button type="button" data-expk="csv"><b>CSV</b><small>Spreadsheet for Numbers or Excel</small></button><button type="button" data-expk="json"><b>JSON</b><small>All watch data, for other apps</small></button></div><p class="bp xpnote">Photos aren’t included, and an export can’t be restored. To keep everything safe, use Save backup.</p></div>';
+    document.body.appendChild(sh)}
+  void sh.offsetWidth;sh.classList.add('open')}
 /* Danger Zone (owner, Dec 20 2026): deletes every watch (Recently deleted too) with its photos, wrist log and Journal; asks twice; settings stay */
 async function wipeAll(){
   const n=watches.length;if(!n)return toast('There is nothing to delete.');
@@ -4837,6 +4882,12 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-expjson'))exportData('json');
   else if(t.hasAttribute('data-expcsv'))exportData('csv');
   else if(t.hasAttribute('data-wipe'))wipeAll();
+  else if(t.hasAttribute('data-sprestore'))spOpen('spRestore','Restore & Import',`<div class="bub"><div class="form"><div class="full"><button data-import>Restore from a backup file</button></div></div><p class="bp">Puts back the watches from a backup file, with their photos, wrist log and Journal. Watches in the backup replace the same watches here; watches added since stay.</p></div><div class="bub"><div class="form"><div class="full"><button data-importworn>Import wrist log and Journal</button></div></div><p class="bp">Adds only the wrist checks and Journal entries from a backup (for example from WB Beta) to the matching watches here. Nothing here is changed or removed.</p></div>`);
+  else if(t.hasAttribute('data-splic'))spOpen('spLic','Licences',`<div class="bub"><h3>Timegrapher</h3><p class="bp lictx">The Timegrapher’s sound analysis is a JavaScript port of tg by Marcello Mamino (Copyright © 2015 Marcello Mamino). It is free software under the GNU General Public License, version 2, and comes without any warranty.</p><div class="form"><div class="full"><a class="nrow lnk" href="LICENSE-tg" target="_blank" rel="noopener"><span>GNU GPL version 2</span><svg class=\"chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></div><div class="full"><a class="nrow lnk" href="https://github.com/vacaboja/tg" target="_blank" rel="noopener"><span>tg source code</span><svg class=\"chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></div></div></div>`);
+  else if(t.hasAttribute('data-spback'))spClose(t.closest('.tgpage'));
+  else if(t.hasAttribute('data-expmenu'))expMenu();
+  else if(t.dataset.expk){$('#xpSheet')?.classList.remove('open');exportData(t.dataset.expk)}
+  else if(t.id==='xpSheet'||t.hasAttribute('data-xpx'))$('#xpSheet')?.classList.remove('open');
   else if(t.hasAttribute('data-factory'))factoryReset();
   else if(t.hasAttribute('data-import'))$('#impfile').click();
   else if(t.hasAttribute('data-importworn'))$('#impworn').click();
