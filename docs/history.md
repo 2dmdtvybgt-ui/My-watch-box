@@ -243,3 +243,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 19: switches use the chosen accent colour when on.
 - Dec 20: Edit: Overview / Specs / Journal buttons moved into the sticky top bar under its buttons (blurred band kept).
 - Dec 20: Edit top bar: 16 px between the buttons and Overview/Specs/Journal (design system section gap).
+- Dec 20: Profile → Backup: Export as JSON / CSV (plain data, no photos); Danger Zone at the end: Delete All Data (asks twice; watches, photos, wrist log, Journal, Recently deleted; settings stay).
