@@ -2052,7 +2052,9 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .pcnl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted)}
 .pcname{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:20px;font-weight:600;outline:0}
 .pcname::placeholder{color:var(--muted);font-weight:600}
-.pcnl svg{flex:none;width:18px;height:18px}.pcnl:focus-within svg{color:var(--accv)}
+.pcname[readonly]{pointer-events:none;-webkit-user-select:none;user-select:none}
+.pcpen{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -11.5px 0 0;padding:0;border:0;border-radius:0;background:none;color:var(--accv)}.pcpen svg{width:21px;height:21px}.pcpen:active{opacity:.5}
+.pcname:focus+.pcpen{visibility:hidden}
 #xpSheet .avgrp{margin-top:8px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
@@ -2171,6 +2173,7 @@ function avPaint(){const sh=$('#avSheet');if(!sh)return;const v=AV.pend===undefi
 function avClose(){$('#avSheet')?.classList.remove('open');AV.pend=undefined}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest?.('[data-avpick]'))return avOpen();
+  if(t.closest?.('[data-pnedit]')){const pn=$('#pname');pn.readOnly=false;pn.focus();const n=pn.value.length;pn.setSelectionRange(n,n);return}
   if(t.id==='avSheet'||t.closest?.('[data-avx]'))return avClose();
   if(t.closest?.('[data-avok]')){if(AV.pend===null)delete prefs.avatar;else if(AV.pend)prefs.avatar=AV.pend;avClose();avSave();return}
   if(t.closest?.('[data-avrm]')){AV.pend=null;avPaint();return}
@@ -4670,7 +4673,7 @@ function renderSettings(){
   if(!v.dataset.built){
     v.dataset.built=1;
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
-    <div class="pcard"><button type="button" class="pcav avprev" data-avpick aria-label="Change profile photo"></button><label class="pcnl"><input class="pcname" id="pname" placeholder="Your name" autocomplete="name" autocapitalize="words" enterkeyhint="done" maxlength="40" aria-label="Your name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></label></div>
+    <div class="pcard"><button type="button" class="pcav avprev" data-avpick aria-label="Change profile photo"></button><div class="pcnl"><input class="pcname" id="pname" readonly placeholder="Your name" autocomplete="name" autocapitalize="words" enterkeyhint="done" maxlength="40" aria-label="Your name"><button type="button" class="pcpen" data-pnedit aria-label="Edit name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.6 3.9a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.4 19.1 3.6 20.4l1.3-4.8z"/><path d="M14.6 5.9l3.5 3.5"/></svg></button></div></div>
     <div class="bub"><h3>Preferences</h3><div class="form"><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div><p class="bp">Meetup mode hides all prices, so you can show your collection to others.</p></div>
     <div class="bub"><h3>Backup</h3><button type="button" class="bkbtn" data-export>Save backup (<span class="nW"></span>)</button>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button type="button" class="nrow" data-sprestore><span>Restore &amp; Import</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
@@ -4686,7 +4689,7 @@ function renderSettings(){
     $('#impworn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importWorn(await f.text())});
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
     {const pn=$('#pname');/* profile name (owner, Dec 20 2026): typed straight into the card, saved when you leave the field */
-     pn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pn.blur()}});
+     pn.addEventListener('blur',()=>{pn.readOnly=true;pn.scrollLeft=0});pn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pn.blur()}});
      pn.addEventListener('change',()=>{const n=pn.value.trim().slice(0,40);pn.value=n;if(n)prefs.name=n;else delete prefs.name;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))})}
     $('#wstart').addEventListener('change',e=>{prefs.weekStart=+e.target.value;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'));render()});
   }
