@@ -2024,25 +2024,6 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .panel>.phead>.cseg.eseg.hseg{pointer-events:auto;position:relative;align-self:stretch;display:grid!important;grid-template-columns:repeat(3,1fr)!important;width:100%!important;max-width:none!important;height:var(--bh)!important;box-sizing:border-box;margin:16px 0 0!important;top:auto}
 .panel>.phead>.cseg.eseg.hseg button{width:auto!important;min-width:0;height:100%!important;min-height:0;margin:0!important;padding:0!important;font-size:16px!important;font-weight:600!important}
 .panel>.phead>.cseg.eseg.hseg::before{display:none}
-/* Factory reset (owner, Dec 20 2026): empties all of this app's storage on the phone (watches, photos, settings, backup reminders, accent) and restarts it; asks twice */
-async function factoryReset(){
-  if(!await askConfirm('Reset to factory settings?','All watches, photos, wrist log, Journal, Recently deleted and every setting will be deleted forever, and the app restarts as new. Save a backup first if you may need them.','Reset'))return;
-  if(!await askConfirm('Are you sure?','This can’t be undone.','Reset'))return;
-  try{for(const st of ['watches','photos','kv'])for(const k of await IDB.keys(st))await IDB.del(st,k);
-    try{localStorage.removeItem('wb-accent')}catch(_){}
-    location.reload()}
-  catch(e){toast('Could not reset the app. Try again.')}}
-const APPV='2026.12.20';
-/* Profile sub pages (owner, Dec 20 2026): slide in from the right like Timegrapher Settings, same header, edge swipe back */
-function spOpen(id,title,html){let pg=document.getElementById(id);if(pg)pg.remove();pg=document.createElement('div');pg.id=id;pg.className='tgpage spage';
-  pg.innerHTML=`<div class="tgpbar hstick"><button class="morebtn glass pback" data-spback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle stitle tgpt">${esc(title)}</h2><div class="tgpbody">${html}</div>`;
-  pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>pg.querySelector('.tgpbar').classList.toggle('stuck',pg.scrollTop>20),{passive:true});
-  document.body.appendChild(pg);void pg.offsetWidth;pg.classList.add('open')}
-function spClose(pg){if(!pg)return;pg.style.transition='';pg.style.transform='';pg.classList.remove('open');setTimeout(()=>{if(!pg.classList.contains('open'))pg.remove()},450)}
-function expMenu(){let sh=$('#xpSheet');if(!sh){sh=document.createElement('div');sh.id='xpSheet';sh.className='avsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Export data');
-    sh.innerHTML='<div class="avpanel"><div class="avhead"><button type="button" class="avtxt" data-xpx>Cancel</button><b>Export Data</b><span></span></div><div class="xpgrp"><button type="button" data-expk="csv"><b>CSV</b><small>Spreadsheet for Numbers or Excel</small></button><button type="button" data-expk="json"><b>JSON</b><small>All watch data, for other apps</small></button></div><p class="bp xpnote">Photos aren’t included, and an export can’t be restored. To keep everything safe, use Save backup.</p></div>';
-    document.body.appendChild(sh)}
-  void sh.offsetWidth;sh.classList.add('open')}
 /* Danger Zone (owner, Dec 20 2026) */
 .dzbtn{display:flex!important;align-items:center;gap:14px;justify-content:flex-start!important;text-align:left;color:light-dark(#FF3B30,#FF453A)!important}
 .dzbtn svg{flex:none;width:22px;height:22px;color:var(--ink)}
@@ -4809,7 +4790,7 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   {const jd=e.target.closest('[data-jdel]');if(jd&&detailId){delJournal(detailId,jd.dataset.jdel,true);return}
    if(e.target.closest('[data-jev]'))return;}/* a tap on a Journal row does nothing (owner: delete only by swiping) *//* tap an own Journal entry to delete it */
-  const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
+  const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();if(e.target.id==='xpSheet')e.target.classList.remove('open');if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
   if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';scrollTo(0,0);render();return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
