@@ -3572,6 +3572,35 @@ let profFrom='home';
   };
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 }
+/* Swipe between tabs (owner, Dec 20 2026): a sideways drag on a tab page moves to the next/previous tab-bar item; the page follows the finger 1:1, rubber-bands at the ends. Skips areas with their own sideways gestures. */
+{
+  let sw=null;const pg=()=>document.querySelector('main'),keys=()=>[...$('#tabs').querySelectorAll('[data-tab]')].map(b=>b.dataset.tab);
+  const own='.pics,.hcal,#tgCsw,.jrow,.dwrow,input,textarea,select,canvas,#dock,.tgpage,.avsheet,.wspanel,#sheet,#confirm,#pview';
+  const hscroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+1)return true}return false};
+  document.addEventListener('touchstart',e=>{sw=null;
+    if(e.touches.length!==1||innerWidth>=700||!keys().includes(tab)||$('#dock').classList.contains('mini')||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open||document.querySelector('.tgpage.open,.avsheet.open'))return;
+    const t=e.touches[0];if(e.target.closest?.(own)||hscroll(e.target))return;
+    sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
+    if(!sw.on){if(Math.abs(dy)>=8&&Math.abs(dy)*1.5>=Math.abs(dx)){sw=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*2||!e.cancelable)return;sw.on=true;sw.x0=t.clientX-(dx>0?1:-1);pg().style.transition='none';e.preventDefault();return}
+    if(e.cancelable)e.preventDefault();
+    const k=keys(),i=k.indexOf(tab),d=t.clientX-sw.x0,edge=(d>0&&i===0)||(d<0&&i===k.length-1);
+    sw.dx=edge?d/3:d;pg().style.transform=`translateX(${sw.dx}px)`;
+  },{passive:false});
+  const end=()=>{
+    if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;
+    const m=pg(),k=keys(),i=k.indexOf(tab),dir=s0.dx<0?1:-1,j=i+dir,v=Math.abs(s0.dx)/Math.max(1,performance.now()-s0.t0);
+    const go=j>=0&&j<k.length&&(Math.abs(s0.dx)>innerWidth*0.3||(v>0.45&&Math.abs(s0.dx)>40));
+    const ez='transform .28s cubic-bezier(.32,.72,0,1)';m.style.transition=ez;void m.offsetWidth;
+    if(!go){m.style.transform='';setTimeout(()=>{m.style.transition=''},290);return}
+    m.style.transform=`translateX(${-dir*innerWidth}px)`;
+    setTimeout(()=>{m.style.transition='none';tab=k[j];scrollTo(0,0);render();m.style.transform=`translateX(${dir*innerWidth}px)`;void m.offsetWidth;
+      m.style.transition=ez;m.style.transform='';setTimeout(()=>{m.style.transition=''},290)},280);
+  };
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+}
 /* Edge swipe back (iOS style): start within 24px of the left edge on a pushed screen. */
 {
   let sw=null;const panel=()=>$('#panel'),sheet=()=>$('#sheet');

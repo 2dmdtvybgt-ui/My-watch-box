@@ -31,6 +31,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Pushed page (Profile, Timegrapher Settings): slides in from the right, Back button top-left, swipe from the left edge (≤24px) goes back.
 - Sheets: slide up, grabber, swipe down / Done / tap above closes.
 - Delete in lists: swipe row left → red rounded Delete button (`.jrow` / `.jin` / `.jdel`), row content slides to the card edge (clip on the card/list, not the row), tap Delete = delete at once + Undo toast.
+- Tab pages: swipe left/right anywhere (except areas with their own sideways gesture) moves to the next/previous tab-bar item; page follows the finger, rubber-bands at the ends.
 - Bulk delete: Edit → tick circles → red "Delete N" button; always asks first.
 - Sideways sliders: own pointer swipe (not CSS scroll-snap, it sticks on iPhone); finger moves 1:1, release keeps velocity.
 - Every change gets a toast; destructive ones offer Undo.

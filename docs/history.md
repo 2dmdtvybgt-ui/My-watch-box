@@ -252,3 +252,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: edge swipe on a Profile sub page goes back only to Profile (Profile's own swipe ignored while a sub page is open).
 - Dec 20: Profile card shows only the photo and an editable name (prefs.name, saved on leaving the field, in backups); backup status stays in the Backup section.
 - Dec 20: Export Data sheet closes on a tap outside it; removed a stray duplicate of JS code from the CSS.
+- Dec 20: swipe left/right on a tab page moves between the tab-bar items.
