@@ -40,4 +40,4 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Switch: iOS 51×31 track, 27px white knob (`.mtsw`). Selects show as tiles with a chevron. Primary button: tinted accent (`.pri`). Destructive text button: `.pgdel`.
 - UI text in English, short, sentence case.
 - Buttons (owner rule, Dec 20 2026): always filled squircle buttons like the Profile Photo sheet (`.avgrp`: `--bh`, radius 26, accent fill, 17px/600, side by side, 12px gap, red = destructive). Never list-style choice rows.
-- Sticky bars: the blurred band ends 28px under the lowest button/title on every screen (one var `--sbgap:28px`, reference = Collection/Wishlist/Sold).
+- Sticky bars: the blurred band ends 20px under the lowest button/title on every screen (one var `--sbgap:20px`, owner Dec 20 2026).
