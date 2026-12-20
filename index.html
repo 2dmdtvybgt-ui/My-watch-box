@@ -2020,6 +2020,10 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .avcbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-between;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 16px)}
 .avcbar button{border:0;background:none!important;color:#fff;font:inherit;font-size:17px;padding:12px 4px;min-height:44px;width:auto;margin:0}
 .avcbar [data-cok]{font-weight:600}
+/* Edit: Overview / Specs / Journal in the sticky top bar (owner, Dec 20 2026) */
+.panel>.phead>.cseg.eseg.hseg{pointer-events:auto;position:relative;align-self:stretch;display:grid!important;grid-template-columns:repeat(3,1fr)!important;width:100%!important;max-width:none!important;height:var(--bh)!important;box-sizing:border-box;margin:4px 0 0!important;top:auto}
+.panel>.phead>.cseg.eseg.hseg button{width:auto!important;min-width:0;height:100%!important;min-height:0;margin:0!important;padding:0!important;font-size:16px!important;font-weight:600!important}
+.panel>.phead>.cseg.eseg.hseg::before{display:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3924,6 +3928,8 @@ function showEditor(w){lastVariants=[];autoPending=!w;
     const seg=document.createElement('div');seg.className='cseg dseg eseg';seg.setAttribute('role','radiogroup');
     seg.innerHTML=[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('');
     fm.before(seg);
+    /* edit of a saved watch: the part buttons sit in the sticky top bar under its buttons, inside its blurred band (owner, Dec 20 2026) */
+    const hd=$('#panel>.phead');if(w&&hd){seg.classList.add('hseg');hd.appendChild(seg)}
   }}
   if(!w)setTimeout(()=>$('#f_brand')?.focus(),50);
 }
