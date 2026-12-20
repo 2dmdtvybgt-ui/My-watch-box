@@ -3568,7 +3568,7 @@ let profFrom='home';
 {
   let sw=null;const pg=()=>document.querySelector('main');
   document.addEventListener('touchstart',e=>{
-    if(tab!=='profile'||innerWidth>=700||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open)return;
+    if(tab!=='profile'||innerWidth>=700||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open||document.querySelector('.tgpage.open'))return;/* a sub page is open: only it goes back (owner, Dec 20 2026) */
     const t=e.touches[0];if(t.clientX>24)return;
     sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false,busy:false};
   },{passive:true});
