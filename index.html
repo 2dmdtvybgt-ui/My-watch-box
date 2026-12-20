@@ -2024,6 +2024,14 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .panel>.phead>.cseg.eseg.hseg{pointer-events:auto;position:relative;align-self:stretch;display:grid!important;grid-template-columns:repeat(3,1fr)!important;width:100%!important;max-width:none!important;height:var(--bh)!important;box-sizing:border-box;margin:16px 0 0!important;top:auto}
 .panel>.phead>.cseg.eseg.hseg button{width:auto!important;min-width:0;height:100%!important;min-height:0;margin:0!important;padding:0!important;font-size:16px!important;font-weight:600!important}
 .panel>.phead>.cseg.eseg.hseg::before{display:none}
+/* Factory reset (owner, Dec 20 2026): empties all of this app's storage on the phone (watches, photos, settings, backup reminders, accent) and restarts it; asks twice */
+async function factoryReset(){
+  if(!await askConfirm('Reset to factory settings?','All watches, photos, wrist log, Journal, Recently deleted and every setting will be deleted forever, and the app restarts as new. Save a backup first if you may need them.','Reset'))return;
+  if(!await askConfirm('Are you sure?','This can’t be undone.','Reset'))return;
+  try{for(const st of ['watches','photos','kv'])for(const k of await IDB.keys(st))await IDB.del(st,k);
+    try{localStorage.removeItem('wb-accent')}catch(_){}
+    location.reload()}
+  catch(e){toast('Could not reset the app. Try again.')}}
 /* Danger Zone (owner, Dec 20 2026) */
 .dzbtn{display:flex!important;align-items:center;gap:14px;justify-content:flex-start!important;text-align:left;color:light-dark(#FF3B30,#FF453A)!important}
 .dzbtn svg{flex:none;width:22px;height:22px;color:var(--ink)}
@@ -4621,7 +4629,7 @@ function renderSettings(){
       <div class="full"><button data-import>Restore from a backup file</button><input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"></div><div class="full"><button data-expjson>Export as JSON</button></div><div class="full"><button data-expcsv>Export as CSV</button></div><div class="full"><button data-importworn>Import wrist log and Journal from a backup file</button><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none"></div></div></div>
     <div class="bub"><h3>Share</h3><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div></div>
     <div class="bub"><h3>Recently deleted</h3><div class="form"><div class="full"><button data-trash>Open Recently deleted (<span class="nD"></span>)</button></div></div></div>
-    <div class="bub dzone"><h3>Danger Zone</h3><div class="form"><div class="full"><button type="button" class="dzbtn" data-wipe><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg><span>Delete All Data</span></button></div></div><p class="bp dznote">This will permanently delete all watches, photos, wrist log and Journal, including Recently deleted. Your settings stay.</p></div>`;
+    <div class="bub dzone"><h3>Danger Zone</h3><div class="form"><div class="full"><button type="button" class="dzbtn" data-wipe><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg><span>Delete All Data</span></button></div><div class="full"><button type="button" class="dzbtn" data-factory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset to Factory Settings</span></button></div></div><p class="bp dznote">Delete All Data permanently deletes all watches, photos, wrist log and Journal, including Recently deleted; your settings stay. Reset to Factory Settings also clears every setting (profile photo, accent colour, currency, Timegrapher calibration), so the app starts as new.</p></div>`;
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(await f.text())});
     $('#impworn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importWorn(await f.text())});
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
@@ -4645,6 +4653,14 @@ async function exportData(kind){
     const rows=[cols.map(c=>q(c[1])).join(','),...list.map(w=>cols.map(([k])=>q(k==='styles'?stylesOf(w):w[k])).join(','))];
     file=new File(['\ufeff'+rows.join('\r\n')],'watch-box-'+today()+'.csv',{type:'text/csv'})}
   await shareOut(file,'My Watch Box export')}
+/* Factory reset (owner, Dec 20 2026): empties all of this app's storage on the phone (watches, photos, settings, backup reminders, accent) and restarts it; asks twice */
+async function factoryReset(){
+  if(!await askConfirm('Reset to factory settings?','All watches, photos, wrist log, Journal, Recently deleted and every setting will be deleted forever, and the app restarts as new. Save a backup first if you may need them.','Reset'))return;
+  if(!await askConfirm('Are you sure?','This can’t be undone.','Reset'))return;
+  try{for(const st of ['watches','photos','kv'])for(const k of await IDB.keys(st))await IDB.del(st,k);
+    try{localStorage.removeItem('wb-accent')}catch(_){}
+    location.reload()}
+  catch(e){toast('Could not reset the app. Try again.')}}
 /* Danger Zone (owner, Dec 20 2026): deletes every watch (Recently deleted too) with its photos, wrist log and Journal; asks twice; settings stay */
 async function wipeAll(){
   const n=watches.length;if(!n)return toast('There is nothing to delete.');
@@ -4816,6 +4832,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-expjson'))exportData('json');
   else if(t.hasAttribute('data-expcsv'))exportData('csv');
   else if(t.hasAttribute('data-wipe'))wipeAll();
+  else if(t.hasAttribute('data-factory'))factoryReset();
   else if(t.hasAttribute('data-import'))$('#impfile').click();
   else if(t.hasAttribute('data-importworn'))$('#impworn').click();
   else if(t.hasAttribute('data-shareapp'))shareApp();
