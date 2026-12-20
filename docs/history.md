@@ -246,3 +246,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: Profile → Backup: Export as JSON / CSV (plain data, no photos); Danger Zone at the end: Delete All Data (asks twice; watches, photos, wrist log, Journal, Recently deleted; settings stay).
 - Dec 20: Danger Zone: Reset to Factory Settings (asks twice; empties all app storage incl. settings and accent, restarts the app).
 - Dec 20: Save backup is its own filled accent button above the Backup card.
+- Dec 20: Backup note says the backup includes wrist log and Journal (verified: Restore brings them back).
