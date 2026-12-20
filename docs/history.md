@@ -247,3 +247,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: Danger Zone: Reset to Factory Settings (asks twice; empties all app storage incl. settings and accent, restarts the app).
 - Dec 20: Save backup is its own filled accent button above the Backup card.
 - Dec 20: Backup note says the backup includes wrist log and Journal (verified: Restore brings them back).
+- Dec 20: Export as JSON / CSV moved to its own Export section (between Backup and Share).
