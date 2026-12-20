@@ -29,6 +29,7 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - `git pull` first (another chat may commit). Push to `main` = publish (Pages ~1 min, worker redeploys).
 - Deploy check: `sleep 60; gh api "repos/2dmdtvybgt-ui/My-watch-box/actions/runs?per_page=1" --jq '.workflow_runs[0]|.head_sha[0:7],.status,.conclusion'`
 - Check: `node --check` on the extracted script; test phone-size in headless Chrome (`python3 -m http.server 8765`, Playwright, `/usr/bin/google-chrome`). No package installs; github.io and the worker can't be reached from the shell.
+- **Never guess, always verify** (owner, Dec 20 2026): sizes, gaps and positions are taken from `docs/design.md` or the existing app and measured in headless Chrome before pushing.
 - **Design system: `docs/design.md` is mandatory for every edit/feature** (colours via vars, squircle radii 26/40/21/18, spacing 6–16px, `--ease` motion, iOS gestures: right-slide pages, swipe-left Delete, no flashes).
 - New CSS goes before the last `</style>`; squircles via `-webkit-mask-box-image:var(--sq)`; one button height `--bh`; accent via `--acc` / `--accv` / `--accink`.
 - Add one short line per change to `docs/history.md`, not here.
