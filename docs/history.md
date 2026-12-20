@@ -250,3 +250,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: Export as JSON / CSV moved to its own Export section (between Backup and Share).
 - Dec 20: Profile reorganised (iOS Settings pattern): profile card (photo, watch count, backup status in days, orange after 14 days), footers under cards, Meetup footer, Backup with Restore & Import sub page (restore asks first), Data (Export Data… sheet CSV/JSON, Recently deleted row), Share, About (version, privacy, Licences page with tg GPL credit), Danger Zone. Sub pages slide from the right with edge swipe back.
 - Dec 20: edge swipe on a Profile sub page goes back only to Profile (Profile's own swipe ignored while a sub page is open).
+- Dec 20: Profile card shows only the photo and an editable name (prefs.name, saved on leaving the field, in backups); backup status stays in the Backup section.

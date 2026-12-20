@@ -2052,7 +2052,6 @@ function expMenu(){let sh=$('#xpSheet');if(!sh){sh=document.createElement('div')
 .bkbtn:active{transform:scale(1.04)}.bkbtn:disabled{opacity:.6}
 /* Profile layout (owner, Dec 20 2026): profile card, footers under cards, rows with chevrons, sub pages, export sheet */
 .pcard{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 26px;padding:12px 16px;border:0;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 26px;background:var(--card);color:var(--ink);font:inherit;text-align:left;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
-.pcard:active{transform:scale(1.02)}
 .pcav{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--muted)}
 .pcav svg{width:34px;height:34px}.pcav img{width:100%;height:100%;object-fit:cover;display:block}
 .pctx{display:flex;flex-direction:column;gap:2px;min-width:0}.pctx b{font-size:20px;font-weight:600}.pctx small{font-size:15px;color:var(--muted);display:flex;align-items:center;gap:5px}
@@ -2067,6 +2066,12 @@ function expMenu(){let sh=$('#xpSheet');if(!sh){sh=document.createElement('div')
 .xpgrp button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:60px;margin:0;padding:10px 16px;border:0;border-radius:0;background:none;color:var(--accv);font:inherit;text-align:left}
 .xpgrp button+button{box-shadow:inset 0 .5px 0 var(--line)}.xpgrp b{font-size:17px;font-weight:600}.xpgrp small{font-size:13px;color:var(--muted)}
 .xpnote{margin:8px 16px 0!important;font-size:13px!important;line-height:1.35!important;color:var(--muted)!important}
+/* Profile card: photo + editable name only (owner, Dec 20 2026) */
+.pcard .pcav{padding:0;border:0;cursor:pointer;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}.pcard .pcav:active{transform:scale(1.06)}
+.pcnl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted)}
+.pcname{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:20px;font-weight:600;outline:0}
+.pcname::placeholder{color:var(--muted);font-weight:600}
+.pcnl svg{flex:none;width:18px;height:18px}.pcnl:focus-within svg{color:var(--accv)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -4654,7 +4659,7 @@ function renderSettings(){
   if(!v.dataset.built){
     v.dataset.built=1;
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
-    <button type="button" class="pcard" data-avpick aria-label="Change profile photo"><span class="pcav avprev"></span><span class="pctx"><b class="pcn"></b><small class="pcb"></small></span></button>
+    <div class="pcard"><button type="button" class="pcav avprev" data-avpick aria-label="Change profile photo"></button><label class="pcnl"><input class="pcname" id="pname" placeholder="Your name" autocomplete="name" autocapitalize="words" enterkeyhint="done" maxlength="40" aria-label="Your name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></label></div>
     <div class="bub"><h3>Preferences</h3><div class="form"><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div><p class="bp">Meetup mode hides all prices, so you can show your collection to others.</p></div>
     <div class="bub"><h3>Backup</h3><button type="button" class="bkbtn" data-export>Save backup (<span class="nW"></span>)</button>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button type="button" class="nrow" data-sprestore><span>Restore &amp; Import</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
@@ -4669,13 +4674,16 @@ function renderSettings(){
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f&&await askConfirm('Restore this backup?','Watches in the backup replace the same watches here, with their photos, wrist log and Journal. Watches added since the backup stay.','Restore',true))importBackup(await f.text())});
     $('#impworn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importWorn(await f.text())});
     $('#cur').addEventListener('change',e=>changeCurrency(e.target));
+    {const pn=$('#pname');/* profile name (owner, Dec 20 2026): typed straight into the card, saved when you leave the field */
+     pn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pn.blur()}});
+     pn.addEventListener('change',()=>{const n=pn.value.trim().slice(0,40);pn.value=n;if(n)prefs.name=n;else delete prefs.name;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))})}
     $('#wstart').addEventListener('change',e=>{prefs.weekStart=+e.target.value;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'));render()});
   }
   $('[data-meetup]')?.setAttribute('aria-checked',String(!!prefs.meetup));avSync();$('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());applyAccent(prefs.accent);
   v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');{const lb=META.lastBackup,d=lb?Math.round((new Date().setHours(0,0,0,0)-new Date(lb).setHours(0,0,0,0))/864e5):null,rel=d==null?'Never':d<=0?'Today':d===1?'Yesterday':d+' days ago',stale=nw>0&&(d==null||d>14);
     const warn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
     const L=v.querySelector('.lastb');L.innerHTML=(stale?warn:'')+esc(rel);L.classList.toggle('stale',stale);
-    v.querySelector('.pcn').textContent=nw+(nw===1?' watch':' watches');const B=v.querySelector('.pcb');B.innerHTML=(stale?warn:'')+esc(d==null?'Never backed up':'Last backup '+rel.toLowerCase());B.classList.toggle('stale',stale)}v.querySelector('.nD').textContent=nd;
+    const pn=$('#pname');if(pn&&document.activeElement!==pn)pn.value=prefs.name||''}v.querySelector('.nD').textContent=nd;
 }
 function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render()}
 /* Export (owner, Dec 20 2026): the watches as plain data to open elsewhere (no photos, can't be restored): JSON, or CSV for Numbers / Excel */
@@ -4785,7 +4793,7 @@ async function importBackup(text){
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
     try{await write(id,body);n++}catch(e){}
   }
-  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&d.prefs.avatar.startsWith('data:image/'))prefs.avatar=d.prefs.avatar;try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
+  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&d.prefs.avatar.startsWith('data:image/'))prefs.avatar=d.prefs.avatar;if(typeof d.prefs.name==='string')prefs.name=d.prefs.name.slice(0,40);try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
   toast(`Restored ${n} of ${list.length} watches`);
