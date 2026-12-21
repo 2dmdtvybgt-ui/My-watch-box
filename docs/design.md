@@ -42,3 +42,4 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Buttons (owner rule, Dec 20 2026): always filled squircle buttons like the Profile Photo sheet (`.avgrp`: `--bh`, radius 26, accent fill, 17px/600, side by side, 12px gap, red = destructive). Never list-style choice rows.
 - Sticky bars: the blurred band ends 20px under the lowest button/title on every screen (one var `--sbgap:20px`, owner Dec 20 2026).
 - Scrolling: the page itself never scrolls; `#scr` (fixed, wraps `<main>`) is the scroller, so the tab bar stays fixed (iOS 26 viewport bugs). Use `SCR.scrollTop` / `SCR.scrollTo`, never `window.scrollY` / `scrollTo`.
+- Field warnings: red 13px note under the row (`.fwarn`), shown after leaving the field, hidden while typing; never blocks Save.

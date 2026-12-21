@@ -17,12 +17,15 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin === location.origin) {
-    e.respondWith(
-      fetch(r, { cache: 'no-cache' }).then(res => {
-        if (res.ok) { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); }
-        return res;
-      }).catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
-    );
+    /* Dec 21 2026: on a weak signal wait at most 3 s for the network, then open the saved copy (the download still finishes and updates it for next time) */
+    const net = fetch(r, { cache: 'no-cache' }).then(res => {
+      if (res.ok) { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); }
+      return res;
+    });
+    const saved = () => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : undefined));
+    const slow = new Promise(ok => setTimeout(ok, 3000)).then(() => saved()).then(m => m || net);
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(Promise.race([net, slow]).catch(() => saved().then(m => m || Response.error())));
   } else if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
     e.respondWith(
       caches.match(r).then(m => m || fetch(r).then(res => {
