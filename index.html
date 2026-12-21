@@ -518,10 +518,6 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .hcard .brand{font-size:13px;color:var(--muted)}.hcard .model{font-size:15px;font-weight:600}
 .hcard .brand,.hcard .model{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Wrist check: sticky at the bottom of a collection watch's page */
-.wristbtn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:16px 0 0;border:0;border-radius:999px;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;box-shadow:0 8px 24px #0003,inset 0 1px 0 #fff5}
-.wristbtn svg{width:20px;height:20px}
-.wristbtn.on{background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--acc);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:0 8px 24px #0002,inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
-.wristbtn:active{transform:scale(.97)}
 </style>
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
@@ -2817,7 +2813,7 @@ async function tgStart(cal){
     src.connect(node);node.connect(mute);mute.connect(ctx.destination);TGM.node=node;
     try{TGM.wake=await navigator.wakeLock?.request('screen')}catch(e){}
     tgRunLoop()}
-  catch(e){tgStop();toast(e&&e.name==='NotAllowedError'?'Microphone access is off. Allow it in Settings → Safari (or this app) → Microphone.':'The microphone couldn’t start.')}}
+  catch(e){tgStop();toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is off. Turn it on in Settings → Apps → Safari → Microphone, then close and reopen Watch Box.':e&&e.name==='NotFoundError'?'No microphone was found on this device.':e&&(e.name==='NotReadableError'||e.name==='AbortError')?'The microphone is busy (a call or another app). Close it and try again.':'The microphone couldn’t start. Close Watch Box fully and try again.')}}
 function tgStop(){
   TGM.run=false;TGM.t1=Date.now();cancelAnimationFrame(TGM.raf);
   try{TGM.stream&&TGM.stream.getTracks().forEach(t=>t.stop())}catch(e){}
@@ -3311,7 +3307,6 @@ function leastWorn(all,y,mo){
   return `<div class="hbox hchart"><div class="hchead"><h3>Least worn</h3></div><div class="hbars">${rows.map(r=>`<button class="hbar lwrow" data-hw="${esc(r.w.id)}"><span class="hthumb">${picHtml(r.w)}</span><span class="hbw"><span class="hname">${esc(wname(r.w))}</span><small class="lwsub">${r.last?'Last worn '+esc(fmtDate(r.last)):'Never worn'}</small></span></button>`).join('')}</div></div>`;
 }
 /* Wrist check: the sticky button at the bottom of a collection watch's page saves today for that watch */
-function wristBtn(w){const on=wornOf(w).includes(dkey(new Date()));return `<button type="button" class="wristbtn${on?' on':''}" data-wrist>${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Worn today':'Wrist check'}</button>`}
 async function wristCheck(id,day){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const k=day||dkey(new Date()),had=wornOf(w).includes(k);
@@ -4084,6 +4079,11 @@ let photoMode='add';
 async function uploadPhoto(files,mode='add'){
   files=(Array.isArray(files)?files:[files]).filter(Boolean);
   if(!files.length||!assets||!editing)return;
+  /* QA Dec 21 2026: a file that isn't a picture used to be saved as a broken photo; check that it opens first */
+  const opens=f=>new Promise(r=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);r(i.naturalWidth>0)};i.onerror=()=>{URL.revokeObjectURL(u);r(false)};i.src=u});
+  const okF=[];for(const f of files)if(await opens(f))okF.push(f);
+  if(okF.length<files.length)toast(okF.length?`${files.length-okF.length} of the files ${files.length-okF.length===1?'isn’t a photo and was':'aren’t photos and were'} skipped.`:files.length===1?'That file isn’t a photo.':'Those files aren’t photos.');
+  files=okF;if(!files.length)return;
   const ed=editing,st=$('#pstat'),at=picIdx($('#ppic'));st.textContent=files.length>1?'Adding photos…':'Uploading photo…';const sv=$('[data-save]');if(sv)sv.disabled=true;
   try{
     const ids=[];let first=null;
@@ -4833,7 +4833,6 @@ document.addEventListener('click',e=>{
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
-  if(t.hasAttribute('data-wrist')){if(detailId)wristCheck(detailId);return}
   if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
   if(t.hasAttribute('data-wsclose')){wsClose();return}
   if(t.dataset.wsday){if(t.dataset.wsday<=dkey(new Date())){HOME.day=t.dataset.wsday;renderWS()}return}
@@ -4964,6 +4963,8 @@ renderMenu();render();
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
     if(first){first=false;purgeOld().catch(()=>{});cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{})}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render()});
+  /* QA Dec 21 2026: ask the browser to keep this app's data even when the phone runs low on space */
+  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
