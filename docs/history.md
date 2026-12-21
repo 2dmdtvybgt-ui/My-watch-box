@@ -257,3 +257,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: profile name edits only via the pencil (iOS-style accent pencil, 44px tap target); tapping the name does nothing.
 - Dec 20: all sticky bars use one band gap under the button (--sbgap 28px, like the lists): Home, Wrist log, Timegrapher (+Settings), Profile + sub pages, watch page, editor.
 - Dec 20: sticky bar band gap changed to 20px everywhere (--sbgap).
+- Dec 21: tab bar pinned to the visible screen bottom via visualViewport (iOS 26 bug: fixed bar drifted with scrolling after the keyboard). Not yet confirmed on iPhone.

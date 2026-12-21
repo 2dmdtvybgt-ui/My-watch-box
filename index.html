@@ -4923,6 +4923,15 @@ function dockKb(){
   dk.style.bottom=(kb>80?kb+10:24)+'px';
 }
 window.visualViewport?.addEventListener('resize',dockKb);window.visualViewport?.addEventListener('scroll',dockKb);
+/* iOS 26 bug (Dec 21 2026): after the keyboard closes, iOS can leave the visual viewport offset inside a taller layout viewport, so fixed elements drift with scrolling. Pin the tab bar to the visible bottom; no shift while typing or when the bug isn't present. */
+{
+  let raf=0;const pin=()=>{raf=0;const vv=window.visualViewport,dk=$('#dock');if(!vv||!dk)return;
+    const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!a.readOnly;
+    const off=typing?0:Math.round(vv.offsetTop+vv.height-innerHeight);dk.style.translate=off?`0 ${off}px`:''};
+  const q=()=>{if(!raf)raf=requestAnimationFrame(pin)};
+  window.visualViewport?.addEventListener('resize',q);window.visualViewport?.addEventListener('scroll',q);addEventListener('scroll',q,{passive:true});
+  document.addEventListener('focusout',()=>{q();setTimeout(q,350);setTimeout(q,800)});
+}
 document.addEventListener('click',e=>{const d=e.target.closest?.('.dfield input');if(d&&d.showPicker){try{d.showPicker()}catch(_){}}},true);
 /* Safari ignores user-scalable=no, so pinch gestures are stopped here (iOS sends gesture* events for pinches) */
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
