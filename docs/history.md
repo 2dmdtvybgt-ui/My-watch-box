@@ -258,3 +258,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: all sticky bars use one band gap under the button (--sbgap 28px, like the lists): Home, Wrist log, Timegrapher (+Settings), Profile + sub pages, watch page, editor.
 - Dec 20: sticky bar band gap changed to 20px everywhere (--sbgap).
 - Dec 21: tab bar pinned to the visible screen bottom via visualViewport (iOS 26 bug: fixed bar drifted with scrolling after the keyboard). Not yet confirmed on iPhone.
+- Dec 21: page scroll moved into #scr (wraps main); html/body no longer scroll, so the tab bar can't drift or bounce (iOS 26 bug). Status-bar tap to top no longer works; tapping the active tab still scrolls to top.
