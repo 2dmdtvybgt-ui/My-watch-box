@@ -919,7 +919,7 @@ body.in-settings .navbar,body.in-profile .navbar,body.in-home .navbar,body.in-an
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 /* Dec 21 2026 (owner: the tab bar must never move): the page itself never scrolls; #scr (wraps <main>) is the scroller, so iOS 26 viewport bugs can't drag fixed bars along */
 html{min-height:100%}
-body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
+body{min-height:100vh;min-height:100lvh}
 html,body{overflow:hidden;overscroll-behavior:none}
 #scr{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
 /* view switcher: same droplet as the tab bar */
