@@ -4784,10 +4784,14 @@ async function wipeAll(){
 async function exportBackup(){
   const btn=$('[data-export]');if(btn)btn.disabled=true;
   try{
-    const photos={};
-    for(const w of watches)for(const pid of pics(w))if(!photos[pid]){const b=await IDB.get('photos',pid).catch(()=>null);if(b)photos[pid]=await blobToDataURL(b)}
-    const data=JSON.stringify({app:'watchbox',v:2,exported:new Date().toISOString(),prefs,watches,photos});
-    const name='watch-box-backup-'+today()+'.json',file=new File([data],name,{type:'application/json'});
+    /* QA Dec 22 2026: the file is put together piece by piece (one photo at a time), so a backup with hundreds of photos
+       doesn't need several copies of everything in memory at once; the file itself is the same as before */
+    const head=JSON.stringify({app:'watchbox',v:2,exported:new Date().toISOString(),prefs,watches});
+    const parts=[head.slice(0,-1)+',"photos":{'],seen=new Set();let first=true;
+    for(const w of watches)for(const pid of pics(w))if(!seen.has(pid)){seen.add(pid);const b=await IDB.get('photos',pid).catch(()=>null);if(!b)continue;
+      parts.push(new Blob([(first?'':',')+JSON.stringify(pid)+':'+JSON.stringify(await blobToDataURL(b))]));first=false}
+    parts.push('}}');
+    const name='watch-box-backup-'+today()+'.json',file=new File(parts,name,{type:'application/json'});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My Watch Box backup'});backupDone();return}}
     catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
