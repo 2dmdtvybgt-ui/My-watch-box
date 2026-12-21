@@ -4290,6 +4290,15 @@ function syncFreq(from){
   else{const x=num(hz.value);fq.value=x?String(Math.round(x*7200)):''}
 }
 
+/* Narrow iPhones (QA Dec 21 2026): text that would be cut off shrinks just enough to fit, like iOS "adjusts font size to fit width"; nothing changes when it already fits */
+{
+  const FIT=[['.lstick>.ltn',22],['.lstats .stat.main b',15],['.wtchips button',12],['.cmtitle h2',17]];
+  const fit=(el,min)=>{el.style.fontSize='';const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize),av=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(av<=0)return;
+    const r=document.createRange();r.selectNodeContents(el);const tw=r.getBoundingClientRect().width;if(tw>av+.5)el.style.fontSize=Math.max(min,Math.floor(fs*av/tw*10)/10)+'px'};
+  let q=0;const run=()=>{q=0;for(const[sel,min]of FIT)document.querySelectorAll(sel).forEach(el=>{if(el.offsetParent)fit(el,min)})};
+  let last=0;const go=()=>{if(q)return;const w=Math.max(0,300-(performance.now()-last));q=setTimeout(()=>requestAnimationFrame(()=>{last=performance.now();run()}),w)};/* at most ~3 times a second, so the Timegrapher's live numbers don't cause extra work */
+  new MutationObserver(go).observe(SCR,{childList:true,subtree:true,characterData:true});addEventListener('resize',go);go();
+}
 /* QA Dec 21 2026: gentle checks in the editor. A note in red under the field; nothing is blocked. */
 const FRANGE={year:[1700,new Date().getFullYear()+1],caseSize:[10,80],thickness:[2,40],lugWidth:[6,40],waterResistance:[0,15000],frequency:[1000,432000],hz:[.5,60],powerReserve:[1,2400],jewels:[0,150]};
 function fCheck(k){

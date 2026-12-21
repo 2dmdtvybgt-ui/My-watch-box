@@ -262,3 +262,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 21: removed the visualViewport dock shift (it raised the tab bar); restored the 100lvh body height the tab bar position relied on.
 - Dec 21 (QA step 1): a non-photo file is rejected with a message (was saved as a broken photo); clearer microphone messages (Settings → Apps → Safari → Microphone, busy, not found); asks for persistent storage; removed the unused detail Wrist check button code.
 - Dec 21 (QA step 2): sw.js waits max 3 s for the network, then opens the saved copy; editor shows a red note under a field with a non-number, negative, out-of-range value or impossible date (nothing blocked).
+- Dec 21 (QA step 3): text that would be cut off (list titles, total price, Wrist time chips, calendar month) shrinks just enough to fit; nothing changes where it already fits. Smallest iOS 26 iPhone is 375 pt wide (SE 2/3, mini); checked there.
