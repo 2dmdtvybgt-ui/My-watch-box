@@ -259,3 +259,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 20: sticky bar band gap changed to 20px everywhere (--sbgap).
 - Dec 21: tab bar pinned to the visible screen bottom via visualViewport (iOS 26 bug: fixed bar drifted with scrolling after the keyboard). Not yet confirmed on iPhone.
 - Dec 21: page scroll moved into #scr (wraps main); html/body no longer scroll, so the tab bar can't drift or bounce (iOS 26 bug). Status-bar tap to top no longer works; tapping the active tab still scrolls to top.
+- Dec 21: removed the visualViewport dock shift (it raised the tab bar); restored the 100lvh body height the tab bar position relied on.
