@@ -2128,7 +2128,7 @@ function renderNotice(){
   let html='';
   if(!isInstalled()&&!installHidden)html=`<div class="notice"><div><b>Keep your watches safe</b><span>Add this app to your Home Screen: tap Share, then Add to Home Screen. In Safari alone, your iPhone can delete saved watches after 7 days without a visit.</span></div><div class="nbtns"><button data-nclose="install">Not now</button></div></div>`;
   else if(loaded&&changed&&live.length&&now>(META.backupSnooze||0)&&(last?now-last>14*864e5:live.length>=3))
-    html=`<div class="notice"><div><b>Back up your watches</b><span>They’re saved only on this phone${last?`; last backup ${esc(fmtDate(new Date(last).toISOString().slice(0,10)))}`:''}. If the phone is lost or reset, a backup brings them back.</span></div><div class="nbtns"><button class="pri" data-export>Save backup</button><button data-nclose="backup">Later</button></div></div>`;
+    html=`<div class="notice"><div><b>Back up your watches</b><span>They’re saved only on this phone${last?`; last backup ${esc(fmtDate(dkey(new Date(last))))}`:''}. If the phone is lost or reset, a backup brings them back.</span></div><div class="nbtns"><button class="pri" data-export>Save backup</button><button data-nclose="backup">Later</button></div></div>`;
   if(n.innerHTML!==html)n.innerHTML=html;
 }
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
@@ -2246,6 +2246,8 @@ function dialSweep(resync){
 let dialT=0;
 function dialRun(){clearTimeout(dialT);if(document.hidden)return;dialTick();dialT=setTimeout(dialRun,1000-new Date().getMilliseconds()+5)}
 document.addEventListener('visibilitychange',()=>{dialRun();if(!document.hidden)dialSweep(true)});dialRun();
+/* QA Dec 22 2026: back in the app on a new day (or still open at midnight): redraw so "today" is right */
+{let day=today();const chk=()=>{if(today()!==day){day=today();if(!document.hidden&&!document.querySelector('#sheet.open'))render()}};document.addEventListener('visibilitychange',chk);setInterval(chk,60000)}
 let dialQ=0;new MutationObserver(()=>{if(!dialQ)dialQ=requestAnimationFrame(()=>{dialQ=0;dialTick();dialSweep()})}).observe(document.documentElement,{childList:true,subtree:true});
 requestAnimationFrame(()=>dialSweep());
 
@@ -3919,7 +3921,7 @@ async function markBought(id){
   const r=await askPrice([w.brand,w.model].filter(Boolean).join(' ')||'This watch');if(!r)return;
   const {id:_,...body}=w;body.status='collection';body.updated=new Date().toISOString();
   if(r.paid!=null)body.paid=r.paid;
-  if(!body.acquired)body.acquired=new Date().toISOString().slice(0,10);
+  if(!body.acquired)body.acquired=dkey(new Date());
   try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
@@ -4786,6 +4788,28 @@ async function exportBackup(){
   }catch(e){toast('The backup couldn’t be made. Try again.')}
   finally{if(btn)btn.disabled=false}
 }
+/* QA Dec 22 2026: data from a backup file is tidied before it is saved, so a damaged or hand-edited file can't break a page
+   (bad dates dropped, days listed once, unknown status -> Collection, odd values removed) */
+const okYmd=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(new Date(x+'T12:00:00'))&&new Date(x+'T12:00:00').toISOString().slice(0,10)===x;
+function cleanW(w){
+  const o={};
+  for(const[k,v]of Object.entries(w||{})){
+    if(k==='__proto__'||k==='constructor'||k==='prototype')continue;
+    if(v==null)continue;
+    if(typeof v==='number'){if(Number.isFinite(v))o[k]=v;continue}
+    if(typeof v==='string'||typeof v==='boolean'){o[k]=v;continue}
+    if(Array.isArray(v))o[k]=v;else if(typeof v==='object'&&!F.some(x=>x[0]===k))o[k]=v;/* form fields hold only text or numbers */
+  }
+  for(const[k]of F)if(Array.isArray(o[k])&&k!=='tags')delete o[k];
+  for(const k of['brand','model','ref'])if(o[k]!=null&&typeof o[k]!=='string')o[k]=String(o[k]);
+  if(!['collection','wishlist','sold','deleted'].includes(o.status))o.status='collection';
+  const ws=Array.isArray(w.worn)?w.worn:okYmd(w.worn)?[w.worn]:[];o.worn=[...new Set(ws.filter(okYmd))].sort();if(!o.worn.length)delete o.worn;
+  if(Array.isArray(o.events))o.events=o.events.filter(e=>e&&typeof e==='object'&&!Array.isArray(e)&&okYmd(String(e.d||'').slice(0,10)));else delete o.events;
+  if(Array.isArray(o.tg))o.tg=o.tg.filter(r=>r&&typeof r==='object'&&!Array.isArray(r));else delete o.tg;
+  if(Array.isArray(o.tags))o.tags=o.tags.filter(t=>typeof t==='string');
+  for(const k of['acquired','soldAt','lastService'])if(o[k]!=null&&!okYmd(String(o[k]).slice(0,10)))delete o[k];
+  return o;
+}
 /* Wrist log only (owner): takes the wrist checks from a backup (e.g. from WB Beta) and adds them to the matching watches here,
    by id, else by brand + model (+ reference). Nothing else in this app is changed; days already logged stay. */
 async function importWorn(text){
@@ -4793,7 +4817,7 @@ async function importWorn(text){
      (e.g. a WB Beta backup) and adds them to the matching watches here; nothing already here is changed or removed */
   let d;try{d=JSON.parse(text)}catch(e){return toast('That doesn’t look like a backup.')}
   const has=w=>w&&((Array.isArray(w.worn)&&w.worn.length)||(Array.isArray(w.events)&&w.events.length)||(Array.isArray(w.tg)&&w.tg.length)||w.lastService);
-  const list=(Array.isArray(d?.watches)?d.watches:[]).filter(has);
+  const list=(Array.isArray(d?.watches)?d.watches:[]).filter(w=>w&&typeof w==='object').map(w=>({...cleanW(w),id:w.id})).filter(has);
   if(!list.length)return toast('No wrist checks or Journal entries found in that backup.');
   const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const key=w=>norm(w.brand)+'|'+norm(w.model)+'|'+norm(w.ref),key2=w=>norm(w.brand)+'|'+norm(w.model);
@@ -4803,7 +4827,7 @@ async function importWorn(text){
     const mine=watches.find(w=>w.id===b.id&&w.status!=='deleted')||watches.find(w=>w.status!=='deleted'&&key(w)===key(b))||watches.find(w=>w.status!=='deleted'&&key2(w)===key2(b));
     if(!mine){miss++;continue}
     const{id:_,...body}=mine;let ch=0;
-    const have=new Set(wornOf(mine)),addW=(Array.isArray(b.worn)?b.worn:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!have.has(x));
+    const have=new Set(wornOf(mine)),addW=[...new Set((Array.isArray(b.worn)?b.worn:[]).filter(x=>okYmd(x)&&!have.has(x)))];
     if(addW.length){body.worn=[...have,...addW].sort();days+=addW.length;ch=1}
     let evs=Array.isArray(mine.events)?mine.events.slice():[];
     for(const e of(Array.isArray(b.events)?b.events:[])){if(!e||!e.d||evs.some(x=>x.id===e.id||(x.d===e.d&&x.k===e.k&&(x.n||'')===(e.n||''))))continue;evs.push({...e});ents++;ch=1}
@@ -4835,7 +4859,7 @@ async function importBackup(text){
   for(const w of list){
     if(!w||typeof w!=='object')continue;
     const id=/^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(w.id||'')?w.id:newId();
-    const{id:_,...body}=w;
+    const{id:_,...body}=cleanW(w);
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
     try{await write(id,body);n++}catch(e){}
   }
