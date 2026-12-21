@@ -2066,6 +2066,8 @@ const $=s=>document.querySelector(s);
 const SCR=document.getElementById("scr");
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
+/* search ignores accents, case and dashes/dots (QA Dec 22 2026): "defy" finds "Défy", "gmt master" finds "GMT-Master" */
+const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-_./]+/g,' ').replace(/\s+/g,' ');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined)}; // the device's own date format
 const daysSince=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return Infinity;const[y,m,d]=s.split('-').map(Number);const t=new Date();return Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,d))/864e5)};
@@ -2073,6 +2075,7 @@ const daysSince=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return Infinity;const[
 const num=v=>{
   if(typeof v==='number')return isFinite(v)?v:null;
   let s=String(v??'').replace(/[\s  ']/g,'');
+  s=s.replace(/^[^\d\-.,]+|[^\d.,]+$/g,''); /* a currency in front or after (€ 300, CZK 300, 300 Kč) is ignored (QA Dec 22 2026) */
   const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
   if(c>=0&&d>=0)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
   else if(c>=0)s=/^\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
@@ -2095,7 +2098,8 @@ const IDB=(()=>{
 const newId=()=>{const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';const r=crypto.getRandomValues(new Uint8Array(20));for(const b of r)s+=a[b%36];return s};
 const storeErr=e=>{throw(e&&e.name==='QuotaExceededError')?{code:'quota_exceeded'}:e};
 const wListeners=[],pListeners=[];
-async function emitWatches(){const rows=await IDB.all('watches');const snap={docs:rows.map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}};for(const f of wListeners)f(snap)}
+let bulkW=0;/* QA Dec 22 2026: while a backup is restored the screen is redrawn once at the end, not after every watch (1500 watches: 92 s before) */
+async function emitWatches(){if(bulkW)return;const rows=await IDB.all('watches');const snap={docs:rows.map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}};for(const f of wListeners)f(snap)}
 const localDb={
   collection:()=>({
     doc:id=>{id=id||newId();return{id,
@@ -3240,7 +3244,7 @@ function renderWS(){
   const onw=`<h3 class="wsh">On your wrist · ${label}</h3>${logged.length?logged.map(w=>`<div class="wscard"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc(w.brand||'')}</small></span><button class="wsx" data-wsrm="${esc(w.id)}" aria-label="Remove ${esc(wname(w))}">${x}</button></div>`).join(''):'<div class="wscard wsph" aria-label="No watch logged yet"><span class="wsthumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg></span><span class="wstx"><i></i><i></i></span></div>'}`;
   const ago=w=>{const p=wornOf(w).filter(d=>d<=today).sort().pop();if(!p)return 'Not worn yet';const n=Math.round((new Date(today+'T12:00')-new Date(p+'T12:00'))/864e5);const c=wornOf(w).length;return `${c} ${c===1?'wear':'wears'} · last ${n===0?'today':n+'d ago'}`};
   const q=WS.q.trim().toLowerCase();
-  const rest=all.filter(w=>(w.status||'collection')==='collection'&&!wornOf(w).includes(k)&&(!q||[wname(w),w.ref].filter(Boolean).join(' ').toLowerCase().includes(q)))
+  const rest=all.filter(w=>(w.status||'collection')==='collection'&&!wornOf(w).includes(k)&&(!q||fold([wname(w),w.ref].filter(Boolean).join(' ')).includes(fold(q))))
     .sort((a,b)=>(wornOf(b).length-wornOf(a).length)||wname(a).localeCompare(wname(b)));
   const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" placeholder="Search brand, model, reference" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
     ${rest.length?rest.map(w=>`<button class="wsrow" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><span class="wsplus" aria-hidden="true">${plus}</span></button>`).join(''):`<p class="wsnone">${q?'No watch matches.':'Every watch in your collection is logged for this day.'}</p>`}`;
@@ -3325,7 +3329,7 @@ $('#lq').addEventListener('input',e=>{$('#q').value=e.target.value;render()});
 function homeResults(){
   const q=(HOME.q||'').trim().toLowerCase();if(!q)return '';
   const lbl={collection:'Collection',wishlist:'Wishlist',sold:'Sold'};
-  const all=watches.filter(w=>w.status!=='deleted'&&[w.brand,w.model,w.ref].filter(Boolean).join(' ').toLowerCase().includes(q)).sort((a,b)=>wname(a).localeCompare(wname(b)));
+  const all=watches.filter(w=>w.status!=='deleted'&&fold([w.brand,w.model,w.ref].filter(Boolean).join(' ')).includes(fold(q))).sort((a,b)=>wname(a).localeCompare(wname(b)));
   return all.length?`<p class="gscount">${all.length} ${all.length===1?'watch':'watches'}</p>`+all.map(w=>`<button class="wsrow" data-hw="${esc(w.id)}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,lbl[w.status||'collection'],w.ref].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<p class="hnone">No watch matches.</p>';
 }
 document.addEventListener('input',e=>{if(e.target.id!=='hq')return;HOME.q=e.target.value;const r=$('#hres');if(r)r.innerHTML=homeResults()});
@@ -3653,7 +3657,7 @@ function render(){
   if(!loaded){$('#grid').innerHTML='';return}
   {const lq=$('#lq');if(window.LQTAB!==tab){window.LQTAB=tab;lq.value='';$('#q').value=''}lq.placeholder='Search brand, model, reference'} /* each list searches only itself (owner) */
   const q=$('#q').value.trim().toLowerCase();
-  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q)); // search: brand, model or reference, only in this list
+  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||fold([w.brand,w.model,w.ref].join(' ')).includes(fold(q))); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
   {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
    {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
@@ -3925,7 +3929,10 @@ async function markBought(id){
   try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
-function showEditor(w){lastVariants=[];autoPending=!w;
+/* QA Dec 22 2026: Cancel asks before throwing away changes (iOS "Discard Changes?"); nothing is asked when nothing changed */
+let editSnap=null;
+const formSnap=()=>JSON.stringify([...document.querySelectorAll('#panel input,#panel select,#panel textarea')].filter(e=>e.type!=='file').map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value))+JSON.stringify(editing?pics(editing):[]);
+function showEditor(w){lastVariants=[];autoPending=!w;editSnap=null;setTimeout(()=>{if(editing)editSnap=formSnap()},0);
   editing=w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
@@ -4642,7 +4649,7 @@ function cmpVal(w,k,t){
   return String(v);
 }
 /* Picking watches to compare: a list with checkboxes (choose two) and a search by brand or model. */
-const cmpMatch=(w,q)=>!q||[w.brand,w.model,w.ref].join(' ').toLowerCase().includes(q.toLowerCase());
+const cmpMatch=(w,q)=>!q||fold([w.brand,w.model,w.ref].join(' ')).includes(fold(q));
 function cmpList(){
   const box=$('#cmplist');if(!box||!cmp)return;
   const q=(cmp.q||'').trim(),lab=s=>(STATUSES.find(x=>x[0]===s)||[,''])[1];
@@ -4855,18 +4862,18 @@ async function importBackup(text){
     if(typeof v!=='string'||!/^data:image\/(jpeg|png|webp|gif);base64,/.test(v))continue;
     try{const b=await(await fetch(v)).blob();map[k]=(await assets.upload(b)).id}catch(e){if(e?.code==='quota_exceeded')return toast('Your phone’s storage is full.')}
   }
-  let n=0;
-  for(const w of list){
+  let n=0;const done=new Set();bulkW++;
+  try{for(const w of list){
     if(!w||typeof w!=='object')continue;
     const id=/^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(w.id||'')?w.id:newId();
     const{id:_,...body}=cleanW(w);
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
-    try{await write(id,body);n++}catch(e){}
-  }
+    try{await write(id,body);n++;done.add(id)}catch(e){}
+  }}finally{bulkW--;await emitWatches().catch(()=>{})}
   if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&d.prefs.avatar.startsWith('data:image/'))prefs.avatar=d.prefs.avatar;if(typeof d.prefs.name==='string')prefs.name=d.prefs.name.slice(0,40);try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
-  toast(`Restored ${n} of ${list.length} watches`);
+  toast(done.size===list.length?`Restored ${done.size} watch${done.size===1?'':'es'}`:`Restored ${done.size} of ${list.length} watches`);
 }
 async function shareApp(){
   const url=location.origin+location.pathname.replace(/index\.html$/,'');
@@ -4927,7 +4934,8 @@ document.addEventListener('click',e=>{
   else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('.bar').classList.remove('searching');render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
   else if(t.hasAttribute('data-close'))closeSheet();
-  else if(t.hasAttribute('data-cancel')){const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
+  else if(t.hasAttribute('data-cancel')){if(editing&&editSnap&&formSnap()!==editSnap){askConfirm('Discard changes?','Your changes to this watch won’t be saved.','Discard').then(y=>{if(y){editSnap=null;t.click()}});return}
+    const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
   else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
   else if(t.hasAttribute('data-unsold')){if(detailId)markUnsold(detailId)}
