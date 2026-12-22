@@ -2000,6 +2000,9 @@ html:not(.kbd) :focus{outline:none}
 .phead:has(.phet)~.pbody .dpane>.pgal{margin-top:7px}
 .phead:has(.phet)~.pbody .dpane:not([data-dp=overview])>.bub:first-child{margin-top:10px!important}
 .phead:has(.phet)~.pbody .dpane:not([data-dp=overview])>.bub:first-child:not(:has(h3)){margin-top:0!important}
+/* full-screen photo zoomed in: the page dots step aside (Dec 22 2026) */
+.pview .pdots{transition:opacity .2s}.pview.zoomed .pdots{opacity:0}
+.pview .pvx{transition:background-color .2s,transform .2s}.pview.zoomed .pvx{background:rgba(0,0,0,.55)} /* readable over a bright photo */
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2331,7 +2334,7 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
   const end=e=>{
     if(!sw)return;const s=sw;sw=null;if(s.raf)cancelAnimationFrame(s.raf);if(!s.on)return;
     const dx=e&&e.type==='pointerup'?e.clientX-s.x:s.dx,v=dx/Math.max(1,performance.now()-s.t);
-    let step=0;if(dx<-s.w*.2||v<-.4)step=1;else if(dx>s.w*.2||v>.4)step=-1;
+    let step=0;if(window.pvGrab);/* a second finger landed: pinch, not a swipe */else if(dx<-s.w*.2||v<-.4)step=1;else if(dx>s.w*.2||v>.4)step=-1;
     const i=((s.i+step)%s.n+s.n)%s.n;s.p.dataset.i=i;
     place(s.p,s.i,dx,false,dx);place(s.p,i,0,true,step?step:dx);dots(s.p,i);justSwiped=window.picSwipedAt=performance.now();
     clearTimeout(s.p._rt);s.p._rt=setTimeout(()=>rest(s.p,i),400);
@@ -4509,13 +4512,84 @@ function openPview(){
     if(!dn)return;const d=dn;dn=null;if(d.raf)cancelAnimationFrame(d.raf);if(!d.on)return;
     const v=$('#pview'),pic=v.querySelector('.pic'),vel=d.dy/Math.max(1,performance.now()-d.t);
     v.classList.add('closing');
-    if(d.dy>110||vel>.5){pic.style.transform=`translate3d(${d.dx*.4}px,${innerHeight}px,0) scale(.7)`;v.style.setProperty('--pva','0');setTimeout(()=>{closePview();v.classList.remove('closing');pic.style.transform='';v.style.removeProperty('--pva')},260)}
+    if(!window.pvGrab&&(d.dy>110||vel>.5)){pic.style.transform=`translate3d(${d.dx*.4}px,${innerHeight}px,0) scale(.7)`;v.style.setProperty('--pva','0');setTimeout(()=>{closePview();v.classList.remove('closing');pic.style.transform='';v.style.removeProperty('--pva')},260)}
     else{pic.style.transform='';v.style.removeProperty('--pva');setTimeout(()=>v.classList.remove('closing'),280)}
     window.picSwipedAt=performance.now();
   };
   document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
 }
+/* Zoom in the full-screen viewer, like iPhone Photos (owner, Dec 22 2026; the only place in the app that zooms): pinch (up to 5x,
+   the point between the fingers stays under them, stretches a little past the ends), double tap = zoom in on that spot / back
+   out, one finger moves a zoomed photo and lets it glide. At the photo's edge a sideways swipe goes on to the next photo.
+   It listens on window, before the slider and swipe-down-to-close, and keeps from them every touch it uses itself.
+   z = {im, s: zoom, b: zoom already in the photo's own size (set when it rests, so it is drawn sharp), x, y: shift from the centre} */
+{
+  const V=$('#pview'),MAX=5,TAP=2.5,EASE='.32s cubic-bezier(.32,.72,0,1)',GLIDE='.55s cubic-bezier(.15,.8,.25,1)',pts=new Map();
+  let z=null,mode='',g=null,st=null,tap=null,trail=[],raf=0,zt=0;
+  const cur=()=>{const b=$('#pvpic'),p=b.querySelector('.pics');return (p?p.children[+(p.dataset.i||0)]:b)?.querySelector('img')||null};
+  const lim=s=>{const W=V.clientWidth,H=V.clientHeight,w=z.im.naturalWidth||1,h=z.im.naturalHeight||1,k=Math.min(W/w,H/h);return [Math.max(0,(w*k*s-W)/2),Math.max(0,(h*k*s-H)/2)]};
+  const clamp=(v,L)=>Math.min(L,Math.max(-L,v)),rub=(v,L,W)=>{const a=Math.abs(v);return a<=L?v:Math.sign(v)*(L+(1-1/((a-L)*.55/W+1))*W)};
+  const css=o=>{for(const k in o)z.im.style.setProperty(k,o[k],'important')};
+  const draw=t=>{z.im.style.transition=t?'transform '+t:'none';z.im.style.transform=`translate3d(${z.x.toFixed(2)}px,${z.y.toFixed(2)}px,0) scale(${(z.s/z.b).toFixed(4)})`;V.classList.toggle('zoomed',z.s>1.01)};
+  const drop=()=>{clearTimeout(zt);cancelAnimationFrame(raf);raf=0;if(z)z.im.style.cssText='';z=null;V.classList.remove('zoomed')};
+  const make=()=>{if(!z){const im=cur();if(!im||!im.naturalWidth)return false;z={im,s:1,b:1,x:0,y:0};draw()}return true};
+  const bake=()=>{if(z.s<=1.01){drop();return}z.b=z.s;const p=z.b*100+'%',o=(1-z.b)*50+'%';css({position:'absolute',width:p,height:p,left:o,top:o,'max-width':'none','max-height':'none'});draw()};
+  const to=(s,x,y,t)=>{void z.im.offsetWidth;z.s=s;z.x=x;z.y=y;draw(t);clearTimeout(zt);zt=setTimeout(()=>{if(z)bake()},parseFloat(t)*1000+40)};
+  /* touching a photo that still glides catches it where it is */
+  const grab=()=>{clearTimeout(zt);const m=new DOMMatrix(getComputedStyle(z.im).transform);z.s=z.b*m.a;z.x=m.e;z.y=m.f;draw()};
+  const mid=()=>{const a=[...pts.values()].slice(0,2),cx=V.clientWidth/2,cy=V.clientHeight/2;return a.length>1?{x:(a[0].x+a[1].x)/2-cx,y:(a[0].y+a[1].y)/2-cy,d:Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))}:{x:a[0].x-cx,y:a[0].y-cy,d:0}};
+  const anchor=()=>{g={m:mid(),s:z.s,x:z.x,y:z.y};trail=[]};
+  const mine=()=>{window.pvGrab=true;document.dispatchEvent(new PointerEvent('pointercancel'));window.pvGrab=false}; /* the slider and swipe-to-close let go */
+  const settle=()=>{
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    if(z.s<=1.01){to(1,0,0,EASE);return}
+    if(z.s>MAX){const k=MAX/z.s,L=lim(MAX),l=g.l||g.m;to(MAX,clamp(l.x-(l.x-z.x)*k,L[0]),clamp(l.y-(l.y-z.y)*k,L[1]),EASE);return}
+    const L=lim(z.s),n=performance.now(),a=trail.find(p=>n-p.t<100),b=trail[trail.length-1];let vx=0,vy=0;
+    if(a&&b&&b.t-a.t>8&&n-b.t<60){vx=(b.x-a.x)/(b.t-a.t);vy=(b.y-a.y)/(b.t-a.t)}
+    const f=Math.hypot(vx,vy)>.1;to(z.s,clamp(z.x+(f?vx*250:0),L[0]),clamp(z.y+(f?vy*250:0),L[1]),f?GLIDE:EASE)};
+  const pageOn=dx=>{if(!z.im.closest('.pics'))return false;const L=lim(z.s)[0];return dx<0?z.x<=-L+1:z.x>=L-1};
+  addEventListener('pointerdown',e=>{
+    if(!V.classList.contains('open')||e.button>0||!e.target.closest?.('#pview')||e.target.closest('[data-pvclose]'))return;
+    if(e.isPrimary){pts.clear();mode=''}
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(z&&cur()!==z.im)drop();
+    if(pts.size===1){st={x:e.clientX,y:e.clientY,t:performance.now(),far:false};if(z){grab();mode='wait'}return}
+    e.stopPropagation();tap=null;st.far=true;
+    if(pts.size===2){mine();if(!make()){mode='off';return}grab();mode='pinch';anchor()}
+  },true);
+  addEventListener('pointermove',e=>{
+    const p=pts.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+    const dx=e.clientX-st.x,dy=e.clientY-st.y,ax=Math.abs(dx),ay=Math.abs(dy);if(Math.hypot(dx,dy)>10)st.far=true;
+    if(mode==='wait'){if(ax<8&&ay<=8){e.stopPropagation();return}
+      if(ax>=8&&!(ay>8&&ay>ax)&&pageOn(dx)){mode='page';return} /* at the edge: the slider takes over */
+      mine();mode='pan';anchor()}
+    if(!mode||mode==='page')return;e.stopPropagation();if(mode==='off'||!z)return;
+    const m=mid();g.l=m;
+    if(mode==='pinch'&&m.d){const r=g.s*m.d/g.m.d;z.s=r<1?Math.max(.6,1-(1-r)*.5):r>MAX?MAX+(r-MAX)*.25:r;const k=z.s/g.s;z.x=m.x-(g.m.x-g.x)*k;z.y=m.y-(g.m.y-g.y)*k}
+    else if(mode==='pan'){const L=lim(z.s);z.x=rub(g.x+m.x-g.m.x,L[0],V.clientWidth);z.y=rub(g.y+m.y-g.m.y,L[1],V.clientHeight);trail.push({t:performance.now(),x:m.x,y:m.y});if(trail.length>12)trail.shift()}
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(z)draw()});
+  },true);
+  const up=e=>{
+    if(window.pvGrab||!pts.delete(e.pointerId))return;
+    if(mode==='pinch'||mode==='pan'||mode==='off'){
+      e.stopPropagation();if(mode==='off'||!z){if(!pts.size)mode='';return}
+      if(pts.size>1){anchor();return}
+      if(pts.size===1&&mode==='pinch'&&z.s>1.01&&z.s<=MAX){mode='pan';anchor();return} /* one finger left: it goes on moving the photo */
+      settle();mode=pts.size?'off':'';return}
+    if(mode==='page')setTimeout(()=>{if(z&&cur()!==z.im)drop()},420);
+    mode='';
+    if(e.type!=='pointerup'||st.far||performance.now()-st.t>350){tap=null;return}
+    const n=performance.now(),q={t:n,x:e.clientX,y:e.clientY};
+    if(!tap||n-tap.t>320||Math.hypot(q.x-tap.x,q.y-tap.y)>40){tap=q;return}
+    tap=null;if(z&&z.s>1.01){to(1,0,0,EASE);return}
+    if(!make())return;
+    {const W=V.clientWidth,H=V.clientHeight,r=z.im.naturalWidth/z.im.naturalHeight/(W/H),s=Math.min(MAX,Math.max(TAP,r,1/r)),L=lim(s),mx=q.x-W/2,my=q.y-H/2;to(s,clamp(mx-mx*s,L[0]),clamp(my-my*s,L[1]),EASE)}
+  };
+  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('resize',drop);
+  window.pvReset=()=>{drop();pts.clear();mode='';tap=null};
+}
 function closePview(){
+  window.pvReset();
   const p=$('#pvpic .pics'),sp=document.querySelector('#panel .pbody>.sqs .hero .pics');
   if(p&&sp)window.picsShow(sp,+(p.dataset.i||0));
   {const mq=document.querySelector('#panel .pmini .pics');if(p&&mq)window.picsShow(mq,+(p.dataset.i||0))}
