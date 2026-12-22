@@ -2072,6 +2072,15 @@ html.rot,html.rot *{touch-action:none}/* turned: the app scrolls itself (see the
 .stchip.stadd{display:inline-flex;align-items:center;gap:4px;background:transparent;color:var(--accv);box-shadow:inset 0 0 0 1.5px var(--accv);font-weight:600}.stchip.stadd svg{width:14px;height:14px}
 .stchip.stinp{width:120px;outline:0;box-shadow:inset 0 0 0 1.5px var(--accv);background:var(--slot);color:var(--ink)}
 .addmenu [hidden]{display:none!important}
+/* editor rows like the watch page's (Dec 22 2026): units after the value, picked values in the text colour, one Delete button size */
+.bub .form label .funit{flex:none;color:var(--muted);margin-left:-6px}
+body.meetup #f_paid:not(:focus)~.funit,body.meetup #f_retail:not(:focus)~.funit{opacity:.6}
+.bub .form label select{color:var(--ink)}
+.bub .form label select:has(option[value=""]:checked){color:var(--muted)}
+.form textarea,.bub .form label.full textarea{resize:none;field-sizing:content}
+.delwatch{height:71px!important;min-height:71px!important;margin:48px 0 var(--sab);--sqe:26px!important;-webkit-mask-box-image:var(--sq) 100 / 26px!important}
+.dpane>.pgal{margin-top:0}
+.bub .form label input:focus-visible,.bub .form label select:focus-visible,.bub .form label textarea:focus-visible{outline:none}/* a form row shows the caret, no cut-off frame */
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3798,7 +3807,7 @@ function showDetail(id,keep){
      Journal (what happened to it, newest first). A segmented switch under the title shows one part at a time. */
   const fmtV=(k,t,v)=>{if(v==null||v==='')return '';if(t==='date')return fmtDate(v);if(k==='paid'||k==='retail')return money(num(v));return UNITS[k]?v+UNITS[k]:String(v)};
   const FT={};for(const[k,,t]of F)if(k!=='h')FT[k]=t;
-  const row=k=>[k==='frequency'||k==='hz'?F.find(x=>x[0]===k)[1]:LABELS[k],fmtV(k,FT[k],w[k])];
+  const row=k=>[LABELS[k],fmtV(k,FT[k],w[k])];
   const list=(h,rows)=>rows.length?`<div class="bub">${h?`<h3>${esc(h)}</h3>`:''}<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`:'';
   const today=dkey(new Date()),worn=wornOf(w).filter(d=>d<=today).sort(),tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const rateTxt=r=>`${(r.rate>0?'+':r.rate<0?'−':'±')+Math.abs(r.rate).toFixed(1)} s/d`;
@@ -4029,16 +4038,17 @@ function showEditor(w,dr){lastVariants=[];autoPending=dr?!!dr.auto:!w;editSnap=n
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
     if(k==='h')return l==='Movement'?`</div></div><div class="fill">${SPECS_API?`<div class="brand" id="fillstat">${editing.id?'':'Specs are looked up automatically as soon as you add a photo, or the brand and model. Only empty fields are filled.'}</div>`:'<div class="brand" id="fillstat"></div>'}<div id="variants" style="display:contents"></div></div><div class="bub"><h3>Movement</h3><div class="form">`:`</div></div><div class="bub"><h3>${l}</h3><div class="form">`;
-    const id='f_'+k,full=t==='area'?' full':'';
+    const id='f_'+k,full=t==='area'?' full':'',unit=k==='paid'||k==='retail'?prefs.currency||'CZK':(UNITS[k]||'').trim();if(unit)l=LABELS[k]||l;/* 41 mm, like the watch page, instead of "Diameter (mm)" */
     let input;
     if(t==='sel')input=`<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${String(v(k))===o?'selected':''}>${esc(lab[o]||o||'—')}</option>`).join('')}</select>`;
     else if(t==='area')input=`<textarea id="${id}"${k==='about'?' rows="3" placeholder="A short description, filled by Fill in specs"':''}>${esc(v(k))}</textarea>`;
     else if(t==='chips'){const on=stylesOf(editing);return `<div class="full stylesrow"><span>${l}</span><input type="hidden" id="${id}" value="${esc(on.join(', '))}"><div class="stchips" role="group" aria-label="${l}">${stChips(on)}</div></div>`}
     else if(t==='date')return `<label class="dfield"><span>${l}</span><span class="dval">${v(k)?esc(fmtDate(v(k))):CALIC}</span><input id="${id}" type="date" value="${esc(v(k))}"><small class="fwarn" data-fw="${k}" hidden></small></label>`;
     else input=`<input id="${id}" type="${t==='num'?'text':t||'text'}" ${t==='num'?'inputmode="decimal"':''} value="${esc(k==='dialColor'?goodColor(v(k)):v(k))}" ${req?'required':''}>`;
-    return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}${t==='num'?`<small class="fwarn" data-fw="${k}" hidden></small>`:''}</label>`;
+    return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}${unit?`<span class="funit">${esc(unit)}</span>`:''}${t==='num'?`<small class="fwarn" data-fw="${k}" hidden></small>`:''}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
-  openSheet(`${w?`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow" data-stitle><h2>Add a watch</h2>`}<div class="hacts"><button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
+  /* edit of a saved watch: ✕ top left (the only way out besides ✓), ✓ top right, like iOS edit screens (Dec 22 2026) */
+  openSheet(`${w?`<div class="phead nav"><button class="back" data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow" data-stitle><h2>Add a watch</h2>`}<div class="hacts">${w?'':`<button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}<button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
   ${assets?`<div class="pgal"><div class="pghead"><h3>Photos</h3><button type="button" class="pgsel" data-pgsel>Select all</button></div><div class="pgrid" id="pgrid"></div><button type="button" class="pgdel" id="pgdel" data-pgdel hidden>Delete</button></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
   <form class="wf" id="wform" novalidate>
     ${fields}
@@ -4088,6 +4098,8 @@ function showEditor(w,dr){lastVariants=[];autoPending=dr?!!dr.auto:!w;editSnap=n
     old.forEach(b=>{if(!b.querySelector('label:not([hidden]),.stylesrow,input,select,textarea'))b.remove();else{b.hidden=true;b.style.display='none'}});
     /* twins follow values filled in by a lookup */
     if(twins.length){const iv=setInterval(()=>{if(!fm.isConnected){clearInterval(iv);return}for(const[o,m]of twins)if(document.activeElement!==m&&m.value!==o.value)m.value=o.value},400)}
+    /* edit of a saved watch: photos, brand, model and reference are only in Overview, so Specs and Journal start with their own rows (Dec 22 2026) */
+    if(w){const first=P.overview.firstChild;for(const e of[$('#panel .pgal'),$('#panel #pstat'),$('#panel .fill.top'),tg])if(e)P.overview.insertBefore(e,first)}
     const seg=document.createElement('div');seg.className='cseg dseg eseg';seg.setAttribute('role','radiogroup');
     seg.innerHTML=[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('');
     fm.before(seg);
@@ -4812,7 +4824,7 @@ function showCompare(keep){
     if(!a&&!b)continue;
     const differ=String(a).trim().toLowerCase()!==String(b).trim().toLowerCase();
     if(differ)ndiff++;
-    cur.rows.push({l:k==='frequency'||k==='hz'?l:LABELS[k],a,b,differ});
+    cur.rows.push({l:LABELS[k],a,b,differ});
   }
   const cell=v=>v?`<span>${esc(v).replace(/([.\/-])(?=\S)/g,'$1<wbr>')}</span>`:'<span class="none">—</span>';
   const body=groups.filter(g=>g.rows.length).map(g=>`<div class="bub cmpg"><h3>${esc(g.h)}</h3><div class="cgrp ctwo">${g.rows.map(r=>`<div class="crow${r.differ?' diff':''}"><div class="cvals"><div class="ccol"><div class="clab">${esc(r.l)}</div>${cell(r.a)}</div><div class="ccol"><div class="clab">${esc(r.l)}</div>${cell(r.b)}</div></div></div>`).join('')}</div></div>`).join('');
@@ -5052,7 +5064,7 @@ document.addEventListener('click',e=>{
   if(tgClick(t))return;
   if(t.hasAttribute('data-tgcheck')){tgSync();return}
   if(t.hasAttribute('data-tgx')){TGX.open=!TGX.open;TGX.min=-1;setTimeout(tgxFit,60);setTimeout(tgxFit,400);t.setAttribute('aria-expanded',String(TGX.open));$('#tgx').classList.toggle('open',TGX.open);tgPaint();return}
-  if(t.dataset.dtab){window.DTAB=t.dataset.dtab;const sc=t.closest('.pbody')||document;sc.querySelectorAll('[data-dtab]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));sc.querySelectorAll('.dpane').forEach(x=>x.hidden=x.dataset.dp!==t.dataset.dtab);return} /* watch page parts (owner) */
+  if(t.dataset.dtab){window.DTAB=t.dataset.dtab;const sc=t.closest('.pbody')||document;sc.querySelectorAll('[data-dtab]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));sc.querySelectorAll('.dpane').forEach(x=>x.hidden=x.dataset.dp!==t.dataset.dtab);if(t.closest('.hseg')){const b=$('#panel>.pbody');if(b)b.scrollTop=0}return} /* watch page parts (owner) */
   if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
