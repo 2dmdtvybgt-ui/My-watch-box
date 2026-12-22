@@ -188,7 +188,7 @@ body.in-settings main.band{padding-top:calc(24px + var(--sat))}
   <div class="lsrow"><label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" aria-label="Search this list" placeholder="Search brand, model, reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div class="lsortw"><button class="lsort" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button><div class="vmenu" id="vmenu" role="menu"></div></div></div>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
-  <div class="hstick pstick"><button class="morebtn glass pback" data-pback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><section id="profileView" aria-label="Profile"><h2 class="ltitle stitle">My Watch Box</h2></section>
+  <div class="hstick pstick"><button class="morebtn glass pback" data-pback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="ltitle hbt">My Watch Box</h2></div>
   <section id="homeView" aria-label="Home"></section>
   <section id="analyticsView" aria-label="Analytics"></section>
   <section id="tgView" aria-label="Timegrapher"></section>
@@ -815,17 +815,12 @@ body.in-settings #notice{display:none}
 main.band{padding-top:calc(10px + var(--sat))}
 body.in-settings main.band,body.in-profile main.band{padding-top:calc(24px + var(--sat))}
 .bar{top:calc(var(--sat) + 10px)!important}
-#profileView{display:none}
-body.in-profile #profileView{display:block;animation:fadeUp .4s var(--ease) both}
 body.in-profile .bar,body.in-profile #grid,body.in-profile #empty,body.in-profile #notice{display:none}
 /* Settings live inside Profile (there is no Settings tab) */
 body.in-profile #settingsView{display:block;animation:fadeUp .4s var(--ease) both}
 #settingsView .stitle{display:none}
-#profileView .stitle{font-size:34px;line-height:41px;font-weight:700;margin:8px 0 16px}
-#profileView .stats{margin:0}
 #analyticsView .stats{margin:0 0 16px}#homeView .stats{margin:0}
 
-#profileView .bub{margin-top:26px}
 #pcounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #pcounts .pcard{aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;margin:0;padding:14px 14px 12px;min-height:0;background:var(--card);color:var(--ink);border:0;border-radius:20px;box-shadow:none;text-align:left;font:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
 #pcounts .pcard:active{transform:scale(.96)}
@@ -1219,7 +1214,6 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .ptitle.under+.wchips{margin-top:16px}
 .ptitle .pref{font-size:15px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(calc(var(--ds0,170deg)))}
-#profileView .stitle:has(.betatag){display:flex;align-items:center;gap:8px;overflow:visible}
 .betatag{flex:none;display:flex;align-items:center;height:22px;font-size:12px;line-height:1;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:0 9px;border-radius:11px;background:#FF9500;color:#000;-webkit-mask-box-image:none!important}
 .fill.top:has(#fillstat:empty):not(:has(#variants *)){display:none}
 
@@ -1308,7 +1302,6 @@ body.in-profile .pstick{display:flex}
 body.in-profile .navbar{display:none!important} /* Profile has no compact title bar: the sticky back button carries its own blurred band */
 .pstick{justify-content:flex-start}
 .pback svg{width:24px;height:24px}
-#profileView .stitle{margin-top:12px}
 
 /* One button height everywhere (owner's request, Dec 14 2026): --bh = the height of a calendar day tile (the grid is 7 columns,
    6 px gaps, card padding 14). The bottom tab bar keeps its own size. Filter chips are 36. */
@@ -1884,7 +1877,6 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .tgpage{padding:calc(var(--sat) + 14px) var(--mx) calc(var(--sab) + 28px)}
 .tgpage .tgpbar{top:0;margin:10px 0 0;justify-content:flex-start}
 .tgpage .tgpbar::before{left:calc(-1*var(--mx));right:calc(-1*var(--mx));top:calc(-14px - var(--sat))}
-.tgpage .ltitle.tgpt{font-size:34px;line-height:41px;font-weight:700;margin:12px 0 16px}
 /* Profile photo (owner, Dec 19 2026) */
 
 .avprev{display:grid;place-items:center;width:100%;height:100%}.avprev svg{width:24px!important;height:24px!important;max-width:24px;flex:none}
@@ -2003,6 +1995,12 @@ html:not(.kbd) :focus{outline:none}
 /* full-screen photo zoomed in: the page dots step aside (Dec 22 2026) */
 .pview .pdots{transition:opacity .2s}.pview.zoomed .pdots{opacity:0}
 .pview .pvx{padding:0;transition:background-color .2s,transform .2s}.pview .pvx svg{width:24px;height:24px}.pview.zoomed .pvx{background:rgba(0,0,0,.55)} /* readable over a bright photo */
+/* pages with a back button (Profile, Settings, Restore & Import, Licences, Recently deleted): the title is part of the sticky
+   header, 12px under the button like the second row on Collection, 16px above the first card (owner, Dec 22 2026) */
+.pstick,.tgpage .tgpbar{flex-direction:column;align-items:flex-start;margin-bottom:16px}
+.ltitle.hbt{flex:none;width:100%;margin:12px 0 0;font-size:34px;line-height:var(--th);font-weight:700}
+.panel>.phead .ptitle.hbt{margin:12px 0 0}.panel>.phead .ptitle.hbt h2{font-size:34px;line-height:var(--th)}
+.spage .tgpbody>.bub:first-child{margin-top:0}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3066,7 +3064,7 @@ function tgPageOpen(on){
   if(on){
     if(pg&&document.querySelectorAll('#tgTip').length>1){pg.remove();pg=null}
     if(!pg){pg=document.createElement('div');pg.id='tgPage';pg.className='tgpage';pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-label','Timegrapher settings');
-      pg.innerHTML='<div class="tgpbar hstick"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle stitle tgpt">Settings</h2><div class="tgpbody"></div>';
+      pg.innerHTML='<div class="tgpbar hstick"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="ltitle hbt">Settings</h2></div><div class="tgpbody"></div>';
       const b=pg.querySelector('.tgpbody');['#tgTip','#tgGuide'].forEach(q=>{const n=$(q);if(n)b.appendChild(n)});pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>{const b=pg.querySelector('.tgpbar');b.classList.toggle('stuck',pg.scrollTop>20)},{passive:true});document.body.appendChild(pg)}
     void pg.offsetWidth;pg.style.transform='';pg.classList.add('open')}
   else if(pg){pg.style.transition='';pg.style.transform='';pg.classList.remove('open')}
@@ -3677,7 +3675,7 @@ function openSheet(html,keep){
     if(tr)for(const n of [...tr.children])if(!n.matches('.hbtns,.hacts,.editbtn'))tt.appendChild(n);
     for(const n of [...head.children])if(!n.matches('.back,.titlerow'))tt.appendChild(n);
     if(!head.classList.contains('nav'))tt.classList.add('modal');
-    body.prepend(tt);
+    if(head.hasAttribute('data-below')){tt.classList.add('hbt');head.appendChild(tt)}else body.prepend(tt); /* data-below: the title stays under the back button, like Profile */
     /* Add a watch (owner): the title stays in the header row, left of the ✕ ✓ buttons, centred on them, and doesn't scroll away */
     if(tr&&tr.hasAttribute('data-stitle')){
       const h=tt.querySelector('h2');if(h){h.classList.add('phtl');head.appendChild(h);tt.remove();
@@ -4845,7 +4843,7 @@ function showTrash(keep){
   purgeOld().catch(()=>{});
   const list=watches.filter(w=>w.status==='deleted').sort((a,b)=>(b.deletedAt||'').localeCompare(a.deletedAt||''));
   trashOpen=true;
-  openSheet(`<div class="phead nav">${backBtn()}<h2>Recently deleted</h2></div>
+  openSheet(`<div class="phead nav" data-below>${backBtn()}<h2>Recently deleted</h2></div>
   <p class="tnote">Watches are kept here for 30 days, then deleted permanently by themselves.</p>
   ${list.length?list.map(w=>`<div class="trow"><div class="pic">${picHtml(w)}</div><div class="tinfo"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div><div class="brand">Deleted ${esc(fmtDate((w.deletedAt||'').slice(0,10))||'')} · ${trashLeft(w)}</div></div><div class="tacts"><button class="pri" data-restorew="${esc(w.id)}">Restore</button><button class="danger" data-purge="${esc(w.id)}">Delete</button></div></div>`).join(''):'<div class="empty"><h2>Nothing here</h2><p>Watches you delete will appear here for 30 days, so you can bring them back.</p></div>'}`,keep);
 }
@@ -4929,7 +4927,7 @@ const MYCODE=[...document.querySelectorAll('script:not([src]),style')].map(x=>x.
 }
 /* Profile sub pages (owner, Dec 20 2026): slide in from the right like Timegrapher Settings, same header, edge swipe back */
 function spOpen(id,title,html){let pg=document.getElementById(id);if(pg)pg.remove();pg=document.createElement('div');pg.id=id;pg.className='tgpage spage';pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-label',title);
-  pg.innerHTML=`<div class="tgpbar hstick"><button class="morebtn glass pback" data-spback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle stitle tgpt">${esc(title)}</h2><div class="tgpbody">${html}</div>`;
+  pg.innerHTML=`<div class="tgpbar hstick"><button class="morebtn glass pback" data-spback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="ltitle hbt">${esc(title)}</h2></div><div class="tgpbody">${html}</div>`;
   pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>pg.querySelector('.tgpbar').classList.toggle('stuck',pg.scrollTop>20),{passive:true});
   document.body.appendChild(pg);void pg.offsetWidth;pg.classList.add('open')}
 function spClose(pg){if(!pg)return;pg.style.transition='';pg.style.transform='';pg.classList.remove('open');setTimeout(()=>{if(!pg.classList.contains('open'))pg.remove()},450)}

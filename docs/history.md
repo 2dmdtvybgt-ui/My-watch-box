@@ -278,3 +278,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 22: "+ Add" type chip in the editor is grey with a dashed outline, like the Add watch card (was accent colour).
 - Dec 22: editing a saved watch: brand (13px) and model (17px semibold) sit in the header row, centred between ✕ and ✓, cut with … when too long (`.phet`); the first label is 26 px under the part buttons in all three parts, like the watch page.
 - Dec 22: zoom in the full-screen photo viewer (owner): pinch up to 5x around the fingers, double tap in/out, drag and glide; at the photo's edge a swipe goes on to the next photo; swipe down closes only when not zoomed; dots hide and ✕ darkens while zoomed.
+- Dec 22: titles on pages with a back button (Profile, Timegrapher Settings, Restore & Import, Licences, Recently deleted) stay sticky under the button; same heights and gaps as Collection's sticky header (12 px between rows, 20 px band, 16 px to the first card).
