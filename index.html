@@ -633,7 +633,7 @@ dt{color:var(--muted);font-size:14px}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
 <div class="wsheet" id="wsheet" aria-hidden="true"><button class="wsback" data-wsclose aria-label="Close" tabindex="-1"></button><div class="wspanel" role="dialog" aria-label="Wrist check"><div class="wsgrab"></div><div class="wshead"><h2>Wrist check</h2><button class="wsdone" data-wsclose>Done</button></div><div class="wsbody" id="wsbody"></div></div></div>
-<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="manual"><span>Add manually</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button></div>
+<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="draft" hidden><span>Continue</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5V9h4.5"/></svg></button><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="manual"><span>Add manually</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close">✕</button><div class="pic" id="pvpic"></div></div>
 <div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><svg class="camsvg" id="camsvg" aria-hidden="true"></svg><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
@@ -2071,6 +2071,7 @@ html.rot,html.rot *{touch-action:none}/* turned: the app scrolls itself (see the
 .sfnone{grid-column:1/-1;margin:24px 0;text-align:center;font-size:15px;color:var(--muted)}
 .stchip.stadd{display:inline-flex;align-items:center;gap:4px;background:transparent;color:var(--accv);box-shadow:inset 0 0 0 1.5px var(--accv);font-weight:600}.stchip.stadd svg{width:14px;height:14px}
 .stchip.stinp{width:120px;outline:0;box-shadow:inset 0 0 0 1.5px var(--accv);background:var(--slot);color:var(--ink)}
+.addmenu [hidden]{display:none!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2175,7 +2176,7 @@ async function loadPhotos(){for(const[id,b]of await IDB.all('photos'))if(b insta
 const localAssets={upload:async b=>{const id=newId();try{await IDB.put('photos',id,b)}catch(e){storeErr(e)}PHOTO.set(id,URL.createObjectURL(b));return{id}}};
 async function cleanPhotos(){
   const saved=(await IDB.all('watches')).flatMap(([,w])=>pics(w));
-  const used=new Set([...saved,...pics(editing)].filter(Boolean));
+  const used=new Set([...saved,...pics(editing),...Object.values(DRAFTS).flatMap(d=>pics(d?.o))].filter(Boolean));
   for(const id of await IDB.keys('photos'))if(!used.has(id)){await IDB.del('photos',id);const u=PHOTO.get(id);if(u){URL.revokeObjectURL(u);PHOTO.delete(id)}}
 }
 let META={};
@@ -2392,8 +2393,8 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
 }
 const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
 
-function toast(msg,undo){
-  $('#toastMsg').textContent=msg;const b=$('#toastBtn');b.hidden=!undo;b.onclick=undo?()=>{undo();hideToast()}:null;
+function toast(msg,undo,lab){
+  $('#toastMsg').textContent=msg;const b=$('#toastBtn');b.hidden=!undo;b.textContent=lab||'Undo';b.onclick=undo?()=>{undo();hideToast()}:null;
   $('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(hideToast,undo?7000:3500);
 }
 function hideToast(){$('#toast').classList.remove('show')}
@@ -3688,7 +3689,7 @@ let profFrom='home';
     const v=s0.dx/Math.max(1,performance.now()-s0.t0),p=panel(),sh=sheet();
     p.style.transition='';sh.style.transition='';void p.offsetWidth;
     p.style.transform='';sh.style.backgroundColor='';
-    if(s0.dx>innerWidth*0.35||(v>0.45&&s0.dx>40))closeSheet();
+    if(s0.dx>innerWidth*0.35||(v>0.45&&s0.dx>40)){if(editing){if(!editDirty()){p.style.transition='none';requestAnimationFrame(()=>{p.style.transition=''})}leaveEdit()}else closeSheet()}
   };
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 }document.fonts?.ready?.then(()=>moveInd());
@@ -3714,9 +3715,10 @@ function render(){
   if(!loaded){$('#grid').innerHTML='';return}
   {const lq=$('#lq');if(window.LQTAB!==tab){window.LQTAB=tab;lq.value='';$('#q').value=''}lq.placeholder='Search brand, model, reference'} /* each list searches only itself (owner) */
   const q=$('#q').value.trim().toLowerCase();
-  let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||fold([w.brand,w.model,w.ref].join(' ')).includes(fold(q))); // search: brand, model or reference, only in this list
+  const inTab=watches.filter(w=>(w.status||'collection')===tab);
+  let list=inTab.filter(w=>!q||fold([w.brand,w.model,w.ref].join(' ')).includes(fold(q))); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
-  {const have=allStyles().filter(st=>list.some(w=>stylesOf(w).includes(st)));styleF=styleF.filter(st=>have.includes(st));
+  {const have=allStyles().filter(st=>inTab.some(w=>stylesOf(w).includes(st)));/* from the whole list, so a search never drops a picked type */styleF=styleF.filter(st=>have.includes(st));
    {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?(styleF.length?`<button class="sfclear" data-stf="" aria-label="Clear all filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Clear all</button>`:`<button aria-pressed="true" data-stf="">All</button>`)+have.map(st=>`<button aria-pressed="${styleF.includes(st)}" data-stf="${esc(st)}">${esc(st)}</button>`).join(''):'';
    if(styleF.length)list=list.filter(w=>styleF.every(st=>stylesOf(w).includes(st)))}
@@ -3734,7 +3736,7 @@ function render(){
     return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
   }).join('')+(db&&!(styleF.length&&!list.length)?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
   const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you sold: tap Sold on a watch in your collection, or add one here.']}[tab];
-  $('#empty').innerHTML=list.length?'':styleF.length?`<p class="sfnone">No watch here has all of these types.</p>`:(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:'');
+  $('#empty').innerHTML=list.length?'':styleF.length?`<p class="sfnone">${q?`No watch with ${styleF.length>1?'these types':'this type'} matches “${esc(q)}”.`:'No watch here has all of these types.'}</p>`:(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:'');
 }
 
 function backBtn(){const l=navLabel(tab);return `<button class="back" data-close aria-label="Back to ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${l}</span></button>`}
@@ -3788,7 +3790,7 @@ function openSheet(html,keep){
   if(!wasOpen){const sh=$('#sheet');sh.dataset.mode=p.querySelector('.phead.nav')?'push':'modal';void p.offsetWidth}
   $('#sheet').classList.add('open');SCR.style.overflowY='hidden';body.scrollTop=keep?old:0;
 }
-function closeSheet(){trashOpen=false;cmp=null;fillCtl?.abort();$('#sheet').classList.remove('open');SCR.style.overflowY='';editing=null;detailId=null}
+function closeSheet(){if(editing)dropDraft();trashOpen=false;cmp=null;fillCtl?.abort();$('#sheet').classList.remove('open');SCR.style.overflowY='';editing=null;detailId=null}
 
 function showDetail(id,keep){
   const w=watches.find(x=>x.id===id);if(!w)return closeSheet();detailId=id;
@@ -3985,16 +3987,44 @@ async function markBought(id){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const r=await askPrice([w.brand,w.model].filter(Boolean).join(' ')||'This watch');if(!r)return;
   const {id:_,...body}=w;body.status='collection';body.updated=new Date().toISOString();
-  if(r.paid!=null)body.paid=r.paid;
+  if(r.paid!=null){body.paid=r.paid;delete body.paidOrig}
   if(!body.acquired)body.acquired=dkey(new Date());
   try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
 /* QA Dec 22 2026: Cancel asks before throwing away changes (iOS "Discard Changes?"); nothing is asked when nothing changed */
 let editSnap=null;
-const formSnap=()=>JSON.stringify([...document.querySelectorAll('#panel input,#panel select,#panel textarea')].filter(e=>e.type!=='file').map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value))+JSON.stringify(editing?pics(editing):[]);
-function showEditor(w){lastVariants=[];autoPending=!w;editSnap=null;setTimeout(()=>{if(editing)editSnap=formSnap()},0);
-  editing=w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
+const formSnap=()=>JSON.stringify([...document.querySelectorAll('#panel input,#panel select,#panel textarea')].filter(e=>e.type!=='file').map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value))+JSON.stringify(editing?[pics(editing),editing.events||0,editing.tg||0]:[]);
+const editDirty=()=>!!editing&&editSnap!=null&&formSnap()!==editSnap;
+/* every way out of the editor (✕, back swipe, tap outside, Escape) goes through here and asks first when something changed (Dec 22 2026) */
+let leaving=false;
+function leaveEdit(){
+  if(!editing||leaving)return;
+  const out=()=>{const id=editing?.id,dt=window.DTAB;dropDraft();fillCtl?.abort();editing=null;editSnap=null;
+    if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()}else closeSheet()};
+  if(!editDirty())return out();
+  leaving=true;askConfirm('Discard changes?','Your changes to this watch won’t be saved.','Discard').then(y=>{leaving=false;if(y&&editing)out()});
+}
+/* Unfinished edits survive iOS closing the app (Dec 22 2026): while something is changed in the editor, it is kept in kv 'drafts'
+   (one per watch, 'new' for a new one) and offered again; saving or discarding removes it. Drafts older than 30 days are dropped. */
+let DRAFTS={},draftLast='';
+const draftKey=()=>editing?.id||'new';
+const draftPut=()=>IDB.put('kv','drafts',DRAFTS).catch(()=>{});
+function draftKeep(){if(!editing||!editDirty())return;const o=readForm(),j=JSON.stringify(o);if(j===draftLast)return;draftLast=j;
+  DRAFTS[draftKey()]={o:JSON.parse(j),base:editing.updated||'',at:Date.now(),auto:autoPending};draftPut()}
+function dropDraft(){const k=draftKey();draftLast='';if(DRAFTS[k]){delete DRAFTS[k];draftPut()}}
+const draftName=d=>[d.o.brand,d.o.model].filter(Boolean).join(' ')||'your watch';
+setInterval(draftKeep,1000);document.addEventListener('visibilitychange',()=>{if(document.hidden)draftKeep()});addEventListener('pagehide',draftKeep);
+function draftOpen(k){const d=DRAFTS[k];if(!d)return;const w=k==='new'?null:watches.find(x=>x.id===k);if(k!=='new'&&!w)return;showEditor(w,d)}
+async function draftLoad(){
+  try{DRAFTS=(await IDB.get('kv','drafts'))||{}}catch(e){DRAFTS={}}
+  for(const[k,d]of Object.entries(DRAFTS)){const w=k==='new'?null:watches.find(x=>x.id===k);
+    if(!d?.o||Date.now()-d.at>30*864e5||(k!=='new'&&(!w||w.status==='deleted'||(w.updated||'')!==d.base)))delete DRAFTS[k]}
+  const last=Object.entries(DRAFTS).sort((a,b)=>b[1].at-a[1].at)[0];
+  if(last&&!editing)toast(`${last[0]==='new'?'You started adding':'You have unsaved changes to'} ${draftName(last[1])}.`,()=>draftOpen(last[0]),'Continue');
+}
+function showEditor(w,dr){lastVariants=[];autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast='';setTimeout(()=>{if(editing)editSnap=dr?'draft':formSnap()},0);
+  editing=dr?{...dr.o,...(w?{id:w.id}:{})}:w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
@@ -4363,8 +4393,8 @@ function syncFreq(from){
 /* Narrow iPhones (QA Dec 21 2026): text that would be cut off shrinks just enough to fit, like iOS "adjusts font size to fit width"; nothing changes when it already fits */
 {
   const FIT=[['.lstick>.ltn',22],['.lstats .stat.main b',15],['.wtchips button',12],['.cmtitle h2',17]];
-  const fit=(el,min)=>{el.style.fontSize='';const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize),av=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(av<=0)return;
-    const r=document.createRange();r.selectNodeContents(el);const tw=r.getBoundingClientRect().width;if(tw>av+.5)el.style.fontSize=Math.max(min,Math.floor(fs*av/tw*10)/10)+'px'};
+  const fit=(el,min)=>{el.style.fontSize='';const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),cw=parseFloat(cs.width),av=isFinite(cw)?cw-(cs.boxSizing==='border-box'?pad:0):el.clientWidth-pad;if(!(av>0))return;/* the exact width: clientWidth is rounded, which could still cut the text by half a point */
+    const r=document.createRange();r.selectNodeContents(el);let tw=r.getBoundingClientRect().width,z=fs;for(let i=0;i<8&&tw>av+.02&&z>min;i++){z=Math.max(min,Math.min(z-.1,Math.floor(z*av/tw*10)/10));el.style.fontSize=z+'px';tw=r.getBoundingClientRect().width}};
   let q=0;const run=()=>{q=0;for(const[sel,min]of FIT)document.querySelectorAll(sel).forEach(el=>{if(el.offsetParent)fit(el,min)})};
   let last=0;const go=()=>{if(q)return;const w=Math.max(0,300-(performance.now()-last));q=setTimeout(()=>requestAnimationFrame(()=>{last=performance.now();run()}),w)};/* at most ~3 times a second, so the Timegrapher's live numbers don't cause extra work */
   new MutationObserver(go).observe(SCR,{childList:true,subtree:true,characterData:true});addEventListener('resize',go);go();
@@ -4398,26 +4428,30 @@ async function save(){
   if(editing?.lastService&&String(o.lastService||'')!==String(editing.lastService))o.events=keepSvc(Array.isArray(o.events)?o.events:[],editing.lastService);/* Last service changed in the editor: the old date stays in the Journal *//* sold date (owner, Dec 15 2026) */
   if(o.specStatus==='pending'||o.specStatus==='working'){delete o.specStatus;delete o.specRequestedAt;delete o.specStartedAt}
   const id=o.id||db.collection('watches').doc().id;delete o.id;
+  origSync(o,watches.find(x=>x.id===id));
   o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.baseCaliber;delete o.lastWorn;
   const btn=$('[data-save]');btn.disabled=true;
-  try{await write(id,o);const wasExisting=!!editing?.id;editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet()}
+  try{await write(id,o);const wasExisting=!!editing?.id;dropDraft();editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet()}
   catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'Could not save. Check your connection and try again.')}
 }
-/* Owner, Dec 22 2026: every watch in Collection, Wishlist and Sold should have a type. A watch without one is looked up once
+/* Owner, Dec 22 2026: every watch in Collection, Wishlist and Sold should have a type. A watch without one is looked up
    (brand, model, reference, text only) by the same lookup service as Fill in specs, and only its type is saved;
-   a type the owner has set is never touched. A watch is asked about once (styAsked), so no repeated lookups. */
+   a type the owner has set is never touched. Once the service has answered, the watch isn't asked about again (styAsked = 2);
+   when the service fails, it is tried again at the next opening, three times at most (styTry), and the round stops. */
 let typesBusy=false;
 async function fillTypes(){
   if(typesBusy||!navigator.onLine)return;typesBusy=true;let n=0;
   try{
-    for(const w0 of watches.filter(w=>['collection','wishlist','sold'].includes(w.status||'collection')&&!stylesOf(w).length&&!w.styAsked&&(w.brand||w.model))){
+    for(const w0 of watches.filter(w=>['collection','wishlist','sold'].includes(w.status||'collection')&&!stylesOf(w).length&&w.styAsked!==2&&!(w.styTry>=3)&&(w.brand||w.model))){
       let j=null;
       try{const r=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand:w0.brand||'',model:w0.model||'',ref:w0.ref&&w0.ref!=='unknown'?w0.ref:''}),signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined});j=await r.json().catch(()=>null)}catch(e){break}/* offline: try again next time */
-      if(j&&['limit','bad_key','not_set_up','origin'].includes(j.error))break;
+      if(j&&['limit','busy','bad_key','not_set_up','origin'].includes(j.error))break;
       const w=watches.find(x=>x.id===w0.id);if(!w||stylesOf(w).length||(editing&&editing.id===w.id))continue;
+      const{id:_,...body}=w,ok=!!(j&&(j.ok||j.error==='empty'));
       const sty=String(j?.ok&&j.data?.styles||'').split(',').map(x=>x.trim()).filter(x=>STYLES.includes(x));
-      const{id:_,...body}=w;if(sty.length){body.styles=sty.join(', ');n++}body.styAsked=1;
+      if(ok){if(sty.length){body.styles=sty.join(', ');n++}body.styAsked=2;delete body.styTry}else body.styTry=(w.styTry||0)+1;
       try{await write(w.id,body)}catch(e){}
+      if(!ok)break;
       await new Promise(r=>setTimeout(r,1500));
     }
   }finally{typesBusy=false}
@@ -4431,6 +4465,7 @@ async function write(id,o){
 function addMenu(anchor){
   const m=$('#addmenu');
   if(!anchor){m.classList.remove('open');return}
+  {const b=m.querySelector('[data-addby=draft]'),d=DRAFTS.new;b.hidden=!d;if(d)b.firstChild.textContent='Continue: '+draftName(d)}/* an unfinished new watch */
   const r=anchor.getBoundingClientRect(),W=Math.min(260,innerWidth-32),H=m.offsetHeight||164;
   let x=Math.min(Math.max(16,r.width>W?r.left+(r.width-W)/2:r.left),innerWidth-16-W),y=r.bottom+8; /* a wide button (Home's Add watch) gets the menu centred under it */
   if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
@@ -4642,6 +4677,21 @@ function pickCand(i){
 /* Changing the currency converts every price at today's rate (European Central Bank, via the lookup service).
    The last rates are kept so it also works offline for a while. */
 let RATES_NOW=null;
+/* A price keeps the amount and currency it was entered in (paidOrig / retailOrig = {v, c}): every conversion starts from that,
+   and going back to that currency gives exactly the entered amount (Dec 22 2026; before, CZK → EUR → CZK changed 38 500 to 38 499.97). */
+function reprice(w,from,to,r){
+  const o={...w};delete o.id;const dp=to==='JPY'?0:2;
+  for(const k of['paid','retail']){
+    const v=typeof w[k]==='number'?w[k]:typeof w[k]==='string'&&/^[\d\s.,]+$/.test(w[k])?num(w[k]):null;if(v==null||!(v>0))continue;
+    const ok=k+'Orig',g=w[ok],org=g&&g.c&&g.v>0&&(g.c===to||(r[g.c]&&r[to]))?{v:g.v,c:g.c}:{v,c:from};
+    if(org.c!==to&&(!r[org.c]||!r[to]))continue;
+    o[k]=org.c===to?org.v:Math.round(org.v*r[to]/r[org.c]*10**dp)/10**dp;
+    if(org.c===to)delete o[ok];else o[ok]=org;
+    if(o.specAuto&&o.specAuto[k]!=null)o.specAuto={...o.specAuto,[k]:String(o[k])}}
+  return o;
+}
+/* a price typed in the editor replaces the remembered original */
+const origSync=(o,old)=>{for(const k of['paid','retail'])if(o[k+'Orig']&&num(o[k])!==num(old?.[k]))delete o[k+'Orig'];return o};
 function convert(v,from,to){
   if(typeof v!=='number'||!isFinite(v))return null;
   if(from===to)return v;
@@ -4674,18 +4724,14 @@ async function changeCurrency(sel){
   const from=prefs.currency||'CZK',to=sel.value;
   if(from===to)return;
   sel.disabled=true;
-  const priced=watches.filter(w=>(typeof w.paid==='number'&&w.paid>0)||(typeof w.retail==='number'&&w.retail>0));
+  const priced=watches.filter(w=>num(w.paid)>0||num(w.retail)>0);
   try{
     let note='';
     if(priced.length){
       const R=await getRates(),r=R&&R.rates;
       if(!r||!r[from]||!r[to]){sel.value=from;toast('Couldn’t get today’s exchange rate, so the prices weren’t converted. Check your connection and try again.');return}
-      const f=r[to]/r[from],dp=to==='JPY'?0:2;
-      for(const w of priced){
-        const o={...w};delete o.id;
-        for(const k of ['paid','retail'])if(typeof w[k]==='number'&&w[k]>0){o[k]=Math.round(w[k]*f*10**dp)/10**dp;if(o.specAuto&&o.specAuto[k]!=null)o.specAuto={...o.specAuto,[k]:String(o[k])}}
-        await db.collection('watches').doc(w.id).set(o);
-      }
+      const f=r[to]/r[from];
+      bulkW++;try{for(const w of priced)await db.collection('watches').doc(w.id).set(reprice(w,from,to,r))}finally{bulkW--;await emitWatches().catch(()=>{})}
       const one=f>=1?`1 ${from} = ${(+f.toPrecision(4)).toLocaleString()} ${to}`:`1 ${to} = ${(+(1/f).toPrecision(4)).toLocaleString()} ${from}`;
       note=` at ${one}${R.date?' ('+fmtDate(R.date)+')':''}`;
     }
@@ -4867,7 +4913,7 @@ async function wipeAll(){
   const n=watches.length;if(!n)return toast('There is nothing to delete.');
   if(!await askConfirm('Delete all data?',`All ${n} watch${n===1?'':'es'}, their photos, wrist log and Journal, and Recently deleted will be deleted forever. Save a backup first if you may need them.`,'Delete All'))return;
   if(!await askConfirm('Are you sure?','This can’t be undone.','Delete All'))return;
-  try{for(const w of watches.slice())await db.collection('watches').doc(w.id).delete();await cleanPhotos().catch(()=>{});toast('All data deleted')}
+  try{for(const w of watches.slice())await db.collection('watches').doc(w.id).delete();DRAFTS={};draftPut();await cleanPhotos().catch(()=>{});toast('All data deleted')}
   catch(e){toast('Could not delete everything. Try again.')}}
 async function exportBackup(){
   const btn=$('[data-export]');if(btn)btn.disabled=true;
@@ -4906,6 +4952,7 @@ function cleanW(w){
   if(Array.isArray(o.events))o.events=o.events.filter(e=>e&&typeof e==='object'&&!Array.isArray(e)&&okYmd(String(e.d||'').slice(0,10)));else delete o.events;
   if(Array.isArray(o.tg))o.tg=o.tg.filter(r=>r&&typeof r==='object'&&!Array.isArray(r));else delete o.tg;
   if(Array.isArray(o.tags))o.tags=o.tags.filter(t=>typeof t==='string');
+  for(const k of['paid','retail'])if(typeof o[k]==='string'&&/^[\d\s.,]+$/.test(o[k])){const n=num(o[k]);if(n!=null)o[k]=n}
   for(const k of['acquired','soldAt','lastService'])if(o[k]!=null&&!okYmd(String(o[k]).slice(0,10)))delete o[k];
   return o;
 }
@@ -4962,6 +5009,9 @@ async function importBackup(text){
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
     try{await write(id,body);n++;done.add(id)}catch(e){}
   }}finally{bulkW--;await emitWatches().catch(()=>{})}
+  /* watches that stay here but aren't in the backup keep their value when the backup uses another currency */
+  if(d.prefs&&CURR.includes(d.prefs.currency)&&d.prefs.currency!==(prefs.currency||'CZK')){const rest=watches.filter(w=>!done.has(w.id)&&(num(w.paid)>0||num(w.retail)>0));
+    if(rest.length){const R=await getRates().catch(()=>null);if(R?.rates)for(const w of rest)await write(w.id,reprice(w,prefs.currency||'CZK',d.prefs.currency,R.rates)).catch(()=>{})}}
   if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&d.prefs.avatar.startsWith('data:image/'))prefs.avatar=d.prefs.avatar;if(typeof d.prefs.name==='string')prefs.name=d.prefs.name.slice(0,40);try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
@@ -4978,7 +5028,7 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
   {const jd=e.target.closest('[data-jdel]');if(jd&&detailId){delJournal(detailId,jd.dataset.jdel,true);return}
    if(e.target.closest('[data-jev]'))return;}/* a tap on a Journal row does nothing (owner: delete only by swiping) *//* tap an own Journal entry to delete it */
-  const t=e.target.closest('button');if(!t){if(e.target.id==='sheet')closeSheet();if(e.target.id==='xpSheet')e.target.classList.remove('open');if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
+  const t=e.target.closest('button');if(!t){if(e.target.id==='sheet'){if(editing)leaveEdit();else closeSheet()}if(e.target.id==='xpSheet')e.target.classList.remove('open');if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
   if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';SCR.scrollTo(0,0);render();return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;SCR.scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
@@ -5019,15 +5069,14 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
-  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='name')showFind();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
+  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='draft')draftOpen('new');else if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='name')showFind();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.dataset.findpick!=null){const x=FIND.res[+t.dataset.findpick];if(x)startAdd('name',x)}
   else if(t.hasAttribute('data-findown')){startAdd('name',{brand:'',model:FIND.q,ref:''})}
   else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
   else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('.bar').classList.remove('searching');render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
-  else if(t.hasAttribute('data-close'))closeSheet();
-  else if(t.hasAttribute('data-cancel')){if(editing&&editSnap&&formSnap()!==editSnap){askConfirm('Discard changes?','Your changes to this watch won’t be saved.','Discard').then(y=>{if(y){editSnap=null;t.click()}});return}
-    const id=editing?.id;fillCtl?.abort();editing=null;if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id)}else closeSheet()}
+  else if(t.hasAttribute('data-close')){if(editing)leaveEdit();else closeSheet()}
+  else if(t.hasAttribute('data-cancel'))leaveEdit();
   else if(t.hasAttribute('data-edit'))showEditor(watches.find(x=>x.id===detailId));
   else if(t.hasAttribute('data-sold')){if(detailId)markSold(detailId)}
   else if(t.hasAttribute('data-unsold')){if(detailId)markUnsold(detailId)}
@@ -5092,7 +5141,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose
   else if(t.hasAttribute('data-cand'))pickCand(+t.dataset.cand);else if(t.hasAttribute('data-candback'))$('#backphoto').click();else{CANDS=null;showCands(null,'')}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
-  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else closeSheet()});
+  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else if(editing)leaveEdit();else closeSheet()});
 document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
@@ -5113,7 +5162,7 @@ renderMenu();render();
     render();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
-    if(first){first=false;purgeOld().catch(()=>{});cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000)}
+    if(first){first=false;purgeOld().catch(()=>{});draftLoad().catch(()=>{}).then(()=>cleanPhotos().catch(()=>{}));getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000)}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render()});
   /* QA Dec 21 2026: ask the browser to keep this app's data even when the phone runs low on space */
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
