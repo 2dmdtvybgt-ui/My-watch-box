@@ -35,9 +35,9 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - **Buttons always like Profile Photo's (owner, Dec 20 2026):** filled squircle buttons `.avgrp` (height `--bh`, radius 26, accent fill, 17px semibold, side by side with 12px gap; red for destructive). Never list-style choice rows like the old Export Data sheet.
 - Add one short line per change to `docs/history.md`, not here.
 
-## Where we are (Dec 21 2026)
-- Last work (Dec 16): Journal import from a backup, Recently deleted 30 days, calendar swipe polish, atomic clock swiper rewritten (scroll-snap got stuck on iPhone).
-- Not yet confirmed on the owner's iPhone: calendar .ics via `x-safari-`, swipe-to-delete in the Journal, Timegrapher with a real watch, sticky part buttons in Safari, atomic clock swiper; Dec 20–21: scrolling inside `#scr` (tab bar fixed), tab swipe, name pencil, photo check, mic messages, 3 s offline open, field warnings, shrink-to-fit (owner's checklist = step 4 of the Dec 21 QA).
+## Where we are (Dec 22 2026)
+- Last work (Dec 22): whole-app review in 5 phases, all done (bugs, editor = watch page, corners/margins, accessibility, clean-up + version notice, lookup limit, duplicate warning, filtered price); details in `docs/history.md`.
+- Not yet confirmed on the owner's iPhone: calendar .ics via `x-safari-`, swipe-to-delete in the Journal, Timegrapher with a real watch, sticky part buttons in Safari, atomic clock swiper; Dec 20–21: scrolling inside `#scr` (tab bar fixed), tab swipe, name pencil, photo check, mic messages, 3 s offline open, field warnings, shrink-to-fit (owner's checklist = step 4 of the Dec 21 QA); Dec 22: no rotation, VoiceOver, "new version" notice.
 
 ## Next
 - Owner moves Journal data from WB Beta to Watch Box: Beta → Profile → Save backup; Watch Box → Profile → Import wrist log and Journal from a backup file.

@@ -5,7 +5,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 ## Colours (CSS variables only, never hex in new code)
 - Page `--bg`, card `--card`, text `--ink`, secondary text `--muted`, separators `--line`, grey fills `--fill` / `--slot`.
 - Accent `--acc` (text/icons), `--accv` (filled backgrounds), `--accink` (text on `--accv`). Tinted button: `color-mix(in srgb,var(--acc) 16%,transparent)` + `color:var(--acc)`.
-- Destructive: `--bad` / `light-dark(#FF3B30,#FF453A)`. iOS switch on: accent `var(--accv)`.
+- Destructive: red fill `--del`, red text `--delt`; accent-coloured text on a tint `--acct`. Text needs at least 4.5 : 1 against its background in light and dark (large numbers and icons 3 : 1). iOS switch on: accent `var(--accv)`.
 - Everything works in light and dark (`light-dark()`).
 
 ## Shapes
@@ -45,3 +45,8 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Scrolling: the page itself never scrolls; `#scr` (fixed, wraps `<main>`) is the scroller, so the tab bar stays fixed (iOS 26 viewport bugs). Use `SCR.scrollTop` / `SCR.scrollTo`, never `window.scrollY` / `scrollTo`.
 - Field warnings: red 13px note under the row (`.fwarn`), shown after leaving the field, hidden while typing; never blocks Save.
 - Orientation: the app never turns. Phone in landscape (`max-height:500px`): `html.rot90/rot270` turns `body` back by 90° at portrait size; CSS uses `var(--vw/--vh/--lvh/--dvh)` instead of vw/vh and `var(--sat/--sab/--sal/--sar)` instead of `env(safe-area-inset-*)`; the first script maps touches, clicks, rects and innerWidth/innerHeight to the upright app and scrolls by itself while turned. Never write raw vw/vh/env() in new CSS.
+
+## Accessibility (Dec 22 2026)
+- Everything tappable reaches about 44px; a smaller-looking chip gets the rest from an invisible `::after`.
+- A new sheet, dialog or page needs `role="dialog"` + a label and its open selector in `LAYERS` (index.html), so VoiceOver reads only the top one.
+- Focus frame only with a keyboard (`html.kbd`). Animations always run (owner's choice): no `prefers-reduced-motion` rules.

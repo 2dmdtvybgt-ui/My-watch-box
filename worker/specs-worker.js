@@ -48,6 +48,28 @@ async function rates() {
 let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0, TRACE = null;
 const DOWN = new Map(), NO_THINK_CFG = new Set(); // model -> time until which it is skipped (overloaded or too slow)
 
+/* Limit per internet address (Dec 22 2026), so nobody can use up the owner's prepaid Gemini credit: at most PER_MIN requests a
+ * minute (counted in this warm instance) and PER_DAY a day (kept in the free KV memory under a scrambled address, deleted after
+ * two days). If the KV memory doesn't answer, the lookup goes on. Answers: 'busy' = too many at once, 'limit' = the day is used up. */
+const PER_MIN = 30, PER_DAY = 200, HITS = new Map();
+async function overLimit(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (!ip) return '';
+  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(day + ip)));
+  const key = 'rl:' + day + ':' + [...h.slice(0, 10)].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (HITS.size > 5000) HITS.clear();
+  const e = HITS.get(key) || { min: 0, n: 0, total: 0 };
+  if (now - e.min > 60_000) { e.min = now; e.n = 0; }
+  if (++e.n > PER_MIN) { HITS.set(key, e); return 'busy'; }
+  if (env.CACHE) { try { e.total = Math.max(e.total, +(await env.CACHE.get(key)) || 0); } catch {} }
+  HITS.set(key, e);
+  if (e.total >= PER_DAY) return 'limit';
+  e.total++;
+  if (env.CACHE) { try { await env.CACHE.put(key, String(e.total), { expirationTtl: 172800 }); } catch {} }
+  return '';
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -87,6 +109,8 @@ export default {
         const r = await rates();
         return r ? json({ ok: true, ...r }) : json({ ok: false, error: 'rates' }, 502);
       }
+      // the test addresses below also use the key, so they count towards the same limit
+      if (['find', 'link', 'gtest', 'check', 'try'].some(k => url.searchParams.has(k))) { const over = await overLimit(request, env); if (over) return json({ ok: false, error: over }, 429); }
       // Test the name search in the browser: ?find=garmin fenix
       if (url.searchParams.has('find') && env.GEMINI_KEY) {
         const t = Date.now(), r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' }, body: JSON.stringify({ suggest: url.searchParams.get('find') || '' }) }), env);
@@ -143,6 +167,7 @@ export default {
     if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
     if (!allowed) return json({ ok: false, error: 'origin' }, 403);
     if (!env.GEMINI_KEY) return json({ ok: false, error: 'not_set_up' }, 500);
+    { const over = await overLimit(request, env); if (over) return json({ ok: false, error: over }, 429); }
 
     let body;
     try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
