@@ -268,3 +268,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 22 (QA2 phase 3): backup file built one photo at a time (Blob parts), same file format; much less memory with hundreds of photos. Not yet confirmed on iPhone.
 - Dec 22: phone held sideways shows 'Turn your iPhone upright' and the pages are taken out of the layout (iOS can't lock rotation for web apps); turning back restores the page and scroll position, no stretched cards. Not yet confirmed on iPhone.
 - Dec 22: the app never turns: sideways it is turned back 90° and keeps its portrait layout (no 'Turn your iPhone' screen); touches, gestures and scrolling are mapped while turned. Portrait screens pixel-identical to before. Not yet confirmed on iPhone.
+- Dec 22: list type filters allow several at once (a watch shows if it has any of them); while any is on, the first chip is 'Clear all' (accent text with ×), otherwise 'All'.

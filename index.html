@@ -282,7 +282,8 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + var(--sat))}
 .sfilter:empty{display:none}
 .sfilter::-webkit-scrollbar{display:none}
 .sfilter button{flex:none;min-height:0;height:34px;padding:0 14px;margin:0;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
-.sfilter button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
+.sfilter button[aria-pressed=true]{background:var(--accv);color:var(--accink);font-weight:600}
+.sfilter .sfclear{display:inline-flex;align-items:center;gap:5px;color:var(--accv);font-weight:600}.sfilter .sfclear svg{width:14px;height:14px}
 .sfilter button:active{transform:scale(.95)}
 body.in-home .sfilter,body.in-analytics .sfilter,body.in-profile .sfilter,body.in-settings .sfilter{display:none}
 body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .ltl,body.in-home .lsfield,body.in-analytics .lsfield,body.in-profile .lsfield,body.in-settings .lsfield,body.in-home .lsrow,body.in-analytics .lsrow,body.in-profile .lsrow,body.in-settings .lsrow,body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-settings .lstats{display:none}
@@ -3401,7 +3402,7 @@ function renderStats(){
   {const b=$('#priceBtn b');if(b){let f=22;b.style.fontSize=f+'px';while(b.scrollWidth>b.clientWidth+.5&&f>14){f-=1;b.style.fontSize=f+'px'}}} /* the amount shrinks to fit its half-width card (owner) */
 }
 
-let lastKey='',sortOpen=false,styleF='';
+let lastKey='',sortOpen=false,styleF=[];/* several types can be picked at once (owner, Dec 22 2026): a watch shows if it has any of them */
 const VIEWS=[['grid','Grid','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'],['photos','Photos','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="15" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="8.5" cy="11" r="1.5"/><path d="M4 18l4-4 3 3 3-3 4 4"/></svg>']];
 const SORTS=[['value','Highest price'],['low','Lowest price'],['added','Newest'],['oldest','Oldest'],['brand','Brand A–Z'],['brandz','Brand Z–A']];
 function renderMenu(){
@@ -3712,17 +3713,17 @@ function render(){
   const q=$('#q').value.trim().toLowerCase();
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||fold([w.brand,w.model,w.ref].join(' ')).includes(fold(q))); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
-  {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));if(styleF&&!have.includes(styleF))styleF='';
+  {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));styleF=styleF.filter(st=>have.includes(st));
    {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
-   $('#sfilter').innerHTML=have.length?['',...have].map(st=>`<button role="radio" aria-checked="${styleF===st}" data-stf="${esc(st)}">${esc(st||'All')}</button>`).join(''):'';
-   if(styleF)list=list.filter(w=>stylesOf(w).includes(styleF))}
+   $('#sfilter').innerHTML=have.length?(styleF.length?`<button class="sfclear" data-stf="" aria-label="Clear all filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Clear all</button>`:`<button aria-pressed="true" data-stf="">All</button>`)+have.map(st=>`<button aria-pressed="${styleF.includes(st)}" data-stf="${esc(st)}">${esc(st)}</button>`).join(''):'';
+   if(styleF.length)list=list.filter(w=>stylesOf(w).some(st=>styleF.includes(st)))}
   /* Highest price (owner: it sorted wrong): Wishlist has no price paid, so it sorts by the retail price; Collection and Sold
      by the price paid, or the retail price when nothing was paid in; watches without any price go last */
   const priceOf=w=>tab==='wishlist'?(num(w.retail)??num(w.paid)):(num(w.paid)??num(w.retail));
   const s=sortBy,view=viewMode;
   const by={added:(a,b)=>(b.created||'').localeCompare(a.created||''),brand:(a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||''),value:(a,b)=>{const pa=priceOf(a),pb=priceOf(b);return (pa==null)-(pb==null)||(pb??0)-(pa??0)||(b.created||'').localeCompare(a.created||'')},low:(a,b)=>{const pa=priceOf(a),pb=priceOf(b);return (pa==null)-(pb==null)||(pa??0)-(pb??0)||(b.created||'').localeCompare(a.created||'')},oldest:(a,b)=>(a.created||'').localeCompare(b.created||''),brandz:(a,b)=>(b.brand||'').localeCompare(a.brand||'')||(b.model||'').localeCompare(a.model||'')};
   list.sort(by[s]||by.value);
-  const key=tab+'|'+s+'|'+q+'|'+view+'|'+styleF,anim=key!==lastKey||!lastKey;lastKey=key;
+  const key=tab+'|'+s+'|'+q+'|'+view+'|'+styleF.join(','),anim=key!==lastKey||!lastKey;lastKey=key;
   const g=$('#grid');g.className='grid v-'+view;if(anim&&view==='slider')g.scrollLeft=0;
   g.innerHTML=list.map((w,i)=>{
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
@@ -4948,7 +4949,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;SCR.scrollTo(0,0);render();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
-  if(t.dataset.stf!=null){styleF=t.dataset.stf;render();return}
+  if(t.dataset.stf!=null){const st=t.dataset.stf;styleF=!st?[]:styleF.includes(st)?styleF.filter(x=>x!==st):[...styleF,st];const sl=$('#sfilter')?.scrollLeft||0;render();if(st&&$('#sfilter'))$('#sfilter').scrollLeft=sl;return}
   if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
   if(t.hasAttribute('data-wsclose')){wsClose();return}
   if(t.dataset.wsday){if(t.dataset.wsday<=dkey(new Date())){HOME.day=t.dataset.wsday;renderWS()}return}
