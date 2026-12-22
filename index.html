@@ -1989,6 +1989,17 @@ body.meetup #f_paid:not(:focus)~.funit,body.meetup #f_retail:not(:focus)~.funit{
 html:not(.kbd) :focus{outline:none}
 [tabindex="-1"]:focus{outline:none}
 .req{color:var(--delt)!important}
+/* edit of a saved watch: brand + model between ✕ and ✓, same height as the buttons (owner, Dec 22 2026) */
+.panel>.phead .phet{position:absolute;top:calc(var(--tg) - 2px + var(--sat));left:calc(var(--mx) + var(--bh) + 12px);right:calc(var(--mx) + var(--bh) + 12px);height:var(--bh);display:flex;flex-direction:column;justify-content:center;text-align:center;pointer-events:none}
+@media (min-width:700px) and (min-height:501px){.panel>.phead .phet{top:calc(var(--tg) - 2px)}}
+.phet>*{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phet .brand{font-size:13px;line-height:16px;color:var(--muted)}
+.phet h2{font-size:17px;line-height:22px;font-weight:600;color:var(--ink)}
+.panel>.phead:has(.phet)::before{background:color-mix(in srgb,var(--bg) 86%,transparent)!important}
+/* the first section label is 26px under the part buttons in every part, like on the watch page */
+.phead:has(.phet)~.pbody .dpane>.pgal{margin-top:7px}
+.phead:has(.phet)~.pbody .dpane:not([data-dp=overview])>.bub:first-child{margin-top:10px!important}
+.phead:has(.phet)~.pbody .dpane:not([data-dp=overview])>.bub:first-child:not(:has(h3)){margin-top:0!important}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3671,6 +3682,8 @@ function openSheet(html,keep){
           h.style.top=(r.top-hr.top)+'px';h.style.height=r.height+'px';h.style.left=(pr.left-hr.left+parseFloat(cs.paddingLeft))+'px';h.style.right=(hr.right-r.left+12)+'px'};
         requestAnimationFrame(place);addEventListener('resize',place)}
     }
+    /* edit of a saved watch (owner, Dec 22 2026): brand and model stay in the header row, centred between ✕ and ✓, cut with … when too long */
+    if(tr&&tr.hasAttribute('data-etitle')&&tt.firstElementChild){const d=tt.firstElementChild;d.className='phet';head.appendChild(d);tt.remove()}
     /* watch page: brand and model sit under the photo (owner's request) */
     const hero=body.querySelector(':scope>.sqs');if(hero&&body.querySelector(':scope>.wacts')){hero.after(tt);tt.classList.add('under')}
     /* watch page (owner): once brand, model and reference scroll up to the buttons they stay at the top, left-aligned,
@@ -3949,7 +3962,7 @@ function showEditor(w,dr){lastVariants=[];autoPending=dr?!!dr.auto:!w;editSnap=n
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}${unit?`<span class="funit">${esc(unit)}</span>`:''}${t==='num'||k==='ref'?`<small class="fwarn" data-fw="${k}" hidden></small>`:''}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
   /* edit of a saved watch: ✕ top left (the only way out besides ✓), ✓ top right, like iOS edit screens (Dec 22 2026) */
-  openSheet(`${w?`<div class="phead nav"><button class="back" data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow" data-stitle><h2>Add a watch</h2>`}<div class="hacts">${w?'':`<button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}<button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
+  openSheet(`${w?`<div class="phead nav"><button class="back" data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="titlerow" data-etitle><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow" data-stitle><h2>Add a watch</h2>`}<div class="hacts">${w?'':`<button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}<button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
   ${assets?`<div class="pgal"><div class="pghead"><h3>Photos</h3><button type="button" class="pgsel" data-pgsel>Select all</button></div><div class="pgrid" id="pgrid"></div><button type="button" class="pgdel" id="pgdel" data-pgdel hidden>Delete</button></div><input type="file" id="f_photo" accept="image/*" multiple aria-label="Photo" style="display:none"><div class="brand" id="pstat"></div>`:''}
   <form class="wf" id="wform" novalidate>
     ${fields}
