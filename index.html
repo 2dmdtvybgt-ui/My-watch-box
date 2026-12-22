@@ -2069,6 +2069,8 @@ html.rot90 body{transform:translateY(100vh) rotate(-90deg)}
 html.rot270 body{transform:translateX(100vw) rotate(90deg)}
 html.rot,html.rot *{touch-action:none}/* turned: the app scrolls itself (see the script) */
 .sfnone{grid-column:1/-1;margin:24px 0;text-align:center;font-size:15px;color:var(--muted)}
+.stchip.stadd{display:inline-flex;align-items:center;gap:4px;background:transparent;color:var(--accv);box-shadow:inset 0 0 0 1.5px var(--accv);font-weight:600}.stchip.stadd svg{width:14px;height:14px}
+.stchip.stinp{width:120px;outline:0;box-shadow:inset 0 0 0 1.5px var(--accv);background:var(--slot);color:var(--ink)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3714,7 +3716,7 @@ function render(){
   const q=$('#q').value.trim().toLowerCase();
   let list=watches.filter(w=>(w.status||'collection')===tab).filter(w=>!q||fold([w.brand,w.model,w.ref].join(' ')).includes(fold(q))); // search: brand, model or reference, only in this list
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
-  {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));styleF=styleF.filter(st=>have.includes(st));
+  {const have=allStyles().filter(st=>list.some(w=>stylesOf(w).includes(st)));styleF=styleF.filter(st=>have.includes(st));
    {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?(styleF.length?`<button class="sfclear" data-stf="" aria-label="Clear all filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Clear all</button>`:`<button aria-pressed="true" data-stf="">All</button>`)+have.map(st=>`<button aria-pressed="${styleF.includes(st)}" data-stf="${esc(st)}">${esc(st)}</button>`).join(''):'';
    if(styleF.length)list=list.filter(w=>styleF.every(st=>stylesOf(w).includes(st)))}
@@ -3846,6 +3848,10 @@ function showDetail(id,keep){
 
 const MOVES=['','Automatic','Manual wind','Quartz','Solar','Spring Drive','Kinetic','Smartwatch'];
 const STYLES=['Dress','Everyday','Diver','Pilot','Field','Racing','Chronograph','GMT / Travel','Sport','Tool','Smartwatch','Vintage','Luxury'];
+/* own types (owner, Dec 22 2026): any type the owner adds in the editor; shown after the built-in ones, A–Z */
+const ownStyles=extra=>{const k=new Set(STYLES.map(x=>x.toLowerCase())),m=new Map();for(const w of(typeof watches!=='undefined'?watches:[]))if(w.status!=='deleted')for(const x of stylesOf(w))if(!k.has(x.toLowerCase()))m.set(x.toLowerCase(),x);for(const x of extra||[])if(!k.has(x.toLowerCase())&&!m.has(x.toLowerCase()))m.set(x.toLowerCase(),x);return[...m.values()].sort((a,b)=>a.localeCompare(b))};
+const allStyles=extra=>[...STYLES,...ownStyles(extra)];
+const stChips=on=>allStyles(on).map(x=>`<button type="button" class="stchip${on.includes(x)?' on':''}" data-style="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(x)}</button>`).join('')+`<button type="button" class="stchip stadd" data-stadd aria-label="Add your own type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>Add</button>`;
 const stylesOf=w=>String(w?.styles||'').split(',').map(x=>x.trim()).filter(Boolean);
 const SPECS=['brand','model','ref','produced','origin','styles','about','caliber','baseMovement','movement','powerReserve','frequency','jewels','functions','accuracy','hacking','handWinding','certification','caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance','strap','clasp'];
 const NUMS=['powerReserve','frequency','hz','jewels','caseSize','thickness','lugWidth','waterResistance'];
@@ -3997,7 +4003,7 @@ function showEditor(w){lastVariants=[];autoPending=!w;editSnap=null;setTimeout((
     let input;
     if(t==='sel')input=`<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${String(v(k))===o?'selected':''}>${esc(lab[o]||o||'—')}</option>`).join('')}</select>`;
     else if(t==='area')input=`<textarea id="${id}"${k==='about'?' rows="3" placeholder="A short description, filled by Fill in specs"':''}>${esc(v(k))}</textarea>`;
-    else if(t==='chips'){const on=stylesOf(editing);return `<div class="full stylesrow"><span>${l}</span><input type="hidden" id="${id}" value="${esc(on.join(', '))}"><div class="stchips" role="group" aria-label="${l}">${STYLES.map(x=>`<button type="button" class="stchip${on.includes(x)?' on':''}" data-style="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(x)}</button>`).join('')}</div></div>`}
+    else if(t==='chips'){const on=stylesOf(editing);return `<div class="full stylesrow"><span>${l}</span><input type="hidden" id="${id}" value="${esc(on.join(', '))}"><div class="stchips" role="group" aria-label="${l}">${stChips(on)}</div></div>`}
     else if(t==='date')return `<label class="dfield"><span>${l}</span><span class="dval">${v(k)?esc(fmtDate(v(k))):CALIC}</span><input id="${id}" type="date" value="${esc(v(k))}"><small class="fwarn" data-fw="${k}" hidden></small></label>`;
     else input=`<input id="${id}" type="${t==='num'?'text':t||'text'}" ${t==='num'?'inputmode="decimal"':''} value="${esc(k==='dialColor'?goodColor(v(k)):v(k))}" ${req?'required':''}>`;
     return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}${t==='num'?`<small class="fwarn" data-fw="${k}" hidden></small>`:''}</label>`;
@@ -4397,6 +4403,26 @@ async function save(){
   try{await write(id,o);const wasExisting=!!editing?.id;editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet()}
   catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'Could not save. Check your connection and try again.')}
 }
+/* Owner, Dec 22 2026: every watch in Collection, Wishlist and Sold should have a type. A watch without one is looked up once
+   (brand, model, reference, text only) by the same lookup service as Fill in specs, and only its type is saved;
+   a type the owner has set is never touched. A watch is asked about once (styAsked), so no repeated lookups. */
+let typesBusy=false;
+async function fillTypes(){
+  if(typesBusy||!navigator.onLine)return;typesBusy=true;let n=0;
+  try{
+    for(const w0 of watches.filter(w=>['collection','wishlist','sold'].includes(w.status||'collection')&&!stylesOf(w).length&&!w.styAsked&&(w.brand||w.model))){
+      let j=null;
+      try{const r=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand:w0.brand||'',model:w0.model||'',ref:w0.ref&&w0.ref!=='unknown'?w0.ref:''}),signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined});j=await r.json().catch(()=>null)}catch(e){break}/* offline: try again next time */
+      if(j&&['limit','bad_key','not_set_up','origin'].includes(j.error))break;
+      const w=watches.find(x=>x.id===w0.id);if(!w||stylesOf(w).length||(editing&&editing.id===w.id))continue;
+      const sty=String(j?.ok&&j.data?.styles||'').split(',').map(x=>x.trim()).filter(x=>STYLES.includes(x));
+      const{id:_,...body}=w;if(sty.length){body.styles=sty.join(', ');n++}body.styAsked=1;
+      try{await write(w.id,body)}catch(e){}
+      await new Promise(r=>setTimeout(r,1500));
+    }
+  }finally{typesBusy=false}
+  if(n)toast(`Added a type to ${n} watch${n===1?'':'es'}`);
+}
 async function write(id,o){
   try{await db.collection('watches').doc(id).set(o)}
   catch(e){if(e?.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*800));await db.collection('watches').doc(id).set(o)}else throw e}
@@ -4460,7 +4486,14 @@ document.addEventListener('input',e=>{if(e.target.id!=='findq')return;FIND.q=e.t
 document.addEventListener('keydown',e=>{if(e.target.id==='findq'&&e.key==='Enter'){e.preventDefault();clearTimeout(FIND.t);findRun();e.target.blur()}});
 /* style / purpose chips in the editor: tap to switch one on or off; the value is kept as "Diver, Sport" in #f_styles */
 function stylesSync(){const el=$('#f_styles');if(!el)return;const on=el.value.split(',').map(x=>x.trim()).filter(Boolean);document.querySelectorAll('.stchip').forEach(b=>{const x=on.includes(b.dataset.style);b.classList.toggle('on',x);b.setAttribute('aria-pressed',x)})}
-document.addEventListener('click',e=>{const b=e.target.closest?.('.stchip');if(!b)return;e.preventDefault();const el=$('#f_styles');if(!el)return;let on=el.value.split(',').map(x=>x.trim()).filter(Boolean);const x=b.dataset.style;on=on.includes(x)?on.filter(y=>y!==x):[...on,x];el.value=STYLES.filter(y=>on.includes(y)).join(', ');stylesSync()},true);
+document.addEventListener('click',e=>{const b=e.target.closest?.('.stchip:not(.stinp)');if(!b)return;e.preventDefault();const el=$('#f_styles');if(!el)return;
+  if(b.hasAttribute('data-stadd')){/* Add: the chip turns into a small text box; Enter or leaving it adds the type */
+    const inp=document.createElement('input');inp.className='stchip stinp';inp.maxLength=24;inp.placeholder='New type';inp.setAttribute('enterkeyhint','done');inp.setAttribute('autocapitalize','words');b.replaceWith(inp);inp.focus();
+    let done=false;const fin=()=>{if(done)return;done=true;const v=inp.value.replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim();let on=el.value.split(',').map(x=>x.trim()).filter(Boolean);
+      if(v){const known=allStyles(on).find(y=>y.toLowerCase()===v.toLowerCase())||v;if(!on.includes(known))on.push(known)}
+      el.value=allStyles(on).filter(y=>on.includes(y)).join(', ');const box=inp.closest('.stchips');if(box)box.innerHTML=stChips(on);el.dispatchEvent(new Event('change',{bubbles:true}))};
+    inp.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();inp.blur()}else if(k.key==='Escape'){inp.value='';inp.blur()}});inp.addEventListener('blur',fin);return}
+  let on=el.value.split(',').map(x=>x.trim()).filter(Boolean);const x=b.dataset.style;on=on.includes(x)?on.filter(y=>y!==x):[...on,x];el.value=allStyles(on).filter(y=>on.includes(y)).join(', ');stylesSync()},true);
 let fillMode=null,fillMode0=null;
 /* Beta (owner's request): Fill in specs has no button any more; it runs by itself once when a watch is added:
    right away for Photo / Reference / Search by name, and for a watch typed by hand as soon as the brand and model (or a photo) are in. */
@@ -5080,7 +5113,7 @@ renderMenu();render();
     render();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
-    if(first){first=false;purgeOld().catch(()=>{});cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{})}
+    if(first){first=false;purgeOld().catch(()=>{});cleanPhotos().catch(()=>{});getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000)}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render()});
   /* QA Dec 21 2026: ask the browser to keep this app's data even when the phone runs low on space */
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}

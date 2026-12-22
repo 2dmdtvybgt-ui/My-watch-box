@@ -270,3 +270,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 22: the app never turns: sideways it is turned back 90° and keeps its portrait layout (no 'Turn your iPhone' screen); touches, gestures and scrolling are mapped while turned. Portrait screens pixel-identical to before. Not yet confirmed on iPhone.
 - Dec 22: list type filters allow several at once (a watch shows if it has any of them); while any is on, the first chip is 'Clear all' (accent text with ×), otherwise 'All'.
 - Dec 22: type filters combine with AND (owner): only watches with all picked types; no match shows 'No watch here has all of these types.'
+- Dec 22: watches in Collection/Wishlist/Sold without a type are looked up once (text only, same lookup service) a few seconds after opening; only the type is saved, never over the owner's. Editor type chips have '+ Add' for own types (shown A–Z after the built-in ones, also in the list filters).
