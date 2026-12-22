@@ -2002,10 +2002,14 @@ html:not(.kbd) :focus{outline:none}
 .ltitle.hbt{position:sticky;z-index:4;margin:16px 0!important;font-size:34px;line-height:var(--th);font-weight:700;top:calc(var(--sat) + 28px + var(--bh))}
 .tgpage .ltitle.hbt{top:calc(14px + var(--bh))}
 .pstick+.ltitle.hbt{display:none}body.in-profile .pstick+.ltitle.hbt{display:block}
-.pstick.stuck::before,.tgpage .tgpbar.stuck::before{bottom:calc(-12px - var(--sbgap) - var(--th))}
+.pstick.stuck::before,.tgpage .tgpbar.stuck::before{bottom:calc(-12px - var(--sbgap) - var(--th) + var(--tbl))}
+/* a header that ends with a title and no button (these pages, Wrist log): the 20px are counted from the letters, not from the
+   empty line under them, so the band looks as close as under Home's buttons (owner, Dec 22 2026). --tbl = letters to the row's bottom */
+:root{--tbl:calc(var(--th)/2 - 12px)}
+#analyticsView .atitle.hstick::before{bottom:calc(var(--tbl) - var(--sbgap))}
 /* Recently deleted is a sheet with a fixed header: --sk (how far it is scrolled) moves the two rows the same way */
 .panel>.phead[data-below]{margin-top:calc(20px - min(var(--sk,0px),30px))}
-.panel>.phead[data-below]::before{top:-20px;bottom:calc(clamp(0px,var(--sk,0px) - 30px,4px) - var(--sbgap))!important;opacity:0!important;transition:opacity .2s}
+.panel>.phead[data-below]::before{top:-20px;bottom:calc(clamp(0px,var(--sk,0px) - 30px,4px) + var(--tbl) - var(--sbgap))!important;opacity:0!important;transition:opacity .2s}
 .panel>.phead[data-below].stuck::before{opacity:1!important}
 .panel>.phead .ptitle.hbt{margin:16px 0 0;transform:translateY(calc(-1*clamp(0px,var(--sk,0px) - 30px,4px)))}.panel>.phead .ptitle.hbt h2{font-size:34px;line-height:var(--th)}
 .spage .tgpbody>.bub:first-child{margin-top:0}

@@ -17,6 +17,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 ## Spacing
 - Side margin of every page and sheet: `var(--mx)` (16px). Title row height `var(--th)`; the first card is 16px under the title on every page. Never raw 4vw/5vw margins.
 - Page with a back button: back button and title (`.ltitle.hbt`) are two sticky rows with exactly Collection's numbers. At rest: first row 46px under the status bar, 16px to the title, 16px to the first card. Scrolled: 16px, 12px between the rows, blurred band 20px (`--sbgap`) under the title.
+- Blurred band under a sticky header: 20px from the last button's edge; when the last row is only text, 20px from the letters (baseline), so add `--tbl`.
 - Gaps: 6 / 8 / 10 / 12px (12 default between items). Card padding 12–16px vertical, 16px horizontal. Between cards/sections 16px.
 - Section label above a card: 13px uppercase, `--muted`, 16px side inset (`.pghead h3`, `.bub h3`).
 - Rows: min 44px tall (52px with subtitle), `.5px solid var(--line)` separator, none on the last row.
