@@ -9,12 +9,13 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Everything works in light and dark (`light-dark()`).
 
 ## Shapes
-- Corners are squircles: `-webkit-mask-box-image:var(--sq) 100 / Rpx` (+ `border-radius:0`). R: cards/sections 26px, big photo 40px, tiles 21px, small rows/inputs 18px, mini 16px.
+- Corners are squircles: `-webkit-mask-box-image:var(--sq) 100 / Rpx` (+ `border-radius:0`). Only four sizes (Dec 22 2026): **34** cards, sections, lists, big photo; **26** buttons, search and other fields, info tiles; **21** photo tiles; **18** small things (thumbnails, calendar days). Where a mask can't be used (blur, sliders) the plain radius is R / 1.53 (34 → 22px). Sheets: top corners 26px.
 - Round things (icon buttons, pills, switches): `border-radius:999px` / 50%.
 - Round icon buttons: `.morebtn glass`, size `var(--bh)`, icon 24px. One button height everywhere: `--bh`.
 - Floating controls use `.glass` (blur 22px, 62% card, hairline border, soft shadow).
 
 ## Spacing
+- Side margin of every page and sheet: `var(--mx)` (16px). Title row height `var(--th)`; the first card is 16px under the title on every page. Never raw 4vw/5vw margins.
 - Gaps: 6 / 8 / 10 / 12px (12 default between items). Card padding 12–16px vertical, 16px horizontal. Between cards/sections 16px.
 - Section label above a card: 13px uppercase, `--muted`, 16px side inset (`.pghead h3`, `.bub h3`).
 - Rows: min 44px tall (52px with subtitle), `.5px solid var(--line)` separator, none on the last row.
