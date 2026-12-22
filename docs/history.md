@@ -282,3 +282,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 22 (correction, owner: "not the same as Collection"): those headers start at the same height as Collection's (46 px at rest, was 26) with 16 px to the title at rest and 12 px when scrolled; measured row by row at 375 / 390 / 430 px.
 - Dec 22: blurred band under text-only sticky titles (Wrist log, Profile and the other back-button pages) ends 20 px under the letters, was 32 px, so it looks the same as under Home's buttons (`--tbl`).
 - Dec 22: the same 20 px from the title's letters to the band's end also on Timegrapher and Add a watch (were 32 px, counted from the round button) and on the watch page's sticky title (18.8 px); all 15 sticky headers measured at 375 / 390 / 430 px.
+- Dec 22: About in the editor = section label ABOUT above its own card that is only a text field (placeholder, at least 4 lines, grows with the text); before, label and text looked the same in one card.
