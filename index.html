@@ -188,6 +188,7 @@ body.in-settings .addc{display:none}
 #grid:not(.v-photos):not(.v-slider) .ghost-card{min-height:200px}
 .tile .pic{border:0}
 </style>
+<div id="rot" aria-live="polite"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="5"/><path d="M29 38h6"/><path d="M12 46a22 22 0 0 0 30 8"/><path d="M42 48l0 6-6 0"/></svg><b>Turn your iPhone upright</b><small>Watch Box works in portrait.</small></div>
 <div id="scr"><main class="band"><div class="wrap">
   <h2 class="ltitle atitle ltl" id="listTitle"></h2>
   <div class="lstick"><div class="ltn" id="listName"></div>
@@ -2057,6 +2058,16 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 #xpSheet .avgrp{margin-top:8px}
 .fwarn{flex-basis:100%;order:9;font-size:13px;line-height:1.3;font-weight:400;color:var(--bad);margin:-6px 0 10px;text-align:left}
 #wform label:has(>.fwarn:not([hidden])){flex-wrap:wrap}
+/* Owner Dec 22 2026: the app never turns sideways. iOS doesn't let web apps lock rotation, so on a phone held sideways the app is covered
+   and its pages are taken out of the layout; turning back shows them again exactly as they were (no stretched cards) */
+#rot{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  #rot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--bg);color:var(--ink);text-align:center;padding:24px}
+  #rot svg{width:64px;height:64px;color:var(--accv);margin-bottom:10px}
+  #rot b{font-size:17px;font-weight:600}
+  #rot small{font-size:13px;color:var(--muted)}
+  #scr,#dock{display:none!important}
+}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2064,6 +2075,7 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 {
 const $=s=>document.querySelector(s);
 const SCR=document.getElementById("scr");
+{const mq=matchMedia('(orientation:landscape) and (max-height:500px)');let keep=0;SCR.addEventListener('scroll',()=>{if(!mq.matches)keep=SCR.scrollTop},{passive:true});mq.addEventListener?.('change',()=>{if(!mq.matches)requestAnimationFrame(()=>{SCR.scrollTop=keep;window.dispatchEvent(new Event('resize'))})})}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 /* search ignores accents, case and dashes/dots (QA Dec 22 2026): "defy" finds "Défy", "gmt master" finds "GMT-Master" */
