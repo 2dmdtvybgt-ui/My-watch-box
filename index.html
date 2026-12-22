@@ -2068,6 +2068,7 @@ html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;min-height:0;
 html.rot90 body{transform:translateY(100vh) rotate(-90deg)}
 html.rot270 body{transform:translateX(100vw) rotate(90deg)}
 html.rot,html.rot *{touch-action:none}/* turned: the app scrolls itself (see the script) */
+.sfnone{grid-column:1/-1;margin:24px 0;text-align:center;font-size:15px;color:var(--muted)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3402,7 +3403,7 @@ function renderStats(){
   {const b=$('#priceBtn b');if(b){let f=22;b.style.fontSize=f+'px';while(b.scrollWidth>b.clientWidth+.5&&f>14){f-=1;b.style.fontSize=f+'px'}}} /* the amount shrinks to fit its half-width card (owner) */
 }
 
-let lastKey='',sortOpen=false,styleF=[];/* several types can be picked at once (owner, Dec 22 2026): a watch shows if it has any of them */
+let lastKey='',sortOpen=false,styleF=[];/* several types can be picked at once (owner, Dec 22 2026): only watches that have ALL of them are shown */
 const VIEWS=[['grid','Grid','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'],['photos','Photos','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="15" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="8.5" cy="11" r="1.5"/><path d="M4 18l4-4 3 3 3-3 4 4"/></svg>']];
 const SORTS=[['value','Highest price'],['low','Lowest price'],['added','Newest'],['oldest','Oldest'],['brand','Brand A–Z'],['brandz','Brand Z–A']];
 function renderMenu(){
@@ -3716,7 +3717,7 @@ function render(){
   {const have=STYLES.filter(st=>list.some(w=>stylesOf(w).includes(st)));styleF=styleF.filter(st=>have.includes(st));
    {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?(styleF.length?`<button class="sfclear" data-stf="" aria-label="Clear all filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Clear all</button>`:`<button aria-pressed="true" data-stf="">All</button>`)+have.map(st=>`<button aria-pressed="${styleF.includes(st)}" data-stf="${esc(st)}">${esc(st)}</button>`).join(''):'';
-   if(styleF.length)list=list.filter(w=>stylesOf(w).some(st=>styleF.includes(st)))}
+   if(styleF.length)list=list.filter(w=>styleF.every(st=>stylesOf(w).includes(st)))}
   /* Highest price (owner: it sorted wrong): Wishlist has no price paid, so it sorts by the retail price; Collection and Sold
      by the price paid, or the retail price when nothing was paid in; watches without any price go last */
   const priceOf=w=>tab==='wishlist'?(num(w.retail)??num(w.paid)):(num(w.paid)??num(w.retail));
@@ -3729,9 +3730,9 @@ function render(){
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
     if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${heroPics(w)}</div></button>`;
     return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
-  }).join('')+(db?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
+  }).join('')+(db&&!(styleF.length&&!list.length)?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
   const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you sold: tap Sold on a watch in your collection, or add one here.']}[tab];
-  $('#empty').innerHTML=list.length?'':(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:'');
+  $('#empty').innerHTML=list.length?'':styleF.length?`<p class="sfnone">No watch here has all of these types.</p>`:(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:'');
 }
 
 function backBtn(){const l=navLabel(tab);return `<button class="back" data-close aria-label="Back to ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${l}</span></button>`}
