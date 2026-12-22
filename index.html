@@ -2003,10 +2003,13 @@ html:not(.kbd) :focus{outline:none}
 .tgpage .ltitle.hbt{top:calc(14px + var(--bh))}
 .pstick+.ltitle.hbt{display:none}body.in-profile .pstick+.ltitle.hbt{display:block}
 .pstick.stuck::before,.tgpage .tgpbar.stuck::before{bottom:calc(-12px - var(--sbgap) - var(--th) + var(--tbl))}
-/* a header that ends with a title and no button (these pages, Wrist log): the 20px are counted from the letters, not from the
-   empty line under them, so the band looks as close as under Home's buttons (owner, Dec 22 2026). --tbl = letters to the row's bottom */
+/* a header whose last row holds the page title (these pages, Wrist log, Timegrapher, Add a watch, the watch page before its part
+   buttons stick): the 20px are counted from the title's letters, also when a round button stands beside it, so the title is equally
+   far from the band's end everywhere (owner, Dec 22 2026). --tbl = letters to the row's bottom */
 :root{--tbl:calc(var(--th)/2 - 12px)}
-#analyticsView .atitle.hstick::before{bottom:calc(var(--tbl) - var(--sbgap))}
+#analyticsView .atitle.hstick::before,#tgView .atitle.hstick::before{bottom:calc(var(--tbl) - var(--sbgap))}
+.panel>.phead:has(.phtl)::before{bottom:calc(var(--bh)/2 - 12px - var(--sbgap))!important}
+.panel>.phead.mini::before{bottom:calc(-1*var(--pmh,70px) - 1px)!important}
 /* Recently deleted is a sheet with a fixed header: --sk (how far it is scrolled) moves the two rows the same way */
 .panel>.phead[data-below]{margin-top:calc(20px - min(var(--sk,0px),30px))}
 .panel>.phead[data-below]::before{top:-20px;bottom:calc(clamp(0px,var(--sk,0px) - 30px,4px) + var(--tbl) - var(--sbgap))!important;opacity:0!important;transition:opacity .2s}
