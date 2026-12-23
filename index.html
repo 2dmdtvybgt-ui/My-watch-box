@@ -1439,13 +1439,16 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgrate span{font-size:clamp(64px,calc(22*var(--vw)),92px);line-height:1;font-weight:600;letter-spacing:-.03em}
 .tgrate small{font-size:20px;color:var(--muted);font-weight:500}
 .tgrate.dim span{color:color-mix(in srgb,var(--ink) 50%,transparent)}
-.tgscale{margin:4px 0 16px}
-.tgtrack{position:relative;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.tgtrack i{position:absolute;top:0;bottom:0;border-radius:3px}
-.tgtrack .z15{left:12.5%;right:12.5%;background:color-mix(in srgb,light-dark(#C27C00,#FFD60A) 22%,transparent)}
-.tgtrack .z5{left:37.5%;right:37.5%;background:color-mix(in srgb,light-dark(#248A3D,#30D158) 45%,transparent)}
-.tgtrack b{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--card);transition:left .25s}
-.tgticks{position:relative;height:16px;margin-top:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* rate scale (owner's pick 12A2 of the mock-ups, Dec 23 2026): five thin outlined pieces, all the same height, 4px apart: beyond, ±15,
+   ±5, ±15, beyond. Only the piece with the result is filled (.on); a thin bar cut out of it marks the exact spot. Range −20…+20 as before */
+.tgscale{margin:18px 0 16px}
+.tgtrack{position:relative;height:5.5px}
+.tgtrack i{--z:light-dark(#6E6E73,#A1A1A8);--zo:55%;position:absolute;top:0;bottom:0;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--z) var(--zo),transparent);border-radius:99px;transition:background-color .25s,border-color .25s}
+.tgtrack i:nth-child(1){left:0;right:calc(87.5% + 2px)}.tgtrack i:nth-child(2){left:calc(12.5% + 2px);right:calc(62.5% + 2px)}.tgtrack i:nth-child(3){left:calc(37.5% + 2px);right:calc(37.5% + 2px)}.tgtrack i:nth-child(4){left:calc(62.5% + 2px);right:calc(12.5% + 2px)}.tgtrack i:nth-child(5){left:calc(87.5% + 2px);right:0}
+.tgtrack i:nth-child(2),.tgtrack i:nth-child(4){--z:light-dark(#C27C00,#FFD60A);--zo:68%}.tgtrack i:nth-child(3){--z:light-dark(#248A3D,#30D158);--zo:72%}
+.tgtrack i.on{background:var(--z);border-color:var(--z)}
+.tgtrack b{position:absolute;top:50%;width:3px;height:17px;margin:-8.5px 0 0 -1.5px;border-radius:99px;background:var(--ink);box-shadow:0 0 0 2.75px var(--card);transition:left .25s}
+.tgticks{position:relative;height:16px;margin-top:13px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tgticks span{position:absolute;transform:translateX(-50%)}.tgticks span:nth-child(1){left:0;transform:none}.tgticks span:nth-child(2){left:37.5%}.tgticks span:nth-child(3){left:62.5%}.tgticks span:nth-child(4){right:0;transform:none}
 .tg3{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 0;background:color-mix(in srgb,var(--ink) 5%,transparent);-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0}
 .tg3>div{display:flex;flex-direction:column;gap:3px;padding:0 14px}.tg3>div+div{border-left:.5px solid color-mix(in srgb,var(--ink) 12%,transparent)}
@@ -2920,6 +2923,8 @@ function tgPaintTG(full){
   el('#tgRate',R?sgn(R.rate):'––');$('#tgRateW').classList.toggle('dim',!R||st<3);
   el('#tgPill',!R?(TGM.run?'Listening…':'Idle'):st>=3?'Stable':'Settling…');$('#tgPill')?.classList.toggle('ok',!!R&&st>=3);
   const mk=$('#tgMark');if(R){const x=Math.max(-20,Math.min(20,R.rate));mk.style.left=`${(x+20)/40*100}%`;mk.hidden=false}else mk.hidden=true;
+  /* the piece with the result lights up; compared with the number as it is shown (one decimal), so +5.0 is always green */
+  const rr=R?Math.round(R.rate*10)/10:0,zi=R?(rr<-15?0:rr<-5?1:rr<=5?2:rr<=15?3:4):-1;mk.parentElement.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i===zi));
   el('#tgAmp',R&&R.amp?Math.round(R.amp)+'°':'–');
   $('#tgBe').innerHTML=R?`${R.be.toFixed(R.be<10?2:1)}<small> ms</small>`:'–';
   const b=R&&S.bph?S.bph:0;$('#tgBph').innerHTML=b?`${(b/1000).toFixed(b%1000?1:0)}k<small> bph</small>`:'–';
@@ -3031,7 +3036,7 @@ function renderTG(){
       <div class="tghead"><span class="tgip" id="tgIP"><span class="tgic" id="tgIc"></span><b id="tgHead"></b></span><span id="tgMeta"></span></div>
       <div class="tgbody">
         <div class="tgrate" id="tgRateW"><span id="tgRate">––</span><small>s/d</small></div>
-        <div class="tgscale"><div class="tgtrack"><i class="z15"></i><i class="z5"></i><b id="tgMark" hidden></b></div><div class="tgticks"><span>−20</span><span>−5</span><span>+5</span><span>+20</span></div></div>
+        <div class="tgscale"><div class="tgtrack"><i></i><i></i><i></i><i></i><i></i><b id="tgMark" hidden></b></div><div class="tgticks"><span>−20</span><span>−5</span><span>+5</span><span>+20</span></div></div>
         <div class="tg3"><div><span>Amplitude</span><b id="tgAmp">–</b></div><div><span>Beat error</span><b id="tgBe">–</b></div><div><span>Beat rate</span><b id="tgBph">–</b></div></div>
         <div class="tgbars"><div><div class="tgbl"><span>Signal</span><b id="tgSigL"></b></div><div class="tgbar"><i id="tgSigB"></i></div></div>
           <div><div class="tgbl"><span>Stability</span><b id="tgStaL"></b></div><div class="tgbar"><i id="tgStaB"></i></div></div></div>
