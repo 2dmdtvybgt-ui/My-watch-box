@@ -53,3 +53,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Everything tappable reaches about 44px; a smaller-looking chip gets the rest from an invisible `::after`.
 - A new sheet, dialog or page needs `role="dialog"` + a label and its open selector in `LAYERS` (index.html), so VoiceOver reads only the top one.
 - Focus frame only with a keyboard (`html.kbd`). Animations always run (owner's choice): no `prefers-reduced-motion` rules.
+
+## Planned service (Dec 23 2026)
+- Photo badge `.svcb` (Home, Collection, both views): dark capsule 28px (24px on photo tiles), 8px from the top left corner, wrench + `12 Jan`; almost a year away or more `Jan 2028`; on the day `Today`. Only watches in Collection.
+- Wrist log calendar: service day = 22% accent tint + dot, not faded; rows `.svcr` under the month open the watch's Journal. Forward arrow and swipe work up to the last planned service.

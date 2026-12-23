@@ -2020,6 +2020,19 @@ html:not(.kbd) :focus{outline:none}
 .bub .form label.full.solo{padding:14px 0!important;cursor:text}.bub .form label.full.solo textarea{min-height:92px;line-height:23px;caret-color:var(--acc)}.bub .form label.full.solo textarea::placeholder{color:var(--muted);opacity:1}
 /* the clock card has no heading (owner, Dec 23 2026), so it keeps the usual 16px between cards */
 .bub.tgbub{margin-top:16px!important}.tgposb{margin:16px 0 0!important}
+/* planned service (owner, Dec 23 2026): wrench + date on the photo; tinted day with a dot, and rows with the watch, in the calendar */
+.svcb{position:absolute;z-index:5;left:8px;top:8px;height:28px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;font-weight:600;line-height:28px;white-space:nowrap;pointer-events:none}
+.svcb svg{width:15px!important;height:15px!important;flex:none}
+#grid.v-photos .svcb{left:6px;top:6px;height:24px;line-height:24px;font-size:12px;padding:0 8px 0 6px;gap:4px}#grid.v-photos .svcb svg{width:13px!important;height:13px!important}
+.hcard .pic,.card .pic{position:relative}
+.hday.svc{opacity:1}.hday.svc:not(.today):not(.sel):not(.worn){background:color-mix(in srgb,var(--acc) 22%,transparent)}.hday.svc:not(.today):not(.sel) .hnum{color:var(--acct);font-weight:700}
+.hday .svcd{position:absolute;z-index:3;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acct)}.hday.today .svcd,.hday.sel .svcd{background:var(--accink)}
+.cyg i.s{opacity:1;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.svcl{margin-top:12px;border-top:.5px solid var(--line);padding-top:6px}
+.svcr{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:6px 2px;border:0;border-radius:0;background:none;color:var(--ink);text-align:left}
+.svcr:active{opacity:.6}.svcr>svg{flex:none;width:18px;height:18px;color:var(--muted)}
+.svcp{flex:none;width:42px;height:42px;overflow:hidden;background:#fff;display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 18px}.svcp img{width:100%;height:100%;object-fit:cover}.svcp svg{width:85%;height:85%}
+.svct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.svct b{font-size:17px;font-weight:600;line-height:22px}.svct span{font-size:15px;line-height:20px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2361,6 +2374,15 @@ const picIdx=root=>{const p=root?.querySelector('.pics');return p?+(p.dataset.i|
   window.picsShow=(p,i)=>{p.dataset.i=i;dots(p,i);rest(p,i)};
   document.addEventListener('click',e=>{if(performance.now()-justSwiped<350&&e.target.closest?.('.card')){e.stopPropagation();e.preventDefault()}},true);
 }
+/* Planned service (owner, Dec 23 2026: a wrench with the date on the watch's photo on Home and in Collection, and the day in the
+   Wrist log calendar). Planned = a Journal service date that is today or later; the day after it is an ordinary Service entry. */
+const SVCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+const svcDates=w=>{if((w.status||'collection')!=='collection')return [];const t=dkey(new Date()),a=(Array.isArray(w.events)?w.events:[]).filter(e=>e.k==='service').map(e=>e.d);if(w.lastService)a.push(w.lastService);
+  return [...new Set(a.map(d=>String(d).slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=t))].sort()};
+const svcIn=d=>Math.round((new Date(d+'T12:00')-new Date(dkey(new Date())+'T12:00'))/864e5);
+/* 12 Jan; almost a year away or more: Jan 2028 (on the photo) / 12 Jan 2028 (in the calendar) */
+const svcDay=(d,long)=>{const n=svcIn(d),x=new Date(d+'T12:00'),o=n>330?(long?{day:'numeric',month:'short',year:'numeric'}:{month:'short',year:'numeric'}):{day:'numeric',month:'short'};return n===0&&!long?'Today':x.toLocaleDateString('en-GB',o)};
+const svcBadge=w=>{const d=svcDates(w)[0];return d?`<span class="svcb" role="img" aria-label="Service ${esc(svcDay(d))}">${SVCI}${esc(svcDay(d))}</span>`:''};
 const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(photoSrc(w.photo))}">`:dial(w.dialColor);
 
 function toast(msg,undo,lab){
@@ -2490,7 +2512,7 @@ function renderHome(){
   /* how often: days worn per watch in the shown month, this year or all time; collection watches never worn are listed with 0 */
   const slider=(k,l)=>{const pr=w=>k==='wishlist'?(num(w.retail)??num(w.paid)):(num(w.paid)??num(w.retail)); /* most expensive first, same price as the lists' Highest price (owner, Dec 16 2026) */
     const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>{const pa=pr(a),pb=pr(b);return (pa==null)-(pb==null)||(pb??0)-(pa??0)||(b.created||'').localeCompare(a.created||'')});
-    return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
+    return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}${svcBadge(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
   el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box</h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${avIcon()}</button></div>
@@ -3162,6 +3184,11 @@ function calHtml(all){
   const now=new Date(),today=dkey(now),loc=undefined;
   const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
   const yearV=HOME.cal==='year';
+  const plan=all.flatMap(w=>svcDates(w).map(d=>({w,d}))).sort((a,b)=>a.d.localeCompare(b.d)),svc={};for(const p of plan)(svc[p.d]||(svc[p.d]=[])).push(p.w); /* planned services */
+  const thisM=today.slice(0,7);
+  /* services under a month: its own ones; the current month without any shows the next one, so it is never hidden in a later month */
+  const svcRows=k=>{let l=plan.filter(p=>p.d.startsWith(k));if(!l.length&&k===thisM)l=plan.filter(p=>p.d===plan[0].d);
+    return l.length?`<div class="svcl">${l.map(({w,d})=>{const n=svcIn(d);return `<button class="svcr" data-svcw="${esc(w.id)}"><span class="svcp">${picHtml(w)}</span><span class="svct"><b>${n===0?'Service today':n===1?'Service tomorrow':n<=60?`Service in ${n} days`:'Service planned'}</b><span>${esc(svcDay(d,true))} · ${esc(wname(w))}</span></span>${chev('M9 5l7 7-7 7')}</button>`}).join('')}</div>`:''};
   const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const wd=[...Array(7)].map((_,i)=>new Date(2024,0,1+(WSTART()+6)%7+i).toLocaleDateString(loc,{weekday:'narrow'}));
   const pane=m=>{const y=m.getFullYear(),mo=m.getMonth();
@@ -3169,28 +3196,29 @@ function calHtml(all){
   let wears=0;const ws0={};for(const[k,ws]of Object.entries(byDay))if(k.startsWith(pre)){wears+=ws.length;for(const x of ws)ws0[x.id]=(ws0[x.id]||0)+1}
   const nW=Object.keys(ws0).length;
   const mn=m.toLocaleDateString(loc,{month:'long'}),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
-  const title=`<div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${wears} ${wears===1?'wear':'wears'} · ${nW} ${nW===1?'watch':'watches'}</small></div>`;
+  const later=pre.slice(0,yearV?4:7)>today.slice(0,yearV?4:7),nS=plan.filter(p=>p.d.startsWith(pre)).length; /* a month still to come has no wears, only services */
+  const title=`<div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${later?(nS?`${nS} ${nS===1?'service':'services'} planned`:'No service planned'):`${wears} ${wears===1?'wear':'wears'} · ${nW} ${nW===1?'watch':'watches'}`}</small></div>`;
   let body='';
   if(!yearV){
     const days=new Date(y,mo+1,0).getDate(),lead=wOff(new Date(y,mo,1)); /* weeks start on the chosen day */
     let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
     for(let d=1;d<=days;d++){
-      const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[];
-      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${HOME.day===k?' sel':''}" data-hday="${k}" aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}">${ws.length?'<span class="hcols"></span>':''}<span class="hnum">${HOME.day===k?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
+      const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[],sv=svc[k];
+      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${sv?' svc':''}${HOME.day===k?' sel':''}" ${sv&&k>today?`data-svcw="${esc(sv[0].id)}"`:`data-hday="${k}"`} aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}${sv?', service: '+esc(sv.map(wname).join(', ')):''}">${ws.length?'<span class="hcols"></span>':''}${sv?'<i class="svcd"></i>':''}<span class="hnum">${HOME.day===k?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
     }
-    body=`<div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>`;
+    body=`<div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${svcRows(pre.slice(0,7))}`;
   }else{
     /* Year: 12 small months; a worn day is a dot in its first watch's colour; tapping a month opens it */
     body=`<div class="cyear">${[...Array(12)].map((_,i)=>{const dd=new Date(y,i+1,0).getDate(),ld=wOff(new Date(y,i,1));let c='';for(let j=0;j<ld;j++)c+='<i class="cx"></i>';
       let n=0;for(let d=1;d<=dd;d++){const k=dkey(new Date(y,i,d)),ws=byDay[k]||[];n+=ws.length;
         /* like the reference: a worn day shows every watch worn that day as equal vertical stripes */
         const bg=ws.length?'var(--accv)':''; /* owner: a wrist-check day is always the app's accent colour, never the watch colours */
-        c+=`<i class="${ws.length?'w':''}${k>today?' f':''}"${bg?` style="background:${bg}"`:''}></i>`}
+        c+=`<i class="${ws.length?'w':''}${k>today?' f':''}${svc[k]?' s':''}"${bg?` style="background:${bg}"`:''}></i>`}
       return `<button class="cym${y===now.getFullYear()&&i===now.getMonth()?' cur':''}" data-hym="${i}" aria-label="${esc(new Date(y,i,1).toLocaleDateString(loc,{month:'long'}))}: ${n} ${n===1?'wear':'wears'}"><span class="cymh"><b>${esc(cap(new Date(y,i,1).toLocaleDateString(loc,{month:'short'})))}</b><small>${n}</small></span><span class="cyg">${c}</span></button>`}).join('')}</div>`;
   }
   return {title,body};};
   const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
-  const atEnd=yearV?y>=now.getFullYear():(y>now.getFullYear()||(y===now.getFullYear()&&mo>=now.getMonth()));
+  const last=plan.length?plan[plan.length-1].d:today,atEnd=yearV?y>=+last.slice(0,4):`${y}-${String(mo+1).padStart(2,'0')}`>=last.slice(0,7); /* the calendar goes on to the last planned service */
   /* three panes (previous, this, next) side by side so a swipe can slide them (owner) */
   const P=[pane(yearV?new Date(y-1,mo,1):new Date(y,mo-1,1)),pane(m),atEnd?null:pane(yearV?new Date(y+1,mo,1):new Date(y,mo+1,1))];
   const head=`<div class="cmhead"><button class="cnav" data-hm="${yearV?-12:-1}" aria-label="${yearV?'Previous year':'Previous month'}">${chev('M15 5l-7 7 7 7')}</button>
@@ -3672,8 +3700,8 @@ function render(){
   const g=$('#grid');g.className='grid v-'+view;if(anim&&view==='slider')g.scrollLeft=0;
   g.innerHTML=list.map((w,i)=>{
     const a=anim?` style="animation-delay:${Math.min(i,10)*40}ms"`:'',c=anim?' in':'',name=esc([w.brand,w.model].filter(Boolean).join(' '));
-    if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}"${a}><div class="pic">${heroPics(w)}</div></button>`;
-    return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
+    if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}${svcDates(w).length?', service '+esc(svcDay(svcDates(w)[0])):''}"${a}><div class="pic">${heroPics(w)}${svcBadge(w)}</div></button>`;
+    return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}${svcBadge(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
   }).join('')+(db&&!(styleF.length&&!list.length)?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
   const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you sold: tap Sold on a watch in your collection, or add one here.']}[tab];
   $('#empty').innerHTML=list.length?'':styleF.length?`<p class="sfnone">${q?`No watch with ${styleF.length>1?'these types':'this type'} matches “${esc(q)}”.`:'No watch here has all of these types.'}</p>`:(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:'');
@@ -5103,10 +5131,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
   if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
   if(t.hasAttribute('data-wlog')){HOME.day=dkey(new Date());wsOpen();return} /* Home's Wrist log button: the sheet for today (owner) */
+  if(t.dataset.hday>dkey(new Date()))return; /* a day still to come can't be logged */
   if(t.dataset.hday){/* first tap picks the day and shows + on it, a second tap on it opens the sheet (owner) */if(HOME.day===t.dataset.hday)wsOpen();else{HOME.day=t.dataset.hday;render()}return}
   if(t.hasAttribute('data-wtmore')){HOME.wtMore=!HOME.wtMore;render();return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
+  if(t.dataset.svcw){showDetail(t.dataset.svcw);$('#panel [data-dtab=journal]')?.click();return} /* a planned service in the calendar: the watch's Journal */
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
   if(t.dataset.view){if(SEG.suppressed)return;viewMode=t.dataset.view;renderMenu();render();return}
