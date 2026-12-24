@@ -9,6 +9,7 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - Open only the files the task really needs.
 - Minimise token use: search (grep) instead of reading whole files, no extra checks or re-reads, no subagents unless needed.
 - If something fails twice, stop and propose a different approach.
+- Before asking for approval of a stage, always list in plain words everything it contains (Dec 24 2026).
 - Keep this file short (max one page); move details to `docs/history.md`.
 - After a change say: "Zavri Watch Box úplne, aj z prepínača aplikácií, a otvor ho znova z plochy." (WB Beta likewise when the beta changed.)
 
