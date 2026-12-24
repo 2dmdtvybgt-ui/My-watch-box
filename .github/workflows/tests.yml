@@ -3,7 +3,7 @@
 name: Testy aplikácie
 on:
   push:
-    branches: [main]
+    branches: [main, tests-setup]
     paths-ignore: ['docs/**', '*.md']
   workflow_dispatch:
 permissions:
