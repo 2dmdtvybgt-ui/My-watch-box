@@ -3398,7 +3398,10 @@ function renderMenu(){
 }
 function toggleMenu(open){
   const m=$('#vmenu');open=open??!m.classList.contains('open');
-  if(open)renderMenu();
+  if(open){renderMenu();
+    /* no room under the button (the price list is open): the menu goes above it; if that is too tight as well, it ends just above the tab bar (Dec 24 2026) */
+    m.style.top=m.style.transformOrigin='';const b=$('#viewBtn').getBoundingClientRect(),H=m.offsetHeight,low=$('#tabs').getBoundingClientRect().top-8,hi=$('.lstick').getBoundingClientRect().top;
+    if(b.top+m.offsetTop+H>low){const up=b.top-8-H>=hi;m.style.top=(up?-8-H:low-H-b.top)+'px';m.style.transformOrigin=up?'bottom right':'right'}}
   m.classList.toggle('open',open);$('#viewBtn').setAttribute('aria-expanded',String(open));
 }
 /* Liquid Glass droplet controls (the tab bar and the view switcher share one engine). All motion runs on spring physics; position, lift and stretch are separate springs:
