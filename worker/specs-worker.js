@@ -193,13 +193,13 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     // Added by reference number only: the first call works out which watch it is from the reference.
     const byRef = !photo && !typed.brand && !!typed.ref;
 
-    // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
-    // remembered by reference alone when there is one (a lookup by reference doesn't know the brand yet), else by brand + model
-    const cacheKey = w => w.ref && norm(w.ref).length >= 4 ? 'v9:ref:' + norm(w.ref) : w.brand && w.model ? 'v9:' + norm(w.brand) + '|' + norm(w.model) : null;
+    // The memory is keyed by exactly what the AI was asked about: brand, model and reference together (Dec 24 2026; by the reference
+    // alone, an Omega 1675 got the figures of a Rolex 1675, and a stranger could store another watch under a reference).
+    const kn = x => String(x || '').toLowerCase().normalize('NFKC').replace(/[\s.\-/]+/g, '');
+    const cacheKey = w => { const k = [w.brand, w.model, w.ref].map(kn); return ((k[0] && k[1]) || k[2].length >= 4) && k.join('').length <= 150 ? 'v10:' + k.join('|') : null; };
     if (!photo && env.CACHE && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
-
     { const stop = await used(); if (stop) return stop; }
 
     const K = env.GEMINI_KEY, t0 = Date.now();
@@ -379,8 +379,9 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       grounded: st.verified.size > 0 && sources.length > 0,
       reason: st.limited ? 'limit' : undefined,
     };
-    if (env.CACHE && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && cacheKey(w) && (!photo || (photoId && photoId.confidence === 'high'))) {
-      try { await env.CACHE.put(cacheKey(w), JSON.stringify(result), { expirationTtl: CACHE_DAYS * 86400 }); } catch {}
+    // saved under the words that were asked; a lookup by reference alone also under the brand and model it turned out to be
+    if (env.CACHE && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && (!photo || (photoId && photoId.confidence === 'high'))) {
+      for (const k of new Set([photo ? null : cacheKey(typed), photo || byRef ? cacheKey(w) : null])) if (k) { try { await env.CACHE.put(k, JSON.stringify(result), { expirationTtl: CACHE_DAYS * 86400 }); } catch {} }
     }
     return json(result);
   },
