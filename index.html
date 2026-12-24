@@ -584,7 +584,7 @@ dt{color:var(--muted);font-size:14px}
 .cbox{background:var(--bg);border-radius:24px;padding:24px;max-width:360px;width:100%;box-shadow:0 20px 60px #0006}
 .cbox h2{font-size:22px;margin-bottom:8px}.cbox p{margin:0 0 20px;color:var(--muted)}
 .cbtns{display:flex;gap:10px}.cbtns button{flex:1}
-.cbtns .del{background:var(--bad);color:#fff;border-color:transparent}
+.cbtns .del{background:var(--del);color:#fff;border-color:transparent}
 .trow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .trow .pic{width:64px;flex:none;border-radius:12px;border:1px solid var(--line)}
 .tinfo{flex:1 1 140px}.tinfo .model{font-weight:600}
@@ -733,7 +733,7 @@ button:active{transform:scale(.97)}
 .cbox p{font-size:15px;color:var(--ink);opacity:.8;margin-bottom:18px}
 .cbtns button{min-height:48px}
 .cbtns #cCancel{background:var(--fill);color:var(--ink)}
-.cbtns .del{background:var(--bad);color:#fff}
+.cbtns .del{background:var(--del);color:#fff}
 @supports (-webkit-mask-box-image: none){.cbox{--sqe:34px}}
 /* Toast */
 .toast{color:var(--ink);font-size:15px}
@@ -851,7 +851,7 @@ body.in-settings .navbar,body.in-profile .navbar,body.in-home .navbar,body.in-an
 .bar .vwrap{gap:8px}
 .sync{margin:0 4px 10px}
 /* empty spec rows on the watch page */
-.bub dl>dd.none{color:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3))}
+.bub dl>dd.none{color:var(--muted)}
 /* choice of free AI for the spec lookup */
 
 .fill>button[data-paste]{flex:1 1 100%}
@@ -951,7 +951,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .ctwo::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:.5px;background:var(--line);pointer-events:none}
 .cvals span{display:block;color:var(--muted);text-align:left;overflow-wrap:break-word;font-size:17px}
 .crow.diff .cvals span{color:var(--ink);font-weight:600}
-.cvals .none{color:color-mix(in srgb,var(--muted) 55%,transparent);font-weight:400!important}
+.cvals .none{color:var(--muted);font-weight:400!important}
 
 /* Search button beside the tab bar (bottom), like iOS 26 apps */
 
@@ -1465,7 +1465,7 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tg3 span{font-size:13px;color:var(--muted)}.tg3 b{font-size:21px;line-height:26px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.tg3 b small{font-size:14px;font-weight:500;color:var(--muted)}
 .tgbars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 4px}
 .tgbl{display:flex;justify-content:space-between;font-size:15px;margin-bottom:7px}.tgbl span{color:var(--muted)}.tgbl b{font-weight:600}
-.tgbl b[data-l=good]{color:light-dark(#248A3D,#30D158)}.tgbl b[data-l=fair]{color:light-dark(#C27C00,#FFD60A)}.tgbl b[data-l=low]{color:light-dark(#C27C00,#FFD60A)}
+.tgbl b[data-l=good]{color:light-dark(#1E7A35,#30D158)}.tgbl b[data-l=fair],.tgbl b[data-l=low]{color:light-dark(#8A5A00,#FFD60A)}
 .tgbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
 .tgbar i{display:block;height:100%;border-radius:3px;background:var(--accv);transform-origin:left;transform:scaleX(0);transition:transform .3s}
 
@@ -1954,7 +1954,7 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .pcpen{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -11.5px 0 0;padding:0;border:0;border-radius:0;background:none;color:var(--acc)}.pcpen svg{width:21px;height:21px}.pcpen:active{opacity:.5}
 .pcname:focus+.pcpen{visibility:hidden}
 #xpSheet .avgrp{margin-top:8px}
-.fwarn{flex-basis:100%;order:9;font-size:13px;line-height:1.3;font-weight:400;color:var(--bad);margin:-6px 0 10px;text-align:left}
+.fwarn{flex-basis:100%;order:9;font-size:13px;line-height:1.3;font-weight:400;color:var(--delt);margin:-6px 0 10px;text-align:left}
 #panel label:has(>.fwarn:not([hidden])){flex-wrap:wrap}
 /* Owner Dec 22 2026: the app never turns. iOS can't lock rotation for web apps, so when the phone is held sideways the whole app is
    turned back by 90° and keeps its portrait size: it looks and works exactly as when the phone is upright.
@@ -1984,6 +1984,9 @@ body.meetup #f_paid:not(:focus)~.funit,body.meetup #f_retail:not(:focus)~.funit{
 .lstick>.ltn,.atitle .ltn{line-height:var(--th)!important}
 /* Readable and easy to tap (Dec 22 2026): --del / --delt = red fill / red text, --acct = accent text on an accent tint; all at least 4.5 : 1 */
 :root{--del:#DE2D26;--delt:light-dark(#D70015,#FF453A);--acct:light-dark(color-mix(in srgb,var(--acc) 80%,#000),var(--acc))}
+/* Dialogs (Dec 24 2026): their see-through grey takes contrast away, so the accent text on their buttons and the grey labels are a bit stronger there */
+:root{--accd:light-dark(color-mix(in srgb,var(--acc) 78%,#000),color-mix(in srgb,var(--acc) 82%,#fff))}
+.cbox{--muted:light-dark(rgba(60,60,67,.9),rgba(235,235,245,.72))}.cbtns{--acc:var(--accd)}
 /* small controls: the tappable area is bigger than what is drawn (towards 44 px), nothing looks different */
 .sfilter{padding-top:7px!important;padding-bottom:7px!important;margin-top:-7px!important;margin-bottom:5px!important}
 .sfilter button,.wtchips button,.stchip:not(.stinp),.hsh,.pgsel{position:relative}

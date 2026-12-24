@@ -5,7 +5,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 ## Colours (CSS variables only, never hex in new code)
 - Page `--bg`, card `--card`, text `--ink`, secondary text `--muted`, separators `--line`, grey fills `--fill` / `--slot`.
 - Accent `--acc` (text/icons), `--accv` (filled backgrounds), `--accink` (text on `--accv`). Tinted button: `color-mix(in srgb,var(--acc) 16%,transparent)` + `color:var(--acc)`.
-- Destructive: red fill `--del`, red text `--delt`; accent-coloured text on a tint `--acct`. Text needs at least 4.5 : 1 against its background in light and dark (large numbers and icons 3 : 1). iOS switch on: accent `var(--accv)`.
+- Destructive: red fill `--del`, red text `--delt`; accent-coloured text on a tint `--acct`. Text needs at least 4.5 : 1 against its background in light and dark (large numbers and icons 3 : 1). In dialogs (`.cbox`, see-through grey) the accent text of the buttons is `--accd` and `--muted` is stronger there by itself (Dec 24 2026). Empty values („—“) are `--muted`. iOS switch on: accent `var(--accv)`.
 - Everything works in light and dark (`light-dark()`).
 
 ## Shapes
