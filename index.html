@@ -23,7 +23,7 @@
    COLOUR and TYPE: graphite lid, brushed-steel slots, one sapphire accent; Inter throughout.
    LAYOUT: lid band with totals, tabs + search, slot grid; sheets for detail and editing; one column under 600px. */
 :root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0e1013);--ink:light-dark(#16181c,#eceae6);--muted:light-dark(#5b5f66,#9ba1a9);--slot:light-dark(#eceae5,#1a1d22);--card:light-dark(#fff,#15181d);--line:light-dark(#d9d6d0,#2b2f36);--lid:#1b1f26;--lidink:#f2f0ec;--acc:light-dark(#1f4fd6,#86a6ff);--accink:light-dark(#fff,#0b1020);--bad:light-dark(#b42318,#ff8a80);--sbgap:20px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
 /* While the page loads, only the right background shows (Dec 24 2026): the styles are spread between its parts, so a slow phone used to draw it
    half styled, with a white block in dark mode. Class .go comes with the first drawing of the watches (showPage, at most 1 s after the script);
    if the script never runs, the page shows by itself after 5 s. No transitions before that, or the closed menus would be seen fading out. */
@@ -91,7 +91,7 @@ button:active{transform:scale(.96)}
 .stat small{font-size:.6em;font-weight:500}
 .stat b{display:block;font-size:clamp(19px,calc(3.2*var(--vw)),24px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat span{font-size:13px;color:#aab0b8}
-.up{color:#7fe0a8}.down{color:#ff9b8f}
+.up{color:#7fe0a8}
 
 #settingsView{display:none}
 body.in-settings #settingsView{display:block;animation:fadeUp .4s var(--ease) both}
@@ -120,13 +120,12 @@ body.in-settings main.band{padding-top:calc(24px + var(--sat))}
 .pic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center;background:#fff;display:block}
 .pic svg{width:72%;height:72%}
 .cbody{padding:16px;display:flex;flex-direction:column;justify-content:center;flex:1;gap:2px}
-.card .brand,.card .model,.card .meta span{line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .brand,.card .model{line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .model{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .meta{margin-top:auto;padding-top:6px}
+
 .brand{font-size:13px;color:var(--muted);font-weight:500}
 .model{font-weight:600;line-height:1.3}
-.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-top:6px}
-.meta span{white-space:nowrap}
+
 .empty{text-align:center;padding:48px 16px;color:var(--muted)}
 .empty svg{width:140px;height:140px;margin-bottom:12px}
 .empty h2{color:var(--ink);font-size:26px;margin-bottom:8px}
@@ -146,11 +145,7 @@ body.in-settings main.band{padding-top:calc(24px + var(--sat))}
 .vmenu .ck{font-size:15px;color:var(--ink)}
 .vmenu .chev{transition:transform .3s var(--ease);opacity:.7}
 .vmenu .open .chev{transform:rotate(90deg)}
-.vmenu .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
-.vmenu .sub.open{grid-template-rows:1fr}
-.vmenu .sub>div{overflow:hidden}
-.vmenu .sub button{padding-left:12px;font-size:15px;color:var(--muted)}
-.vmenu .sub button[aria-checked=true]{color:var(--ink)}
+
 .vmenu .mhead{font-size:13px;color:var(--muted);padding:8px 14px 4px}
 .vmenu hr{border:0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);margin:4px 10px}
 /* Slider view */
@@ -166,7 +161,6 @@ body.in-settings main.band{padding-top:calc(24px + var(--sat))}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.55}}
 
-.src{display:block;color:var(--acc);font-size:14px;padding:6px 0;overflow-wrap:anywhere}
 .ghost-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;padding:16px;border:0;border-radius:18px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--muted);font-weight:600;transition:transform .3s var(--ease),border-color .25s,color .25s,background-color .25s}
 .ghost-card:active{transform:scale(.97)}
 @media(hover:hover){.ghost-card:hover{color:var(--acc)}}
@@ -215,7 +209,7 @@ body.in-settings main.band{padding-top:calc(24px + var(--sat))}
 .tabs button{position:relative;z-index:1}
 .tabs button{flex:1;min-height:54px;border:0;border-radius:999px;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;font-size:11px;font-weight:600;line-height:1.1}
 .tabs button svg{width:26px;height:26px}
-.tabs button .n{font-weight:500;opacity:.6;margin-left:2px}
+
 .tabs button[aria-pressed=true]{color:var(--acc)}
 .tabs button:active{transform:scale(.93)}
 
@@ -249,20 +243,7 @@ body.in-analytics main.band{padding-top:calc(var(--tg,28px) + 16px + var(--sat))
 .atitle{font-size:34px!important;line-height:41px;font-weight:700;margin:8px 0 16px!important}
 body.in-home .bar,body.in-home #grid,body.in-home #empty{display:none}
 body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + var(--sat))}
-.donut{display:grid;place-items:center;margin:4px 0 10px}
-.donut svg{width:min(calc(62*var(--vw)),240px);height:auto;overflow:visible}
-.donut .dnum{text-anchor:middle;font-size:40px;font-weight:700;fill:var(--ink);letter-spacing:-1px}
-.donut .dlbl{text-anchor:middle;font-size:15px;fill:var(--muted)}
-.dleg{display:flex;flex-direction:column;gap:2px}
-.dl{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:15px}
-.dl i{width:12px;height:12px;border-radius:50%}
-.dl .hname{font-weight:500}
-.asince{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.astxt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 
-.aslbl{font-size:15px;font-weight:600;color:var(--muted)}
-.asnum{flex:none;font-size:56px;line-height:1;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:var(--acc)}
-.assub{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
 .sfilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1*var(--mx)) 14px;padding:2px var(--mx)}
 .sfilter:empty{display:none}
 .sfilter::-webkit-scrollbar{display:none}
@@ -333,11 +314,6 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .wssearch svg{width:18px;height:18px;flex:none}
 .wssearch input{flex:1;min-width:0;height:40px;border:0;background:transparent;color:var(--ink);font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
 .wsnone{color:var(--muted);font-size:15px;margin:6px 2px 14px}
-
-.atile{background:var(--card);border-radius:22px;corner-shape:squircle;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.atile span{font-size:13px;color:var(--muted);font-weight:500}
-.atile b{font-size:20px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.atile small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* search sits in the top bar now (owner); the dock's round button is Analytics */
 #sOpen.on::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accv)}
@@ -446,9 +422,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .hname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hnone{color:var(--muted);font-size:15px;margin:6px 0}
 .hchart{padding:14px 14px 10px}
-.hchead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
-.hchead h3{margin:0!important;padding:0!important}
-.hcal>.hchead{margin-bottom:14px}
+
 .hseg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:999px;padding:2px}
 .hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
@@ -467,8 +441,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .hbw .hname{font-size:15px;font-weight:500}
 .htrack{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
 .htrack i{display:block;height:100%;border-radius:4px;background:var(--accv)}
-.hval{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.hval small{font-size:13px;font-weight:500;color:var(--muted)}
+
 .hsec{margin:22px 0 0}
 #homeView>.hsec:first-of-type{margin-top:8px}
 .hsh{display:flex;align-items:center;gap:6px;border:0;background:transparent;margin:0 0 8px;padding:0;color:var(--ink);font-size:22px;font-weight:700;min-height:0}
@@ -505,7 +478,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .pbody.swap{animation:fadeUp .4s var(--ease) both}
 .panel{position:relative;background:var(--bg);width:100%;max-width:680px;height:100%;display:flex;flex-direction:column;overflow:hidden}
 .pbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px var(--mx) 32px}
-.panel:has(>.acts) .pbody{padding-bottom:calc(116px + var(--sab))}
+
 @media (min-width:700px) and (min-height:501px){.sheet{align-items:center}.panel{height:auto;max-height:90%;border-radius:22px}.sheet .panel,.sheet[data-mode=push] .panel{transform:translateY(24px) scale(.97);opacity:0;transition:transform .5s var(--ease),opacity .3s var(--ease)}.sheet.open .panel{transform:none;opacity:1}}
 .phead{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px var(--mx) 14px;background:var(--bg);border-bottom:1px solid var(--line)}
 .phead h2{font-size:24px;overflow-wrap:anywhere}
@@ -524,14 +497,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 #ppic{position:relative}
 
 #pstat:empty{display:none}
-.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
-.panel>.acts{position:absolute;left:max(16px,var(--sal));right:max(16px,var(--sar));bottom:calc(14px + var(--sab));margin:0;flex-wrap:nowrap;gap:2px;padding:5px;justify-content:stretch;background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 10px 30px #0000002e,inset 0 1px 0 #ffffff26;border-radius:999px}
-.panel>.acts button{flex:1;height:54px;min-height:54px;border:0;border-radius:999px;background:transparent;box-shadow:none;font-size:16px;font-weight:600;color:var(--ink);padding:0 10px}
-.panel>.acts button.pri{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acct)}
-.panel>.acts button.danger{color:var(--bad);background:transparent}
-.panel>.acts button:active{background:color-mix(in srgb,var(--ink) 10%,transparent);transform:scale(.95)}
-.panel>.acts{animation:fadeUp .45s var(--ease) both}
-.panel>.acts button:disabled{opacity:.6}
+
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
 .editbtn{flex:none;min-height:0;height:calc(clamp(38px,calc(11.3*var(--vw)),44px) + 10px);padding:0 22px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--acc);font-size:16px;font-weight:600}
 .hacts{flex:none;display:flex;gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
@@ -541,9 +507,6 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .hacts button.danger{color:var(--bad);background:transparent}
 .hacts button:disabled{opacity:.5}
 
-.panel>.acts:has(>[data-edit]){left:0;right:0;margin-inline:auto;width:max-content}
-.panel>.acts button[data-edit]{flex:none;padding:0 34px}
-.panel>.acts button:disabled{opacity:.6}
 .danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 .danger:active{background:color-mix(in srgb,var(--bad) 20%,var(--card))}
 
@@ -691,16 +654,15 @@ button:active{transform:scale(.97)}
 /* Inset grouped lists (spec sections, settings, forms) */
 .bub{background:transparent!important;color:var(--ink);padding:0;margin-top:26px;border-radius:0;-webkit-mask-box-image:none!important}
 .bub h3{font-size:13px;line-height:18px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin:0 16px 7px}
-.bub dl,.bub .form,.bub .grp{background:var(--card);border-radius:22px;overflow:hidden}
+.bub dl,.bub .form{background:var(--card);border-radius:22px;overflow:hidden}
 .bub dl{padding-left:16px}
 .bub dl>dt,.bub dl>dd,.bub dl>dt:first-of-type,.bub dl>dd:first-of-type,.bub dl>dt:last-of-type,.bub dl>dd:last-of-type{padding-top:11px;padding-bottom:11px;border-color:var(--line);border-bottom-width:.5px}
 .bub dl>dt:last-of-type,.bub dl>dd:last-of-type{border-bottom:0}
 .bub dl>dt{color:var(--ink);font-size:17px}
 .bub dl>dd{color:var(--muted);font-weight:400;padding-right:16px;font-size:17px}
-.bub .grp{padding:4px 16px 12px}
+
 .bub .bp,#settingsView .bp{font-size:13px;color:var(--muted);margin:0 16px 8px;line-height:1.35}
-.bub .grp .bp{margin:10px 0 4px}
-.src{color:var(--acc);font-size:15px;padding:9px 0;border-bottom:.5px solid var(--line)}
+
 /* iOS form rows */
 .bub .form{display:block;padding-left:16px}
 .bub .form>label,.bub .form>div.full{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding-right:16px;border-bottom:.5px solid var(--line);font-size:17px;color:var(--ink);font-weight:400}
@@ -852,16 +814,8 @@ body.in-settings .navbar,body.in-profile .navbar,body.in-home .navbar,body.in-an
 .sync{margin:0 4px 10px}
 /* empty spec rows on the watch page */
 .bub dl>dd.none{color:var(--muted)}
-/* choice of free AI for the spec lookup */
 
-.fill>button[data-paste]{flex:1 1 100%}
-/* one-tap Fill in specs, with the manual AI hand-off folded under Other ways */
-.fill>button[data-fill]{flex:1 1 100%}
-.fill details.other{flex:1 1 100%;border-top:.5px solid var(--line);padding-top:10px;margin-top:2px}
-.fill details.other summary{cursor:pointer;color:var(--acc);font-size:15px;list-style:none;padding:4px 0}
-.fill details.other summary::-webkit-details-marker{display:none}
-.fill details.other[open]>*:not(summary){margin-top:8px}
-.fill details.other>button{width:100%}
+
 /* keep every screen at least one screen tall, so iOS never resizes the visible area (and the fixed menu) on short screens such as Settings */
 /* Dec 21 2026 (owner: the tab bar must never move): the page itself never scrolls; #scr (wraps <main>) is the scroller, so iOS 26 viewport bugs can't drag fixed bars along */
 html{min-height:100%}
@@ -883,17 +837,12 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .addmenu.open{opacity:1;transform:none;pointer-events:auto}
 .hdaylist .dphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;min-height:32px}
 .hdaylist .dphead b{font-size:15px;margin:0;text-transform:capitalize}
-.dpedit{min-height:0;margin:0;padding:4px 2px;border:0;background:transparent;color:var(--acc);font-size:15px;font-weight:600}
+
 .dprow{display:flex;align-items:center;gap:12px;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;border-bottom:.5px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:16px;font-weight:400;text-align:left}
 .dprow:last-child{border-bottom:0}
 .dpname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dprow .hdot{width:12px;height:12px;margin:0 4px 0 2px}
-.dpadd{color:var(--acc)}
-.dpplus{width:18px;height:18px;flex:none;display:grid;place-items:center}.dpplus svg{width:18px;height:18px}
-.dpaddlist{margin:0 0 0 30px}
-.dpaddlist .dprow{color:var(--ink)}
-.dpdel{display:block;width:100%;min-height:44px;margin:10px 0 2px;border:0;border-radius:12px;background:var(--del);color:#fff;font-size:16px;font-weight:600}
-.dpdel:disabled{opacity:.4}
+
 .addmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left}
 .addmenu button+button{box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
 .addmenu button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -938,7 +887,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .chead:active .pic{transform:scale(.97)}
 .chead .model{font-weight:600;font-size:17px;line-height:1.2}
 .cgrp{background:var(--card);border-radius:20px;padding:0 16px;overflow:hidden}
-.cmptog .cgrp{padding:0}
+
 .cmpg:last-child{margin-bottom:var(--sab)}
 
 .crow{padding:10px 0}
@@ -1032,9 +981,6 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .bar .morebtn::before,.bar .seg::before{display:none!important}
 /* Fill in specs: full-width blue button right under the photo, same shape as Sold / Delete watch */
 .fill.top{margin:0 0 20px;padding:0;background:none;border:0;box-shadow:none}
-.fill.top [data-fill]{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:20px;background:var(--accv);color:#fff;font:inherit;font-size:17px;font-weight:600;text-align:center}
-.fill.top [data-fill]:active{background:color-mix(in srgb,var(--accv) 82%,#000)}
-.fill.top [data-fill]:disabled{opacity:.6}
 
 .fill.top #fillstat{margin:8px 4px 0}
 
@@ -1089,7 +1035,7 @@ html,body{overflow-x:clip;max-width:100%}
 body.in-profile .navbar,body.in-settings .navbar,body.in-home .navbar,body.in-analytics .navbar{height:calc(var(--tg) + 44px + var(--sat))!important;padding-top:calc(var(--tg) + var(--sat))!important;align-items:center!important;box-sizing:border-box}
 
 /* text on filled accent buttons follows the accent (dark on yellow) */
-.cgo,.fill.top [data-fill],.panel>.phead .hacts button.pri,.cprow.on .ccheck,.tacts .pri{color:var(--accink)!important}
+.cgo,.panel>.phead .hacts button.pri,.cprow.on .ccheck,.tacts .pri{color:var(--accink)!important}
 /* accent colour picker */
 .accrow{flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding-top:12px;padding-bottom:14px}
 .swatches{display:grid;grid-template-columns:repeat(8,1fr);row-gap:12px;justify-items:center;padding:0 4px}
@@ -1105,12 +1051,11 @@ input,select,textarea{font-size:max(16px,1em)}
 /* Apple continuous corners everywhere (owner's request). Rounded rectangles get the superellipse mask (--sq, the real iOS curve; edge = 1.53 × the iOS radius); circles and capsules stay true circles/capsules like iOS. Glass with backdrop blur and cards inside the horizontal slider can't take a mask in Safari, so they use corner-shape:squircle (works once the browser supports it, plain rounded corners before that). */
 @supports (-webkit-mask-box-image: none){
   #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,#grid:not(.v-slider) .tile,
-  .plist>div,.bub dl,.bub .form,#pcounts .pcard,.bub .grp,.notice,.fill:not(.top),.cgrp,.cpick,.chead .pic,
-  .wact,.delwatch,.fill.top [data-fill],.csearch,#refin,.pin,.cprow .pic,.trow .pic,.photo .pic,.addmenu button,.vmenu button
-  {-webkit-mask-box-image:var(--sq) 100 / var(--sqe,34px);border-radius:0!important}
-  #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,.plist>div,.bub dl,.bub .form,.bub .grp,.notice,.fill:not(.top){--sqe:34px}
+  .plist>div,.bub dl,.bub .form,#pcounts .pcard,.notice,.fill:not(.top),.cgrp,.cpick,.chead .pic,
+  .wact,.delwatch,.csearch,#refin,.pin,.cprow .pic,.trow .pic,.photo .pic,.addmenu button,.vmenu button{-webkit-mask-box-image:var(--sq) 100 / var(--sqe,34px);border-radius:0!important}
+  #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,.plist>div,.bub dl,.bub .form,.notice,.fill:not(.top){--sqe:34px}
   .cgrp,.cpick,.chead .pic,#pcounts .pcard{--sqe:34px}
-  .wact,.delwatch,.fill.top [data-fill]{--sqe:26px}
+  .wact,.delwatch{--sqe:26px}
   #grid:not(.v-slider) .tile,.trow .pic{--sqe:21px}
   .photo .pic{--sqe:18px}.addmenu button{--sqe:26px}
   .vmenu button{--sqe:26px}
@@ -1121,7 +1066,7 @@ input,select,textarea{font-size:max(16px,1em)}
   .addmenu,.vmenu{corner-shape:squircle;border-radius:36px}
   #grid.v-slider .card,#grid.v-slider .ghost-card{corner-shape:squircle;border-radius:33px}
   #grid.v-slider .tile{corner-shape:squircle;border-radius:21px}
-  .hbox,.hcard,.atile,.jlist,.jnote{corner-shape:squircle;border-radius:34px!important}/* same corner as the masked cards; browsers without corner-shape use 22px = 34 / 1.53 */
+  .hbox,.hcard,.jlist,.jnote{corner-shape:squircle;border-radius:34px!important}/* same corner as the masked cards; browsers without corner-shape use 22px = 34 / 1.53 */
   .panel{corner-shape:squircle}
 }
 
@@ -1197,14 +1142,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 
 .pics>div:not(.cur){visibility:hidden}
 
-#findlist{margin-top:12px}
-#findlist .findmsg{text-align:center;margin:14px 0}
-#findlist .cprow{min-height:56px}
-#findlist .findown .model{color:var(--acc)}
 /* full names, never cut with an ellipsis (owner's request) */
-#findlist .tinfo>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
-#findlist .fsub{color:var(--muted);font-size:14px;margin-top:2px}
-#findlist .cprow{padding-top:11px;padding-bottom:11px}
 
 /* style / purpose chips and the short description under the photo (owner's request) */
 .wchips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
@@ -1259,9 +1197,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
   background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-bottom:.5px solid var(--line)}
 .panel>.phead.mini .pmini{opacity:1;transform:none;pointer-events:auto}
 .panel>.phead.mini::before{background:color-mix(in srgb,var(--bg) 86%,transparent)!important;bottom:0!important}
-.pmini .pmpic{position:relative;flex:none;width:64px;height:64px;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 18px;overflow:hidden;background:#fff;cursor:zoom-in;display:grid;place-items:center}
-.pmini .pmpic>img,.pmini .pmpic .pics img{width:100%;height:100%;object-fit:cover}.pmini .pmpic>svg{width:85%;height:85%}
-.pmini .pmpic .pics{position:absolute;inset:0;touch-action:pan-y}.pmini .pmpic .pics>div{position:absolute;inset:0}
+
 .pmini .pmtx{min-width:0;flex:1;text-align:left}
 .pmini .pmtx .brand{font-size:13px;color:var(--muted);margin:0}.pmini .pmtx h2{font-size:19px;line-height:1.2;font-weight:700;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pmini .pmtx .pref{font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1329,7 +1265,7 @@ body.in-profile .navbar{display:none!important} /* Profile has no compact title 
 #homeView .hhead .hprof,.pback{width:var(--bh);height:var(--bh)}
 .panel>.phead{--bs:var(--bh)}
 .panel>.phead .back,.panel>.phead .cmpbtn,.panel>.phead .editbtn,.panel>.phead .hacts button{min-height:var(--bh)}
-.wacts .wact,.wacts .delwatch,.fill.top [data-fill],.fill button,.delwatch{min-height:var(--bh);height:var(--bh)}
+.wacts .wact,.wacts .delwatch,.fill button,.delwatch{min-height:var(--bh);height:var(--bh)}
 .cbtns button,.nbtns button,.cgo,.cchg{min-height:var(--bh);height:var(--bh)}
 .wsdone{min-height:var(--bh)}
 .wsx,.wsplus{width:var(--bh);height:var(--bh)}
@@ -1474,9 +1410,6 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgtrace{display:block;width:100%;height:190px;margin-top:10px}
 .tgbub{margin-top:26px}
 
-.tgpos{display:flex;flex-wrap:wrap;gap:8px}
-.tgpos button{height:30px;min-height:0;margin:0;padding:0 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-size:14px;font-weight:500}
-.tgpos button[aria-checked=true]{background:var(--accv);color:var(--accink)}
 .tgsave{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);margin:12px 0 0;border:0;background:color-mix(in srgb,var(--accv) 14%,var(--card));color:var(--acct);font-size:16px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0!important}
 .tgsave:disabled{opacity:.45}
 .tgtab{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
@@ -1656,7 +1589,6 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgguide.open{grid-template-rows:1fr}
 .tgguide>div{overflow:hidden}
 
-.tgsbub .form .full:has(.tggb){display:flex}
 /* Beat rate tile shows only the measured rate; dividers 1 px so iOS draws both (owner, Dec 15 2026 19:26) */
 .tg3>div+div{border-left:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
 /* Guide as its own round button next to Settings (owner, Dec 15 2026 19:39) */
@@ -2204,7 +2136,7 @@ function renderNotice(){
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 
 
-let viewMode='grid',sortBy='value',trashOpen=false,db=null,assets=null,watches=[],prefs={currency:'CZK'},tab='home',loaded=false,editing=null,detailId=null,lastDeleted=null,toastT=0;
+let viewMode='grid',sortBy='value',trashOpen=false,db=null,assets=null,watches=[],prefs={currency:'CZK'},tab='home',loaded=false,editing=null,detailId=null,toastT=0;
 const TABICON={timegrapher:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 2.5h4M12 2.5v3.5M12 13.5l3.2-3.2M18.6 6.4l1.4-1.4"/></svg>',analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></svg>',profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.4 18.4c1.3-2.1 3.2-3.2 5.6-3.2s4.3 1.1 5.6 3.2"/></svg>',collection:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg>',wishlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/></svg>',settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
 const STATUSES=[['collection','Collection'],['wishlist','Wishlist'],['sold','Sold']];
 const NAV=[['home','Home'],...STATUSES,['analytics','Wrist log'],['timegrapher','Timegrapher'],['profile','Profile']];
@@ -2252,7 +2184,7 @@ const money=v=>{if(v==null)return '—';const r=new Intl.NumberFormat(undefined,
 /* Meetup mode (owner, Dec 19 2026): blurs every price in the app. Every price is made by money(), so any element whose text holds one gets .mny */
 /* Profile photo (owner, Dec 19 2026): picked in Profile → Preferences, cropped square, kept small in prefs, shown in Home's profile button */
 function avIcon(){return prefs&&prefs.avatar?`<img class="hav" src="${esc(prefs.avatar)}" alt="">`:TABICON.profile}
-function avSync(){const pv=$('.avprev');if(pv)pv.innerHTML=prefs.avatar?`<img src="${esc(prefs.avatar)}" alt="">`:TABICON.profile;const d=$('[data-avdel]');if(d)d.hidden=!prefs.avatar;
+function avSync(){const pv=$('.avprev');if(pv)pv.innerHTML=prefs.avatar?`<img src="${esc(prefs.avatar)}" alt="">`:TABICON.profile;
   document.querySelectorAll('.hprof').forEach(b=>{const h=avIcon();if(b.innerHTML!==h)b.innerHTML=h})}
 function avSave(){avSync();db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}
 /* Photo sheet like iOS (Contacts): Cancel / Profile Photo / Done, big preview, Choose Photo · Remove Photo; a chosen photo opens
@@ -2555,13 +2487,11 @@ function renderHome(){
   $('#grid').before($('#notice')); /* take the notice out before the redraw, or it would be destroyed with it */
   if(!loaded){el.innerHTML='';return}
   const all=watches.filter(w=>w.status!=='deleted');
-  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
   const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   /* how often: days worn per watch in the shown month, this year or all time; collection watches never worn are listed with 0 */
   const slider=(k,l)=>{const pr=w=>k==='wishlist'?(num(w.retail)??num(w.paid)):(num(w.paid)??num(w.retail)); /* most expensive first, same price as the lists' Highest price (owner, Dec 16 2026) */
     const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>{const pa=pr(a),pb=pr(b);return (pa==null)-(pb==null)||(pb??0)-(pa??0)||(b.created||'').localeCompare(a.created||'')});
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}${svcBadge(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
-  const nc=all.filter(w=>(w.status||'collection')==='collection').length;
   const hqF=document.activeElement?.id==='hq';
   el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box</h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${avIcon()}</button></div>
   <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div></div><div class="hbtns2 hbig"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div>
@@ -2802,7 +2732,7 @@ function TGEngine(fs){
     const sub=[];const stp=Math.max(1,Math.ceil(size/100));for(let i=0;i<size;i+=stp)sub.push(w[i]);const nl=median(sub);for(let i=0;i<size;i++)w[i]-=nl;
     return w}
   function phaseOf(s,n,period){ /* compute_phase: first Fourier component of the cycle-averaged envelope */
-    const cnt=Math.floor(period),acc=new Float64Array(cnt);let J=0;for(let j=0;Math.round(j*period)+cnt<=n;j++){const o=Math.round(j*period);for(let i=0;i<cnt;i++)acc[i]+=s[o+i];J++}
+    const cnt=Math.floor(period),acc=new Float64Array(cnt);for(let j=0;Math.round(j*period)+cnt<=n;j++){const o=Math.round(j*period);for(let i=0;i<cnt;i++)acc[i]+=s[o+i]}
     let x=0,y=0;for(let i=0;i<cnt;i++){const a=i*2*Math.PI/period;x+=acc[i]*Math.cos(a);y+=acc[i]*Math.sin(a)}
     return period*(Math.PI+Math.atan2(y,x))/(2*Math.PI)}
   function analyse(B,bph){
@@ -2832,7 +2762,7 @@ function TGEngine(fs){
       thr*=1.4}
     return{period,sigma:P.sigma,be,amp:amp>0?amp*S.lift:null,w,phase,tic,toc,t2t,snr:gmax/Math.max(nmax,gmax*1e-3)}}
   function process(){
-    let step=S.step;const ok=[];let used=-1,R=null;const tried=new Set();
+    let step=S.step;let used=-1,R=null;const tried=new Set();
     while(step>=0&&step<STEPS.length&&!tried.has(step)){tried.add(step);
       const n=Math.round(sr*STEPS[step]);if(cnt<n){step--;continue}
       const B=prepare(n),A=analyse(B,S.bphSet||0);
@@ -3172,16 +3102,10 @@ function tgPageOpen(on){
 function tgClick(t){
   if(t.hasAttribute('data-tgpage')){tgPageOpen(true);return true}
   if(t.hasAttribute('data-tgpback')){tgPageOpen(false);return true}
-  if(t.hasAttribute('data-tgguide')||t.hasAttribute('data-tgtip')){const g=t.hasAttribute('data-tgguide'),o=t.getAttribute('aria-expanded')!=='true';
-    const other=$(g?'[data-tgtip]':'[data-tgguide]');if(o&&other&&other.getAttribute('aria-expanded')==='true'){other.setAttribute('aria-expanded','false');$(g?'#tgTip':'#tgGuide').classList.remove('open')}
-    if(g){t.setAttribute('aria-expanded',String(o));$('#tgGuide').classList.toggle('open',o);return true}}
-  if(t.hasAttribute('data-tgtip')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(o));$('#tgTip').classList.toggle('open',o);return true}
-  if(t.hasAttribute('data-tgto')){tgPick();return true}
   if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
   if(t.dataset.tgw){tgSaveTo(t.dataset.tgw);return true}
   if(t.hasAttribute('data-tgrun')&&$('#tgwp')?.dataset.for)tgWheelOpen($('#tgwp').dataset.for);
   if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart(false);return true}
-  if(t.dataset.tgpos){TGM.pos=t.dataset.tgpos;document.querySelectorAll('[data-tgpos]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));tgPaintTG();return true}
   if(t.hasAttribute('data-tgsave')){tgPick();return true}
   if(t.hasAttribute('data-tgclear')){TGM.saved={};TGM.watch=null;tgPaintTG(true);return true}
   if(t.hasAttribute('data-tgcal')){if(TGM.cal){tgStop();return true}if(TGM.run)tgStop();tgStart(true);return true}
@@ -3192,46 +3116,17 @@ function renderAnalytics(){
 
   const el=$('#analyticsView');if(!el)return;if(!loaded){el.innerHTML='';return}
   const all=watches.filter(w=>w.status!=='deleted'),own=all.filter(w=>(w.status||'collection')==='collection');
-  const now=new Date(),m=HOME.m||now;
-  const paid=own.map(w=>num(w.paid)).filter(v=>v!=null&&v>0),tot=paid.reduce((a,b)=>a+b,0);
-  const top=own.filter(w=>num(w.paid)>0).sort((a,b)=>num(b.paid)-num(a.paid))[0];
-  const tile=(l,v,sub)=>`<div class="atile"><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
-  const tiles=''; /* Average price and Most expensive were removed by the owner */
-  /* donut charts (owner's reference picture): one ring per breakdown, segments with a small gap and slightly rounded corners,
-     the total in the middle (Apple style: thin ring with fully rounded segment ends, owner's request), a legend with count and share under it. Colours: the validated 8-colour categorical palette
-     (dataviz skill; light and dark steps) in fixed order; more than 8 values fold the rest into "Other" (grey). */
-  const pt=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];
-  const donut=(h,pairs,unit)=>{let r=pairs.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])));if(!r.length)return '';
-    if(r.length>8){const o=r.slice(7).reduce((a,x)=>a+x[1],0);r=[...r.slice(0,7),['Other',o]]}
-    const sm=r.reduce((a,x)=>a+x[1],0),col=(i,k)=>k==='Other'&&i===7?'light-dark(#8e8e93,#8e8e93)':`light-dark(${PAL[i][0]},${PAL[i][1]})`;
-    /* Apple style (owner): thin ring, segments are arcs with fully rounded ends; the gap is measured between the round caps */
-    const R=88,W=14,cap=(W/2+3)/R;let a=0;
-    const paths=r.map(([k,n],i)=>{const a0=a,a1=a+n/sm*2*Math.PI;a=a1;const t=`<title>${esc(k)}: ${n} (${Math.round(n/sm*100)} %)</title>`;
-      if(r.length===1)return `<circle cx="100" cy="100" r="${R}" fill="none" stroke-width="${W}" style="stroke:${col(i,k)}">${t}</circle>`;
-      let b0=a0+cap,b1=a1-cap;if(b1<b0)b0=b1=(a0+a1)/2; /* a very small share is a round dot */
-      return `<path d="M${pt(R,b0)}A${R} ${R} 0 ${b1-b0>Math.PI?1:0} 1 ${pt(R,b1+1e-4)}" fill="none" stroke-width="${W}" stroke-linecap="round" style="stroke:${col(i,k)}">${t}</path>`}).join('');
-    return `<div class="hbox hchart"><div class="hchead"><h3>${esc(h)}</h3></div><div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(h)}">${paths}<text x="100" y="101" class="dnum">${sm}</text><text x="100" y="126" class="dlbl">${esc(unit||(sm===1?'watch':'watches'))}</text></svg></div>
-      <div class="dleg">${r.map(([k,n],i)=>`<div class="dl"><i style="background:${col(i,k)}"></i><span class="hname">${esc(k)}</span><span class="hval">${n}<small> · ${Math.round(n/sm*100)} %</small></span></div>`).join('')}</div></div>`};
-  const count=f=>{const c={};for(const w of own)for(const v of f(w))if(v)c[v]=(c[v]||0)+1;return Object.entries(c)};
-  /* first card (owner): days since the last watch was bought = newest 'Date acquired' of collection and sold watches */
-  const bought=all.filter(w=>w.status!=='wishlist'&&/^\d{4}-\d{2}-\d{2}/.test(String(w.acquired||''))).sort((a,b)=>String(b.acquired).localeCompare(String(a.acquired)));
-  const lastW=bought[0],days=lastW?Math.max(0,Math.round((new Date(dkey(now)+'T12:00')-new Date(String(lastW.acquired).slice(0,10)+'T12:00'))/864e5)):null;
-  const since=`<div class="hbox asince">${lastW?`<span class="astxt"><span class="aslbl">Days since your last purchase</span></span><b class="asnum">${days}</b>`:`<span class="aslbl">Days since your last purchase</span><span class="assub">Add a Date acquired to a watch to start the counter.</span>`}</div>`;
+  const now=new Date();
   /* Collection price and the Watches cards moved here from Profile (owner); renderStats / renderProfile fill them */
-  const body=/* Watches and Collection price moved to Home (owner) */tiles+calHtml(all)+wristChart(all,now.getFullYear(),now.getMonth(),now) /* This month / This year / All time are the current ones (owner) *//* Least worn card replaced by the switch in Wrist time (owner) */; /* the Brands / Movement / Style / Country of origin donuts were removed by the owner (donut() is unused) */
+  const body=/* Watches and Collection price moved to Home (owner) */calHtml(all)+wristChart(all,now.getFullYear(),now.getMonth()) /* This month / This year / All time are the current ones (owner) *//* Least worn card replaced by the switch in Wrist time (owner) */; /* the Brands / Movement / Style / Country of origin donuts, Average price, Most expensive and Days since your last purchase were removed by the owner */
   el.innerHTML=`<h2 class="ltitle atitle ahd hstick"><span class="ltn">Wrist log</span></h2><div class="anpage">${own.length||all.length?body:'<p class="hnone">Add watches to start your wrist log.</p>'}</div>`;
   hsStuck();
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
-const PAL=[['#257de0','#338ced'],['#f47230','#e76624'],['#00b894','#00a888'],['#f2a600','#d28e05'],['#ee7fac','#e24d8b'],['#008a17','#0aac23'],['#6a4ce2','#9887ef'],['#ec4647','#eb6263']];
-/* each worn watch keeps one colour in the calendar and in Wrist time (owner: the calendar shows colours, not photos):
-   watches with wrist checks in order of being added get the 8 palette colours; a 9th and later are grey */
-function wcolMap(all){const m={};all.filter(w=>wornOf(w).length).sort((a,b)=>(a.created||'').localeCompare(b.created||'')||String(a.id).localeCompare(String(b.id))).forEach((w,i)=>{m[w.id]=i<8?`light-dark(${PAL[i][0]},${PAL[i][1]})`:'#8e8e93'});return m}
 function calHtml(all){
   /* Wrist-check calendar, laid out like the owner's reference (Dec 13): centred month + year with "N wears · M watches",
      square nav buttons, a Month / Year switch, squircle day tiles (watch colours as soft bands, a solid pill per watch
      at the bottom), today ringed in the accent, days after today faded, a hint line at the bottom. */
-  const WC=wcolMap(all);
   const now=new Date(),today=dkey(now),loc=undefined;
   const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
   const yearV=HOME.cal==='year';
@@ -3277,14 +3172,10 @@ function calHtml(all){
     <button class="cnav" data-hm="${yearV?12:1}" aria-label="${yearV?'Next year':'Next month'}"${atEnd?' disabled':''}>${chev('M9 5l7 7-7 7')}</button></div>
     <div class="csegrow"><button class="cnav ctoday" data-htoday="1" aria-label="Go to today" title="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/><text x="12" y="18.3" text-anchor="middle" font-size="9.4" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">${now.getDate()}</text></svg></button><div class="cseg" role="radiogroup"><button role="radio" aria-checked="${!yearV}" data-hcal="month">Month</button><button role="radio" aria-checked="${yearV}" data-hcal="year">Year</button></div></div>`;
   const body=`<div class="cview cmbv"><div class="ctrack">${P.map(p=>`<div class="cpane">${p?p.body:''}</div>`).join('')}</div></div>`;
-  /* the month's legend only when no day is picked (owner: a picked day without a wrist check shows no watches) */
-  const legend=''; /* no month/year legend any more (owner): only the picked day's or today's watches */
-  const sel=!yearV&&HOME.day&&byDay[HOME.day]?byDay[HOME.day]:null;
   /* one tap on a day: the watches logged that day under the calendar, nothing when none (owner); a second tap opens the sheet */
   const dayList=dayLogged(!yearV&&HOME.day?HOME.day:dkey(new Date())); /* nothing picked: today's watches (owner) */
 
-  const hint=''; /* the hint lines were removed by the owner */
-  return `<div class="hbox hcal">${head}${body}<div class="hdlw">${dayList}</div>${legend}${hint}</div>`;
+  return `<div class="hbox hcal">${head}${body}<div class="hdlw">${dayList}</div></div>` /* no month/year legend and no hint lines (owner) */;
 }
 /* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
    the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
@@ -3293,7 +3184,7 @@ function calHtml(all){
 function dwRow(w,k){const r=`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`;
   return `<div class="jrow dwrow" data-dw="${esc(w.id)}"><span class="jin">${r}</span><button type="button" class="jdel" data-dwdel="${esc(w.id)}" data-dwday="${k}" aria-label="Delete">Delete</button></div>`}
 function dayLogged(k){
-  const all=watches.filter(w=>w.status!=='deleted'),WC=wcolMap(all);
+  const all=watches.filter(w=>w.status!=='deleted');
   const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
   if(!logged.length)return '';
   const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
@@ -3366,15 +3257,12 @@ async function unlogDay(ids,k){
     toast(before.length===1?'Wrist check deleted':`${before.length} wrist checks deleted`,async()=>{for(const w of before){const {id,...b}=w;await write(id,b)}})}
   catch(e){toast('Could not delete it. Try again.')}
 }
-function wristChart(all,y,mo,m){
-  const WC=wcolMap(all);
-  const loc=undefined;
+function wristChart(all,y,mo){
   const R=HOME.range,inR=d=>R==='all'||(R==='year'?d.startsWith(y+'-'):d.startsWith(`${y}-${String(mo+1).padStart(2,'0')}-`));
   const today=dkey(new Date()),least=HOME.wtSort==='least';
   const rows=all.map(w=>{const ds=wornOf(w).filter(d=>d<=today);return {w,n:wornOf(w).filter(inR).length,last:ds.sort().pop()||''}}).filter(r=>r.n||r.w.status==='collection')
     .sort(least?(a,b)=>a.n-b.n||a.last.localeCompare(b.last)||wname(a.w).localeCompare(wname(b.w)):(a,b)=>b.n-a.n||wname(a.w).localeCompare(wname(b.w))); /* Most worn / Least worn switch (owner) */
   const tot=rows.reduce((s,r)=>s+r.n,0),max=Math.max(1,...rows.map(r=>r.n));
-  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),rl={month:cap(m.toLocaleDateString(loc,{month:'long'})),year:String(y),all:'All time'};
   return `<h2 class="wth">Wrist time</h2><div class="hbox hchart">
     <div class="cseg wtseg" role="radiogroup"><button role="radio" aria-checked="${!least}" data-wtsort="most">Most worn</button><button role="radio" aria-checked="${least}" data-wtsort="least">Least worn</button></div><div class="wtchips" role="radiogroup">${[['month','This month'],['year','This year'],['all','All time']].map(([k,l])=>`<button role="radio" aria-checked="${R===k}" data-hrange="${k}">${l}</button>`).join('')}</div>
     ${(()=>{if(!rows.length)return '<p class="hnone">Add a watch to your collection, then tap Wrist check on its page.</p>';
@@ -3422,7 +3310,7 @@ function renderStats(){
 }
 
 const listHit=(w,q)=>(!q||fold([w.brand,w.model,w.ref].join(' ')).includes(q))&&styleF.every(st=>stylesOf(w).includes(st)); /* what a list shows: search + every picked type */
-let lastKey='',sortOpen=false,styleF=[];/* several types can be picked at once (owner, Dec 22 2026): only watches that have ALL of them are shown */
+let lastKey='',styleF=[];/* several types can be picked at once (owner, Dec 22 2026): only watches that have ALL of them are shown */
 const VIEWS=[['grid','Grid','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'],['photos','Photos','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="15" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="8.5" cy="11" r="1.5"/><path d="M4 18l4-4 3 3 3-3 4 4"/></svg>']];
 const SORTS=[['value','Highest price'],['low','Lowest price'],['added','Newest'],['oldest','Oldest'],['brand','Brand A–Z'],['brandz','Brand Z–A']];
 function renderMenu(){
@@ -3617,7 +3505,6 @@ function onTabButton(t){
   tab=t.dataset.tab;render();
 }
 $('#tabs').addEventListener('pointerdown',()=>{tabAtDown=tab},true);
-let miniBusy=false;
 function setMini(on){
   const dk=$('#dock'),tb=$('#tabs');
   if(dk.classList.contains('mini')===on||dk.classList.contains('searching'))return;
@@ -3629,9 +3516,8 @@ function setMini(on){
   tb.addEventListener('transitionend',fin);setTimeout(fin,reduceMotion()?0:650);
 }
 {
-  let lastY=SCR.scrollTop,acc=0;
   SCR.addEventListener('scroll',()=>{
-    const y=SCR.scrollTop,d=y-lastY;lastY=y;
+    const y=SCR.scrollTop;
     hsStuck();
     const nb=$('#navbar');if(nb){const ttl=tab==='profile'||tab==='home'?'My Watch Box':tab==='analytics'?'Wrist log':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
@@ -3757,7 +3643,6 @@ function render(){
     if(view==='photos')return `<button class="card tile${c}" data-id="${esc(w.id)}" aria-label="${name}${svcDates(w).length?', service '+esc(svcDay(svcDates(w)[0])):''}"${a}><div class="pic">${heroPics(w)}${svcBadge(w)}</div></button>`;
     return `<button class="card${view==='slider'?' slide':''}${c}" data-id="${esc(w.id)}"${a}><div class="pic">${view==='slider'?picHtml(w):heroPics(w)}${svcBadge(w)}</div><div class="cbody"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div></div></button>`;
   }).join('')+(db&&!(styleF.length&&!list.length)?`<button class="ghost-card${view==='slider'?' slide':''}${view==='photos'?' gtile':''}${anim?' in':''}" data-add aria-label="Add watch"${anim?` style="animation-delay:${Math.min(list.length,10)*40}ms"`:''}><span class="gplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>${view==='photos'?'':'<span class="glabel">Add watch</span>'}</button>`:'');
-  const msg={collection:['Your watch box is empty','Add your first watch: a photo, the reference and what you paid is a great start. Moving from another phone? Restore your backup in Profile.'],wishlist:['No grails yet','Keep track of the watches you are hunting for.'],sold:['Nothing sold','Watches you sold: tap Sold on a watch in your collection, or add one here.']}[tab];
   $('#empty').innerHTML=list.length?'':styleF.length?`<p class="sfnone">${q?`No watch with ${styleF.length>1?'these types':'this type'} matches “${esc(q)}”.`:'No watch here has all of these types.'}</p>`:(q?`<div class="empty"><h2>No matches</h2><p>Nothing in ${esc(tab)} matches “${esc(q)}”.</p></div>`:'');
   {const e=$('#empty'),up=!!e.innerHTML,at=$(up?'#sfilter':'#grid');if(e.previousElementSibling!==at)at.after(e)}/* the message right under the search and types, so a small phone shows it (Dec 24 2026) */
 }
@@ -3793,7 +3678,6 @@ function openSheet(html,keep){
        with a small copy of the photo slider on their left (still swipeable, a tap opens the full-screen viewer) */
     let mini=null;
     if(tt.classList.contains('under')){
-      const hp=hero.querySelector('.hero .pic');
       mini=document.createElement('div');mini.className='pmini';mini.setAttribute('aria-hidden','true');
       mini.innerHTML=`<div class="pmtx">${tt.innerHTML}</div>`; /* no photo, ref next to the brand (owner, Dec 15 2026 22:18) */
       head.appendChild(mini);
@@ -3884,7 +3768,7 @@ const stylesOf=w=>String(w?.styles||'').split(',').map(x=>x.trim()).filter(Boole
 const SPECS=['brand','model','ref','produced','origin','styles','about','caliber','baseMovement','movement','powerReserve','frequency','jewels','functions','accuracy','hacking','handWinding','certification','caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance','strap','clasp'];
 const NUMS=['powerReserve','frequency','hz','jewels','caseSize','thickness','lugWidth','waterResistance'];
 const UNITS={powerReserve:' h',frequency:' vph',hz:' Hz',caseSize:' mm',thickness:' mm',lugWidth:' mm',waterResistance:' m'};
-let LABELS={},lastVariants=[],sampler=null,pickedBlob=null,fillCtl=null;
+let LABELS={},pickedBlob=null,fillCtl=null;
 const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],['ref','Reference number'],['status','Status','sel',0,STATUSES.map(s=>s[0])],['produced','Production years'],['origin','Country of origin'],['styles','Style','chips'],['about','About','area'],
 ['h','Movement'],['caliber','Calibre'],['baseMovement','Base movement'],['movement','Movement type','sel',0,MOVES],['frequency','Frequency (vph)','num'],['hz','Frequency (Hz)','num'],['powerReserve','Power reserve (h)','num'],['jewels','Jewels','num'],['functions','Complications'],['accuracy','Accuracy'],['hacking','Hacking seconds','sel',0,['','Yes','No']],['handWinding','Hand-winding','sel',0,['','Yes','No']],['certification','Certification'],
 ['h','Case'],['caseSize','Diameter (mm)','num'],['thickness','Thickness (mm)','num'],['lugWidth','Lug width (mm)','num'],['material','Case material'],['bezel','Bezel'],['crystal','Crystal'],['caseBack','Case back'],['waterResistance','Water resistance (m)','num'],
@@ -4076,7 +3960,7 @@ async function draftLoad(){
   const last=Object.entries(DRAFTS).sort((a,b)=>b[1].at-a[1].at)[0];
   if(last&&!editing)toast(`${last[0]==='new'?'You started adding':'You have unsaved changes to'} ${draftName(last[1])}.`,()=>draftOpen(last[0]),'Continue');
 }
-function showEditor(w,dr){lastVariants=[];autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast='';setTimeout(()=>{if(editing)editSnap=dr?'draft':formSnap()},0);
+function showEditor(w,dr){autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast='';setTimeout(()=>{if(editing)editSnap=dr?'draft':formSnap()},0);
   editing=dr?{...dr.o,...(w?{id:w.id}:{})}:w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=photoJob=null;fillStop();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
@@ -4252,31 +4136,18 @@ async function photoAdd(files,mode='add'){/* false = nothing could be added */
     const ids=[];let first=null;
     for(const f of files){const b=await shrink(f);const r=await assets.upload(b);ids.push(r.id);if(!first)first=b}
     if(editing!==ed)return;
-    const a=pics(ed);let go;
-    if(mode==='replace'&&a.length){a.splice(at,1,...ids);go=at}else{go=a.length;a.push(...ids)}
+    const a=pics(ed);
+    if(mode==='replace'&&a.length)a.splice(at,1,...ids);else a.push(...ids);
     const coverChanged=a[0]!==ed.photo;setPics(ed,a);
     if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;pickedOrig=a[0]===ids[0]&&files[0] instanceof Blob?files[0]:null;delete ed.photoOrig;delete ed.photoClean}
     photoCtl();st.textContent='';setTimeout(autoMaybe,0)
   }
   catch(e){st.textContent=e?.code==='quota_exceeded'?'Your phone’s storage is full, so the photo wasn’t added.':'The photo couldn’t be added. Try another one.';return false}
 }
-/* Specs via Claude: the app opens Claude with a ready question (also copied), Claude searches the web and answers with a JSON code; pasting it back fills the empty fields and saves the sources. */
-function parseJson(t){if(!t)return null;t=String(t).replace(/```(?:json)?/gi,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
 const fillSay=t=>{const s=$('#fillstat');if(s)s.textContent=t};
-function claudePrompt(o){
-  return `Find the manufacturer's specifications for this wristwatch.
-Brand: ${o.brand||'unknown'}
-Model: ${o.model||'unknown'}
-Reference number: ${o.ref&&o.ref!=='unknown'?o.ref:'unknown'}
-${o.photo?'I may attach a photo of the watch: use it to identify the exact reference and version.\n':''}
-Search the brand's official website first. For anything it doesn't list, use trusted sources (watchbase.com, hodinkee.com, ablogtowatch.com, monochrome-watches.com, fratellowatches.com, wornandwound.com or an authorised retailer), not forums or marketplaces. Never guess a figure: use null when no source states it.
-
-Reply with only this JSON in one code block, filled in, so I can paste it into my watch app. Numbers without units: powerReserve in hours, frequency in vibrations per hour, caseSize, thickness and lugWidth in mm, waterResistance in metres. movement is one of: ${MOVES.filter(Boolean).join(', ')}.
-{"watchbox":1,"brand":null,"model":null,"ref":null,"produced":null,"caliber":null,"movement":null,"powerReserve":null,"frequency":null,"jewels":null,"functions":null,"caseSize":null,"thickness":null,"lugWidth":null,"material":null,"bezel":null,"crystal":null,"caseBack":null,"waterResistance":null,"strap":null,"clasp":null,"sources":["https://…"],"note":"which version this is, and anything uncertain"}`;
-}
 /* One-tap spec lookup: the app sends brand, model, reference and a small photo to the owner's free Cloudflare Worker
    (worker/specs-worker.js), which asks Google Gemini with Google Search and returns the specs with their sources.
-   Empty = not set up yet: the manual "free AI" hand-off below is shown instead. */
+   Empty = not set up yet. */
 const SPECS_API='https://watchbox-specs.dapacut.workers.dev/specs';
 /* Beta: the photo sent for recognition is sharper (1600 px, from the original picture, not the saved 1400 px copy),
    so small print on the dial, a case back or a box label can be read. */
@@ -4368,23 +4239,21 @@ function applyLookup(j){
   msg.push('Review, then tap ✓ to save.');
   fillSay(msg.join(' '));
 }
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='specurl'){e.preventDefault();e.target.blur();const v=e.target.value.trim();if(v)autoFill(v)}});
-async function autoFill(link){
+async function autoFill(){
   if(fillBusy||saving||!editing)return;
-  const o=readForm(),ed=editing,mode=link?null:fillMode;fillMode=null;fillMode0=mode;
-  if(!link)autoPending=false;
-  if(link){link=link.trim();if(!/^https?:\/\//i.test(link))link='https://'+link;try{new URL(link)}catch(e){fillSay('That doesn’t look like a web address.');return}}
-  else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob&&!(mode==='label'&&labelBlob)){fillSay('Enter the brand and model (or add a photo) first.');return}
-  const btn=$('[data-fill]'),ctl=fillCtl=new AbortController();fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
-  if(link)fillSay('Reading the page… a few seconds.');else fillSay((mode==='label'?'Reading the box, papers or case back, then searching':mode==='photo'&&backBlob?'Recognising the watch from both photos, then searching':mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
+  const o=readForm(),ed=editing,mode=fillMode;fillMode=null;fillMode0=mode;
+  autoPending=false;
+  if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob&&!(mode==='label'&&labelBlob)){fillSay('Enter the brand and model (or add a photo) first.');return}
+  const ctl=fillCtl=new AbortController();fillBusy=true;
+  fillSay((mode==='label'?'Reading the box, papers or case back, then searching':mode==='photo'&&backBlob?'Recognising the watch from both photos, then searching':mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
   try{
     // label: only the box / papers / case-back photo is sent; pick: a model chosen from the list, text only;
     // a case-back photo (backBlob) goes along with the cover photo as a second picture
     const blank=mode==='photo'||mode==='label';
-    const image=mode==='ref'||mode==='pick'||link?null:mode==='label'?await smallPhoto(labelBlob):await smallPhoto();
+    const image=mode==='ref'||mode==='pick'?null:mode==='label'?await smallPhoto(labelBlob):await smallPhoto();
     const image2=mode==='photo'&&backBlob?await smallPhoto(backBlob):undefined;
     if(editing!==ed)return;/* closed meanwhile: nothing is sent */
-    const payload=JSON.stringify({url:link||undefined,mode:mode==='pick'?undefined:mode||undefined,brand:blank?'':o.brand||'',model:blank?'':o.model||'',ref:blank?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,image2,mime:'image/jpeg',currency:prefs.currency||'EUR'});
+    const payload=JSON.stringify({mode:mode==='pick'?undefined:mode||undefined,brand:blank?'':o.brand||'',model:blank?'':o.model||'',ref:blank?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,image2,mime:'image/jpeg',currency:prefs.currency||'EUR'});
     let j=null,lastErr=null;
     /* one attempt: the lookup service answers within about 10 s */
     const tm=setTimeout(()=>ctl.abort(),25000);
@@ -4394,66 +4263,18 @@ async function autoFill(link){
     if(editing!==ed)return;
     if(!j||!j.ok){
       const why=lastErr?(lastErr.name==='AbortError'?'The lookup took too long. You can fill in the details by hand.':'No connection to the lookup service. Check the internet and try again.')
-        :({limit:'Today’s free lookups are used up. Try again tomorrow, or fill in the details by hand.',busy:'Too many lookups at once. Wait a minute and try again.',bad_key:'The lookup service isn’t set up correctly (the Google key). Fill in the details by hand for now.',not_set_up:'The lookup service isn’t set up yet. Fill in the details by hand for now.',empty:'Enter the brand and model (or add a photo) first.',bad_url:'That doesn’t look like a web address.',page:'Couldn’t read that page: the site blocks apps or loads its content later. Try another link, for example the watch on watchbase.com or a shop’s page.',page_empty:'That page doesn’t show the watch’s specs. Try another link.'}[j&&j.error]||'The lookup didn’t work this time. You can fill in the details by hand.');
-      if(!editing.id&&!link)autoPending=true; /* beta: no button, so a changed brand / model tries again */
-      fillSay(why);const d=$('details.other');if(d&&!(j&&['empty','bad_url','page','page_empty'].includes(j.error)))d.open=true;return;
+        :({limit:'Today’s free lookups are used up. Try again tomorrow, or fill in the details by hand.',busy:'Too many lookups at once. Wait a minute and try again.',bad_key:'The lookup service isn’t set up correctly (the Google key). Fill in the details by hand for now.',not_set_up:'The lookup service isn’t set up yet. Fill in the details by hand for now.',empty:'Enter the brand and model (or add a photo) first.'}[j&&j.error]||'The lookup didn’t work this time. You can fill in the details by hand.');
+      if(!editing.id)autoPending=true; /* beta: no button, so a changed brand / model tries again */
+      fillSay(why);return;
     }
     if(!j.identity?.changed&&otherBrand(readForm(),j.data)){
-      if(!editing.id&&!link)autoPending=true;/* a corrected brand or model looks it up again */
+      if(!editing.id)autoPending=true;/* a corrected brand or model looks it up again */
       fillSay(`The lookup found the ${[j.data.brand,j.data.model].filter(Boolean).join(' ')}, not your ${$('#f_brand').value.trim()}, so nothing was filled in. Check the brand and the reference number.`);return;
     }
     applyLookup(j);
     showCands(j,mode);
-  }finally{if(fillCtl===ctl){fillCtl=null;fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}}
+  }finally{if(fillCtl===ctl){fillCtl=null;fillBusy=false}}
 }
-/* Free spec lookup: hand the question to the AI the person already uses (Claude, ChatGPT, Gemini or Perplexity, all with free accounts).
-   Claude, ChatGPT and Perplexity take the question from the link; Gemini doesn't, so it is pasted from the clipboard. */
-const AIS=[['claude','Claude',q=>'https://claude.ai/new?q='+q],['chatgpt','ChatGPT',q=>'https://chatgpt.com/?hints=search&q='+q],['gemini','Gemini',()=>'https://gemini.google.com/app',true],['perplexity','Perplexity',q=>'https://www.perplexity.ai/search?q='+q]];
-function askAI(which){
-  const ai=AIS.find(a=>a[0]===which)||AIS[0],[k,name,url,pasteOnly]=ai;
-  const o=readForm();
-  if(!o.brand&&!o.model&&!o.ref&&!o.photo){fillSay('Enter the brand and model (or add a photo) first.');return}
-  const p=claudePrompt(o);let copied=true;
-  try{navigator.clipboard.writeText(p).catch(()=>{copied=false})}catch(e){copied=false}
-  window.open(url(encodeURIComponent(p)),'_blank','noopener');
-  META.ai=k;saveMeta();for(const b of document.querySelectorAll('[data-ask]'))b.classList.toggle('last',b.dataset.ask===k);
-  setTimeout(()=>fillSay((pasteOnly?(copied?`The question is copied: in ${name}, tap the message box and paste it. `:`Couldn’t copy the question; tap ${name} again. `):(copied?`The question is also copied: if ${name} opens empty, just paste it. `:''))+(o.photo?`Attach your watch photo in ${name} for a better match. `:'')+`When ${name} answers, copy its reply, come back here and tap Paste answer.`),300);
-}
-async function pasteAnswer(){
-  let t='';try{t=await navigator.clipboard.readText()}catch(e){}
-  if(applyAnswer(t))return;
-  const box=$('#pastebox');if(box){box.hidden=false;box.focus()}
-  fillSay(t?'That doesn’t look like Claude’s answer. Paste it into the box below.':'Paste Claude’s answer into the box below.');
-}
-function applyAnswer(t){
-  const r=parseJson(t);
-  if(!r||typeof r!=='object'||!SPECS.some(k=>k in r)||!editing)return false;
-  for(const k of Object.keys(r))if(r[k]===0||r[k]===''||(typeof r[k]==='string'&&/^(null|unknown|n\/a|—)$/i.test(r[k].trim())))r[k]=null;
-  const n=applySpecs(r,false);
-  const srcs=(Array.isArray(r.sources)?r.sources:[]).map(String).filter(u=>/^https:\/\/[^\s…]+\.[^\s…]+/.test(u)).slice(0,6);
-  if(srcs.length){editing.specSources=srcs;editing.specNote=typeof r.note==='string'?r.note.slice(0,600):'';editing.specCheckedAt=new Date().toISOString()}
-  const miss=SPECS.filter(k=>$('#f_'+k)&&!$('#f_'+k).value.trim()).map(k=>LABELS[k]);
-  const note=typeof r.note==='string'&&!/^which version/.test(r.note)?r.note:'';
-  fillSay((n?`Filled ${n} field${n>1?'s':''} (highlighted).`:'Nothing new to fill: only empty fields are filled.')+(note?' '+note:'')+(srcs.length?` ${srcs.length} source${srcs.length>1?'s':''} will show under Sources after you save.`:'')+(miss.length?' Not found: '+miss.join(', ').toLowerCase()+'.':'')+' Review, then tap ✓ to save.');
-  const box=$('#pastebox');if(box){box.value='';box.hidden=true}
-  return true;
-}
-
-function applySpecs(r,force){
-  let n=0;
-  for(const k of SPECS){
-    let v=r[k];const el=$('#f_'+k);if(v==null||v===''||!el)continue;v=String(v).trim();
-    if(k==='movement'&&!MOVES.includes(v))continue;
-    if(el.value.trim()!==''&&!(force&&el.classList.contains('filled')))continue;
-    if(NUMS.includes(k)){const x=num(v);if(x==null)continue;v=String(x)}
-    el.value=v;el.classList.add('filled');n++;
-  }
-  const fq=$('#f_frequency'),hz=$('#f_hz');
-  if(fq&&hz&&fq.value&&!hz.value){syncFreq('frequency');hz.classList.add('filled')}
-  else if(fq&&hz&&hz.value&&!fq.value){syncFreq('hz');fq.classList.add('filled')}
-  return n;
-}
-
 function syncFreq(from){
   const fq=$('#f_frequency'),hz=$('#f_hz');if(!fq||!hz)return;
   if(from==='frequency'){const x=num(fq.value);hz.value=x?String(Math.round(x/7200*100)/100):''}
@@ -4568,42 +4389,6 @@ function askRef(){
   });
 }
 
-/* Search by name (owner's request): type what you know ("Garmin Fenix 7"), pick the right watch from a short list made by the lookup service,
-   then the editor opens with brand, model and reference filled in and Fill in specs runs. Nothing else is sent. */
-const FIND={q:'',res:[],seq:0,t:0};
-function showFind(){
-  FIND.q='';FIND.res=[];
-  openSheet(`<div class="phead nav"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="titlerow"><h2>Find a watch</h2></div></div>
-  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="findq" type="search" placeholder="Brand and model, e.g. Garmin Fenix 7" aria-label="Search watches" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="search"></label>
-  <div id="findlist"></div>`);
-  setTimeout(()=>$('#findq')?.focus(),350);
-}
-function findDraw(state){
-  const box=$('#findlist');if(!box)return;
-  const q=FIND.q.trim();
-  if(!q){box.innerHTML='';return}
-  const own=`<button class="cprow findown" data-findown><span class="tinfo"><span class="model">Add “${esc(q)}” myself</span><span class="brand">Fill in the details by hand</span></span></button>`;
-  if(state==='busy'){box.innerHTML=`<p class="brand findmsg">Searching…</p>`;return}
-  const rows=FIND.res.map((x,i)=>{const sub=[x.ref,x.years].filter(Boolean).join(' · ');return `<button class="cprow" data-findpick="${i}"><span class="tinfo"><span class="brand">${esc(x.brand)}</span><span class="model">${esc(x.model)}</span>${sub?`<span class="fsub">${esc(sub)}</span>`:''}</span></button>`}).join('');
-  box.innerHTML=(state==='err'?`<p class="brand findmsg">The search didn’t answer. Check the connection and try again.</p>`:!FIND.res.length?`<p class="brand findmsg">No watch found for “${esc(q)}”.</p>`:'')+`<div class="cpick">${rows}${own}</div>`;
-}
-async function findRun(){
-  const q=FIND.q.trim();if(q.length<2){findDraw();return}
-  const n=++FIND.seq;findDraw('busy');
-  try{
-    const r=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({suggest:q}),signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
-    const d=await r.json();if(n!==FIND.seq)return;
-    FIND.res=Array.isArray(d.results)?d.results:[];findDraw(d.ok||FIND.res.length?'':'err');
-  }catch(e){if(n===FIND.seq){FIND.res=[];findDraw('err')}}
-}
-/* with the keyboard up the list gets room at the bottom so every result can be scrolled into view, and scrolling the results puts the keyboard away (like iOS) */
-function findKb(){const l=$('#findlist');if(!l)return;const vv=window.visualViewport,kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;l.style.paddingBottom=(document.activeElement?.id==='findq'?kb:0)+120+'px'}
-if(window.visualViewport){visualViewport.addEventListener('resize',findKb);visualViewport.addEventListener('scroll',findKb)}
-document.addEventListener('focusin',e=>{if(e.target.id==='findq')setTimeout(findKb,350)});
-document.addEventListener('focusout',e=>{if(e.target.id==='findq')setTimeout(findKb,350)});
-document.addEventListener('touchmove',e=>{if(e.target.closest?.('#findlist')&&document.activeElement?.id==='findq')document.activeElement.blur()},{passive:true});
-document.addEventListener('input',e=>{if(e.target.id!=='findq')return;FIND.q=e.target.value;clearTimeout(FIND.t);FIND.res=[];if(FIND.q.trim().length<2){FIND.seq++;findDraw();return}FIND.t=setTimeout(findRun,700)});
-document.addEventListener('keydown',e=>{if(e.target.id==='findq'&&e.key==='Enter'){e.preventDefault();clearTimeout(FIND.t);findRun();e.target.blur()}});
 /* style / purpose chips in the editor: tap to switch one on or off; the value is kept as "Diver, Sport" in #f_styles */
 function stylesSync(){const el=$('#f_styles');if(!el)return;const on=el.value.split(',').map(x=>x.trim()).filter(Boolean);document.querySelectorAll('.stchip').forEach(b=>{const x=on.includes(b.dataset.style);b.classList.toggle('on',x);b.setAttribute('aria-pressed',x)})}
 document.addEventListener('click',e=>{const b=e.target.closest?.('.stchip:not(.stinp)');if(!b)return;e.preventDefault();const el=$('#f_styles');if(!el)return;
@@ -4960,14 +4745,13 @@ function showCompare(keep){
   cmp.view='cmp';
   const A=watches.find(w=>w.id===cmp.a),B=watches.find(w=>w.id===cmp.b);
   if(!A||!B){if(A)return showDetail(A.id);return closeSheet()}
-  const groups=[];let cur=null,ndiff=0;
+  const groups=[];let cur=null;
   for(const[k,l,t]of F){
     if(k==='h'){cur={h:l,rows:[]};groups.push(cur);continue}
     if(['brand','model','about'].includes(k))continue;
     const a=cmpVal(A,k,t),b=cmpVal(B,k,t);
     if(!a&&!b)continue;
     const differ=String(a).trim().toLowerCase()!==String(b).trim().toLowerCase();
-    if(differ)ndiff++;
     cur.rows.push({l:LABELS[k],a,b,differ,m:k==='paid'||k==='retail'});
   }
   const cell=(v,m)=>v?`<span>${m?esc(v).replace(/\u00a0/g,' '):esc(v).replace(/([.\/-])(?=\S)/g,'$1<wbr>')}</span>`:'<span class="none">—</span>';/* a price breaks only after the currency */
@@ -5181,13 +4965,13 @@ async function importBackup(text){
     if(typeof v!=='string'||!/^data:image\/(jpeg|png|webp|gif);base64,/.test(v))continue;
     try{const b=await(await fetch(v)).blob();map[k]=(await assets.upload(b)).id}catch(e){if(e?.code==='quota_exceeded')return toast('Your phone’s storage is full.')}
   }
-  let n=0;const done=new Set();bulkW++;
+  const done=new Set();bulkW++;
   try{for(const w of list){
     if(!w||typeof w!=='object')continue;
     const id=/^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(w.id||'')?w.id:newId();
     const{id:_,...body}=cleanW(w);
     setPics(body,pics(body).map(x=>map[x]?map[x]:(PHOTO.has(x)?x:'')).filter(Boolean));
-    try{await write(id,body);n++;done.add(id)}catch(e){}
+    try{await write(id,body);done.add(id)}catch(e){}
   }}finally{bulkW--;await emitWatches().catch(()=>{})}
   /* watches that stay here but aren't in the backup keep their value when the backup uses another currency */
   if(d.prefs&&CURR.includes(d.prefs.currency)&&d.prefs.currency!==(prefs.currency||'CZK')){const rest=watches.filter(w=>!done.has(w.id)&&(num(w.paid)>0||num(w.retail)>0));
@@ -5214,18 +4998,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.dataset.stf!=null){const st=t.dataset.stf;styleF=!st?[]:styleF.includes(st)?styleF.filter(x=>x!==st):[...styleF,st];const sl=$('#sfilter')?.scrollLeft||0;render();if(st&&$('#sfilter'))$('#sfilter').scrollLeft=sl;return}
-  if(t.hasAttribute('data-hwopen')){HOME.wopen=!HOME.wopen;renderHome();return}
   if(t.hasAttribute('data-wsclose')){wsClose();return}
   if(t.dataset.wsday){if(t.dataset.wsday<=dkey(new Date())){HOME.day=t.dataset.wsday;renderWS()}return}
   if(t.dataset.wsadd){wristCheck(t.dataset.wsadd,HOME.day);return}
   if(t.dataset.wsrm){unlogDay([t.dataset.wsrm],HOME.day);return}
-  if(t.hasAttribute('data-dpadd')){HOME.addOpen=!HOME.addOpen;render();return}
   if(t.dataset.dwdel){wristCheck(t.dataset.dwdel,t.dataset.dwday);return}
-  if(t.hasAttribute('data-dpedit')){HOME.popEdit=true;HOME.popSel=new Set();render();return}
-  if(t.hasAttribute('data-dpdone')){HOME.popEdit=false;HOME.popSel=new Set();render();return}
-  if(t.dataset.dpsel){const id=t.dataset.dpsel;HOME.popSel.has(id)?HOME.popSel.delete(id):HOME.popSel.add(id);render();return}
-  if(t.hasAttribute('data-dpdel')){const ids=[...HOME.popSel];if(ids.length&&HOME.day){HOME.popEdit=false;HOME.popSel=new Set();unlogDay(ids,HOME.day)}return}
-  if(t.dataset.hwpick){HOME.wopen=false;wristCheck(t.dataset.hwpick);return}
   if(t.dataset.htoday){const n=new Date();HOME.m=new Date(n.getFullYear(),n.getMonth(),1);HOME.cal='month';pickDay();calFlip(render);return} /* calendar: back to today (owner) */
   if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();calFlip(render);return}
   if(tgClick(t))return;
@@ -5245,14 +5022,11 @@ document.addEventListener('click',e=>{
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
   if(t.dataset.view){if(SEG.suppressed)return;viewMode=t.dataset.view;renderMenu();render();return}
-  if(t.hasAttribute('data-sorttoggle')){sortOpen=!sortOpen;t.classList.toggle('open',sortOpen);$('#vmenu .sub').classList.toggle('open',sortOpen);return}
   if(t.dataset.sort){sortBy=t.dataset.sort;renderMenu();render();setTimeout(()=>toggleMenu(false),180);return}
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
-  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='draft')draftOpen('new');else if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='name')showFind();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
-  else if(t.dataset.findpick!=null){const x=FIND.res[+t.dataset.findpick];if(x)startAdd('name',x)}
-  else if(t.hasAttribute('data-findown')){startAdd('name',{brand:'',model:FIND.q,ref:''})}
+  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='draft')draftOpen('new');else if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
   else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('.bar').classList.remove('searching');render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
@@ -5275,19 +5049,11 @@ document.addEventListener('click',e=>{
   else if(t.dataset.purge)purge(t.dataset.purge);
   else if(t.hasAttribute('data-trash'))showTrash();
   else if(t.hasAttribute('data-save'))save();
-  else if(t.hasAttribute('data-pickphoto')){photoMode=pics(editing).length?'replace':'add';const f=$('#f_photo');f.multiple=photoMode==='add';f.click()}
   else if(t.hasAttribute('data-addphoto')){photoMode='add';const f=$('#f_photo');f.multiple=true;f.click()}
-  else if(t.hasAttribute('data-fill'))autoFill();
-  else if(t.hasAttribute('data-fillurl')){const v=$('#specurl')?.value||'';if(v.trim())autoFill(v);else{$('#specurl')?.focus();fillSay('Paste a link to a page about this watch, for example the brand’s page.')}}
-  else if(t.hasAttribute('data-ask'))askAI(t.dataset.ask);
-  else if(t.hasAttribute('data-paste'))pasteAnswer();
-  else if(t.dataset.variant!=null){const v=lastVariants[+t.dataset.variant];if(v){const n=applySpecs(v,true);for(const b of document.querySelectorAll('[data-variant]'))b.classList.toggle('pri',b===t);$('#fillstat').textContent=`Filled ${n} field${n===1?'':'s'} for ${v.label||'this version'}. Review, then tap Save.`}}
   else if(t.hasAttribute('data-pgsel')){const a=editing?pics(editing):[];pgSel=pgSel&&pgSel.size===a.length?new Set():new Set(a);photoCtl()}
   else if(t.hasAttribute('data-pgdel')){pgDelete()}
   else if(t.dataset.pt!=null){if(pgSel&&performance.now()-pgDragAt>400){const id=t.dataset.pt;pgSel.has(id)?pgSel.delete(id):pgSel.add(id);photoCtl()}}
   else if(t.hasAttribute('data-export'))exportBackup();
-  else if(t.hasAttribute('data-expjson'))exportData('json');
-  else if(t.hasAttribute('data-expcsv'))exportData('csv');
   else if(t.hasAttribute('data-wipe'))wipeAll();
   else if(t.hasAttribute('data-sprestore'))spOpen('spRestore','Restore & Import',`<div class="bub"><div class="form"><div class="full"><button data-import>Restore from a backup file</button></div></div><p class="bp">Puts back the watches from a backup file, with their photos, wrist log and Journal. Watches in the backup replace the same watches here; watches added since stay.</p></div><div class="bub"><div class="form"><div class="full"><button data-importworn>Import wrist log and Journal</button></div></div><p class="bp">Adds only the wrist checks and Journal entries from a backup (for example from WB Beta) to the matching watches here. Nothing here is changed or removed.</p></div>`);
   else if(t.hasAttribute('data-splic'))spOpen('spLic','Licences',`<div class="bub"><h3>Timegrapher</h3><p class="bp lictx">The Timegrapher’s sound analysis is a JavaScript port of tg by Marcello Mamino (Copyright © 2015 Marcello Mamino). It is free software under the GNU General Public License, version 2, and comes without any warranty.</p><div class="form"><div class="full"><a class="nrow lnk" href="LICENSE-tg" target="_blank" rel="noopener"><span>GNU GPL version 2</span><svg class=\"chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></div><div class="full"><a class="nrow lnk" href="https://github.com/vacaboja/tg" target="_blank" rel="noopener"><span>tg source code</span><svg class=\"chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></div></div></div>`);
@@ -5300,20 +5066,12 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-importworn'))$('#impworn').click();
   else if(t.hasAttribute('data-shareapp'))shareApp();
 });
-/* search sits at the bottom (iOS 26 style); while typing it stays just above the keyboard */
-function dockKb(){
-  const dk=$('#dock'),vv=window.visualViewport;
-  dk.style.bottom='';return; /* search moved to the top bar (owner): the dock no longer rises with the keyboard */
-  const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);
-  dk.style.bottom=(kb>80?kb+10:24)+'px';
-}
-window.visualViewport?.addEventListener('resize',dockKb);window.visualViewport?.addEventListener('scroll',dockKb);
 
 document.addEventListener('click',e=>{const d=e.target.closest?.('.dfield input');if(d&&d.showPicker){try{d.showPicker()}catch(_){}}},true);
 /* Safari ignores user-scalable=no, so pinch gestures are stopped here (iOS sends gesture* events for pinches) */
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
-document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.matches?.('[data-cmpdiff]')&&cmp){cmp.diff=e.target.checked;setTimeout(()=>{if(cmp)showCompare(true)},260)}});
+document.addEventListener('change',e=>{if(e.target.id==='f_status')paidVis();if(e.target.matches?.('.dfield input'))dateShow(e.target);});
 $('#addphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){camClose();startAdd('photo',f)}});
 $('#labelphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startAdd('label',f)});
 $('#backphoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!editing||fillBusy)return;backBlob=f;CANDS=null;showCands(null,'photo');clearAuto();fillMode='photo';autoFill()});
@@ -5323,7 +5081,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
   if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#confirm').onclick?.({target:$('#confirm')});else if(editing)leaveEdit();else closeSheet()});
-document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
 
