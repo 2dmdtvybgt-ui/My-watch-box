@@ -1,5 +1,5 @@
 /*
- * My Watch Box – spec lookup (Cloudflare Worker, free plan) · v3
+ * My Watch Box – spec lookup (Cloudflare Worker, free plan) · v4
  *
  * The app sends a watch's brand, model, reference and (optionally) a small photo.
  * One request does the whole job, so the app gets everything on the first tap:
@@ -11,12 +11,13 @@
  *      reads them (URL context tool) and takes figures only from pages it actually opened.
  *      Fields still missing start another round on different pages (up to 3 rounds).
  *   3. Whatever no page gave is filled from Gemini's own knowledge and listed as not checked.
- * Everything uses Gemini's free tier (no billing, so it can never cost money).
+ * The key is prepaid (owner's cap: $5 a month), so every lookup costs a few cents: see the limits below.
  *
  * It also gives the current official retail price (retailPrice + retailCurrency): from a real page when one shows it, otherwise the AI's own figure from the first quick call (no extra time).
  *
  * Setup: secret GEMINI_KEY (https://aistudio.google.com/apikey); optional KV binding CACHE.
- * Open the worker's address with ?check to see which models and tools the key can use.
+ * The worker's plain address only says whether the key and the memory are set up. There are no test addresses (removed Dec 24 2026:
+ * anybody could use the key through them); test changes on a computer with made-up AI answers.
  */
 
 const ALLOWED_ORIGINS = ['https://2dmdtvybgt-ui.github.io'];
@@ -45,7 +46,7 @@ async function rates() {
   } catch {}
   return RATES;
 }
-let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0, TRACE = null;
+let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0;
 const DOWN = new Map(), NO_THINK_CFG = new Set(); // model -> time until which it is skipped (overloaded or too slow)
 
 /* Limit per internet address (Dec 22 2026), so nobody can use up the owner's prepaid Gemini credit: at most PER_MIN requests a
@@ -86,7 +87,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method === 'GET') {
       const url = new URL(request.url);
-      const out = { ok: true, app: 'My Watch Box spec lookup v3', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
+      const out = { ok: true, app: 'My Watch Box spec lookup v4', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
       // Server time for the app's Timegrapher (free, no AI): Cloudflare's clocks are kept in sync over NTP with stratum-1 time
       // sources (atomic / GPS). Date.now() in a Worker is the time of the last I/O, here the moment the request arrived.
       if (url.searchParams.has('time')) return new Response(JSON.stringify({ ok: true, t: Date.now() }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -108,59 +109,6 @@ export default {
       if (url.searchParams.has('rates')) {
         const r = await rates();
         return r ? json({ ok: true, ...r }) : json({ ok: false, error: 'rates' }, 502);
-      }
-      // the test addresses below also use the key, so they count towards the same limit
-      if (['find', 'link', 'gtest', 'check', 'try'].some(k => url.searchParams.has(k))) { const over = await overLimit(request, env); if (over) return json({ ok: false, error: over }, 429); }
-      // Test the name search in the browser: ?find=garmin fenix
-      if (url.searchParams.has('find') && env.GEMINI_KEY) {
-        const t = Date.now(), r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' }, body: JSON.stringify({ suggest: url.searchParams.get('find') || '' }) }), env);
-        return json({ seconds: (Date.now() - t) / 1000, ...(await r.json()) });
-      }
-      // Test filling from a link in the browser: ?link=https://…
-      if (url.searchParams.has('link') && env.GEMINI_KEY) {
-        const t = Date.now(), r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' }, body: JSON.stringify({ url: url.searchParams.get('link') || '', currency: 'EUR' }) }), env);
-        return json({ seconds: (Date.now() - t) / 1000, ...(await r.json()) });
-      }
-      // Test Google Search grounding: ?gtest&q=…&model=…&think=1
-      if (url.searchParams.has('gtest') && env.GEMINI_KEY) {
-        const t = Date.now(), q = url.searchParams.get('q') || 'What is the official case diameter of the Seiko SBDX011? Search the web.';
-        const r = await gen0(env.GEMINI_KEY, url.searchParams.get('model') || 'gemini-3.5-flash', [q], null, [{ google_search: {} }], 20000, url.searchParams.get('think') ? true : undefined);
-        const c = r.data?.candidates?.[0];
-        return json({ seconds: (Date.now() - t) / 1000, ok: r.ok, status: r.status, error: r.error, answer: textOf(r).slice(0, 600), grounding: c?.groundingMetadata || null, usage: r.data?.usageMetadata, finish: c?.finishReason });
-      }
-      if (url.searchParams.has('check') && env.GEMINI_KEY) out.check = await check(env.GEMINI_KEY);
-      // Test a lookup in the browser: ?try&ref=SRPB43J1 (or &brand=…&model=…); shows every AI call and how long it took.
-      if (url.searchParams.has('try') && env.GEMINI_KEY) {
-        // streams each AI call as it happens, then the result
-        const p = k => url.searchParams.get(k) || '';
-        const { readable, writable } = new TransformStream(); const wr = writable.getWriter(), enc = new TextEncoder();
-        const say = x => wr.write(enc.encode(JSON.stringify(x) + '\n\n')).catch(() => {});
-        const t0 = Date.now();
-        // &brief: only model, time and status of each call (short enough to read many tests); &nocache: ignore the memory
-        const brief = url.searchParams.has('brief');
-        const line = url.searchParams.has('line');
-        TRACE = line ? null : { push: x => say(brief ? { t: (Date.now() - t0) / 1000, m: x.model, tools: x.tools || undefined, ms: x.ms, st: x.status, err: x.error ? String(x.error).slice(0, 80) : undefined, n: x.searched ? (x.searched.chunks || '').split(' ').filter(Boolean).length : undefined } : { t: (Date.now() - t0) / 1000, ...x }) };
-        say({ start: true, padding: ' '.repeat(2048) });
-        (async () => {
-          try {
-            ID_MODELS = p('idmodels') ? p('idmodels').split(',') : null; X_MODELS = p('xmodels') ? p('xmodels').split(',') : null;
-            SEARCH_MODELS = p('smodels') ? p('smodels').split(',') : null; SEARCH_THINK = p('sthink') ? true : undefined;
-            // &img=https://… : test a photo lookup with a picture from the web
-            const b64 = async u => { const ir = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 WatchBoxTest' } }); if (!/^image\//.test(ir.headers.get('content-type') || '')) throw new Error('not an image: ' + ir.status + ' ' + u); const b = new Uint8Array(await ir.arrayBuffer()); let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(bin); };
-            let image, mime, image2;
-            if (p('img')) { image = await b64(p('img')); mime = 'image/jpeg'; }
-            if (p('img2')) image2 = await b64(p('img2'));
-            const r = await this.fetch(new Request(request.url, { method: 'POST', headers: { Origin: ALLOWED_ORIGINS[0], 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mode: p('mode') || undefined, brand: p('brand'), model: p('model'), ref: p('ref'), currency: p('currency') || 'EUR', image, mime, image2, idWait: +p('idwait') || undefined, noCache: url.searchParams.has('nocache'), debug: url.searchParams.has('debug') }) }), env);
-            ID_MODELS = null;
-            const res = await r.json();
-            // &line: one short line per test (many watches in a row)
-            if (line) { const d = res.data || {}; await say({ q: [p('brand'), p('model'), p('ref')].filter(Boolean).join(' '), s: (Date.now() - t0) / 1000, ok: res.ok, err: res.error, id: [d.brand, d.model, d.ref].filter(Boolean).join(' '), v: (res.verified || []).length, miss: (res.missing || []).length, d: [d.caliber, d.movement, d.caseSize && d.caseSize + 'mm', d.thickness && d.thickness + 't', d.lugWidth && d.lugWidth + 'L', d.waterResistance && d.waterResistance + 'm', d.powerReserve && d.powerReserve + 'h', d.crystal, d.retailPrice && d.retailPrice + ' ' + d.retailCurrency].filter(Boolean).join(' | '), src: (res.sources || []).map(u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } }).slice(0, 4).join(','), var: (res.variants || []).length || undefined }); }
-            else await say({ seconds: (Date.now() - t0) / 1000, result: res });
-          } catch (e) { await say({ error: String(e) }); }
-          TRACE = null; wr.close();
-        })();
-        return new Response(readable, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       }
       return json(out);
     }
@@ -226,7 +174,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     // The cache is keyed by the typed watch, so it is only used when no photo could change which watch it is.
     // remembered by reference alone when there is one (a lookup by reference doesn't know the brand yet), else by brand + model
     const cacheKey = w => w.ref && norm(w.ref).length >= 4 ? 'v9:ref:' + norm(w.ref) : w.brand && w.model ? 'v9:' + norm(w.brand) + '|' + norm(w.model) : null;
-    if (!photo && env.CACHE && !body.noCache && cacheKey(typed)) {
+    if (!photo && env.CACHE && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
 
@@ -234,7 +182,6 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     const m = await models(K);
     if (m.badKey) return json({ ok: false, error: 'bad_key' }, 500);
 
-    DEBUG = null;
     const st = { data: {}, verified: new Set(), memory: new Set(), na: new Set(), sources: [], tried: new Set(), notes: [], limited: false, lastErr: '' };
     let w = { ...typed }, identity = null;
     const take = (obj, how) => {
@@ -266,7 +213,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
 
     // 0. A photo is identified first, in its own careful call (see identifyPhoto).
     let photoId = null, candidates = null, variants = null;
-    if (photo) photoId = await identifyPhoto(K, m, photos, typed, t0 + Math.min(9000, Math.max(2000, +body.idWait || (photos.length > 1 ? 5000 : 4200))), +body.idWait > 0, mode === 'label');
+    if (photo) photoId = await identifyPhoto(K, m, photos, typed, t0 + (photos.length > 1 ? 5000 : 4200), mode === 'label');
     // a box label with only a barcode: look the barcode up in a free product database
     if (photoId && photoId.ean && !photoId.ref) {
       const u = await upcLookup(photoId.ean);
@@ -278,7 +225,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     //    With a photo this call is text only and starts from the watch the photo showed.
     const qw = photoId && photoId.brand ? { brand: photoId.brand, model: cleanModel(photoId.model, photoId.ref || ''), ref: photoId.ref || (photoId.matches_typed === false ? '' : typed.ref) } : w;
     // A watch already looked up and checked before: answer at once from the memory (KV).
-    if (env.CACHE && !body.noCache && photoId && photoId.confidence === 'high' && cacheKey(qw)) {
+    if (env.CACHE && photoId && photoId.confidence === 'high' && cacheKey(qw)) {
       try { const hit = await env.CACHE.get(cacheKey(qw), 'json'); if (hit) return json({ ...hit, identity: { brand: photoId.brand, model: photoId.model, ref: photoId.ref, confidence: 'high', changed: !!typed.brand && norm(typed.brand) !== norm(photoId.brand) }, cached: true }); } catch {}
     }
     // 1b. Paid key (Dec 2026): Google Search runs at the same time as the quick call and checks the figures on the
@@ -339,10 +286,9 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       // the strongest Flash reads the text carefully (a race would let the fastest, weakest model win);
       // a Lite model only if it fails
       const xp = [extractPrompt(w, cur, docs, true)];
-      let r = await gen(K, (X_MODELS || (m.reader.length ? m.reader : m.smart))[0], xp, null, null, Math.max(2500, left() - 1500));
+      let r = await gen(K, (m.reader.length ? m.reader : m.smart)[0], xp, null, null, Math.max(2500, left() - 1500));
       if (!r.ok && left() > 1500) r = await genRace(K, m.text.slice(0, 2), xp, null, D);
       let obj = r.ok ? parseJson(textOf(r)) : null;
-      if (body.debug) DEBUG = { answers: answers.map(t => t.slice(0, 2500)), pages: pages.map(p => [p.url, p.text.length, p.text.slice(0, 300)]), read: obj, dropped: [] };
       if (!r.ok) { if (r.status === 429) st.limited = true; st.lastErr = r.error; }
       // pages about another watch (asked for a Seestern "Sub 300T", the pages were about its "DOX03"): when the model
       // the reader found shares no word with the typed model, nothing is taken
@@ -350,7 +296,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       const toks = x => String(x || '').toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3 || /\d/.test(t)).map(fz);
       if (obj && typed.model && !typed.ref && obj.model && !byRef && !photo) {
         const a = toks(typed.model), b = fz(obj.model), c = toks(obj.model), tm = fz(typed.model);
-        if (a.length && !a.some(t => b.includes(t)) && !c.some(t => tm.includes(t))) { if (DEBUG) DEBUG.dropped.push('all: pages were about ' + obj.model); st.notes.push(`The pages found were about the ${obj.model}, not the ${typed.model}; nothing was filled. Check the model name.`); obj = null; }
+        if (a.length && !a.some(t => b.includes(t)) && !c.some(t => tm.includes(t))) { st.notes.push(`The pages found were about the ${obj.model}, not the ${typed.model}; nothing was filled. Check the model name.`); obj = null; }
       }
       if (obj) {
         const ok = (f, v, text) => NUMF.includes(f) ? hasNum(text, f, v) : hasText(text, f, v);
@@ -370,7 +316,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
           const priceOk = p => !/\/(20\d\d|blog|news|article|articles|review|reviews|magazine|journal|guide|reference-guide)\b|watchbase|wiki/i.test(p.url);
           const onPage = f === 'retailPrice' ? pages.some(p => priceOk(p) && ok(f, v, p.text)) : pageText && ok(f, v, pageText);
           const inBoth = answers.filter(a => ok(f, v, a)).length >= 2;
-          if (!onPage && !inBoth) { if (DEBUG) DEBUG.dropped.push(f + '=' + v); continue; } // not written anywhere we can check: leave it empty
+          if (!onPage && !inBoth) continue; // not written anywhere we can check: leave it empty
           if (f === 'retailPrice') { // a price needs its currency, and a price for one version is wrong for the others
             const c = val('retailCurrency', obj.retailCurrency);
             // only a price in the app's currency, EUR or USD (an Australian shop's AUD price is not the price here)
@@ -408,9 +354,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
       confirmed: [...confirmed],
       grounded: st.verified.size > 0 && sources.length > 0,
       reason: st.limited ? 'limit' : undefined,
-      debug: body.debug ? DEBUG : undefined,
     };
-    if (env.CACHE && !body.noCache && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && cacheKey(w) && (!photo || (photoId && photoId.confidence === 'high'))) {
+    if (env.CACHE && result.grounded && result.verified.length >= 8 && result.missing.length <= 6 && cacheKey(w) && (!photo || (photoId && photoId.confidence === 'high'))) {
       try { await env.CACHE.put(cacheKey(w), JSON.stringify(result), { expirationTtl: CACHE_DAYS * 86400 }); } catch {}
     }
     return json(result);
@@ -494,28 +439,9 @@ async function models(key) {
   return MODELS;
 }
 
-async function check(key) {
-  MODELS = null;
-  const m = await models(key);
-  if (m.badKey) return { key_works: false };
-  const out = { key_works: true, models_found: m.all.length, all: m.all, order: { search: m.search, pages_and_memory: m.text }, tests: {} };
-  const test = async (label, name, tools) => {
-    const q = tools && tools[0].url_context ? 'Read https://example.com and reply with its main heading only.' : 'Reply with the single word OK.';
-    const r = await gen(key, name, [q], null, tools);
-    out.tests[label + ' · ' + name] = r.ok ? 'works' : `no (${r.status || ''} ${String(r.error || '').slice(0, 90)})`;
-    return r.ok;
-  };
-  for (const n of m.search.slice(0, 1)) await test('Google Search', n, [{ google_search: {} }]);
-  for (const n of m.text.slice(0, 3)) if (await test('Read pages', n, [{ url_context: {} }])) break;
-  for (const n of m.text.slice(0, 3)) if (await test('Plain', n, null)) break;
-  return out;
-}
-
 /* ---------- Google Search (paid key) ---------- */
 // Sites whose figures are not trusted: forums, marketplaces, social media.
 const UNTRUSTED = /(^|\.)(reddit|ebay|chrono24|amazon|aliexpress|temu|watchuseek|watchcharts|facebook|instagram|pinterest|tiktok|youtube|quora|x|twitter|scribd|picclick|forumamontres|uhrforum|rolexforums|omegaforums|wus)\.|forum/i;
-let DEBUG = null; // test only: &debug shows what was read and what the checks dropped
-let SEARCH_MODELS = null, SEARCH_THINK = undefined, X_MODELS = null; // test only: ?try&smodels=a,b&xmodels=a,b
 // Reliable mode (Dec 2026, owner: "may take 20 s, but must be right"): the same plain question goes to Google Search
 // twice at once. The answers are kept as text (each figure is later checked against them and against the real pages),
 // together with the links of the pages Google found, which the worker then downloads itself.
@@ -524,9 +450,9 @@ async function searchSpecs(key, m, w, cur, until) {
   const prompt = `Search the web for the manufacturer's official specifications of the ${name} wristwatch (the brand's own site first, then trusted watch sites and authorised retailers; not forums or marketplaces). Include calibre, base movement, power reserve, frequency, jewels, complications, official accuracy, certification, case diameter, thickness, lug width, case material, bezel, crystal, case back, water resistance, strap, clasp, country of origin, years produced and the current official price of a new one in a country that uses ${cur || 'EUR'} (in ${cur || 'EUR'}; otherwise in EUR or USD).${w.ref ? '' : ' If this name covers several references (colour or dial versions), also list each one on its own line as "variant: REFERENCE – short description".'} Answer only with short lines "specification: value (website domain)". Write "not found" for anything you did not find; never guess.`;
   // three searches at once (Dec 13 tests: gemini-3.5-flash answered in 7–10 s, the Lite model in 2–3 s): the strong
   // Flash and the Lite model twice; whatever has arrived by the deadline is used. More answers = more cross-checks.
-  const names = SEARCH_MODELS || [...new Set([m.search[0], ...(m.search[1] ? [m.search[1]] : [])])];
+  const names = [...new Set([m.search[0], ...(m.search[1] ? [m.search[1]] : [])])];
   const runs = names.length === 1 ? [names[0], names[0]] : [names[0], names[1], names[1]];
-  const one = async (n, think = SEARCH_THINK) => {
+  const one = async (n, think) => {
     const ms = until - Date.now();
     if (ms < 2000) return null;
     const r = await gen(key, n, [prompt], null, [{ google_search: {} }], ms, think);
@@ -670,8 +596,7 @@ alternatives: when you are not sure, up to 2 other models it could be (brand, mo
 Reply with only one JSON object:
 {"dialText":"","brand":"","model":"","ref":"","confidence":"","matches_typed":null,"alternatives":[]${label ? ',"ean":""' : ''}}`;
 }
-let ID_MODELS = null; // test only: ?try&idmodels=a,b
-async function identifyPhoto(key, m, photo, w, until, waitStrong, label) {
+async function identifyPhoto(key, m, photo, w, until, label) {
   const photos = Array.isArray(photo) ? photo : [photo];
   const flashes = (m.all || []).filter(n => /^gemini-[\d.]+-flash(?!-lite)/.test(n) && !/preview|exp|image|tts|live/.test(n));
   const strong = [...new Set([...(m.smart || []).filter(n => /flash(?!-lite)/.test(n)), ...flashes, 'gemini-flash-latest'])].filter(n => !(DOWN.get(n) > Date.now()));
@@ -679,7 +604,7 @@ async function identifyPhoto(key, m, photo, w, until, waitStrong, label) {
   // the newest Flash was often busy (503) or took > 4 s; the Lite models answered fast but often with the wrong model.
   const fast = strong.filter(n => /^gemini-3\.5-flash$/.test(n));
   // gemini-3.5-flash reads the dial; the newest Flash kept timing out (> 4.5 s) and only cost money, so two Lite models vote instead
-  const names = [...new Set([...(ID_MODELS || (fast.length ? fast : strong.slice(0, 1))), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
+  const names = [...new Set([...(fast.length ? fast : strong.slice(0, 1)), ...(m.text || []).filter(n => /lite/.test(n)).slice(0, 2)])].filter(n => !(DOWN.get(n) > Date.now())).slice(0, 3);
   if (!names.length) names.push('gemini-flash-latest', 'gemini-flash-lite-latest');
   const res = {};
   await new Promise(resolve => {
@@ -694,7 +619,7 @@ async function identifyPhoto(key, m, photo, w, until, waitStrong, label) {
       if (o && (o.brand || o.model)) res[n] = o;
       if (!r.ok && r.status === 503) DOWN.set(n, Date.now() + 10 * 60_000);
       if (o && /flash(?!-lite)/.test(n)) resolve();
-      if (!/flash(?!-lite)/.test(n) && --quick === 0 && !waitStrong) setTimeout(resolve, 1200);
+      if (!/flash(?!-lite)/.test(n) && --quick === 0) setTimeout(resolve, 1200);
       done();
     });
   });
@@ -760,21 +685,8 @@ async function genAny(key, names, texts, photo, tools, until) {
   return last;
 }
 
-async function gen(key, model, texts, photo, tools, ms, think) {
-  if (TRACE) {
-    const t = Date.now(), r = await gen0(key, model, texts, photo, tools, ms, think);
-    const cand = r.data?.candidates?.[0];
-    TRACE.push({ model, tools: (tools || []).map(x => Object.keys(x)[0]).join(','), ms: Date.now() - t, status: r.ok ? 200 : r.status, error: r.error,
-      prompt: texts.join('\n').slice(0, 160), answer: r.ok ? textOf(r).slice(0, 900) : undefined,
-      searched: tools ? { queries: cand?.groundingMetadata?.webSearchQueries, chunks: (cand?.groundingMetadata?.groundingChunks || []).map(c => c.web?.title || Object.keys(c).join('/')).join(' '), meta: Object.keys(cand?.groundingMetadata || {}).join(',') } : undefined,
-      pages: (cand?.urlContextMetadata?.urlMetadata || cand?.url_context_metadata?.url_metadata || []).map(x => (x.retrievedUrl || x.retrieved_url) + ' ' + (x.urlRetrievalStatus || x.url_retrieval_status || '').replace('URL_RETRIEVAL_STATUS_', '')) });
-    return r;
-  }
-  return gen0(key, model, texts, photo, tools, ms, think);
-}
-
 const NO_HIRES = new Set();
-async function gen0(key, model, texts, photo, tools, ms, think) {
+async function gen(key, model, texts, photo, tools, ms, think) {
   const parts = texts.map(t => ({ text: t }));
   for (const ph of Array.isArray(photo) ? photo : photo ? [photo] : []) parts.push({ inline_data: { mime_type: ph.mime, data: ph.data } });
   const req = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } };
@@ -788,8 +700,8 @@ async function gen0(key, model, texts, photo, tools, ms, think) {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req), signal: AbortSignal.timeout(ms || (tools ? 20000 : 12000)),
     });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 400 && req.generationConfig.mediaResolution) { NO_HIRES.add(model); return gen0(key, model, texts, photo, tools, ms, think); }
-    if (res.status === 400 && req.generationConfig.thinkingConfig) { NO_THINK_CFG.add(model); return gen0(key, model, texts, photo, tools, ms, think); }
+    if (res.status === 400 && req.generationConfig.mediaResolution) { NO_HIRES.add(model); return gen(key, model, texts, photo, tools, ms, think); }
+    if (res.status === 400 && req.generationConfig.thinkingConfig) { NO_THINK_CFG.add(model); return gen(key, model, texts, photo, tools, ms, think); }
     if (!res.ok) return { ok: false, status: res.status, error: data?.error?.message || res.statusText };
     return { ok: true, data };
   } catch (e) {
