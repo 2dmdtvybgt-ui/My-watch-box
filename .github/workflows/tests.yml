@@ -1,0 +1,33 @@
+# The tests in tests/ run by themselves after every change of the app or the lookup service. They don't stop the publishing:
+# when something fails, GitHub e-mails the owner (that's why the names are in Slovak).
+name: Testy aplikácie
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testy:
+    name: Testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Príprava # the texts are measured with the Inter font; Chrome, Node and Python are already there
+        run: sudo apt-get install -y -q fonts-inter && pip install -q playwright
+      - name: Služba na vyhľadávanie
+        run: node tests/worker.mjs
+      - name: Timegrapher a Mesiac
+        if: ${{ !cancelled() }}
+        run: node tests/timegrapher.mjs
+      - name: Aplikácia
+        if: ${{ !cancelled() }}
+        run: python3 tests/app.py
+      - name: Vzhľad obrazoviek
+        if: ${{ !cancelled() }}
+        run: python3 tests/screens.py
