@@ -3323,7 +3323,7 @@ function renderWS(){
   const rest=all.filter(w=>(w.status||'collection')==='collection'&&!wornOf(w).includes(k)&&(!q||fold([wname(w),w.ref].filter(Boolean).join(' ')).includes(fold(q))))
     .sort((a,b)=>(wornOf(b).length-wornOf(a).length)||wname(a).localeCompare(wname(b)));
   const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" placeholder="Search brand, model, reference" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
-    ${rest.length?rest.map(w=>`<button class="wsrow" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><span class="wsplus" aria-hidden="true">${plus}</span></button>`).join(''):`<p class="wsnone">${q?'No watch matches.':'Every watch in your collection is logged for this day.'}</p>`}`;
+    ${rest.length?rest.map(w=>`<button class="wsrow" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><span class="wsplus" aria-hidden="true">${plus}</span></button>`).join(''):`<p class="wsnone">${q?'No watch matches.':all.some(w=>(w.status||'collection')==='collection')?'Every watch in your collection is logged for this day.':'No watches in your Collection yet.'}</p>`}`;
   const keepFocus=document.activeElement?.id==='wsq',st=b.scrollTop,ow=$('#wsweeks'),sl=ow&&WS.keepX?ow.scrollLeft:null;WS.keepX=true;
   b.innerHTML=strip+(k>today?'<p class="wsnone">Future days can’t be logged.</p>':onw+coll);
   b.scrollTop=st;
@@ -4210,7 +4210,7 @@ function uploadPhoto(files,mode){
 async function photoAdd(files,mode='add'){/* false = nothing could be added */
   files=(Array.isArray(files)?files:[files]).filter(Boolean);
   if(!files.length||!assets||!editing)return;
-  const ed=editing,st=$('#pstat'),at=picIdx($('#ppic'));st.textContent=files.length>1?'Adding photos…':'Uploading photo…';
+  const ed=editing,st=$('#pstat'),at=picIdx($('#ppic'));st.textContent=files.length>1?'Adding photos…':'Adding photo…';
   /* QA Dec 21 2026: a file that isn't a picture used to be saved as a broken photo; check that it opens first */
   const opens=f=>new Promise(r=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);r(i.naturalWidth>0)};i.onerror=()=>{URL.revokeObjectURL(u);r(false)};i.src=u});
   const okF=[];for(const f of files)if(await opens(f))okF.push(f);
@@ -4226,7 +4226,7 @@ async function photoAdd(files,mode='add'){/* false = nothing could be added */
     if(coverChanged){pickedBlob=a[0]===ids[0]?first:null;pickedOrig=a[0]===ids[0]&&files[0] instanceof Blob?files[0]:null;delete ed.photoOrig;delete ed.photoClean}
     photoCtl();st.textContent='';setTimeout(autoMaybe,0)
   }
-  catch(e){st.textContent='The photo could not be uploaded. Try a smaller image.';return false}
+  catch(e){st.textContent=e?.code==='quota_exceeded'?'Your phone’s storage is full, so the photo wasn’t added.':'The photo couldn’t be added. Try another one.';return false}
 }
 /* Specs via Claude: the app opens Claude with a ready question (also copied), Claude searches the web and answers with a JSON code; pasting it back fills the empty fields and saves the sources. */
 function parseJson(t){if(!t)return null;t=String(t).replace(/```(?:json)?/gi,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
@@ -4485,7 +4485,7 @@ async function saveNow(){
   o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.baseCaliber;delete o.lastWorn;
   const btn=$('[data-save]');btn.disabled=true;
   try{await write(id,o);const wasExisting=!!editing?.id;dropDraft();fillStop();editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet();return true}
-  catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'Could not save. Check your connection and try again.')}
+  catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'The watch couldn’t be saved on this phone. Try again.')}
 }
 /* Owner, Dec 22 2026: every watch in Collection, Wishlist and Sold should have a type. A watch without one is looked up
    (brand, model, reference, text only) by the same lookup service as Fill in specs, and only its type is saved;
@@ -4981,7 +4981,7 @@ function renderSettings(){
       <p class="bp">An export holds your watch data without photos, to open in Numbers, Excel or another app; it can’t be restored. Deleted watches stay in Recently deleted for 30 days.</p></div>
     <div class="bub"><h3>Share</h3><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p></div>
     <div class="bub"><h3>About</h3><div class="form"><div class="full"><span>Version</span><span class="nval">${appVer()}</span></div><div class="full"><button type="button" class="nrow" data-splic><span>Licences</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-      <p class="bp">Your watches and photos stay on this phone. Only a spec lookup sends that watch’s brand, model, reference and photo to find its specs.</p></div>
+      <p class="bp">Your watches and photos stay on this phone. Looking up specs sends that watch’s brand, model, reference and photo to this app’s lookup service and to Google. A watch without a type is looked up by itself, without the photo. Adding a service to your calendar sends the watch’s name and the date.</p></div>
     <div class="bub dzone"><h3>Danger Zone</h3><div class="form"><div class="full"><button type="button" class="dzbtn" data-wipe><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg><span>Delete All Data</span></button></div><div class="full"><button type="button" class="dzbtn" data-factory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset to Factory Settings</span></button></div></div><p class="bp dznote">Delete All Data permanently deletes all watches, photos, wrist log and Journal, including Recently deleted; your settings stay. Reset to Factory Settings also clears every setting (profile photo, accent colour, currency, Timegrapher calibration), so the app starts as new.</p></div>
     <input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none">`;
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f&&await askConfirm('Restore this backup?','Watches in the backup replace the same watches here, with their photos, wrist log and Journal. Watches added since the backup stay.','Restore',true))importBackup(await f.text())});
@@ -5062,6 +5062,7 @@ async function wipeAll(){
   try{for(const w of watches.slice())await db.collection('watches').doc(w.id).delete();DRAFTS={};draftPut();await cleanPhotos().catch(()=>{});toast('All data deleted')}
   catch(e){toast('Could not delete everything. Try again.')}}
 async function exportBackup(){
+  if(!watches.length)return toast('No watches to back up yet.');
   const btn=$('[data-export]');if(btn)btn.disabled=true;
   try{
     /* QA Dec 22 2026: the file is put together piece by piece (one photo at a time), so a backup with hundreds of photos
