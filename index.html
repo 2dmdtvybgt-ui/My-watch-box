@@ -2206,14 +2206,14 @@ const MNY=new Set();
 const money=v=>{if(v==null)return '—';const r=new Intl.NumberFormat(undefined,{style:'currency',currency:prefs.currency||'CZK',maximumFractionDigits:0}).format(v);MNY.add(r);return r};
 /* Meetup mode (owner, Dec 19 2026): blurs every price in the app. Every price is made by money(), so any element whose text holds one gets .mny */
 /* Profile photo (owner, Dec 19 2026): picked in Profile → Preferences, cropped square, kept small in prefs, shown in Home's profile button */
-function avIcon(){return prefs&&prefs.avatar?`<img class="hav" src="${prefs.avatar}" alt="">`:TABICON.profile}
-function avSync(){const pv=$('.avprev');if(pv)pv.innerHTML=prefs.avatar?`<img src="${prefs.avatar}" alt="">`:TABICON.profile;const d=$('[data-avdel]');if(d)d.hidden=!prefs.avatar;
+function avIcon(){return prefs&&prefs.avatar?`<img class="hav" src="${esc(prefs.avatar)}" alt="">`:TABICON.profile}
+function avSync(){const pv=$('.avprev');if(pv)pv.innerHTML=prefs.avatar?`<img src="${esc(prefs.avatar)}" alt="">`:TABICON.profile;const d=$('[data-avdel]');if(d)d.hidden=!prefs.avatar;
   document.querySelectorAll('.hprof').forEach(b=>{const h=avIcon();if(b.innerHTML!==h)b.innerHTML=h})}
 function avSave(){avSync();db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}
 /* Photo sheet like iOS (Contacts): Cancel / Profile Photo / Done, big preview, Choose Photo · Remove Photo; a chosen photo opens
    "Move and Scale" (pan, pinch, double-tap to reset) with a circle crop. Nothing is saved until Done. (owner, Dec 19 2026) */
 const AV={pend:undefined};
-function avPrevHTML(v){return v?`<img src="${v}" alt="">`:TABICON.profile}
+function avPrevHTML(v){return v?`<img src="${esc(v)}" alt="">`:TABICON.profile}
 function avOpen(){let sh=$('#avSheet');if(!sh){sh=document.createElement('div');sh.id='avSheet';sh.className='avsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Profile photo');
     sh.innerHTML='<div class="avpanel"><div class="avhead"><button type="button" class="avtxt" data-avx>Cancel</button><b>Profile Photo</b><button type="button" class="avtxt avdone" data-avok>Done</button></div><div class="avbig"></div><div class="avgrp"><button type="button" data-avchoose>Choose Photo</button><button type="button" class="avrm" data-avrm>Remove Photo</button></div><input type="file" accept="image/*" id="avIn" hidden></div>';
     document.body.appendChild(sh)}
@@ -5108,7 +5108,7 @@ async function importBackup(text){
   /* watches that stay here but aren't in the backup keep their value when the backup uses another currency */
   if(d.prefs&&CURR.includes(d.prefs.currency)&&d.prefs.currency!==(prefs.currency||'CZK')){const rest=watches.filter(w=>!done.has(w.id)&&(num(w.paid)>0||num(w.retail)>0));
     if(rest.length){const R=await getRates().catch(()=>null);if(R?.rates)for(const w of rest)await write(w.id,reprice(w,prefs.currency||'CZK',d.prefs.currency,R.rates)).catch(()=>{})}}
-  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&d.prefs.avatar.startsWith('data:image/'))prefs.avatar=d.prefs.avatar;if(typeof d.prefs.name==='string')prefs.name=d.prefs.name.slice(0,40);try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
+  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(d.prefs.avatar))prefs.avatar=d.prefs.avatar;/* only a real picture, nothing else hidden in it */if(typeof d.prefs.name==='string')prefs.name=d.prefs.name.slice(0,40);try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
   toast(done.size===list.length?`Restored ${done.size} watch${done.size===1?'':'es'}`:`Restored ${done.size} of ${list.length} watches`);
