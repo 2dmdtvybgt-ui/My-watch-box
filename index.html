@@ -4217,6 +4217,17 @@ let fillBusy=false,pickedOrig=null,labelBlob=null,backBlob=null;
    Strap and clasp are only filled when empty (the owner may have changed them); personal fields are never touched. */
 /* Fill in specs never changes what the owner typed: a field can only be written when it is empty, or when an
    earlier lookup filled it and it hasn't been edited since (editing.specAuto remembers what lookups wrote). */
+/* Another brand's watch with the same reference (an Omega 1675 got the figures of a Rolex 1675; owner approved, Dec 24 2026): nothing is
+   filled in. The same brand = one name contains the other (IWC / IWC Schaffhausen), or is its short form (JLC), or the two watches
+   share a real word (G-Shock DW-5600 / Casio G-Shock DW-5600). */
+const PLAIN=new Set('watch watches company swiss the and automatic quartz chronograph chrono date day gmt diver divers pilot field dress sport sports classic heritage moon phase moonphase professional limited edition steel gold black white blue green mens ladies'.split(' '));
+function otherBrand(o,d){
+  const n=x=>fold(x).replace(/[^a-z0-9]/g,''),a=n(o?.brand),b=n(d?.brand);if(!a||!b||a.includes(b)||b.includes(a))return false;
+  const short=(s,l)=>{if(s.length>3||s[0]!==l[0])return false;let i=0;for(const c of l)if(c===s[i])i++;return i>=s.length};
+  if(short(a,b)||short(b,a))return false;
+  const w=x=>fold(`${x.brand||''} ${x.model||''}`).split(/[^a-z0-9]+/).filter(t=>t.length>2&&!PLAIN.has(t)),mine=new Set(w(o));
+  return !w(d).some(t=>mine.has(t));
+}
 function applyLookup(j){
   const data=j.data||{},verified=new Set(j.verified||[]),changed=!!(j.identity&&j.identity.changed);
   const auto={...(editing.specAuto||{})};
@@ -4311,6 +4322,10 @@ async function autoFill(link){
         :({limit:'Today’s free lookups are used up. Try again tomorrow, or fill in the details by hand.',busy:'Too many lookups at once. Wait a minute and try again.',bad_key:'The lookup service isn’t set up correctly (the Google key). Fill in the details by hand for now.',not_set_up:'The lookup service isn’t set up yet. Fill in the details by hand for now.',empty:'Enter the brand and model (or add a photo) first.',bad_url:'That doesn’t look like a web address.',page:'Couldn’t read that page: the site blocks apps or loads its content later. Try another link, for example the watch on watchbase.com or a shop’s page.',page_empty:'That page doesn’t show the watch’s specs. Try another link.'}[j&&j.error]||'The lookup didn’t work this time. You can fill in the details by hand.');
       if(!editing.id&&!link)autoPending=true; /* beta: no button, so a changed brand / model tries again */
       fillSay(why);const d=$('details.other');if(d&&!(j&&['empty','bad_url','page','page_empty'].includes(j.error)))d.open=true;return;
+    }
+    if(!j.identity?.changed&&otherBrand(readForm(),j.data)){
+      if(!editing.id&&!link)autoPending=true;/* a corrected brand or model looks it up again */
+      fillSay(`The lookup found the ${[j.data.brand,j.data.model].filter(Boolean).join(' ')}, not your ${$('#f_brand').value.trim()}, so nothing was filled in. Check the brand and the reference number.`);return;
     }
     applyLookup(j);
     showCands(j,mode);
@@ -4435,7 +4450,7 @@ async function fillTypes(){
       if(j&&['limit','busy','bad_key','not_set_up','origin'].includes(j.error))break;
       const w=watches.find(x=>x.id===w0.id);if(!w||stylesOf(w).length||(editing&&editing.id===w.id))continue;
       const{id:_,...body}=w,ok=!!(j&&(j.ok||j.error==='empty'));
-      const sty=String(j?.ok&&j.data?.styles||'').split(',').map(x=>x.trim()).filter(x=>STYLES.includes(x));
+      const sty=String(j?.ok&&!otherBrand(w0,j.data)&&j.data?.styles||'').split(',').map(x=>x.trim()).filter(x=>STYLES.includes(x));
       if(ok){if(sty.length){body.styles=sty.join(', ');n++}body.styAsked=2;delete body.styTry}else body.styTry=(w.styTry||0)+1;
       try{await write(w.id,body)}catch(e){}
       if(!ok)break;
