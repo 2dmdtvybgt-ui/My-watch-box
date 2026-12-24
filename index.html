@@ -3769,7 +3769,7 @@ function openSheet(html,keep){
   $('#sheet').setAttribute('aria-label',h2t(p)||'Watch');$('#sheet').classList.add('open');SCR.style.overflowY='hidden';body.scrollTop=keep?old:0;
 }
 const h2t=p=>[...p.querySelectorAll('h2')].find(h=>!h.closest('[aria-hidden]'))?.textContent||'';
-function closeSheet(){if(editing)dropDraft();trashOpen=false;cmp=null;fillCtl?.abort();$('#sheet').classList.remove('open');SCR.style.overflowY='';editing=null;detailId=null}
+function closeSheet(){if(editing)dropDraft();trashOpen=false;cmp=null;fillStop();$('#sheet').classList.remove('open');SCR.style.overflowY='';editing=null;detailId=null}
 
 function showDetail(id,keep){
   const w=watches.find(x=>x.id===id);if(!w)return closeSheet();detailId=id;
@@ -3979,7 +3979,7 @@ const editDirty=()=>!!editing&&editSnap!=null&&formSnap()!==editSnap;
 let leaving=false;
 function leaveEdit(){
   if(!editing||leaving)return;
-  const out=()=>{const id=editing?.id,dt=window.DTAB;dropDraft();fillCtl?.abort();editing=null;editSnap=null;
+  const out=()=>{const id=editing?.id,dt=window.DTAB;dropDraft();fillStop();editing=null;editSnap=null;
     if(id&&watches.some(x=>x.id===id)){detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()}else closeSheet()};
   if(!editDirty())return out();
   leaving=true;askConfirm('Discard changes?','Your changes to this watch won’t be saved.','Discard').then(y=>{leaving=false;if(y&&editing)out()});
@@ -4003,7 +4003,7 @@ async function draftLoad(){
   if(last&&!editing)toast(`${last[0]==='new'?'You started adding':'You have unsaved changes to'} ${draftName(last[1])}.`,()=>draftOpen(last[0]),'Continue');
 }
 function showEditor(w,dr){lastVariants=[];autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast='';setTimeout(()=>{if(editing)editSnap=dr?'draft':formSnap()},0);
-  editing=dr?{...dr.o,...(w?{id:w.id}:{})}:w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=null;fillCtl?.abort();
+  editing=dr?{...dr.o,...(w?{id:w.id}:{})}:w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=null;fillStop();
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
@@ -4215,6 +4215,8 @@ async function smallPhoto(blob){
   }catch(e){return null}
 }
 let fillBusy=false,pickedOrig=null,labelBlob=null,backBlob=null;
+/* closing or saving the editor stops the running lookup, so the next watch is looked up at once (Dec 24 2026) */
+function fillStop(){const c=fillCtl;fillCtl=null;fillBusy=false;c?.abort()}
 /* Write the lookup result into the form. Empty fields are filled; when the photo shows a different watch, brand,
    model, reference and all specs are replaced (old ones cleared); figures read on real pages replace different ones.
    Strap and clasp are only filled when empty (the owner may have changed them); personal fields are never touched. */
@@ -4296,7 +4298,7 @@ async function autoFill(link){
   if(!link)autoPending=false;
   if(link){link=link.trim();if(!/^https?:\/\//i.test(link))link='https://'+link;try{new URL(link)}catch(e){fillSay('That doesn’t look like a web address.');return}}
   else if(!o.brand&&!o.model&&!o.ref&&!o.photo&&!pickedBlob&&!(mode==='label'&&labelBlob)){fillSay('Enter the brand and model (or add a photo) first.');return}
-  const btn=$('[data-fill]');fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
+  const btn=$('[data-fill]'),ctl=fillCtl=new AbortController();fillBusy=true;if(btn){btn.disabled=true;btn.textContent='Looking up…'}
   if(link)fillSay('Reading the page… a few seconds.');else fillSay((mode==='label'?'Reading the box, papers or case back, then searching':mode==='photo'&&backBlob?'Recognising the watch from both photos, then searching':mode==='photo'?'Recognising the watch from the photo, then searching':mode==='ref'?`Finding the watch with reference ${o.ref}, then searching`:'Searching')+' the brand’s website and trusted pages… about 10 seconds.');
   try{
     // label: only the box / papers / case-back photo is sent; pick: a model chosen from the list, text only;
@@ -4304,21 +4306,14 @@ async function autoFill(link){
     const blank=mode==='photo'||mode==='label';
     const image=mode==='ref'||mode==='pick'||link?null:mode==='label'?await smallPhoto(labelBlob):await smallPhoto();
     const image2=mode==='photo'&&backBlob?await smallPhoto(backBlob):undefined;
+    if(editing!==ed)return;/* closed meanwhile: nothing is sent */
     const payload=JSON.stringify({url:link||undefined,mode:mode==='pick'?undefined:mode||undefined,brand:blank?'':o.brand||'',model:blank?'':o.model||'',ref:blank?'':o.ref&&o.ref!=='unknown'?o.ref:'',image,image2,mime:'image/jpeg',currency:prefs.currency||'EUR'});
-    let j=null,res=null,lastErr=null;
+    let j=null,lastErr=null;
     /* one attempt: the lookup service answers within about 10 s */
-    for(let attempt=0;attempt<1;attempt++){
-      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
-      try{
-        res=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctl.signal});
-        j=await res.json().catch(()=>({}));lastErr=null;
-      }catch(e){lastErr=e;j=null}
-      finally{clearTimeout(tm)}
-      if(editing!==ed)return;
-      if(j&&j.ok)break;
-      if(j&&['limit','busy','bad_key','not_set_up','empty','origin'].includes(j.error))break;
-      if(attempt===0){fillSay('Still looking…');await new Promise(r=>setTimeout(r,1500))}
-    }
+    const tm=setTimeout(()=>ctl.abort(),25000);
+    try{const res=await fetch(SPECS_API,{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctl.signal});j=await res.json().catch(()=>({}))}
+    catch(e){lastErr=e}
+    finally{clearTimeout(tm)}
     if(editing!==ed)return;
     if(!j||!j.ok){
       const why=lastErr?(lastErr.name==='AbortError'?'The lookup took too long. You can fill in the details by hand.':'No connection to the lookup service. Check the internet and try again.')
@@ -4332,7 +4327,7 @@ async function autoFill(link){
     }
     applyLookup(j);
     showCands(j,mode);
-  }finally{fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}
+  }finally{if(fillCtl===ctl){fillCtl=null;fillBusy=false;const b=$('[data-fill]');if(b){b.disabled=false;b.textContent='Fill in specs'}}}
 }
 /* Free spec lookup: hand the question to the AI the person already uses (Claude, ChatGPT, Gemini or Perplexity, all with free accounts).
    Claude, ChatGPT and Perplexity take the question from the link; Gemini doesn't, so it is pasted from the clipboard. */
@@ -4436,7 +4431,7 @@ async function save(){
   origSync(o,watches.find(x=>x.id===id));
   o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.baseCaliber;delete o.lastWorn;
   const btn=$('[data-save]');btn.disabled=true;
-  try{await write(id,o);const wasExisting=!!editing?.id;dropDraft();editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet()}
+  try{await write(id,o);const wasExisting=!!editing?.id;dropDraft();fillStop();editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet()}
   catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'Could not save. Check your connection and try again.')}
 }
 /* Owner, Dec 22 2026: every watch in Collection, Wishlist and Sold should have a type. A watch without one is looked up
