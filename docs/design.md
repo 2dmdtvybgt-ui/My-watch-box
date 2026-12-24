@@ -23,7 +23,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Rows: min 44px tall (52px with subtitle), `.5px solid var(--line)` separator, none on the last row.
 
 ## Type
-- Inter / system. Large title 34/41 bold (`.ltitle`). Body 17px. Secondary 15px. Small/labels 13px. Nothing smaller than 11px.
+- Inter / system. Large title 34/41 bold (`.ltitle`). Body 17px. Secondary 15px. Small/labels 13px. Nothing smaller than 11px. A one-line text that could be cut on a narrow phone (320–375 px) goes into the `FIT` list in the script, which makes it just small enough.
 
 ## Motion
 - Default easing `--ease` = `cubic-bezier(.32,.72,0,1)`, 0.28–0.35s. Springy pop (buttons, knobs): `cubic-bezier(.3,1.6,.5,1)`.
