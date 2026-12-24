@@ -50,7 +50,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Orientation: the app never turns. Phone in landscape (`max-height:500px`): `html.rot90/rot270` turns `body` back by 90° at portrait size; CSS uses `var(--vw/--vh/--lvh/--dvh)` instead of vw/vh and `var(--sat/--sab/--sal/--sar)` instead of `env(safe-area-inset-*)`; the first script maps touches, clicks, rects and innerWidth/innerHeight to the upright app and scrolls by itself while turned. Never write raw vw/vh/env() in new CSS.
 
 ## Accessibility (Dec 22 2026)
-- Everything tappable reaches about 44px; a smaller-looking chip gets the rest from an invisible `::after`.
+- Everything tappable reaches about 44px; a smaller-looking one gets the rest from an invisible `::after` (`--tp` = half of what `--bh` lacks to 44px; put a new button into the list at the end of the CSS). It must not reach into a neighbour.
 - A new sheet, dialog or page needs `role="dialog"` + a label and its open selector in `LAYERS` (index.html), so VoiceOver reads only the top one.
 - Focus frame only with a keyboard (`html.kbd`). Animations always run (owner's choice): no `prefers-reduced-motion` rules.
 

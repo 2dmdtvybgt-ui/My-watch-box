@@ -1992,7 +1992,7 @@ body.meetup #f_paid:not(:focus)~.funit,body.meetup #f_retail:not(:focus)~.funit{
 .sfilter button,.wtchips button,.stchip:not(.stinp),.hsh,.pgsel{position:relative}
 .wtchips button{overflow:visible}
 .sfilter button::after,.wtchips button::after,.stchip:not(.stinp)::after,.hsh::after,.pgsel::after,.sw:not([aria-checked=true])::after{content:"";position:absolute;inset:-7px 0}
-.stchip:not(.stinp)::after{inset:-4px -2px}.hsh::after{inset:-8px 0}.pgsel::after{inset:-11px -8px}.sw:not([aria-checked=true])::after{inset:-7px -5px}
+.stchip:not(.stinp)::after{inset:-4px -2px}.hsh::after{inset:-8px 0}.pgsel::after{inset:-12px -8px}.sw:not([aria-checked=true])::after{inset:-7px -5px}
 /* the focus frame is for keyboards; after a touch nothing gets one */
 html:not(.kbd) :focus{outline:none}
 [tabindex="-1"]:focus{outline:none}
@@ -2062,6 +2062,20 @@ html:not(.kbd) :focus{outline:none}
   .tgsv svg{width:10px!important;height:10px!important;top:12px!important;right:6px!important}
   .tg3>div{padding:0 9px}
 }
+/* 44 px to tap on every phone (Dec 24 2026): --tp = half of what the phone-sized button height lacks to 44 px. An invisible ::after around the button adds it,
+   nothing looks different; sideways at most 5 px, so neighbours don't take each other's taps. New button of height --bh: add it to the first or the second list.
+   Chrome cuts the area off on buttons with a squircle mask (they are at least 42 px high on a 390 px phone anyway); Safari not checked. */
+:root{--tp:min(0px,calc((var(--bh) - 44px)/2))}
+:where(.haddw,.lstats .ladd,.nbtns button,.cbtns button,.cseg button,.avgrp button,.bkbtn,.cchg,.cgo,.tacts button,.wtmore,.tgclear,.tgpkh button,.clink,.wsdone,.avtxt,.jtypes button,.ejchk,.lnk,#toastBtn,.wssearch,.csearch,
+  .morebtn,.back,.cmpbtn,.editbtn,.hacts button,.cnav,.lsort,.pvx,.wsx){position:relative}
+.haddw::after,.nbtns button::after,.cbtns button::after,.cseg button::after,.avgrp button::after,.bkbtn::after,.cchg::after,.cgo::after,.tacts button::after,.wtmore::after,.clink::after,.wsdone::after,.wssearch::after,.csearch::after,
+.seg button::after,.jtypes button::after,.tgclear::after,.tgpkh button::after,.avtxt::after,#toastBtn::after,.lnk::after,.ejchk::after,.mtsw::after{content:"";position:absolute;inset:var(--tp) 0}
+:where(.morebtn:not(#sOpen),.back,.cmpbtn,.editbtn,.hacts button,.cnav,.lsort,.pvx,.wsx)::after{content:"";position:absolute;inset:var(--tp) max(var(--tp),-5px)}
+.panel>.phead.nav .hbtns .editbtn{position:relative;inset:auto!important}/* it stays where the row puts it */
+.wssearch::after,.csearch::after{z-index:-1}/* behind the text field, so a tap still puts the cursor where it lands */
+.seg button::after{inset:calc(var(--tp) - 5px) 0}.cseg:not(.dseg) button::after{inset:calc(var(--tp) - 4px) 0}
+.jtypes button::after{inset:-7px 0}.tgclear::after{inset:-6px 0}.tgpkh button::after{inset:-5px}.avtxt::after{inset:-3px -6px}#toastBtn::after{inset:-6px 0}.lnk::after{inset:-11px 0}.ejchk::after{inset:-11px}.mtsw::after{inset:-7px -4px}
+.hday .tp{position:absolute;inset:max(var(--tp),-3px)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3236,7 +3250,7 @@ function calHtml(all){
     let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
     for(let d=1;d<=days;d++){
       const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[],sv=svc[k];
-      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${sv?' svc':''}${HOME.day===k?' sel':''}" ${sv&&k>today?`data-svcw="${esc(sv[0].id)}"`:`data-hday="${k}"`} aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}${sv?', service: '+esc(sv.map(wname).join(', ')):''}">${ws.length?'<span class="hcols"></span>':''}${sv?'<i class="svcd"></i>':''}<span class="hnum">${HOME.day===k?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
+      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${sv?' svc':''}${HOME.day===k?' sel':''}" ${sv&&k>today?`data-svcw="${esc(sv[0].id)}"`:`data-hday="${k}"`} aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}${sv?', service: '+esc(sv.map(wname).join(', ')):''}"><i class="tp"></i>${ws.length?'<span class="hcols"></span>':''}${sv?'<i class="svcd"></i>':''}<span class="hnum">${HOME.day===k?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
     }
     body=`<div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${svcRows(pre.slice(0,7))}`;
   }else{
