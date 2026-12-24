@@ -3849,8 +3849,8 @@ function showDetail(id,keep){
   const mkEv=w=>{const tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));const ev=[]; /* also used by the editor's Journal (owner, Dec 16 2026) */
   tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),id:'t:'+r.at,k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
   /* own entries (owner, Dec 15 2026 23:00): services, strap, battery, polish, other; tap one to delete it */
-  const uev=Array.isArray(w.events)?w.events:[];
-  uev.forEach(e=>ev.push({d:String(e.d).slice(0,10),at:e.id,k:JK[e.k]?e.k:'other',t:(JK[e.k]||'Other')+(e.k==='service'&&String(e.d).slice(0,10)>today?' (planned)':''),s:e.n||'',id:e.id}));
+  const uev=Array.isArray(w.events)?w.events:[],due=svcDue(w);
+  uev.forEach(e=>ev.push({d:String(e.d).slice(0,10),at:e.id,k:JK[e.k]?e.k:'other',t:(JK[e.k]||'Other')+(e.k==='service'&&(String(e.d).slice(0,10)>today||due.includes(e))?' (planned)':''),s:e.n||'',id:e.id}));
   if(w.lastService&&!uev.some(e=>e.k==='service'&&String(e.d).slice(0,10)===String(w.lastService).slice(0,10)))ev.push({d:String(w.lastService).slice(0,10),k:'service',t:'Service',id:'s:'});
   if(w.status==='sold'&&w.soldAt)ev.push({d:String(w.soldAt).slice(0,10),k:'sold',t:'Sold',id:'x:sold'});
   /* Timeline = Timegrapher readings and service only (owner, Dec 16 2026): wear is in the Wrist log calendar, purchase in Overview */
@@ -3915,12 +3915,12 @@ async function markUnsold(id){
 }
 /* Journal entries (owner, Dec 15 2026 23:00): w.events = [{id, d:'YYYY-MM-DD', k:service|strap|battery|polish|other, n:note}];
    a service entry also keeps Last service on the newest service date */
-function askJournal(svc){
+function askJournal(svc,move){/* move = a planned service that gets a new date */
   return new Promise(res=>{
     const c=$('#jask'),di=$('#jdate'),ni=$('#jnote');let k='service';
-    c.classList.toggle('svconly',!!svc);$('#jTitle').textContent=svc?'Service date':'Add to Journal';
+    c.classList.toggle('svconly',!!svc);$('#jTitle').textContent=move?'New service date':svc?'Service date':'Add to Journal';$('#jOk').textContent=move?'Save':'Add';
     const pick=v=>{k=v;c.querySelectorAll('[data-jt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.jt===v)));ni.placeholder=v==='note'?'Write your note':'Optional';ni.maxLength=v==='note'?500:120};
-    pick('service');di.value=dkey(new Date());if(svc)di.removeAttribute('max');else di.max=dkey(new Date());ni.value='';
+    pick('service');di.value=dkey(new Date());if(svc)di.removeAttribute('max');else di.max=dkey(new Date());ni.value=move?.n||'';
     c.querySelectorAll('[data-jt]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(b.dataset.jt)});
     c.classList.add('open');
     const done=v=>{c.classList.remove('open');$('#jOk').onclick=$('#jCancel').onclick=c.onclick=null;ni.blur();res(v)};
@@ -3931,17 +3931,44 @@ function askJournal(svc){
 }
 /* keep an older Last service as its own entry before it gets replaced, so service history is never lost */
 const keepSvc=(evs,d)=>{d=String(d||'').slice(0,10);return d&&!evs.some(e=>e.k==='service'&&String(e.d).slice(0,10)===d)?[...evs,{id:'e'+Date.now().toString(36)+'s',k:'service',d,n:''}]:evs};
+/* Planned services whose day has passed and nobody has said yet whether they were done: later than Last service, at most a year old */
+const svcDue=w=>{if((w.status||'collection')!=='collection')return [];const t=dkey(new Date()),y=new Date();y.setFullYear(y.getFullYear()-1);const a=dkey(y),l=String(w.lastService||'').slice(0,10);
+  return (Array.isArray(w.events)?w.events:[]).filter(e=>{const d=String(e.d).slice(0,10);return e.k==='service'&&e.id&&d<t&&d>l&&d>a}).sort((x,z)=>String(x.d).localeCompare(String(z.d)))};
 const svcLast=(evs,old)=>{const s=evs.filter(e=>e.k==='service'&&String(e.d).slice(0,10)<=dkey(new Date())).map(e=>e.d).sort();return s.length?s[s.length-1]:old};
 async function addJournal(id,svc){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const r=await askJournal(svc);if(!r)return;
   const {id:_,...body}=w;const evs=[...(r.k==='service'?keepSvc(Array.isArray(w.events)?w.events:[],w.lastService):(Array.isArray(w.events)?w.events:[])),{id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...r}];
-  body.events=evs;if(r.k==='service'){const l=svcLast(evs,'');if(!w.lastService||l>String(w.lastService).slice(0,10))body.lastService=l}
+  body.events=evs;if(r.k==='service'){const due=svcDue(w),l=svcLast(evs.filter(e=>!due.includes(e)),'');if(!w.lastService||l>String(w.lastService).slice(0,10))body.lastService=l}
   body.updated=new Date().toISOString();
   try{await write(id,body);toast('Added to Journal',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(e){toast('Could not save it. Try again.');return}
-  if(svc){const name=[w.brand,w.model].filter(Boolean).join(' ')||'Watch';
-    if(await askConfirm('Add to your calendar?',`An all-day event “Service - ${name}” on ${fmtDate(r.d)} will be added to your phone's calendar.`,'Add',true))addToCalendar(r.d,'Service - '+name)}
+  if(svc)await askCal(w,r.d);
 }
+async function askCal(w,d){const name=[w.brand,w.model].filter(Boolean).join(' ')||'Watch';
+  if(await askConfirm('Add to your calendar?',`An all-day event “Service - ${name}” on ${fmtDate(d)} will be added to your phone's calendar.`,'Add',true))addToCalendar(d,'Service - '+name)}
+/* The day after a planned service the app asks whether it was done (owner, Dec 24 2026), once a day for each until it is answered:
+   Done = it becomes Last service; Not yet = a new date (a past one means it was done then). It never interrupts: it waits until nothing is open. */
+let svcAsking=false,svcT=0;
+async function svcAsk(){
+  clearTimeout(svcT);if(svcAsking||!loaded)return;const t=dkey(new Date());
+  const next=()=>{for(const w of watches)for(const e of svcDue(w))if((META.svcAsked||{})[e.id]!==t)return [w,e];return null};
+  if(!next())return;
+  const busy=()=>document.hidden||editing||TGM.run||$('#toast').classList.contains('show')||document.querySelector('.sheet.open,.wsheet.open,.tgpage.open,.avsheet.open,.avcrop.open,.cam.open,.pview.open,.confirm.open,.addmenu.open,.vmenu.open,#tgpk.on');
+  if(busy()){svcT=setTimeout(svcAsk,2500);return}
+  svcAsking=true;
+  try{let n;while(!document.hidden&&(n=next())){
+    const [w,e]=n,live=new Set(watches.flatMap(svcDue).map(x=>x.id));
+    META.svcAsked={...Object.fromEntries(Object.entries(META.svcAsked||{}).filter(([k])=>live.has(k))),[e.id]:t};saveMeta();
+    const a=await askConfirm('Was the service done?',`${wname(w)} had a service planned for ${fmtDate(e.d)}${e.n?` (${e.n})`:''}.`,'Done',true,'Not yet');if(a==null)continue;
+    let d=e.d,note=e.n;if(!a){await new Promise(r=>setTimeout(r,280));const m=await askJournal(true,e);if(!m)continue;d=m.d;note=m.n}
+    const old=watches.find(x=>x.id===w.id);if(!old)continue;const{id:_,...b}=old;
+    b.events=(d<=t?keepSvc(old.events||[],old.lastService):old.events||[]).map(x=>x.id===e.id?{...x,d,n:note}:x);if(d<=t&&d>String(old.lastService||''))b.lastService=d;b.updated=new Date().toISOString();
+    try{await write(w.id,b);toast(d<=t?`Last service: ${fmtDate(d)}`:`Service moved to ${fmtDate(d)}`,async()=>{const{id:__,...o}=old;await write(w.id,o)})}catch(x){toast('Could not save it. Try again.');continue}
+    if(d>t)await askCal(old,d);
+    await new Promise(r=>setTimeout(r,400));
+  }}finally{svcAsking=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(svcT);svcT=setTimeout(svcAsk,1500)}});
 /* Phone calendar (owner, Dec 16 2026): iPhone opens the worker's .ics, which iOS offers to add to Calendar;
    Android opens Google Calendar's new-event screen; both as one all-day event */
 function addToCalendar(d,title){
@@ -3963,11 +3990,11 @@ async function delJournal(id,eid,sure){
   let what='',msg='';
   if(eid.startsWith('w:')){const d=eid.slice(2);what='Worn · '+fmtDate(d);body.worn=wornOf(w).filter(x=>x!==d)}
   else if(eid.startsWith('t:')){const at=eid.slice(2),r=(w.tg||[]).find(x=>String(x.at)===at);if(!r)return;what='Timegrapher'+(r.pos?' · '+r.pos:'')+' · '+fmtDate(String(r.at).slice(0,10));body.tg=(w.tg||[]).filter(x=>String(x.at)!==at)}
-  else if(eid==='s:'){what='Service · '+fmtDate(String(w.lastService).slice(0,10));msg='Last service will be empty.';const l=svcLast(evs.filter(e=>String(e.d).slice(0,10)!==String(w.lastService).slice(0,10)),'');if(l)body.lastService=l;else delete body.lastService}
+  else if(eid==='s:'){what='Service · '+fmtDate(String(w.lastService).slice(0,10));msg='Last service will be empty.';const due=svcDue(w),l=svcLast(evs.filter(e=>!due.includes(e)&&String(e.d).slice(0,10)!==String(w.lastService).slice(0,10)),'');if(l)body.lastService=l;else delete body.lastService}
   else if(eid==='x:sold'){what='Sold · '+fmtDate(String(w.soldAt).slice(0,10));msg='The watch stays in Sold, only the date is removed.';delete body.soldAt}
   else if(eid==='x:bought'){what='Bought · '+fmtDate(String(w.acquired).slice(0,10));msg='Date acquired will be empty. Price and shop stay.';delete body.acquired}
   else{const e=evs.find(x=>x.id===eid);if(!e)return;what=`${JKN[e.k]||'Entry'} · ${fmtDate(e.d)}${e.n?' · '+e.n:''}`;body.events=evs.filter(x=>x.id!==eid);
-    if(e.k==='service'&&String(w.lastService||'').slice(0,10)===e.d){const l=svcLast(body.events,'');if(l)body.lastService=l;else delete body.lastService}}
+    if(e.k==='service'&&String(w.lastService||'').slice(0,10)===e.d){const due=svcDue(w),l=svcLast(body.events.filter(x=>!due.includes(x)),'');if(l)body.lastService=l;else delete body.lastService}}
   if(!sure&&!await askConfirm('Delete this entry?',what+(msg?'. '+msg:''),'Delete'))return;
   body.updated=new Date().toISOString();
   try{await write(id,body);toast('Entry deleted',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(x){toast('Could not delete it. Try again.')}
@@ -4103,8 +4130,8 @@ function showEditor(w,dr){lastVariants=[];autoPending=dr?!!dr.auto:!w;editSnap=n
      const del=()=>{const e=editing;if(!e||!sel.size)return;let evs=Array.isArray(e.events)?e.events.slice():[];
        for(const id of sel){
          if(id.startsWith('t:')){const at=id.slice(2);e.tg=(e.tg||[]).filter(x=>String(x.at)!==at)}
-         else if(id==='s:'){const ls=String(e.lastService||'').slice(0,10);const l=svcLast(evs.filter(x=>String(x.d).slice(0,10)!==ls),'');if(l)e.lastService=l;else delete e.lastService}
-         else{const x=evs.find(v=>v.id===id);if(!x)continue;evs=evs.filter(v=>v.id!==id);if(x.k==='service'&&String(e.lastService||'').slice(0,10)===x.d){const l=svcLast(evs,'');if(l)e.lastService=l;else delete e.lastService}}}
+         else if(id==='s:'){const ls=String(e.lastService||'').slice(0,10);const due=svcDue(e),l=svcLast(evs.filter(x=>!due.includes(x)&&String(x.d).slice(0,10)!==ls),'');if(l)e.lastService=l;else delete e.lastService}
+         else{const x=evs.find(v=>v.id===id);if(!x)continue;evs=evs.filter(v=>v.id!==id);if(x.k==='service'&&String(e.lastService||'').slice(0,10)===x.d){const due=svcDue(e),l=svcLast(evs.filter(y=>!due.includes(y)),'');if(l)e.lastService=l;else delete e.lastService}}}
        e.events=evs;const f=$('#f_lastService');if(f)f.value=e.lastService||'';sel.clear();draw()};
      box.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.ejsel!=null){const k=t.dataset.ejsel;sel.has(k)?sel.delete(k):sel.add(k);draw()}else if(t.hasAttribute('data-ejdel'))del()});
      if(editing&&editing.status==='wishlist'){box.innerHTML='<div class="jlist"><p class="jempty">This watch is not in your collection yet.</p></div>'}else draw()}
@@ -4866,13 +4893,13 @@ async function changeCurrency(sel){
   }catch(err){sel.value=prefs.currency;toast('Could not change the currency.')}
   finally{sel.disabled=false}
 }
-function askConfirm(title,msg,ok,safe){
+function askConfirm(title,msg,ok,safe,no){/* no = own text of the left button; then a tap outside is no answer (null) */
   return new Promise(res=>{
-    const c=$('#confirm');$('#cTitle').textContent=title;$('#cMsg').textContent=msg;$('#cOk').textContent=ok;$('#cOk').className=safe?'okb':'del';
+    const c=$('#confirm');$('#cTitle').textContent=title;$('#cMsg').textContent=msg;$('#cOk').textContent=ok;$('#cOk').className=safe?'okb':'del';$('#cCancel').textContent=no||'Cancel';
     c.classList.add('open');setTimeout(()=>$('#cCancel').focus(),30);
     const done=v=>{c.classList.remove('open');$('#cOk').onclick=$('#cCancel').onclick=c.onclick=null;res(v)};
     $('#cOk').onclick=e=>{e.stopPropagation();done(true)};$('#cCancel').onclick=e=>{e.stopPropagation();done(false)};
-    c.onclick=e=>{if(e.target===c)done(false)};
+    c.onclick=e=>{if(e.target===c)done(no?null:false)};
   });
 }
 async function del(id){
@@ -5290,7 +5317,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose
   else if(t.hasAttribute('data-cand'))pickCand(+t.dataset.cand);else if(t.hasAttribute('data-candback'))$('#backphoto').click();else{CANDS=null;showCands(null,'')}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
-  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#cCancel').click();else if(editing)leaveEdit();else closeSheet()});
+  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#confirm').onclick?.({target:$('#confirm')});else if(editing)leaveEdit();else closeSheet()});
 document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='pastebox'&&e.target.value.trim())applyAnswer(e.target.value);if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
@@ -5313,7 +5340,7 @@ window.WBGO=setTimeout(showPage,1000);/* the data are slow: show „Opening your
     render();showPage();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
-    if(first){first=false;purgeOld().catch(()=>{});draftLoad().catch(()=>{}).then(()=>cleanPhotos().catch(()=>{}));getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000)}
+    if(first){first=false;purgeOld().catch(()=>{});draftLoad().catch(()=>{}).then(()=>cleanPhotos().catch(()=>{}));getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000);svcT=setTimeout(svcAsk,1500)}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render();showPage()});
   /* QA Dec 21 2026: ask the browser to keep this app's data even when the phone runs low on space */
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
