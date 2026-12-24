@@ -2054,13 +2054,13 @@ html:not(.kbd) :focus{outline:none}
 .cands button[data-cand]{height:auto;min-height:52px}
 .phet>*{flex:none}
 .haddw,.lstats .ladd{white-space:nowrap}
-.tg3 b small{font-size:.667em}
+.tg3 b small{font-size:.6667em}.tg3>div{padding-right:2px}/* the longest value may use the room at the edge before it gets smaller */
 .hthumb:has(>svg.dial),.wsthumb:has(>svg.dial){background:var(--card)}/* a watch without a photo: dark tile in dark mode, like in Collection */
 @media (max-width:367px),(orientation:landscape) and (max-height:367px){
   .haddw,.lstats .ladd{padding:0 8px;gap:6px}
   .tgset label{padding:9px 8px!important}.tgset label>span{padding-right:9px}
   .tgsv svg{width:10px!important;height:10px!important;top:12px!important;right:6px!important}
-  .tg3>div{padding:0 9px}
+  .tg3>div{padding:0 2px 0 9px}
 }
 /* 44 px to tap on every phone (Dec 24 2026): --tp = half of what the phone-sized button height lacks to 44 px. An invisible ::after around the button adds it,
    nothing looks different; sideways at most 5 px, so neighbours don't take each other's taps. New button of height --bh: add it to the first or the second list.
@@ -4499,11 +4499,11 @@ function readForm(){
 }
 let saving=false;
 async function save(){
-  if(saving||!editing)return;const ed=editing,btn=$('[data-save]');let done=false;saving=true;
+  if(saving||!editing)return;const ed=editing,btn=$('[data-save]'),wait=photoJob;let done=false;saving=true;
   try{
-    if(photoJob){btn.disabled=true;const ok=await photoJob;if(editing!==ed)return;btn.disabled=false;if(!ok)return}/* the photo couldn’t be added: stay here, the reason is shown */
+    if(wait){btn.disabled=true;const ok=await wait;if(editing!==ed)return;btn.disabled=false;if(!ok)return}/* the photo couldn’t be added: stay here, the reason is shown */
     done=await saveNow();
-  }finally{saving=false;if(!done&&editing===ed)setTimeout(autoMaybe,0)}
+  }finally{saving=false;if(wait&&!done&&editing===ed)setTimeout(autoMaybe,0)}/* not saved after all: the lookup by the new photo may start */
 }
 async function saveNow(){
   const o=readForm();
