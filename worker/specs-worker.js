@@ -49,26 +49,45 @@ async function rates() {
 let MODELS = null, MODELS_AT = 0, SEARCH_OFF_UNTIL = 0;
 const DOWN = new Map(), NO_THINK_CFG = new Set(); // model -> time until which it is skipped (overloaded or too slow)
 
-/* Limit per internet address (Dec 22 2026), so nobody can use up the owner's prepaid Gemini credit: at most PER_MIN requests a
- * minute (counted in this warm instance) and PER_DAY a day (kept in the free KV memory under a scrambled address, deleted after
- * two days). If the KV memory doesn't answer, the lookup goes on. Answers: 'busy' = too many at once, 'limit' = the day is used up. */
-const PER_MIN = 30, PER_DAY = 200, HITS = new Map();
-async function overLimit(request, env) {
-  const ip = request.headers.get('CF-Connecting-IP') || '';
-  if (!ip) return '';
-  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(day + ip)));
-  const key = 'rl:' + day + ':' + [...h.slice(0, 10)].map(x => x.toString(16).padStart(2, '0')).join('');
+/* Limits (owner, Dec 24 2026), so that nobody can use up the prepaid Gemini credit: PER_MIN requests a minute and PER_DAY paid
+ * lookups a day from one address, ALL_DAY paid lookups a day from everybody together. An answer from the memory costs nothing and
+ * isn't counted. The day's numbers are kept in the free KV memory (under a scrambled address, deleted after two days); when the
+ * memory doesn't answer, this instance allows only NO_KV_DAY more. 'busy' = too many at once, 'limit' = the day is used up. */
+const PER_MIN = 30, PER_DAY = 20, ALL_DAY = 40, NO_KV_DAY = 5;
+const HITS = new Map(), SPENT = new Map();
+let NO_KV = { day: '', n: 0 };
+// A home or phone network gets a whole IPv6 /64 (practically endless addresses), so its first half counts as one address.
+function netOf(request) {
+  const ip = (request.headers.get('CF-Connecting-IP') || 'none').toLowerCase();
+  const v4 = ip.match(/(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4 || !ip.includes(':')) return v4 ? v4[1] : ip;
+  const [a, b] = ip.split('::'), head = a ? a.split(':') : [], tail = b ? b.split(':') : [];
+  const all = b === undefined ? head : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail];
+  return all.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+}
+function tooFast(request) {
+  const net = netOf(request), now = Date.now();
   if (HITS.size > 5000) HITS.clear();
-  const e = HITS.get(key) || { min: 0, n: 0, total: 0 };
+  const e = HITS.get(net) || { min: now, n: 0 };
   if (now - e.min > 60_000) { e.min = now; e.n = 0; }
-  if (++e.n > PER_MIN) { HITS.set(key, e); return 'busy'; }
-  if (env.CACHE) { try { e.total = Math.max(e.total, +(await env.CACHE.get(key)) || 0); } catch {} }
-  HITS.set(key, e);
-  if (e.total >= PER_DAY) return 'limit';
-  e.total++;
-  if (env.CACHE) { try { await env.CACHE.put(key, String(e.total), { expirationTtl: 172800 }); } catch {} }
-  return '';
+  e.n++; HITS.set(net, e);
+  return e.n > PER_MIN;
+}
+// Called right before the first paid AI call; counts the lookup at once, so lookups running at the same time count too.
+async function dayUsedUp(request, env) {
+  const day = new Date().toISOString().slice(0, 10);
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(day + netOf(request) + env.GEMINI_KEY)));
+  const mine = 'rl:' + day + ':' + [...h.slice(0, 10)].map(x => x.toString(16).padStart(2, '0')).join(''), all = 'rl:' + day + ':all';
+  let kv = !!env.CACHE;
+  const read = async k => { const n = +(await env.CACHE.get(k)) || 0; SPENT.set(k, Math.max(SPENT.get(k) || 0, n)); };
+  if (SPENT.size > 5000) SPENT.clear();
+  if (kv) { try { await Promise.all([read(mine), read(all)]); } catch { kv = false; } }
+  if ((SPENT.get(mine) || 0) >= PER_DAY || (SPENT.get(all) || 0) >= ALL_DAY) return true;
+  for (const k of [mine, all]) SPENT.set(k, (SPENT.get(k) || 0) + 1);
+  if (kv) { try { await Promise.all([mine, all].map(k => env.CACHE.put(k, String(SPENT.get(k)), { expirationTtl: 172800 }))); } catch { kv = false; } }
+  if (kv) return false;
+  if (NO_KV.day !== day) NO_KV = { day, n: 0 };
+  return ++NO_KV.n > NO_KV_DAY;
 }
 
 export default {
@@ -115,7 +134,8 @@ export default {
     if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
     if (!allowed) return json({ ok: false, error: 'origin' }, 403);
     if (!env.GEMINI_KEY) return json({ ok: false, error: 'not_set_up' }, 500);
-    { const over = await overLimit(request, env); if (over) return json({ ok: false, error: over }, 429); }
+    if (tooFast(request)) return json({ ok: false, error: 'busy' }, 429);
+    const used = async () => await dayUsedUp(request, env) ? json({ ok: false, error: 'limit' }, 429) : null;
 
     let body;
     try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
@@ -123,6 +143,7 @@ export default {
     if (typeof body.suggest === 'string') {
       const q = clean(body.suggest).slice(0, 80);
       if (q.length < 2) return json({ ok: false, error: 'empty' }, 400);
+      const stop = await used(); if (stop) return stop;
       const m = await models(env.GEMINI_KEY);
       if (m.badKey) return json({ ok: false, error: 'bad_key' }, 500);
       const prompt = `The owner of a watch collection app searched for a wristwatch by name: "${q}".
@@ -140,6 +161,7 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     if (typeof body.url === 'string' && body.url) {
       let u; try { u = new URL(body.url.trim()); } catch {}
       if (!u || !/^https?:$/.test(u.protocol) || body.url.length > 2000) return json({ ok: false, error: 'bad_url' }, 400);
+      const stop = await used(); if (stop) return stop;
       const m = await models(env.GEMINI_KEY);
       if (m.badKey) return json({ ok: false, error: 'bad_key' }, 500);
       const D = Date.now() + 9300;
@@ -177,6 +199,8 @@ Answer with JSON only: {"results":[{"brand":"official brand name","model":"model
     if (!photo && env.CACHE && cacheKey(typed)) {
       try { const hit = await env.CACHE.get(cacheKey(typed), 'json'); if (hit) return json({ ...hit, cached: true }); } catch {}
     }
+
+    { const stop = await used(); if (stop) return stop; }
 
     const K = env.GEMINI_KEY, t0 = Date.now();
     const m = await models(K);
