@@ -46,4 +46,5 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 ## Next
 - Not approved, only if the owner asks: larger system text (3.3, big change of the look), computer (3.4: Escape, low window, two windows). Open question: WB Beta, remove after the data are moved?
 - Owner moves Journal data from WB Beta to Watch Box: Beta → Profile → Save backup; Watch Box → Profile → Import wrist log and Journal from a backup file.
+- GitHub's alert e-mails don't reach the owner yet (Dec 24): he checks github.com/settings/notifications (Default notifications email; System → Actions → Email, only failed workflows). When he has set it, send a test: a failing run on the branch `tests-setup` (it can't be deleted from here).
 - Wait for the owner's feedback on the unconfirmed items above and fix what fails.
