@@ -5030,7 +5030,8 @@ async function exportBackup(){
 }
 /* QA Dec 22 2026: data from a backup file is tidied before it is saved, so a damaged or hand-edited file can't break a page
    (bad dates dropped, days listed once, unknown status -> Collection, odd values removed) */
-const okYmd=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(new Date(x+'T12:00:00'))&&new Date(x+'T12:00:00').toISOString().slice(0,10)===x;
+/* a real calendar day; counted without the phone's time zone (Dec 24 2026: noon in New Zealand is still the day before in UTC, so every date was dropped there) */
+const okYmd=x=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const t=new Date(0);t.setUTCFullYear(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8));return t.toISOString().slice(0,10)===x};
 function cleanW(w){
   const o={};
   for(const[k,v]of Object.entries(w||{})){
