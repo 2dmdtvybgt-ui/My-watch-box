@@ -1163,7 +1163,6 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .ptitle.under+.wchips{margin-top:16px}
 .ptitle .pref{font-size:15px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(calc(var(--ds0,170deg)))}
-.betatag{flex:none;display:flex;align-items:center;height:22px;font-size:12px;line-height:1;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:0 9px;border-radius:11px;background:#FF9500;color:#000;-webkit-mask-box-image:none!important}
 .fill.top:has(#fillstat:empty):not(:has(#variants *)){display:none}
 
 /* Beta: camera screen with a circle to line up the dial (the photo is cropped to it at full resolution) */
@@ -4921,11 +4920,11 @@ function cleanW(w){
   for(const k of['acquired','soldAt','lastService'])if(o[k]!=null&&!okYmd(String(o[k]).slice(0,10)))delete o[k];
   return o;
 }
-/* Wrist log only (owner): takes the wrist checks from a backup (e.g. from WB Beta) and adds them to the matching watches here,
+/* Wrist log only (owner): takes the wrist checks from a backup and adds them to the matching watches here,
    by id, else by brand + model (+ reference). Nothing else in this app is changed; days already logged stay. */
 async function importWorn(text){
   /* wrist log + Journal (owner, Dec 16 2026): takes wrist checks, Journal entries, Timegrapher readings and service dates from a backup
-     (e.g. a WB Beta backup) and adds them to the matching watches here; nothing already here is changed or removed */
+     and adds them to the matching watches here; nothing already here is changed or removed */
   let d;try{d=JSON.parse(text)}catch(e){return toast('That doesn’t look like a backup.')}
   const has=w=>w&&((Array.isArray(w.worn)&&w.worn.length)||(Array.isArray(w.events)&&w.events.length)||(Array.isArray(w.tg)&&w.tg.length)||w.lastService);
   const list=(Array.isArray(d?.watches)?d.watches:[]).filter(w=>w&&typeof w==='object').map(w=>({...cleanW(w),id:w.id})).filter(has);
@@ -5056,7 +5055,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.pt!=null){if(pgSel&&performance.now()-pgDragAt>400){const id=t.dataset.pt;pgSel.has(id)?pgSel.delete(id):pgSel.add(id);photoCtl()}}
   else if(t.hasAttribute('data-export'))exportBackup();
   else if(t.hasAttribute('data-wipe'))wipeAll();
-  else if(t.hasAttribute('data-sprestore'))spOpen('spRestore','Restore & Import',`<div class="bub"><div class="form"><div class="full"><button data-import>Restore from a backup file</button></div></div><p class="bp">Puts back the watches from a backup file, with their photos, wrist log and Journal. Watches in the backup replace the same watches here; watches added since stay.</p></div><div class="bub"><div class="form"><div class="full"><button data-importworn>Import wrist log and Journal</button></div></div><p class="bp">Adds only the wrist checks and Journal entries from a backup (for example from WB Beta) to the matching watches here. Nothing here is changed or removed.</p></div>`);
+  else if(t.hasAttribute('data-sprestore'))spOpen('spRestore','Restore & Import',`<div class="bub"><div class="form"><div class="full"><button data-import>Restore from a backup file</button></div></div><p class="bp">Puts back the watches from a backup file, with their photos, wrist log and Journal. Watches in the backup replace the same watches here; watches added since stay.</p></div><div class="bub"><div class="form"><div class="full"><button data-importworn>Import wrist log and Journal</button></div></div><p class="bp">Adds only the wrist checks and Journal entries from a backup to the matching watches here. Nothing here is changed or removed.</p></div>`);
   else if(t.hasAttribute('data-splic'))spOpen('spLic','Licences',`<div class="bub"><h3>Timegrapher</h3><p class="bp lictx">The Timegrapher’s sound analysis is a JavaScript port of tg by Marcello Mamino (Copyright © 2015 Marcello Mamino). It is free software under the GNU General Public License, version 2, and comes without any warranty.</p><div class="form"><div class="full"><a class="nrow lnk" href="LICENSE-tg" target="_blank" rel="noopener"><span>GNU GPL version 2</span><svg class=\"chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></div><div class="full"><a class="nrow lnk" href="https://github.com/vacaboja/tg" target="_blank" rel="noopener"><span>tg source code</span><svg class=\"chev\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></a></div></div></div>`);
   else if(t.hasAttribute('data-spback'))spClose(t.closest('.tgpage'));
   else if(t.hasAttribute('data-expmenu'))expMenu();

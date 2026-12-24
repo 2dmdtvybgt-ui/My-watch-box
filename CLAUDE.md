@@ -11,11 +11,11 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - If something fails twice, stop and propose a different approach.
 - Before asking for approval of a stage, always list in plain words everything it contains (Dec 24 2026).
 - Keep this file short (max one page); move details to `docs/history.md`.
-- After a change say: "Zavri Watch Box úplne, aj z prepínača aplikácií, a otvor ho znova z plochy." (WB Beta likewise when the beta changed.)
+- After a change say: "Zavri Watch Box úplne, aj z prepínača aplikácií, a otvor ho znova z plochy."
 
 ## What the app is
-- Watch collection app for the owner's iPhone (Home Screen web app, iOS 26 / Liquid Glass look, UI in English). Single file `index.html`; offline via `sw.js`. Free on GitHub Pages: https://2dmdtvybgt-ui.github.io/My-watch-box/ ("Watch Box"). Beta copy: `beta/` ("WB Beta", own data `watchbox-beta`).
-- Data only on the phone (IndexedDB `watchbox`); backups as a JSON file. Main and beta have separate storage on iOS.
+- Watch collection app for the owner's iPhone (Home Screen web app, iOS 26 / Liquid Glass look, UI in English). Single file `index.html`; offline via `sw.js`. Free on GitHub Pages: https://2dmdtvybgt-ui.github.io/My-watch-box/ ("Watch Box").
+- Data only on the phone (IndexedDB `watchbox`); backups as a JSON file.
 - Features: Home, Collection / Wishlist / Sold lists, watch page (Overview · Specs · Journal), editor in the same three parts, Wrist log (calendar, wrist checks, Wrist time), Timegrapher (microphone, GPL port of tg, `LICENSE-tg`; atomic time, moon phase), compare, backups, import of wrist log + Journal from a backup, Recently deleted (30 days).
 - Spec lookup: Cloudflare worker `worker/specs-worker.js` (https://watchbox-specs.dapacut.workers.dev) with Gemini + Google Search; a lookup never overwrites what the owner typed. Limits: 20 paid lookups a day per address, 40 for everybody (`PER_DAY`, `ALL_DAY`). No test addresses: test the worker locally with made-up AI answers.
 
@@ -23,9 +23,8 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - Money: only the prepaid Gemini key ($10, $5 monthly cap, no auto-reload). Nothing else paid. Key only as Cloudflare secret `GEMINI_KEY`; never ask for keys or card details in chat. No scraping Google.
 - Repo is public: never commit personal data.
 - The page may reach only itself and the worker: a new outside address must be added to the Content-Security-Policy line in `index.html`.
-- Work goes **straight into main** (`index.html`) since Dec 16 2026, 08:49; the beta only when the owner asks.
+- Work goes **straight into main** (`index.html`) since Dec 16 2026, 08:49. WB Beta (`beta/`) was removed on Dec 24 2026 at the owner's request.
 - Never re-add what the owner removed (list in `docs/history.md`, "Tried and removed").
-- Main vs beta differ only in: IndexedDB name, `localStorage` key (`wb-accent` / `wb-beta-accent`), app name and title (BETA capsule), icon paths, backup file name.
 
 ## How to work
 - `git pull` first (another chat may commit). Push to `main` = publish (Pages ~1 min, worker redeploys).
@@ -45,7 +44,7 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - Not yet confirmed on the owner's iPhone: calendar .ics via `x-safari-`, swipe-to-delete in the Journal, Timegrapher with a real watch, sticky part buttons in Safari, atomic clock swiper; Dec 20–21: scrolling inside `#scr` (tab bar fixed), tab swipe, name pencil, photo check, mic messages, 3 s offline open, field warnings, shrink-to-fit; Dec 22: no rotation, VoiceOver, "new version" notice; Dec 24: photos, Timegrapher and calendar with the Content-Security-Policy, opening without a flash, quick ✓ after a photo, bigger tap areas, the question after a planned service.
 
 ## Next
-- Refused by the owner (Dec 24 2026), don't do or propose again: larger system text (3.3), computer (3.4: Escape, low window, two windows). The QA plan is closed. Open question: WB Beta, remove after the data are moved?
-- Owner moves Journal data from WB Beta to Watch Box: Beta → Profile → Save backup; Watch Box → Profile → Import wrist log and Journal from a backup file.
+- Refused by the owner (Dec 24 2026), don't do or propose again: larger system text (3.3), computer (3.4: Escape, low window, two windows). The QA plan is closed.
+- If the owner misses something from WB Beta: its data stay in the phone until he deletes its icon. Bring the folder back (`git checkout 74abdff -- beta`), he saves a backup there and imports it in Watch Box → Profile → Restore & Import; without internet the old icon opens even without the folder.
 - GitHub's alert e-mails don't reach the owner yet (Dec 24): he checks github.com/settings/notifications (Default notifications email; System → Actions → Email, only failed workflows). When he has set it, send a test: a failing run on the branch `tests-setup` (it can't be deleted from here).
 - Wait for the owner's feedback on the unconfirmed items above and fix what fails.
