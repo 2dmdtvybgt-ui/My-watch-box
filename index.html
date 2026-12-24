@@ -29,7 +29,7 @@
    if the script never runs, the page shows by itself after 5 s. No transitions before that, or the closed menus would be seen fading out. */
 html:not(.go){background:light-dark(#f2f2f7,#000)}
 html:not(.go) body{visibility:hidden;animation:pageIn 0s 5s forwards}
-html:not(.go) :is(*,*::before,*::after){transition:none!important}
+html:not(.go) *,html:not(.go) *::before,html:not(.go) *::after{transition:none!important}
 @keyframes pageIn{to{visibility:visible}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
@@ -595,9 +595,9 @@ dt{color:var(--muted);font-size:14px}
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pic" id="pvpic"></div></div>
 <div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><svg class="camsvg" id="camsvg" aria-hidden="true"></svg><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
-<div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
+<div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" aria-label="Reference number" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="jask" role="dialog" aria-modal="true" aria-labelledby="jTitle"><div class="cbox"><h2 id="jTitle">Add to Journal</h2><div class="jtypes" id="jtypes"><button data-jt="service">Service</button><button data-jt="battery">Battery</button><button data-jt="note">Note</button></div><label class="pin jpin"><span>Date</span><input id="jdate" type="date"></label><label class="pin jpin jnotep"><span>Note</span><textarea id="jnote" rows="3" autocomplete="off" placeholder="Optional" maxlength="120"></textarea></label><div class="cbtns"><button id="jCancel">Cancel</button><button id="jOk" class="okb">Add</button></div></div></div>
-<div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Add to collection</h2><p id="pMsg"></p><div class="pin"><input id="pricein" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Add</button></div></div></div>
+<div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Add to collection</h2><p id="pMsg"></p><div class="pin"><input id="pricein" aria-label="Price paid" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Add</button></div></div></div>
 <div class="confirm" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><div class="cbox"><h2 id="cTitle"></h2><p id="cMsg"></p><div class="cbtns"><button id="cCancel">Cancel</button><button id="cOk" class="del">Delete</button></div></div></div>
 
 <style>
@@ -2076,6 +2076,11 @@ html:not(.kbd) :focus{outline:none}
 .seg button::after{inset:calc(var(--tp) - 5px) 0}.cseg:not(.dseg) button::after{inset:calc(var(--tp) - 4px) 0}
 .jtypes button::after{inset:-7px 0}.tgclear::after{inset:-6px 0}.tgpkh button::after{inset:-5px}.avtxt::after{inset:-3px -6px}#toastBtn::after{inset:-6px 0}.lnk::after{inset:-11px 0}.ejchk::after{inset:-11px}.mtsw::after{inset:-7px -4px}
 .hday .tp{position:absolute;inset:max(var(--tp),-3px)}
+/* What is faded out can't be reached by VoiceOver or a keyboard either (Dec 24 2026): the closed Add menu, the header's copies of Add watch and Wrist check, the tab bar on Profile */
+.addmenu{visibility:hidden;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s,visibility 0s linear .42s}.addmenu.open{visibility:visible;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s,visibility 0s}
+#homeView .hstick>.hbtns2,.lstick>.bar #addBtn{visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
+#homeView .hstick.stuck>.hbtns2,.lstick.stuck>.bar #addBtn{visibility:visible;transition:opacity .2s,visibility 0s}
+#dock{transition:transform .35s var(--ease),opacity .25s,visibility 0s}body.in-profile #dock{visibility:hidden;transition:transform .35s var(--ease),opacity .25s,visibility 0s linear .35s}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -3322,7 +3327,7 @@ function renderWS(){
   const q=WS.q.trim().toLowerCase();
   const rest=all.filter(w=>(w.status||'collection')==='collection'&&!wornOf(w).includes(k)&&(!q||fold([wname(w),w.ref].filter(Boolean).join(' ')).includes(fold(q))))
     .sort((a,b)=>(wornOf(b).length-wornOf(a).length)||wname(a).localeCompare(wname(b)));
-  const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" placeholder="Search brand, model, reference" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
+  const coll=`<h3 class="wsh">Collection</h3><label class="wssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="wsq" type="search" aria-label="Search your collection" placeholder="Search brand, model, reference" value="${esc(WS.q)}" enterkeyhint="search" autocomplete="off"></label>
     ${rest.length?rest.map(w=>`<button class="wsrow" data-wsadd="${esc(w.id)}" aria-label="Add ${esc(wname(w))}"><span class="wsthumb">${picHtml(w)}</span><span class="wstx"><b>${esc(wname(w))}</b><small>${esc([w.brand,ago(w)].filter(Boolean).join(' · '))}</small></span><span class="wsplus" aria-hidden="true">${plus}</span></button>`).join(''):`<p class="wsnone">${q?'No watch matches.':all.some(w=>(w.status||'collection')==='collection')?'Every watch in your collection is logged for this day.':'No watches in your Collection yet.'}</p>`}`;
   const keepFocus=document.activeElement?.id==='wsq',st=b.scrollTop,ow=$('#wsweeks'),sl=ow&&WS.keepX?ow.scrollLeft:null;WS.keepX=true;
   b.innerHTML=strip+(k>today?'<p class="wsnone">Future days can’t be logged.</p>':onw+coll);
