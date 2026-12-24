@@ -1,0 +1,20 @@
+# Twice a day: is the lookup service alive and is nobody using up the Gemini credit? (tests/service-check.mjs)
+# When something is wrong, GitHub e-mails whoever last changed the times below. GitHub stops the daily runs after 60 days without any change
+# in the project (Actions → Kontrola vyhľadávania → Enable workflow starts them again).
+name: Kontrola vyhľadávania
+on:
+  schedule:
+    - cron: '17 7 * * *' # 8:17 in Slovakia (9:17 in summer): yesterday and today
+    - cron: '47 18 * * *' # the evening: today
+    - cron: '*/10 * 24 12 *' # only on Dec 24 2026, to see who gets the e-mails; to be removed
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kontrola:
+    name: Kontrola
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node tests/service-check.mjs
