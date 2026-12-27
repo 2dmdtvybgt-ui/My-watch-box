@@ -2070,6 +2070,16 @@ body.in-home .toast{bottom:max(calc(120px + var(--sab)),146px)}
 .pkres .avgrp button{padding:0 4px}@media (max-width:359px),(orientation:landscape) and (max-height:359px){.pkres .avgrp{gap:8px}.pkres .avgrp button{font-size:16px;padding:0 2px}}
 .spin .pkres{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,visibility 0s .16s,transform 0s .16s}
 .pkp{position:absolute;left:0;right:0;bottom:calc(var(--pkg) + 70px);margin:0;text-align:center;font-size:17px;font-weight:500;color:var(--muted);opacity:0;transition:opacity .16s}.spin .pkp{opacity:1;transition:opacity .25s .2s}
+/* the sheet of one notification: the Wrist check sheet's look, as high as its content */
+#nsheet .wspanel{height:auto;padding-bottom:calc(16px + var(--sab))}#nsheet .wshead{padding-bottom:12px}
+.ncard{margin:0 var(--mx);padding:0 16px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 34px}.ncard.mtrow{min-height:48px}
+.whl{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:206px;margin-top:12px;padding:8px 0;box-sizing:border-box;font-size:24px;font-variant-numeric:tabular-nums;transition:opacity .25s}.whl.off{opacity:.28}
+.whl::before{content:"";position:absolute;left:14px;right:14px;top:84px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.whl em{position:relative;font-style:normal;margin-top:-4px}
+.wcol{position:relative;width:72px;height:190px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.wcol.ap{width:92px}.wcol::-webkit-scrollbar{display:none}
+.wcol::before,.wcol::after{content:"";display:block;height:76px}
+.wcol button{display:block;width:100%;height:38px;min-height:38px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;line-height:38px;text-align:center;scroll-snap-align:center}.wcol span{display:block}
+@media (max-width:374px),(orientation:landscape) and (max-height:374px){#nsheet h2{font-size:22px}}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2221,7 +2231,7 @@ const ACCENTS=[['blue','Blue','#0063CF','#51A8FF','#007AFF','#0063CF','#fff'],['
 /* VoiceOver and keyboards see only the top-most page, sheet or dialog: everything under it is inert while it is open (Dec 22 2026).
    The focus frame shows only while a keyboard is used (html.kbd). */
 {
-  const LAYERS=['#sheet.open','#wsheet.open','.tgpage.open','.avsheet.open','.avcrop.open','#tgpk.on','#cam.open','#pview.open','#pick.open','.confirm.open'],KIND='.pick,.sheet,.wsheet,.tgpage,.avsheet,.avcrop,#tgpk,.cam,.pview,.confirm';
+  const LAYERS=['#sheet.open','.wsheet.open','.tgpage.open','.avsheet.open','.avcrop.open','#tgpk.on','#cam.open','#pview.open','#pick.open','.confirm.open'],KIND='.pick,.sheet,.wsheet,.tgpage,.avsheet,.avcrop,#tgpk,.cam,.pview,.confirm';
   const stack=[];let lastBtn=null;
   document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.classList.add('kbd')},true);
   document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
@@ -2438,6 +2448,7 @@ const picHtml=w=>photoSrc(w.photo)?`<img alt="" decoding="async" src="${esc(phot
 
 function toast(msg,undo,lab){
   $('#toastMsg').textContent=msg;const b=$('#toastBtn');b.hidden=!undo;b.textContent=lab||'Undo';b.onclick=undo?()=>{undo();hideToast()}:null;
+  {const p=document.querySelector('#nsheet.open .wspanel');$('#toast').style.cssText=p?`z-index:80;bottom:${p.offsetHeight+12}px`:''}/* over the sheet of a notification: above its top edge, or it would lie on the wheel */
   $('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(hideToast,undo?7000:3500);
 }
 function hideToast(){$('#toast').classList.remove('show')}
@@ -3389,15 +3400,15 @@ function renderWS(){
 /* swipe down to close (owner): from the grabber/title anywhere, or from the list when it is scrolled to the top */
 {
   let y0=0,x0=0,lock=0,dy=0,drag=false,t0=0;
-  const pan=()=>$('.wspanel');
+  const pan=()=>document.querySelector('.wsheet.open .wspanel');
   document.addEventListener('touchstart',e=>{
-    if(!WS.open||!e.target.closest('.wspanel'))return;
-    const body=$('#wsbody'),inHead=!!e.target.closest('.wsgrab,.wshead');
-    if(!inHead&&(body.scrollTop>0||e.target.closest('input,.wsweeks')))return;
+    const p=pan();if(!p||!p.contains(e.target))return;
+    const inHead=!!e.target.closest('.wsgrab,.wshead');
+    if(!inHead&&(p.querySelector('.wsbody')?.scrollTop>0||e.target.closest('input,.wsweeks,.whl')))return;
     drag=true;y0=e.touches[0].clientY;x0=e.touches[0].clientX;lock=0;dy=0;t0=performance.now();pan().style.transition='none';
   },{passive:true});
   document.addEventListener('touchmove',e=>{
-    if(!drag)return;dy=e.touches[0].clientY-y0;
+    if(!drag)return;if(!pan()){drag=false;return}dy=e.touches[0].clientY-y0;
     if(!lock){const dx=Math.abs(e.touches[0].clientX-x0);if(dx<8&&Math.abs(dy)<8)return;lock=dx>Math.abs(dy)?2:1}
     if(lock===2){drag=false;pan().style.transform='';pan().style.transition='';return}
     if(dy<=0){pan().style.transform='';return}
@@ -3405,9 +3416,9 @@ function renderWS(){
     pan().style.transform=`translateY(${dy}px)`;
   },{passive:false});
   document.addEventListener('touchend',()=>{
-    if(!drag)return;drag=false;const p=pan(),v=dy/Math.max(1,performance.now()-t0);
+    if(!drag)return;drag=false;const p=pan(),v=dy/Math.max(1,performance.now()-t0);if(!p)return;
     p.style.transition='';
-    if(dy>120||(dy>40&&v>.6))wsClose();else p.style.transform='';
+    if(dy>120||(dy>40&&v>.6))(WS.open?wsClose:nClose)();else p.style.transform='';
   });
 }
 /* remove the day from the chosen watches' logs, with Undo */
@@ -3696,7 +3707,7 @@ let profFrom='home';
 {
   let sw=null;const pg=()=>document.querySelector('main');
   document.addEventListener('touchstart',e=>{
-    if(tab!=='profile'||innerWidth>=700||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open||document.querySelector('.tgpage.open'))return;/* a sub page is open: only it goes back (owner, Dec 20 2026) */
+    if(tab!=='profile'||innerWidth>=700||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||document.querySelector('.tgpage.open,.wsheet.open,.avsheet.open'))return;/* a sub page or a sheet is open: only it goes back (owner, Dec 20 2026) */
     const t=e.touches[0];if(t.clientX>24)return;
     sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false,busy:false};
   },{passive:true});
@@ -5037,7 +5048,7 @@ function renderSettings(){
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
     <div class="pcard"><button type="button" class="pcav avprev" data-avpick aria-label="Change profile photo"></button><div class="pcnl"><input class="pcname" id="pname" readonly placeholder="Your name" autocomplete="name" autocapitalize="words" enterkeyhint="done" maxlength="40" aria-label="Your name"><button type="button" class="pcpen" data-pnedit aria-label="Edit name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.6 3.9a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.4 19.1 3.6 20.4l1.3-4.8z"/><path d="M14.6 5.9l3.5 3.5"/></svg></button></div></div>
     <div class="bub"><h3>Preferences</h3><div class="form"><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><div class="full mtrow"><span>Pick today’s watch</span><span class="mtsw" role="switch" tabindex="0" aria-checked="true" aria-label="Pick today’s watch" data-pick><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div><p class="bp">Meetup mode hides all prices, so you can show your collection to others. Pick today’s watch is the button above the menu on Home; it goes away once you choose.</p></div>
-    <div class="bub"><h3>Notifications</h3><div class="form">${[['wrist','Morning wrist check'],['svc','Service and warranty'],['backup','Backup reminder']].map(([k,l],i)=>`<div class="full mtrow"><span>${l}</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="${l}" data-note="${k}"><i></i></span></div>${i?'':`<label hidden><span>Time</span><select id="ntime">${Array.from({length:29},(_,i)=>{const m=300+15*i,v=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return `<option value="${v}">${esc(new Date(2000,0,1,0,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}</option>`}).join('')}</select></label>`}`).join('')}</div>
+    <div class="bub"><h3>Notifications</h3><div class="form">${Object.entries(NOTES).map(([k,[l]])=>`<div class="full"><button type="button" class="nrow" data-nopen="${k}" aria-haspopup="dialog"><span>${l}</span><span class="nval"><span class="nt"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button></div>`).join('')}</div>
       <p class="bp">They come even when the app is closed. The app’s service gets only their times, never your watches. A phone can stop delivering them, so keep important days in your calendar too.</p></div>
     <div class="bub"><h3>Backup</h3><button type="button" class="bkbtn" data-export>Save backup (<span class="nW"></span>)</button>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button type="button" class="nrow" data-sprestore><span>Restore &amp; Import</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
@@ -5055,7 +5066,6 @@ function renderSettings(){
     {const pn=$('#pname');/* profile name (owner, Dec 20 2026): typed straight into the card, saved when you leave the field */
      pn.addEventListener('blur',()=>{pn.readOnly=true;pn.scrollLeft=0});pn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pn.blur()}});
      pn.addEventListener('change',()=>{const n=pn.value.trim().slice(0,40);pn.value=n;if(n)prefs.name=n;else delete prefs.name;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))})}
-    $('#ntime').addEventListener('change',e=>{META.note={...META.note,time:e.target.value};saveMeta();noteSoon()});
     $('#wstart').addEventListener('change',e=>{prefs.weekStart=+e.target.value;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'));render()});
   }
   $('[data-meetup]')?.setAttribute('aria-checked',String(!!prefs.meetup));$('[data-pick]')?.setAttribute('aria-checked',String(prefs.pick!==false));avSync();$('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());noteShow();applyAccent(prefs.accent);
@@ -5067,8 +5077,9 @@ function renderSettings(){
 /* ===== Notifications (owner, Dec 27 2026; on trial) =====
    The phone works out what is to be said and when (notePlan), keeps the texts in its own storage (kv „notes“) and tells the service only the times. At each
    time the service wakes sw.js, which shows what is due. META.note = {wrist, svc, backup: switched on, time, since, key, times, mark, at, miss, seen, old}:
-   it belongs to this phone and isn't in backups. */
-const NOTE_KINDS=['wrist','svc','backup'];
+   it belongs to this phone and isn't in backups. hm = the time of each kind (owner, Dec 27 2026); time = the only one there was before, for the wrist check. */
+const NOTES={wrist:['Wrist check','Every day'],svc:['Service and warranty','Before it’s due'],backup:['Backup reminder','When one is due']},NOTE_KINDS=Object.keys(NOTES);
+const noteAt=k=>META.note?.hm?.[k]||(k==='wrist'?META.note?.time||'08:00':'09:00');
 const noteUrl=()=>SPECS_API.replace(/\/specs$/,'')+'/?push',noteCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const noteOn=k=>!!META.note?.[k]&&noteCan()&&Notification.permission==='granted';
 /* the next 60 days: a morning without a wrist check, the day before a service, 30 and 7 days before a warranty ends, a backup once a week while it is due */
@@ -5077,13 +5088,13 @@ function notePlan(now=Date.now()){
   const cut=d=>d.split('-').map(Number),plus=(d,n)=>{const[y,m,x]=cut(d);return dkey(new Date(y,m-1,x+n,12))},at=(d,hm)=>{const[y,m,x]=cut(d),[h,i]=hm.split(':').map(Number);return +new Date(y,m-1,x,h,i)};
   const add=(t,title,body,tag,open)=>{if(t>now&&t<now+60*864e5)out.push({at:t,title,body,tag,open})},today=dkey(new Date(now));
   const worn=new Set(own.flatMap(w=>wornOf(w).filter(d=>d>=today)));
-  if(N.wrist&&own.length)for(let i=0;i<60;i++){const d=plus(today,i);if(!worn.has(d))add(at(d,N.time||'08:00'),'What’s on your wrist today?','Tap and pick your watch.','wrist','wrist')}
+  if(N.wrist&&own.length)for(let i=0;i<60;i++){const d=plus(today,i);if(!worn.has(d))add(at(d,noteAt('wrist')),'What’s on your wrist today?','Tap and pick your watch.','wrist','wrist')}
   if(N.svc)for(const w of own){
-    for(const e of Array.isArray(w.events)?w.events:[]){const d=String(e.d).slice(0,10);if(e.k==='service'&&okYmd(d))add(at(plus(d,-1),'09:00'),'Service tomorrow',nm(w)+(e.n?': '+e.n:''),'svc-'+w.id,'journal:'+w.id)}
-    if(okYmd(w.warranty)&&!warDone(w))for(const n of[30,7])add(at(plus(w.warranty,-n),'09:00'),`Warranty ends in ${n} days`,`${nm(w)}. ${mechW(w)?'Measure':'Check'} it while it can still be repaired for free.`,'war-'+w.id,(mechW(w)?'measure:':'watch:')+w.id)}
+    for(const e of Array.isArray(w.events)?w.events:[]){const d=String(e.d).slice(0,10);if(e.k==='service'&&okYmd(d))add(at(plus(d,-1),noteAt('svc')),'Service tomorrow',nm(w)+(e.n?': '+e.n:''),'svc-'+w.id,'journal:'+w.id)}
+    if(okYmd(w.warranty)&&!warDone(w))for(const n of[30,7])add(at(plus(w.warranty,-n),noteAt('svc')),`Warranty ends in ${n} days`,`${nm(w)}. ${mechW(w)?'Measure':'Check'} it while it can still be repaired for free.`,'war-'+w.id,(mechW(w)?'measure:':'watch:')+w.id)}
   const b=N.backup&&backupDue();
-  if(b){const from=Math.max(b,N.since||0);let d=dkey(new Date(from));if(at(d,'09:00')<=from)d=plus(d,1);while(at(d,'09:00')<=now)d=plus(d,7);
-    for(let i=0;i<4;i++)add(at(plus(d,7*i),'09:00'),'Back up your watches',META.lastBackup?`The last backup is from ${fmtDate(dkey(new Date(META.lastBackup)))}.`:'They’re saved only on this phone.','backup','backup')}
+  if(b){const from=Math.max(b,N.since||0),hm=noteAt('backup');let d=dkey(new Date(from));if(at(d,hm)<=from)d=plus(d,1);while(at(d,hm)<=now)d=plus(d,7);
+    for(let i=0;i<4;i++)add(at(plus(d,7*i),hm),'Back up your watches',META.lastBackup?`The last backup is from ${fmtDate(dkey(new Date(META.lastBackup)))}.`:'They’re saved only on this phone.','backup','backup')}
   return out.sort((x,y)=>x.at-y.at)}
 let noteT=0,noteRun=null;
 const noteSoon=()=>{if(!META.note)return;clearTimeout(noteT);noteT=setTimeout(()=>{noteT=0;noteSync().catch(()=>{})},1500)};
@@ -5113,7 +5124,7 @@ async function noteSend(test,again){
   if(!any){await sub.unsubscribe();N.mark=''}
   saveMeta();return true}
 async function noteFlip(k){
-  const on=!noteOn(k),N=META.note=META.note||{time:'08:00'};
+  const on=!noteOn(k),N=META.note=META.note||{};
   if(on){
     if(!noteCan())return toast(isInstalled()?'This phone doesn’t allow notifications from web apps.':'Add the app to your Home Screen first and turn them on there.');
     const first=!NOTE_KINDS.some(noteOn);let p=Notification.permission;if(p!=='granted')try{p=await Notification.requestPermission()}catch(e){}
@@ -5122,19 +5133,40 @@ async function noteFlip(k){
     try{if(!await noteSync(first))throw 0;if(first)toast('Notifications are on. The first one is on its way.')}
     catch(e){delete N[k];noteShow();saveMeta();toast(navigator.onLine?'Couldn’t turn it on. Try again in a while.':'No connection. Try again when you’re online.')}
   }else{delete N[k];noteShow();saveMeta();noteSync().catch(()=>{})}}
-function noteShow(){const v=$('#settingsView');for(const t of v.querySelectorAll('[data-note]'))t.setAttribute('aria-checked',String(noteOn(t.dataset.note)));const s=$('#ntime');if(s){s.value=META.note?.time||'08:00';s.closest('label').hidden=!noteOn('wrist')}}
-document.addEventListener('click',e=>{const t=e.target.closest?.('[data-note]');if(t)noteFlip(t.dataset.note)});
+function noteShow(){
+  for(const b of document.querySelectorAll('[data-nopen]'))b.querySelector('.nt').textContent=noteOn(b.dataset.nopen)?hmTxt(noteAt(b.dataset.nopen)):'Off';
+  const t=$('#nsheet [data-note]');if(t){const on=noteOn(t.dataset.note);t.setAttribute('aria-checked',String(on));const w=$('#nsheet .whl');w.classList.toggle('off',!on);w.inert=!on}}
+/* The sheet of one notification (owner, Dec 27 2026, picked from ten drawings): its switch and a wheel with hours and quarters of an hour (the service looks four times an hour).
+   The wheel is a list that snaps; the numbers get their round look from wheelDraw. It is saved as soon as it stands still, and when the sheet closes. */
+const hmTxt=hm=>{const[h,m]=hm.split(':');return new Date(2000,0,1,+h,+m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})},WI=38,NS={k:'',t:0},wheelAt=c=>Math.max(0,Math.min(c.children.length-1,Math.round(c.scrollTop/WI)));
+function wheelDraw(c){const v=c.scrollTop/WI;for(let i=0;i<c.children.length;i++){const d=i-v,a=Math.abs(d),x=c.children[i].firstChild.style;if(a>3.5){x.opacity=0;continue}
+  x.transform=`translateY(${(Math.sin(d*.42)*84-d*WI).toFixed(1)}px) scaleY(${Math.max(0,Math.cos(d*.42)).toFixed(3)})`;x.opacity=Math.max(0,1-.5*Math.min(a,1)-.17*Math.max(0,a-1)).toFixed(3)}}
+function nRead(){
+  clearTimeout(NS.t);const k=NS.k;if(!k)return;const[h,m]=[...document.querySelectorAll('#nsheet .wcol')].map(c=>{const i=wheelAt(c);[...c.children].forEach((b,n)=>b.setAttribute('aria-selected',String(n===i)));return i}),hm=String(h).padStart(2,'0')+':'+String(m*15).padStart(2,'0');
+  if(!noteOn(k)||hm===noteAt(k))return;META.note={...META.note,hm:{...META.note.hm,[k]:hm}};noteShow();saveMeta();noteSoon()}
+function nOpen(k){
+  let s=$('#nsheet');
+  if(!s){
+    const ap=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hour12,col=(l,n,f)=>`<div class="wcol${ap?' ap':''}" role="listbox" aria-label="${l}">${[...Array(n)].map((_,i)=>`<button type="button" role="option" tabindex="-1" data-wi="${i}"><span>${f(i)}</span></button>`).join('')}</div>`;
+    s=document.createElement('div');s.id='nsheet';s.className='wsheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');
+    s.innerHTML=`<button class="wsback" data-nclosex aria-label="Close" tabindex="-1"></button><div class="wspanel"><div class="wsgrab"></div><div class="wshead"><h2></h2><button type="button" class="wsdone" data-nclosex>Done</button></div><div class="ncard mtrow"><span></span><span class="mtsw" role="switch" tabindex="0" aria-checked="false"><i></i></span></div><div class="ncard whl">${col('Hour',24,i=>ap?`${i%12||12} ${i<12?'AM':'PM'}`:i)}${ap?'':'<em aria-hidden="true">:</em>'}${col('Minutes',4,i=>String(i*15).padStart(2,'0'))}</div></div>`;
+    document.body.appendChild(s);for(const c of s.querySelectorAll('.wcol'))c.addEventListener('scroll',()=>{wheelDraw(c);clearTimeout(NS.t);NS.t=setTimeout(nRead,140)},{passive:true})}
+  NS.k=k;const[l,when]=NOTES[k],sw=s.querySelector('.mtsw');s.setAttribute('aria-label',l);s.querySelector('h2').textContent=l;s.querySelector('.mtrow>span').textContent=when;sw.dataset.note=k;sw.setAttribute('aria-label',l);noteShow();
+  const hm=noteAt(k).split(':');s.querySelectorAll('.wcol').forEach((c,i)=>{c.scrollTop=(i?Math.round(hm[1]/15):+hm[0])*WI;wheelDraw(c)});nRead();
+  SCR.style.overflowY='hidden';requestAnimationFrame(()=>s.classList.add('open'))}
+function nClose(){const s=$('#nsheet');if(!s||!NS.k)return;nRead();NS.k='';s.classList.remove('open');s.querySelector('.wspanel').style.transform='';SCR.style.overflowY=''}
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-note],[data-nopen],[data-nclosex],[data-wi]');if(!t)return;const d=t.dataset;if(d.note)noteFlip(d.note);else if(d.nopen)nOpen(d.nopen);else if(d.wi)t.parentElement.scrollTo({top:d.wi*WI,behavior:'smooth'});else nClose()});
 /* a tapped notification: sw.js leaves here what it was about */
 async function noteOpen(){
   let o=null;try{o=await IDB.get('kv','open');if(o)await IDB.del('kv','open')}catch(e){}
   if(!o||Date.now()-o.at>12e4||!loaded||editing||TGM.run)return;
-  const[k,id]=String(o.what).split(':'),w=watches.find(x=>x.id===id&&x.status!=='deleted');if($('#sheet').classList.contains('open'))closeSheet();
+  const[k,id]=String(o.what).split(':'),w=watches.find(x=>x.id===id&&x.status!=='deleted');if($('#sheet').classList.contains('open'))closeSheet();nClose();
   if(k==='wrist'){HOME.day=dkey(new Date());if(!WS.open)wsOpen()}
   else if(k==='backup'){profFrom=tab==='profile'?profFrom:tab;tab='profile';render();requestAnimationFrame(()=>{const b=$('#settingsView .bkbtn');if(b)SCR.scrollTo(0,b.getBoundingClientRect().top+SCR.scrollTop-innerHeight/2)})}
   else if(k==='measure'&&w)tgFor(w.id);
   else if(w){showDetail(w.id);if(k==='journal')$('#panel [data-dtab=journal]')?.click()}}
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='open')noteOpen()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)noteOpen();else if(noteT){clearTimeout(noteT);noteT=0;noteSync().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)noteOpen();else if(nRead(),noteT){clearTimeout(noteT);noteT=0;noteSync().catch(()=>{})}});
 /* the app is being reset: the service forgets this phone (at most 3 s, so it works without internet too) */
 async function noteOff(){if(!META.note)return;const N=META.note;for(const k of NOTE_KINDS)delete N[k];await Promise.race([noteSync().catch(()=>{}),new Promise(f=>setTimeout(f,3000))])}
 /* the Timegrapher with a watch picked */

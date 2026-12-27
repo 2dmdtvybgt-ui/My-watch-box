@@ -61,7 +61,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Names on cards: always one line, a longer one ends with three dots (two lines were tried and removed). Text gaps in every watch card (Home and the lists): 12px top, 16px sides, 14px bottom, i.e. about 17px from the letters to the left and bottom edge, so the text sits well inside the rounded corner (owner, Dec 27 2026).
 
 ## Notifications and warranty (Dec 27 2026)
-- Profile › Notifications: rows 46px with `.mtsw`, a row that depends on a switch (Time) shows only while it is on. Texts: title up to 30 characters, one short sentence, watch by its model only.
+- Profile › Notifications (owner, picked from ten drawings and three films, Dec 27 2026): one row for each kind, `.nrow` with its time (or Off) and a chevron, so a time always stands beside the name it belongs to. A tap opens the sheet of that one (`#nsheet`, the Wrist check sheet's look, as high as its content): grabber, title 28px (22px under 375px) + Done, a card with the switch (Every day / Before it’s due / When one is due), 12px, a card with the wheel. Wheel: numbers 24px, rows 38px, bar 38px with radius 12, hours and quarters of an hour; dimmed to 28% while it is off. A message lies above the sheet's top edge, never on the wheel. Texts: title up to 30 characters, one short sentence, watch by its model only.
 - Reminder card on Home (`.notice.nwar`): photo 64px (radius 18), title 17px bold, text 15px, two `.avgrp` buttons (accent + grey `.avno`). One card at a time: install → warranty → backup.
 - Chips under a date field (`.wyrs`): 30px high, one of them on = accent; the second row belongs to the field above (no line between them).
 
