@@ -57,7 +57,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 
 ## Tab bar and lists (Dec 27 2026, owner's pick 10B)
 - Five icons, no labels: Home, Collection, Wishlist, Wrist log, Timegrapher. Sold is a list of Collection: title + chevron (`.lsw`, .56em, `--muted`) opens the menu `.vmenu.lsm` right under it (95% card, it lies over the price).
-- Names on cards: always one line, a longer one ends with three dots (two lines were tried and removed).
+- Names on cards: always one line, a longer one ends with three dots (two lines were tried and removed). Text gaps in every watch card (Home and the lists): 12px top, 16px sides, 14px bottom, i.e. about 17px from the letters to the left and bottom edge, so the text sits well inside the rounded corner (owner, Dec 27 2026).
 
 ## Notifications and warranty (Dec 27 2026)
 - Profile › Notifications: rows 46px with `.mtsw`, a row that depends on a switch (Time) shows only while it is on. Texts: title up to 30 characters, one short sentence, watch by its model only.

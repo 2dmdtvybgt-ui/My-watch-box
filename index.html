@@ -455,7 +455,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .hcard{flex:0 0 min(calc(40*var(--vw)),170px);scroll-snap-align:start;display:flex;flex-direction:column;border:0;margin:0;padding:0;background:var(--card);color:var(--ink);border-radius:22px;corner-shape:squircle;overflow:hidden;text-align:left;min-height:0;font-weight:400}
 .hcard:active{transform:scale(.97)}
 .hcard .pic{border-radius:0}.hcard .pic img{width:100%;height:100%;object-fit:cover}
-.hcard .cbody{display:flex;flex-direction:column;padding:8px 12px 10px;min-width:0}
+.hcard .cbody{display:flex;flex-direction:column;padding:12px 16px 14px;min-width:0}
 .hcard .brand{font-size:13px;color:var(--muted)}.hcard .model{font-size:15px;font-weight:600}
 .hcard .brand,.hcard .model{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Wrist check: sticky at the bottom of a collection watch's page */
@@ -620,7 +620,7 @@ button.prow:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .ghost-card{color:var(--muted)}
 @media(hover:hover){.card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1)}}
 .pic{border-bottom:0}
-.cbody{padding:12px 14px 14px}
+.cbody{padding:12px 16px 14px} /* the same as on Home; about 17 px from the letters to the card's left and bottom edge, so the text sits well inside the rounded corner (owner, Dec 27 2026) */
 .brand{font-size:13px;color:var(--muted);font-weight:400}
 .model{font-size:16px;font-weight:600}
 .ghost-card{background:var(--fill);border-radius:22px}
