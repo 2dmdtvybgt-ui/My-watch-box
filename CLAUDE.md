@@ -16,8 +16,9 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 ## What the app is
 - Watch collection app for the owner's iPhone (Home Screen web app, iOS 26 / Liquid Glass look, UI in English). Single file `index.html`; offline via `sw.js`. Free on GitHub Pages: https://2dmdtvybgt-ui.github.io/My-watch-box/ ("Watch Box").
 - Data only on the phone (IndexedDB `watchbox`); backups as a JSON file.
-- Features: Home, Collection / Wishlist / Sold lists, watch page (Overview · Specs · Journal), editor in the same three parts, Wrist log (calendar, wrist checks, Wrist time), Timegrapher (microphone, GPL port of tg, `LICENSE-tg`; atomic time, moon phase), compare, backups, import of wrist log + Journal from a backup, Recently deleted (30 days).
+- Features: Home, Collection / Wishlist lists (Sold opens from Collection's title), watch page (Overview · Specs · Journal with an accuracy chart), editor in the same three parts, Wrist log (calendar, wrist checks, Wrist time), Timegrapher (microphone, GPL port of tg, `LICENSE-tg`; the picked watch's maker's range; atomic time, moon phase), warranty end, notifications (on trial), compare, backups, import of wrist log + Journal from a backup, Recently deleted (30 days).
 - Spec lookup: Cloudflare worker `worker/specs-worker.js` (https://watchbox-specs.dapacut.workers.dev) with Gemini + Google Search; a lookup never overwrites what the owner typed. Limits: 20 paid lookups a day per address, 40 for everybody (`PER_DAY`, `ALL_DAY`). No test addresses: test the worker locally with made-up AI answers.
+- Notifications: the phone plans them (`notePlan`), the worker knows only times and delivery addresses (KV `push:*`, cron every 15 min, its own keys made by the cron: never delete `push:vapid`), `sw.js` shows them. Live check: the worker's address with `?push` answers with a key.
 
 ## Hard rules
 - Money: only the prepaid Gemini key ($10, $5 monthly cap, no auto-reload). Nothing else paid. Key only as Cloudflare secret `GEMINI_KEY`; never ask for keys or card details in chat. No scraping Google.
@@ -38,13 +39,12 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - **Buttons always like Profile Photo's (owner, Dec 20 2026):** filled squircle buttons `.avgrp` (height `--bh`, radius 26, accent fill, 17px semibold, side by side with 12px gap; red for destructive). Never list-style choice rows like the old Export Data sheet.
 - Add one short line per change to `docs/history.md`, not here.
 
-## Where we are (Dec 24 2026)
-- QA plan done: stage 1, stage 2, stage 3 points 1, 2 and 5 ("(3.1)", "(3.2)", "(3.5)" in `git log`, one line each in `docs/history.md`). Versions before: stage 3 `fa894f8`, stage 2 `f7fe0f1`, stage 1 `5f58eb2`.
-- Confirmed on the owner's iPhone (Dec 24): time and battery are readable at the top in light mode.
-- Not yet confirmed on the owner's iPhone: calendar .ics via `x-safari-`, swipe-to-delete in the Journal, Timegrapher with a real watch, sticky part buttons in Safari, atomic clock swiper; Dec 20–21: scrolling inside `#scr` (tab bar fixed), tab swipe, name pencil, photo check, mic messages, 3 s offline open, field warnings, shrink-to-fit; Dec 22: no rotation, VoiceOver, "new version" notice; Dec 24: photos, Timegrapher and calendar with the Content-Security-Policy, opening without a flash, quick ✓ after a photo, bigger tap areas, the question after a planned service.
+## Where we are (Dec 27 2026)
+- QA plan closed (Dec 24). From the ideas of Dec 26 the owner picked 11, 7, 10B, 8, 4: all done and published Dec 27 (one line each in `docs/history.md`). Version before them: `b253041`. Not picked (yet): 1 accuracy on the wrist, 2 on your wrist today, 3 equal dials, 5 real size, 6 sold for, 9 colour by dial.
+- Not yet confirmed on the owner's iPhone: **notifications (delivery is unverified there)**, warranty in the calendar, five-icon menu, picking the watch in the Timegrapher; older: calendar .ics via `x-safari-`, swipe-to-delete in the Journal, Timegrapher with a real watch, sticky part buttons in Safari, atomic clock swiper; Dec 20–24: scrolling inside `#scr`, tab swipe, name pencil, photo check, mic messages, 3 s offline open, field warnings, shrink-to-fit, no rotation, VoiceOver, "new version" notice, Content-Security-Policy, opening without a flash, quick ✓ after a photo, bigger tap areas, the question after a planned service.
 
 ## Next
 - Refused by the owner (Dec 24 2026), don't do or propose again: larger system text (3.3), computer (3.4: Escape, low window, two windows). The QA plan is closed.
 - If the owner misses something from WB Beta: its data stay in the phone until he deletes its icon. Bring the folder back (`git checkout 74abdff -- beta`), he saves a backup there and imports it in Watch Box → Profile → Restore & Import; without internet the old icon opens even without the folder.
 - GitHub's alert e-mails don't reach the owner yet (Dec 24): he checks github.com/settings/notifications (Default notifications email; System → Actions → Email, only failed workflows). When he has set it, send a test: a failing run on the branch `tests-setup` (it can't be deleted from here).
-- Wait for the owner's feedback on the unconfirmed items above and fix what fails.
+- Wait for the owner's feedback on the unconfirmed items above and fix what fails. Notifications don't arrive: he checks the phone's Settings → Notifications → Watch Box, switches one off and on in Profile (a trial one comes at once); reasons in the worker's Logs (`push`, Apple's answer).

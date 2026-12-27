@@ -69,6 +69,10 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Wrist log calendar: service day = 22% accent tint + dot, not faded; rows `.svcr` under the month open the watch's Journal. Forward arrow and swipe work up to the last planned service.
 - The day after, the app asks „Was the service done?“ (`svcAsk`, once a day until answered, only when nothing is open): Done = Last service, Not yet = a new date. Until then the Journal says „Service (planned)“ and nothing counts it as done (`svcDue`).
 
+## Accuracy chart (Dec 27 2026)
+- One accent line 2.2px with 9px dots (2px ring in the card's colour), green wash 17% = the maker's range with its name in a free corner of the green (else under the chart), dashed ink line „Service“, at most 5 grid lines with numbers on the right, 12px texts. The number and date above it follow a tap.
+- Timegrapher tiles: Watch (photo 38px, name 15px) 1.9 : 1 Position; the line about the range (20px high) takes its room from the beat trace, so the card never changes its height.
+
 ## Timegrapher rate scale (Dec 23 2026, owner's pick 12A2)
 - `.tgtrack`: five outlined pieces, all 5.5px high with a 1px outline and 4px gaps (beyond, ±15, ±5, ±15, beyond; grey, yellow, green); only the piece with the result is filled (`.on`); the marker is a 3 × 17px bar with a 2.75px cut-out. Number to scale 21px, scale to labels 27px (centre to baseline).
 - The owner found 9–14px pieces too thick: keep it thin.

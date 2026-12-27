@@ -3,13 +3,14 @@
 import base64, datetime, http.server, json, multiprocessing, os, shutil, struct, sys, tempfile, threading, time, traceback, zlib
 from playwright.sync_api import sync_playwright
 
+os.environ['TZ'] = 'Europe/Bratislava'; time.tzset()  # the made-up phone's own clock, wherever the tests run (GitHub's computers are in UTC)
 ROOT = os.environ.get('APP') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # APP=folder tests another version of the app
 CHROME = os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('google-chrome-stable') or shutil.which('chromium')
 SOURCE = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
 # The app keeps its functions to itself; the copy on the test server also puts these on the page, so that a test can start a screen directly.
 HOOK = '''Object.assign(window,{addJournal,autoFill,cleanPhotos,delJournal,exportBackup,importBackup,importWorn,markBought,markSold,save,startAdd,wipeAll,wristCheck,write});
-window.app={okYmd:x=>okYmd(x),get watches(){return watches},get editing(){return editing},get busy(){return fillBusy},get prefs(){return prefs},get tg(){return TGM},get meta(){return META},photo(m){photoMode=m},edit(id){showEditor(watches.find(w=>w.id===id))},plan:t=>notePlan(t),sync:x=>noteSync(x),note:o=>{META.note=o;return saveMeta()},kv:(k,v)=>v===undefined?IDB.get('kv',k):IDB.put('kv',k,v),due(){return watches.flatMap(w=>svcDue(w).map(e=>w.id+':'+e.id))}};
+window.app={okYmd:x=>okYmd(x),get watches(){return watches},get editing(){return editing},get busy(){return fillBusy},get prefs(){return prefs},get tg(){return TGM},get meta(){return META},photo(m){photoMode=m},edit(id){showEditor(watches.find(w=>w.id===id))},range:t=>tgRange(t),plan:t=>notePlan(t),sync:x=>noteSync(x),note:o=>{META.note=o;return saveMeta()},kv:(k,v)=>v===undefined?IDB.get('kv',k):IDB.put('kv',k,v),due(){return watches.flatMap(w=>svcDue(w).map(e=>w.id+':'+e.id))}};
 '''
 ANCHOR = 'function showEditor(w,dr){'
 assert SOURCE.count(ANCHOR) == 1, 'index.html changed: the tests hook in before ' + ANCHOR
