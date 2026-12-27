@@ -181,6 +181,29 @@ def everyday(p, ok, w, h):
     ok('nothing got lost', len(a.watches()) == n + 1, len(a.watches()) - n); ok('no errors', not a.errors, a.errors)
 
 
+def warranty(p, ok):
+    """the end of a warranty: the chips in the editor, what is left, the reminder on Home a month before, the calendar"""
+    b, s, T = launch(p), Site(), datetime.datetime(2027, 1, 14, 9); D = lambda n: day(n, T.date())
+    def one(n=None, **k): return dict(dict(id='a', brand='Tissot', model='PRX', status='collection', styles='Sport', movement='Automatic', acquired='2024-02-29'), **(dict(warranty=D(n)) if n is not None else {}), **k)
+    def start(*ws): a = App(b, s, dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=[dict(w, id=w['id'] if i == 0 else f'b{i}') for i, w in enumerate(ws)], photos={}), clock=T); a.js("document.querySelector('[data-nclose=install]')?.click()"); a.js("window.open=u=>{window.opened=u;return {}}"); a.wait(200); return a
+    value, chip = "document.querySelector('#f_warranty').value", "[...document.querySelectorAll('.wyrs [aria-pressed=true]')].map(b=>b.textContent).join()"; put = "([i,v])=>{const e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}"; warn = "document.querySelector('[data-fw=warranty]').textContent"
+    a = start(one()); a.js("app.edit('a')"); a.wait(500); a.tap('[data-wy="3"]'); ok('3 y from purchase, bought on 29 February', a.js(value) == '2027-02-28' and a.js(chip) == '3 y', (a.js(value), a.js(chip)))
+    a.js(put, ['f_acquired', '2025-03-14']); ok('a new purchase date moves it', a.js(value) == '2028-03-14' and a.js(chip) == '3 y', a.js(value)); a.tap('[data-wy="3"]'); ok('the same chip again clears it', a.js(value) == '' and a.js(chip) == '')
+    a.js(put, ['f_acquired', '']); a.tap('[data-wy="2"]'); ok('without the purchase date it says what is missing', a.js(value) == '' and 'Date acquired first' in a.js(warn), a.js(warn)); a.js(put, ['f_acquired', '2025-03-14']); a.js(put, ['f_warranty', '2024-01-01']); ok('an end before the purchase is pointed out', 'before Date acquired' in a.js(warn), a.js(warn))
+    a.js(put, ['f_warranty', '2030-01-01']); ok('a future day is fine, no chip is on', a.js(warn) == '' and a.js(chip) == '', a.js(warn)); a.tap('[data-wy="5"]'); a.tap('[data-save]'); a.wait(600); ok('saved', a.watches()['a']['warranty'] == '2030-03-14'); ok('the calendar is offered', a.js("document.querySelector('#confirm').classList.contains('open')") and 'Warranty ends - Tissot PRX' in a.text('#cMsg'), a.text('#cMsg'))
+    a.tap('#cOk'); a.wait(300); u = a.js('window.opened') or ''; ok('  its last day, a reminder a month before', 'd=20300314' in u and 'b=30' in u and 'Warranty%20ends' in u, u); left = "[...document.querySelectorAll('#panel dt')].find(x=>x.textContent==='Warranty until')?.nextElementSibling.querySelector('small')?.textContent??''"; ok('the watch page says what is left', a.js(left) == '3 years left', a.js(left))
+    a.js('window.opened=0'); a.tap('#panel [data-edit]'); a.wait(500); a.type('#f_source', 'Shop'); a.tap('[data-save]'); a.wait(600); ok('saved without a new end: no question', not a.js("document.querySelector('#confirm').classList.contains('open')")); a.leave(); a.close()
+    for n, want in ((-1, 'Ended'), (0, 'Last day today'), (1, '1 day left'), (61, '61 days left'), (62, '2 months left'), (730, '23 months left'), (731, '2 years left')):
+        a = start(one(n, tg=[dict(at=D(0) + 'T08:00:00Z', rate=1)])); a.js("showDetail('a')"); a.wait(200); ok(f'{n} days: {want}', a.js(left) == want, a.js(left)); a.close()
+    note = lambda a: a.text('#notice .nwar b')
+    for n, want in ((31, ''), (30, 'Warranty ends in 30 days'), (1, 'Warranty ends tomorrow'), (0, 'Warranty ends today'), (-1, '')): a = start(one(n)); ok(f'Home, {n} days', note(a) == want, note(a)); a.close()
+    a = start(one(20), one(12, status='sold'), one(12, status='wishlist'), one(25, movement='Quartz')); ok('the nearest one, not a sold or wanted watch', note(a) == 'Warranty ends in 20 days', note(a)); a.tap('#notice .avno'); a.wait(200); ok('Not now: the next one, a quartz watch isn’t measured', note(a) == 'Warranty ends in 25 days' and a.text('#notice .avgrp button') == 'Show watch', a.text('#notice'))
+    a.tap('#notice .avno'); a.wait(200); ok('Not now again: nothing left', note(a) == ''); a.pg.reload(); a.wait(700); a.js("document.querySelector('[data-nclose=install]')?.click()"); a.wait(200); ok('it stays away', note(a) == ''); a.pg.clock.set_system_time(T + datetime.timedelta(days=13)); a.js('render()'); a.wait(200); ok('in the last week once more', note(a) == 'Warranty ends in 7 days', note(a))
+    a.tap('#notice [data-warm]'); a.wait(500); ok('Measure opens the Timegrapher with the watch', a.js("app.tg.watch") == 'a' and a.js("document.body.classList.contains('in-tg')")); a.close()
+    a = start(one(20, tg=[dict(at=D(-11) + 'T08:00:00Z', rate=3)])); ok('measured longer than a month before the end: reminds', note(a) != ''); a.close(); a = start(one(20, tg=[dict(at=D(-9) + 'T12:00:00Z', rate=3)])); ok('measured since: no reminder', note(a) == '', note(a)); a.close()
+    a = start(one(warranty='2027-02-31')); ok('a day that doesn’t exist is dropped from a backup', 'warranty' not in a.watches()['a'], a.watches()['a'].get('warranty')); ok('no errors', not a.errors, a.errors)
+
+
 def shown(p, ok):
     """how things are written: the frequency on one line, long names on two, Change buttons side by side, the backup reminder only on Home"""
     b, s, d = launch(p), Site(), box(); ws = {w['id']: w for w in d['watches']}; ws['w4'].update(movement='Quartz', frequency='235929600', hz='32768'); ws['w5'].update(hz='4'); ws['w3'].pop('frequency', None); a = App(b, s, d)
@@ -216,5 +239,5 @@ def timegrapher(p, ok):
     ok('no errors', not a.errors, a.errors); os.remove(f)
 
 
-JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
+JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
 if __name__ == '__main__': run('app', JOBS)

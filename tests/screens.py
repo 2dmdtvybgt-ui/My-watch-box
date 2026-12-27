@@ -17,6 +17,7 @@ WARN = "for(const[k,v]of Object.entries({f_paid:'abc',f_year:'3999',f_caseSize:'
 CANDS = "showCands({candidates:[{brand:'Seiko',model:'Prospex Alpinist',ref:'SPB121J1'},{brand:'Seiko',model:'Prospex Alpinist Mechanical GMT with a very long name',ref:'SPB379'},{brand:'Seiko',model:'Sarb017'}]},'photo')"
 STATES = [  # (name, steps to open it, steps to close it)
     ('home', [tab('home'), TOP], []), ('home, end', [END], [TOP]), ('home, search', [find('#hq', 'sei')], []), ('home, nothing found', [find('#hq', 'zzzz')], [find('#hq', '')]),
+    ('home, backup reminder', ["document.querySelector('#notice .avno').click()", "Object.assign(app.meta,{lastBackup:1,backupSnooze:0});renderNotice()"], [click('[data-nclose=backup]')]),
     ('collection', [tab('collection'), TOP], []), ('collection, scrolled', ["document.querySelector('#scr').scrollTop=300"], []), ('collection, end', [END], [TOP]), ('collection, prices', [click('#priceBtn')], []), ('collection, menu', [click('#viewBtn')], ['toggleMenu(false)']),
     ('collection, filter', ["document.querySelectorAll('#sfilter button')[1].click()"], ["document.querySelector('.sfclear')?.click()"]), ('collection, photos', ["document.querySelectorAll('#seg [data-view]')[1].click()"], ["document.querySelectorAll('#seg [data-view]')[0].click()"]),
     ('collection, nothing found', [find('#q', 'zzzz qqq')], [find('#q', ''), click('#priceBtn')]), ('wishlist', [tab('wishlist')], []), ('sold', [tab('sold')], []),
@@ -72,7 +73,7 @@ CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu l
 
 
 def look(p, ok, w, scheme):
-    b, s = launch(p), Site(); h, top, bottom = SIZES[w]; a = App(b, s, box(), w=w, h=h, scheme=scheme, safe=(top, bottom), specs=lambda q: None if q.get('brand') else {'ok': False, 'error': 'empty'})
+    b, s, d = launch(p), Site(), box(); d['watches'][1]['warranty'] = day(20); h, top, bottom = SIZES[w]; a = App(b, s, d, w=w, h=h, scheme=scheme, safe=(top, bottom), specs=lambda q: None if q.get('brand') else {'ok': False, 'error': 'empty'})
     # the iPhone's own font isn't available here; Inter is about as wide (a little wider), so a text that fits with it fits on the phone too
     a.pg.add_style_tag(content='*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}body,h1,h2,h3,button,input,select,textarea{font-family:Inter,monospace!important}'); all_ = {}
     wide = "f=>{const c=document.createElement('canvas').getContext('2d');c.font='40px '+f;return c.measureText('Will it fit?').width}"

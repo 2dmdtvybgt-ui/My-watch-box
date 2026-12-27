@@ -61,6 +61,9 @@ const counters = env => [...env.store].filter(([k]) => k.startsWith('rl:'));
   const [s, a] = await ics('20261231', 'Service - Omega; Speedmaster, 1969');
   ok('calendar event', s === 200 && a.includes('DTSTART;VALUE=DATE:20261231') && a.includes('DTEND;VALUE=DATE:20270101'), a);
   ok('semicolon and comma in the title', a.includes('SUMMARY:Service - Omega\\; Speedmaster\\, 1969'), a.match(/SUMMARY.*/)?.[0]);
+  const alarm = async b => (await (await open(env, `?ics&d=20270301&t=x${b}`)).text()).match(/TRIGGER:(.*)\r/)[1];
+  ok('reminder at 9:00 the day before, for a warranty a month before', await alarm('') === '-PT15H' && await alarm('&b=1') === '-PT15H' && await alarm('&b=30') === '-P29DT15H', await alarm('&b=30'));
+  ok('odd reminders', await alarm('&b=abc') === '-PT15H' && await alarm('&b=-5') === '-PT15H' && await alarm('&b=9999') === '-P59DT15H');
   for (const d of ['20261301', '20260230', '20260000', '2026', 'x']) ok('impossible day ' + d, (await ics(d))[0] === 400);
 }
 { // broken requests get an answer the app can read

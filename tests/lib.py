@@ -64,7 +64,7 @@ def box():
                 jewels='21', functions='Date', accuracy='±5 s/d', hacking='Yes', handWinding='Yes', certification='None', caseSize='41', thickness='11.9', lugWidth='21', material='Stainless steel', bezel='Ceramic, unidirectional', crystal='Sapphire',
                 caseBack='Solid', waterResistance='300', strap='Steel bracelet', clasp='Folding, micro-adjust')
     ws = [
-        dict(id='w1', brand='Tissot', model='Seastar 1000', ref='T120.407.11.041.00', status='collection', styles='Diver, Everyday', photos=['a0', 'a1', 'a2'], paid='18500', retail='21900', acquired='2025-03-14', source='Shop', condition='Excellent',
+        dict(id='w1', brand='Tissot', model='Seastar 1000', ref='T120.407.11.041.00', status='collection', styles='Diver, Everyday', photos=['a0', 'a1', 'a2'], paid='18500', retail='21900', acquired='2025-03-14', warranty='2030-03-14', source='Shop', condition='Excellent',
              boxPapers='Full set', serial='TEST-0001', year='2024', notes='A test watch.', worn=[day(-n) for n in range(2, 13)], lastService='2026-06-01', tg=[dict(at='2026-11-02T10:00:00Z', rate=3.4, amp=281, be=.3, pos='Dial up')],
              events=[dict(id='e1', d='2026-06-01', k='service', n='Regulated'), dict(id='e2', d='2026-08-12', k='note', n='New strap ordered'), dict(id='p1', d=day(20), k='service', n='Pressure test and new gaskets'), dict(id='b1', d='2026-05-02', k='battery', n=''), dict(id='s1', d='2026-07-02', k='strap', n='Tropic rubber')], **full),
         dict(id='w2', brand='Certina', model='DS Action', ref='C032.407.11.051.00', status='collection', styles='Diver', photos=['a3'], paid='14000', retail='16500', acquired='2025-09-01', worn=[day(-20), day(-21)], **full),

@@ -2019,6 +2019,16 @@ html:not(.kbd) :focus{outline:none}
 #grid.v-grid{grid-auto-rows:auto} /* only a row with a long name is taller */
 /* Compare: both Change buttons in one line, also under names of different length */
 .chead .cchg{margin-top:auto}.chead .model{margin-bottom:8px}
+/* Warranty: chips under its date in the editor, what is left on the watch page, the reminder on Home (owner, Dec 27 2026) */
+.bub .form>.dfield:has(+.wyrs){border-bottom:0}
+.bub .form>.wyrs{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 0 12px;margin-top:-2px;border-bottom:.5px solid var(--line)}
+.wyrs span{flex:1;min-width:0;font-size:15px;color:var(--muted);white-space:nowrap}
+.wyrs button{position:relative;flex:none;height:30px;min-height:0;padding:0 calc(3*var(--vw));margin:0;border:0;border-radius:15px;background:var(--slot);color:var(--ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;transition:transform .15s}
+.wyrs button:active{transform:scale(.94)}.wyrs button::after{content:"";position:absolute;inset:-7px -4px}
+.wyrs button[aria-pressed=true]{background:var(--accv);color:var(--accink)}
+.bub dl>dd small{display:block;font-size:13px;line-height:17px;margin-top:2px}
+.nwt{display:flex;gap:14px}.nwt>div{flex:1;min-width:0}.nwar .hthumb{display:grid;width:64px;height:64px}
+.avgrp .avno{background:var(--slot);color:var(--ink)}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2127,6 +2137,11 @@ async function cleanPhotos(){
 }
 let META={};
 const saveMeta=()=>IDB.put('kv','meta',META).catch(()=>{});
+/* Warranty ends soon (owner, Dec 27 2026): on Home from 30 days before the last day and, after „Not now“, once more in the last week. It is the last chance to have a
+   fault repaired under warranty, so a mechanical watch is to be measured; once it has been measured in that time, the reminder is gone. */
+const mechW=w=>/Automatic|Manual/.test(w.movement||'');
+const warDue=()=>watches.filter(w=>{if((w.status||'collection')!=='collection'||!okYmd(w.warranty))return false;const n=svcIn(w.warranty),st=n>7?30:7,s=(META.war||{})[w.id];if(n<0||n>30||(s&&s.d===w.warranty&&s.n<=st))return false;
+  const d=new Date(w.warranty+'T12:00');d.setDate(d.getDate()-30);return !(mechW(w)&&(w.tg||[]).some(r=>String(r.at).slice(0,10)>=dkey(d)))}).sort((a,b)=>a.warranty.localeCompare(b.warranty));
 const isInstalled=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 let installHidden=false;
 function renderNotice(){
@@ -2135,6 +2150,8 @@ function renderNotice(){
   const changed=live.some(w=>Date.parse(w.updated||w.created||0)>last)||watches.length!==META.backupCount;
   let html='';
   if(!isInstalled()&&!installHidden)html=`<div class="notice"><div><b>Keep your watches safe</b><span>Add this app to your Home Screen: tap Share, then Add to Home Screen. In Safari alone, your iPhone can delete saved watches after 7 days without a visit.</span></div><div class="nbtns"><button data-nclose="install">Not now</button></div></div>`;
+  else if(tab==='home'&&loaded&&warDue().length){const w=warDue()[0],n=svcIn(w.warranty),m=mechW(w);
+    html=`<div class="notice nwar"><div class="nwt"><span class="hthumb">${picHtml(w)}</span><div><b>Warranty ends ${n>1?`in ${n} days`:n?'tomorrow':'today'}</b><span>${esc(w.model||w.brand||'Untitled')}, on ${esc(fmtDate(w.warranty))}. ${m?'Measure it now: if it runs outside the maker’s range':'Check it now: if something doesn’t work'}, it can still be repaired for free.</span></div></div><div class="avgrp"><button ${m?'data-warm':'data-hw'}="${esc(w.id)}">${m?'Measure':'Show watch'}</button><button class="avno" data-nclose="war" data-wid="${esc(w.id)}">Not now</button></div></div>`}
   else if(tab==='home'/* not in every list (owner, Dec 27 2026) */&&loaded&&changed&&live.length&&now>(META.backupSnooze||0)&&(last?now-last>14*864e5:live.length>=3))
     html=`<div class="notice"><div><b>Back up your watches</b><span>They’re saved only on this phone${last?`; last backup ${esc(fmtDate(dkey(new Date(last))))}`:''}. If the phone is lost or reset, a backup brings them back.</span></div><div class="nbtns"><button class="pri" data-export>Save backup</button><button data-nclose="backup">Later</button></div></div>`;
   if(n.innerHTML!==html)n.innerHTML=html;
@@ -3715,7 +3732,7 @@ function showDetail(id,keep){
   const fmtV=(k,t,v)=>{if(v==null||v==='')return '';if(t==='date')return fmtDate(v);if(k==='paid'||k==='retail')return money(num(v));return UNITS[k]?v+UNITS[k]:String(v)};
   const FT={};for(const[k,,t]of F)if(k!=='h')FT[k]=t;
   const row=k=>[LABELS[k],k==='frequency'?freqTxt(w):fmtV(k,FT[k],w[k])];
-  const list=(h,rows)=>rows.length?`<div class="bub">${h?`<h3>${esc(h)}</h3>`:''}<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`:'';
+  const list=(h,rows)=>rows.length?`<div class="bub">${h?`<h3>${esc(h)}</h3>`:''}<dl>${rows.map(([k,v,sub])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}${sub?`<small>${esc(sub)}</small>`:''}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`:'';
   const today=dkey(new Date()),worn=wornOf(w).filter(d=>d<=today).sort(),tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const rateTxt=r=>`${(r.rate>0?'+':r.rate<0?'−':'±')+Math.abs(r.rate).toFixed(1)} s/d`;
   /* Overview */
@@ -3725,7 +3742,7 @@ function showDetail(id,keep){
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
     <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
     <!-- Wear (Last worn / Times worn) removed from Overview at the owner's request, Dec 16 2026 -->
-    ${w.status==='wishlist'?'':list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
+    ${w.status==='wishlist'?'':list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status!=='sold'||w.warranty?[[...row('warranty'),warLeft(w)]]:[]),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
   const grp=(h,keys)=>list(h,keys.map(row));
   const sp=grp('Movement',['caliber','baseMovement','movement','frequency','powerReserve','jewels','functions','accuracy','hacking','handWinding','certification'])
@@ -3786,7 +3803,7 @@ const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],[
 ['h','Case'],['caseSize','Diameter (mm)','num'],['thickness','Thickness (mm)','num'],['lugWidth','Lug width (mm)','num'],['material','Case material'],['bezel','Bezel'],['crystal','Crystal'],['caseBack','Case back'],['waterResistance','Water resistance (m)','num'],
 ['h','Strap / bracelet'],['strap','Type'],['clasp','Clasp'],
 ['h','My piece'],['year','Year made','num'],['serial','Serial number'],['condition','Condition','sel',0,['','Unworn','Excellent','Very good','Good','Fair']],['boxPapers','Box & papers','sel',0,['','Full set','Box only','Papers only','Watch only']],['lastService','Last service','date'],
-['h','Purchase'],['acquired','Date acquired','date'],['source','Bought from'],['paid','Price paid','num'],['soldAt','Date sold','date'],['retail','Retail price','num'],
+['h','Purchase'],['acquired','Date acquired','date'],['warranty','Warranty until','date'],['source','Bought from'],['paid','Price paid','num'],['soldAt','Date sold','date'],['retail','Retail price','num'],
 ['h','Notes'],['notes','Your notes','area']];
 const F=F0;for(const[k,l]of F)if(k!=='h')LABELS[k]=l.replace(/ \(.*\)$/,'');
 
@@ -3794,6 +3811,16 @@ const F=F0;for(const[k,l]of F)if(k!=='h')LABELS[k]=l.replace(/ \(.*\)$/,'');
 const CALIC='<svg class="calic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 /* date rows: the native date picker sits invisibly over the row; the row shows the date in the device's format, or a calendar icon when empty */
 function dateShow(el){const s=el.closest('.dfield')?.querySelector('.dval');if(s)s.innerHTML=el.value?esc(fmtDate(el.value)):CALIC}
+/* Warranty (owner, Dec 27 2026): its last day, picked or counted from the purchase with a chip (2, 3 or 5 years); a chip that is on follows Date acquired, a second tap clears it */
+const yAdd=(d,n)=>{const[y,m,x]=d.split('-').map(Number);return dkey(new Date(y+n,m-1,Math.min(x,new Date(y+n,m,0).getDate()),12))};
+const warLeft=w=>{const d=w.warranty;if((w.status||'collection')!=='collection'||!okYmd(d))return '';const n=svcIn(d);
+  if(n<0)return 'Ended';if(!n)return 'Last day today';if(n<62)return n===1?'1 day left':`${n} days left`;
+  const[a,b,c]=dkey(new Date()).split('-').map(Number),[y,m,x]=d.split('-').map(Number),k=(y-a)*12+m-b-(x<c?1:0);return k<24?`${k} months left`:`${Math.floor(k/12)} years left`};
+function warShow(){const el=$('.wyrs');if(!el)return;const a=$('#f_acquired').value,w=$('#f_warranty').value,n=okYmd(a)&&w?[2,3,5].find(n=>yAdd(a,n)===w)||0:0;el.dataset.n=n;for(const b of el.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.wy===n))}
+const warSet=v=>{const f=$('#f_warranty');f.value=v;f.dispatchEvent(new Event('change',{bubbles:true}))};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-wy]');if(!b)return;const a=$('#f_acquired').value,m=$('[data-fw=warranty]');
+  if(okYmd(a))warSet(b.getAttribute('aria-pressed')==='true'?'':yAdd(a,+b.dataset.wy));else{m.textContent='Fill in Date acquired first.';m.hidden=false}});
+document.addEventListener('change',e=>{if(e.target.id==='f_acquired'){const n=+($('.wyrs')?.dataset.n||0);if(n&&okYmd(e.target.value))warSet(yAdd(e.target.value,n));else warShow()}else if(e.target.id==='f_warranty')warShow()});
 function paidVis(){const r=$('#f_paid')?.closest('label'),s=$('#f_status');if(r&&s)r.style.display=s.value==='wishlist'?'none':'';
   const d=$('#f_soldAt')?.closest('label');if(d&&s)d.style.display=s.value==='sold'?'':'none'/* Date sold only for sold watches (owner, Dec 15 2026) */}
 /* Collection watches get a Sold button, wishlist watches a Bought button (bottom of the watch page). */
@@ -3845,8 +3872,8 @@ async function addJournal(id,svc){
   try{await write(id,body);toast('Added to Journal',async()=>{const {id:__,...b}=w;await write(id,b)})}catch(e){toast('Could not save it. Try again.');return}
   if(svc)await askCal(w,r.d);
 }
-async function askCal(w,d){const name=[w.brand,w.model].filter(Boolean).join(' ')||'Watch';
-  if(await askConfirm('Add to your calendar?',`An all-day event “Service - ${name}” on ${fmtDate(d)} will be added to your phone's calendar.`,'Add',true))addToCalendar(d,'Service - '+name)}
+async function askCal(w,d,war){const name=[w.brand,w.model].filter(Boolean).join(' ')||'Watch',t=(war?'Warranty ends - ':'Service - ')+name;
+  if(await askConfirm('Add to your calendar?',`An all-day event “${t}” on ${fmtDate(d)} will be added to your phone's calendar${war?', with a reminder a month before':''}.`,'Add',true))addToCalendar(d,t,war?30:1)}
 /* The day after a planned service the app asks whether it was done (owner, Dec 24 2026), once a day for each until it is answered:
    Done = it becomes Last service; Not yet = a new date (a past one means it was done then). It never interrupts: it waits until nothing is open. */
 let svcAsking=false,svcT=0;
@@ -3872,11 +3899,11 @@ async function svcAsk(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(svcT);svcT=setTimeout(svcAsk,1500)}});
 /* Phone calendar (owner, Dec 16 2026): iPhone opens the worker's .ics, which iOS offers to add to Calendar;
    Android opens Google Calendar's new-event screen; both as one all-day event */
-function addToCalendar(d,title){
+function addToCalendar(d,title,before){/* before = days the reminder comes ahead */
   const ymd=String(d).slice(0,10).replace(/-/g,''),nx=new Date(+ymd.slice(0,4),+ymd.slice(4,6)-1,+ymd.slice(6,8)+1),nd=dkey(nx).replace(/-/g,'');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(navigator.userAgent);
   const url=android?`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${ymd}/${nd}`
-    :SPECS_API.replace(/\/specs$/,'')+`/?ics&d=${ymd}&t=${encodeURIComponent(title)}`;
+    :SPECS_API.replace(/\/specs$/,'')+`/?ics&d=${ymd}&b=${before||1}&t=${encodeURIComponent(title)}`;
   /* in the Home Screen app iOS shows the .ics in an in-app view as a blank page (owner saw it); x-safari-https:// hands it to real Safari, which offers Add to Calendar */
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   if(ios&&standalone){location.href='x-safari-'+url;return}
@@ -4016,7 +4043,9 @@ function showEditor(w,dr){autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast=''
     /* Overview: chips (origin, movement type, style), About, the three tiles, My piece */
     group('',['f_origin',twin('f_movement'),'f_styles'],'overview');group('About',['f_about'],'overview');/* its own text field card under a section label, so it is clear that you write there (owner, Dec 22 2026) */
     group('',[twin('f_caseSize'),twin('f_waterResistance'),twin('f_powerReserve')],'overview');
-    const mp=group('My piece',['f_paid','f_acquired','f_soldAt','f_source','f_condition','f_boxPapers','f_serial','f_year'],'overview');
+    const wy=document.createElement('div');wy.className='wyrs';wy.setAttribute('role','group');wy.setAttribute('aria-label','Warranty from purchase');wy.innerHTML='<span>From purchase</span>'+[2,3,5].map(n=>`<button type="button" data-wy="${n}" aria-label="${n} years">${n} y</button>`).join('');
+    const mp=group('My piece',['f_paid','f_acquired','f_warranty',wy,'f_soldAt','f_source','f_condition','f_boxPapers','f_serial','f_year'],'overview');
+    warShow();
     if(editing&&editing.status==='wishlist'&&mp){mp.hidden=true;mp.style.display='none'} /* a wishlist watch isn't yours yet: no My piece (owner, Dec 16 2026) */
     /* Specs */
     group('Movement',['f_caliber','f_baseMovement','f_movement','f_frequency','f_powerReserve','f_jewels','f_functions','f_accuracy','f_hacking','f_handWinding','f_certification'],'specs');
@@ -4309,12 +4338,13 @@ function fCheck(k){
     else if(n<0)m='Can’t be negative.';
     else if(FRANGE[k]&&(n<FRANGE[k][0]||n>FRANGE[k][1]))m=k==='year'?`Should be between ${FRANGE.year[0]} and ${FRANGE.year[1]}.`:`Usually between ${FRANGE[k][0]} and ${FRANGE[k][1]}, check it.`}
   if(val&&t==='date'){
-    if(val>dkey(new Date()))m='This date is in the future.';
+    if(k==='warranty'){const a=$('#f_acquired')?.value;if(a&&val<=a)m='Warranty ends before Date acquired.'}
+    else if(val>dkey(new Date()))m='This date is in the future.';
     else if(k==='soldAt'){const a=$('#f_acquired')?.value;if(a&&val<a)m='Date sold is before Date acquired.'}}
   if(k==='ref'&&editing){const x=sameRef(val,$('#f_brand')?.value,editing.id);if(x)m=`This reference is already ${inList(x)}.`}
   w.textContent=m;w.hidden=!m;
 }
-document.addEventListener('change',e=>{const k=e.target.id?.startsWith('f_')&&e.target.id.slice(2);if(!k||!document.querySelector(`[data-fw="${k}"]`))return;fCheck(k);if(k==='acquired')fCheck('soldAt')});
+document.addEventListener('change',e=>{const k=e.target.id?.startsWith('f_')&&e.target.id.slice(2);if(!k||!document.querySelector(`[data-fw="${k}"]`))return;fCheck(k);if(k==='acquired'){fCheck('soldAt');fCheck('warranty')}});
 document.addEventListener('change',e=>{if(e.target.id==='f_brand')fCheck('ref')});
 document.addEventListener('focusout',e=>{const k=e.target.id?.startsWith('f_')&&e.target.id.slice(2);if(k&&document.querySelector(`[data-fw="${k}"]`))fCheck(k)});
 document.addEventListener('input',e=>{const k=e.target.id?.startsWith('f_')&&e.target.id.slice(2);const w=k&&document.querySelector(`[data-fw="${k}"]`);if(w&&!w.hidden){w.hidden=true;w.textContent=''}});
@@ -4340,9 +4370,10 @@ async function saveNow(){
   if(!o.id){const x=sameRef(o.ref,o.brand);if(x&&!await askConfirm('You already have this watch',`${wname(x)} with the same reference is ${inList(x)}.`,'Add anyway',true))return}
   const id=o.id||db.collection('watches').doc().id;delete o.id;
   origSync(o,watches.find(x=>x.id===id));
+  const war=(o.status||'collection')==='collection'&&okYmd(o.warranty)&&svcIn(o.warranty)>0&&o.warranty!==watches.find(x=>x.id===id)?.warranty; /* a new last day of the warranty is offered to the calendar, like a planned service */
   o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.hz;delete o.baseCaliber;delete o.lastWorn;
   const btn=$('[data-save]');btn.disabled=true;
-  try{await write(id,o);const wasExisting=!!editing?.id;dropDraft();fillStop();editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet();return true}
+  try{await write(id,o);const wasExisting=!!editing?.id;dropDraft();fillStop();editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet();if(war)askCal(o,o.warranty,true);return true}
   catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'The watch couldn’t be saved on this phone. Try again.')}
 }
 /* Owner, Dec 22 2026: every watch in Collection, Wishlist and Sold should have a type. A watch without one is looked up
@@ -4923,7 +4954,7 @@ function cleanW(w){
   if(Array.isArray(o.tg))o.tg=o.tg.filter(r=>r&&typeof r==='object'&&!Array.isArray(r));else delete o.tg;
   if(Array.isArray(o.tags))o.tags=o.tags.filter(t=>typeof t==='string');
   for(const k of['paid','retail'])if(typeof o[k]==='string'&&/^[\d\s.,]+$/.test(o[k])){const n=num(o[k]);if(n!=null)o[k]=n}
-  for(const k of['acquired','soldAt','lastService'])if(o[k]!=null&&!okYmd(String(o[k]).slice(0,10)))delete o[k];
+  for(const k of['acquired','soldAt','lastService','warranty'])if(o[k]!=null&&!okYmd(String(o[k]).slice(0,10)))delete o[k];
   return o;
 }
 /* Wrist log only (owner): takes the wrist checks from a backup and adds them to the matching watches here,
@@ -5001,6 +5032,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet'){if(editing)leaveEdit();else closeSheet()}if(e.target.id==='xpSheet')e.target.classList.remove('open');if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
   if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';SCR.scrollTo(0,0);render();return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;SCR.scrollTo(0,0);render();return}
+  if(t.dataset.warm){if(TGM.watch!==t.dataset.warm){if(TGM.run)tgStop();TGM.saved={};TGM.watch=t.dataset.warm}tab='timegrapher';SCR.scrollTo(0,0);render();return}
+  if(t.dataset.nclose==='war'){const w=watches.find(x=>x.id===t.dataset.wid);if(w){META.war={...META.war,[w.id]:{d:w.warranty,n:svcIn(w.warranty)>7?30:7}};saveMeta()}renderNotice();return}
   if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.dataset.stf!=null){const st=t.dataset.stf;styleF=!st?[]:styleF.includes(st)?styleF.filter(x=>x!==st):[...styleF,st];const sl=$('#sfilter')?.scrollLeft||0;render();if(st&&$('#sfilter'))$('#sfilter').scrollLeft=sl;return}

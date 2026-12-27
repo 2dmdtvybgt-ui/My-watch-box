@@ -151,18 +151,20 @@ async function handle(request, env, ctx) {
       // sources (atomic / GPS). Date.now() in a Worker is the time of the last I/O, here the moment the request arrived.
       if (url.searchParams.has('time')) return new Response(JSON.stringify({ ok: true, t: Date.now() }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
       // Calendar event for a planned service (free, no AI): the app opens this .ics on iPhone, iOS shows "Add to Calendar".
-      // ?ics&d=YYYYMMDD&t=title  -> one all-day busy event with a reminder the day before.
+      // ?ics&d=YYYYMMDD&t=title&b=1  -> one all-day busy event with a reminder b days before at 9:00 (the end of a warranty: 30).
+      // An all-day event starts at midnight, so 9:00 the day before is 15 hours ahead, the way Apple's Calendar writes it too.
       if (url.searchParams.has('ics')) {
         const d = (url.searchParams.get('d') || '').replace(/\D/g, '').slice(0, 8);
         const day = /^\d{8}$/.test(d) ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))) : null;
         if (!day || day.toISOString().slice(0, 10).replace(/-/g, '') !== d) return new Response('Bad date', { status: 400 });
         const t = (url.searchParams.get('t') || 'Service').replace(/[\r\n]+/g, ' ').slice(0, 120);
         const esc = x => x.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,');
+        const b = Math.min(60, Math.max(1, parseInt(url.searchParams.get('b'), 10) || 1)), ahead = b > 1 ? `-P${b - 1}DT15H` : '-PT15H';
         const nx = new Date(+day + 864e5).toISOString().slice(0, 10).replace(/-/g, '');
         const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
         const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Watch Box//Service//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
           'UID:' + d + '-' + crypto.randomUUID() + '@mywatchbox', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + nx,
-          'SUMMARY:' + esc(t), 'TRANSP:OPAQUE', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(t), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+          'SUMMARY:' + esc(t), 'TRANSP:OPAQUE', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(t), 'TRIGGER:' + ahead, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
         return new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="service.ics"', 'Cache-Control': 'no-store' } });
       }
       // Today's exchange rates (European Central Bank, free), used by the app to convert prices when the currency changes.
