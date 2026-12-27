@@ -556,7 +556,7 @@ dt{color:var(--muted);font-size:14px}
 .tacts{display:flex;gap:8px;flex:1 1 100%}.tacts button{flex:1}
 </style>
 <div class="wsheet" id="wsheet" role="dialog" aria-modal="true" aria-label="Wrist check" aria-hidden="true"><button class="wsback" data-wsclose aria-label="Close" tabindex="-1"></button><div class="wspanel" role="dialog" aria-label="Wrist check"><div class="wsgrab"></div><div class="wshead"><h2>Wrist check</h2><button class="wsdone" data-wsclose>Done</button></div><div class="wsbody" id="wsbody"></div></div></div>
-<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="draft" hidden><span>Continue</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5V9h4.5"/></svg></button><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="manual"><span>Add manually</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button></div>
+<div class="addmenu" id="addmenu" role="menu" aria-label="Add a watch by"><button role="menuitem" data-addby="draft" hidden><span>Continue</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5V9h4.5"/></svg></button><button role="menuitem" data-addby="coll" hidden><span>From Collection</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg></button><button role="menuitem" data-addby="photo"><span>Photo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button role="menuitem" data-addby="ref"><span>Reference number</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></svg></button><button role="menuitem" data-addby="manual"><span>Add manually</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button></div>
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-label="Pick today’s watch"></div>
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pic" id="pvpic"></div></div>
@@ -4587,6 +4587,7 @@ function addMenu(anchor){
   const m=$('#addmenu');
   if(!anchor){m.classList.remove('open');return}
   {const b=m.querySelector('[data-addby=draft]'),d=DRAFTS.new;b.hidden=!d;if(d)b.firstChild.textContent='Continue: '+draftName(d)}/* an unfinished new watch */
+  m.querySelector('[data-addby=coll]').hidden=tab!=='sold'||!watches.some(w=>(w.status||'collection')==='collection');/* Sold: pick them in the collection (owner, Dec 27 2026) */
   const r=anchor.getBoundingClientRect(),W=Math.min(260,innerWidth-32),H=m.offsetHeight||164;
   let x=Math.min(Math.max(16,r.width>W?r.left+(r.width-W)/2:r.left),innerWidth-16-W),y=r.bottom+8; /* a wide button (Home's Add watch) gets the menu centred under it */
   if(y+H>innerHeight-110)y=Math.max(16,r.top-8-H);
@@ -4941,12 +4942,15 @@ function cmpVal(w,k,t){
 }
 /* Picking watches to compare: a list with checkboxes (choose two) and a search by brand or model. */
 const cmpMatch=(w,q)=>!q||fold([w.brand,w.model,w.ref].join(' ')).includes(fold(q));
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>';
+const tickRow=(w,on,attr,cls='',end='')=>`<button class="cprow${on?' on':''}${cls}" ${attr}="${esc(w.id)}" role="checkbox" aria-checked="${on}"><span class="ccheck" aria-hidden="true">${on?TICK:''}</span><span class="pic">${picHtml(w)}</span><span class="tinfo"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span>${end}</button>`;
+const byBrand=(x,y)=>(x.brand||'').localeCompare(y.brand||'')||(x.model||'').localeCompare(y.model||'');
 function cmpList(){
   const box=$('#cmplist');if(!box||!cmp)return;
   const q=(cmp.q||'').trim(),lab=s=>(STATUSES.find(x=>x[0]===s)||[,''])[1];
-  const list=watches.filter(w=>w.status!=='deleted'&&cmpMatch(w,q)).sort((x,y)=>(x.brand||'').localeCompare(y.brand||'')||(x.model||'').localeCompare(y.model||''));
+  const list=watches.filter(w=>w.status!=='deleted'&&cmpMatch(w,q)).sort(byBrand);
   const full=cmp.sel.length>=2;
-  box.innerHTML=list.length?`<div class="cpick">${list.map(w=>{const on=cmp.sel.includes(w.id);return `<button class="cprow${on?' on':''}${full&&!on?' off':''}" data-cmptog="${esc(w.id)}" role="checkbox" aria-checked="${on}"><span class="ccheck" aria-hidden="true">${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>':''}</span><span class="pic">${picHtml(w)}</span><span class="tinfo"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span><span class="cstat">${esc(lab(w.status))}</span></button>`}).join('')}</div>`:`<p class="brand" style="text-align:center">${q?`No watch matches “${esc(q)}”.`:'No watches yet.'}</p>`;
+  box.innerHTML=list.length?`<div class="cpick">${list.map(w=>{const on=cmp.sel.includes(w.id);return tickRow(w,on,'data-cmptog',full&&!on?' off':'',`<span class="cstat">${esc(lab(w.status))}</span>`)}).join('')}</div>`:`<p class="brand" style="text-align:center">${q?`No watch matches “${esc(q)}”.`:'No watches yet.'}</p>`;
   const go=$('[data-cmpgo]');if(go){go.disabled=cmp.sel.length!==2;go.textContent=cmp.sel.length===2?'Compare':`Compare (${cmp.sel.length}/2)`}
 }
 function showComparePick(keep){
@@ -4976,6 +4980,33 @@ function showCompare(keep){
   openSheet(`<div class="phead nav">${cmpBack('Back')}<h2>Compare</h2></div>
   <div class="cheads">${head(A,0)}${head(B,1)}</div>
   ${body||`<p class="brand" style="text-align:center">Nothing to compare yet. Fill in specs for these watches first.</p>`}`,keep);
+}
+
+/* Sold › Add watch › From Collection (owner, Dec 27 2026): the collection as a list with ticks (Compare's look), one or more watches; Add moves them to Sold with today as
+   the date sold, Undo in the message brings all of them back. The ticks stay while the list is searched. */
+const FC={q:'',sel:[]};
+function fcList(){
+  const q=FC.q.trim(),list=watches.filter(w=>(w.status||'collection')==='collection'&&cmpMatch(w,q)).sort(byBrand);
+  $('#fclist').innerHTML=list.length?`<div class="cpick">${list.map(w=>tickRow(w,FC.sel.includes(w.id),'data-fctog')).join('')}</div>`:`<p class="brand" style="text-align:center">No watch matches “${esc(q)}”.</p>`;
+}
+function showFromColl(){
+  FC.q='';FC.sel=[];
+  openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><h2>From Collection</h2><div class="hbtns"><button class="cgo" data-fcgo disabled>Add</button></div></div></div>
+  <p class="brand" style="margin:-6px 0 10px">Tick the watches you sold. Date sold will be today.</p>
+  <label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="fcq" type="search" placeholder="Search brand, model, reference" aria-label="Search your collection" autocomplete="off" enterkeyhint="search"></label>
+  <div id="fclist"></div>`);
+  fcList();
+}
+function fcTog(b){
+  const id=b.dataset.fctog,on=!FC.sel.includes(id);if(on)FC.sel.push(id);else FC.sel.splice(FC.sel.indexOf(id),1);
+  b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.querySelector('.ccheck').innerHTML=on?TICK:'';
+  const go=$('[data-fcgo]'),n=FC.sel.length;go.disabled=!n;go.textContent=n?`Add (${n})`:'Add';
+}
+async function fcAdd(){
+  const was=watches.filter(w=>FC.sel.includes(w.id)&&(w.status||'collection')==='collection').map(w=>({...w}));if(!was.length)return;
+  const now=new Date(),put=async f=>{for(const w of was){const {id,...b}=w;await write(id,f(b))}};FC.sel=[];$('#fcq')?.blur();closeSheet();
+  try{await put(b=>({...b,status:'sold',soldAt:dkey(now),updated:now.toISOString()}));toast(was.length===1?'Moved to Sold':`${was.length} watches moved to Sold`,()=>put(b=>b))}
+  catch(e){toast('Could not move them. Try again.')}
 }
 
 /* Recently deleted keeps a watch 30 days after deletedAt, then removes it for good (owner's request, Dec 16 2026) */
@@ -5325,7 +5356,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab)onTabButton(t);
   else if(t.classList.contains('card'))showDetail(t.dataset.id);
   else if(t.id==='addBtn'||t.hasAttribute('data-add')){if(db)addMenu(t);}
-  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='draft')draftOpen('new');else if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
+  else if(t.dataset.addby){addMenu(null);if(t.dataset.addby==='draft')draftOpen('new');else if(t.dataset.addby==='coll')showFromColl();else if(t.dataset.addby==='photo')showCam();else if(t.dataset.addby==='label')$('#labelphoto').click();else if(t.dataset.addby==='manual')startAdd('name',{brand:'',model:'',ref:''});else askRef().then(r=>r&&startAdd('ref',r))}
   else if(t.id==='sOpen'){toggleMenu(false);$('.bar').classList.add('searching');$('#q').focus()}
   else if(t.id==='sClose'){$('#q').value='';$('#q').blur();$('.bar').classList.remove('searching');render()}
   else if(t.id==='cmpTop'){toggleMenu(false);if(watches.filter(w=>w.status!=='deleted').length<2){toast('Add at least two watches to compare them.');return}cmp={sel:[],q:'',from:null,diff:false};showComparePick()}
@@ -5340,6 +5371,8 @@ document.addEventListener('click',e=>{
   else if(t.dataset.accent){prefs.accent=t.dataset.accent;applyAccent(prefs.accent);db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}
   else if(t.hasAttribute('data-del'))del(editing?.id||detailId);
   else if(t.hasAttribute('data-compare')){if(detailId){cmp={sel:[detailId],q:'',from:detailId,diff:false};showComparePick()}}
+  else if(t.dataset.fctog)fcTog(t);
+  else if(t.hasAttribute('data-fcgo'))fcAdd();
   else if(t.dataset.cmptog&&cmp){const id=t.dataset.cmptog,i=cmp.sel.indexOf(id);if(i>=0)cmp.sel.splice(i,1);else if(cmp.sel.length<2)cmp.sel.push(id);cmpList()}
   else if(t.hasAttribute('data-cmpgo')&&cmp){if(cmp.sel.length===2){[cmp.a,cmp.b]=cmp.slot===0?[cmp.sel[1],cmp.sel[0]]:cmp.sel;cmp.slot=null;$('#cmpq')?.blur();showCompare()}}
   else if(t.dataset.cmpchange!=null&&cmp){/* Change under a photo: that side is unticked, pick a replacement */const i=+t.dataset.cmpchange;cmp.sel=[i===0?cmp.b:cmp.a];cmp.slot=i;showComparePick()}
@@ -5380,7 +5413,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
   if(e.key!=='Escape')return;if($('#lsMenu').classList.contains('open')){listMenu(false);return}if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#confirm').onclick?.({target:$('#confirm')});else if(editing)leaveEdit();else closeSheet()});
-document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='f_frequency')fqShow();if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.id==='fcq'){FC.q=e.target.value;fcList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='f_frequency')fqShow();if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
 
