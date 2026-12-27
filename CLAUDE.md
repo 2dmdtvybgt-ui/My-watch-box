@@ -41,7 +41,7 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 
 ## Where we are (Dec 27 2026)
 - QA plan closed (Dec 24). From the ideas of Dec 26 the owner picked 11, 7, 10B, 8, 4: all done and published Dec 27 (one line each in `docs/history.md`); the same morning he had the two-line names (11) and the new Timegrapher (4) taken back, only its chart in the Journal stays. Version before them: `b253041`. Not picked (yet): 1 accuracy on the wrist, 2 on your wrist today, 3 equal dials, 5 real size, 6 sold for, 9 colour by dial.
-- The same day also **Pick today's watch** (his wish; button above Home's title, card with the draw, switch in Profile › Preferences; sizes in `docs/design.md`).
+- The same day also **Pick today's watch** (his wish; button above the menu on Home, card with the draw, switch in Profile › Preferences; sizes in `docs/design.md`).
 - Not yet confirmed on the owner's iPhone: **notifications (delivery is unverified there)**, Pick today's watch (above all pulling Home down), warranty in the calendar, five-icon menu, the accuracy chart in the Journal; older: calendar .ics via `x-safari-`, swipe-to-delete in the Journal, Timegrapher with a real watch, sticky part buttons in Safari, atomic clock swiper; Dec 20–24: scrolling inside `#scr`, tab swipe, name pencil, photo check, mic messages, 3 s offline open, field warnings, shrink-to-fit, no rotation, VoiceOver, "new version" notice, Content-Security-Policy, opening without a flash, quick ✓ after a photo, bigger tap areas, the question after a planned service.
 
 ## Next
