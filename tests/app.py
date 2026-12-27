@@ -313,5 +313,51 @@ def timegrapher(p, ok):
     a.tap('[data-tgrun]'); a.wait(1500); on = a.js('app.tg.run'); a.tab('home'); a.wait(300); ok('going Home turns the microphone off', on and not a.js('app.tg.run') and not a.js('app.tg.stream'), on); ok('no errors', not a.errors, a.errors); os.remove(f)
 
 
-JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
+def pick(p, ok):
+    """Pick today's watch: the button above Home's title, the draw, saving, closing, pulling, hiding until tomorrow and the switch in Profile"""
+    b, s, T, long = launch(p), Site(), datetime.datetime(2026, 12, 27, 9), 'Chronograph Automatic Power Reserve Limited Anniversary Edition'
+    W = lambda i, m, *worn, st='collection': dict(id=i, brand='Testo', model=m, status=st, worn=list(worn), retail='1')
+    ws = [W('a', 'One', '2026-12-26'), W('b', 'Two', '2026-11-27'), W('c', 'Three'), W('d', 'Four', '2026-12-22'), W('e', long, '2026-12-20'), W('f', 'Wish', st='wishlist'), W('g', 'Gone', '2026-12-01', st='sold')]
+    a = App(b, s, dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=ws, photos={}), clock=T, safe=(54, 34))
+    box = lambda css: a.js("s=>{const e=[...document.querySelectorAll(s)].find(x=>x.checkVisibility({opacityProperty:true,visibilityProperty:true}));if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(x=>Math.round(x*10)/10)}", css)
+    there = lambda: box('#pkTab') is not None; worn = lambda i: a.watches()[i].get('worn', []); name = lambda: a.text('.pkn h2')
+    idle = lambda: (a.until("document.querySelector('#pick').className==='pick open'"), a.wait(420)); shut = lambda: (a.until("document.querySelector('#pick').className==='pick'"), a.wait(60))
+    def drag(x0, y0, x1, y1):
+        for i in range(9): a.cdp.send('Input.dispatchTouchEvent', dict(type='touchStart' if i == 0 else 'touchMove', touchPoints=[dict(x=x0 + (x1 - x0) * i / 8, y=y0 + (y1 - y0) * i / 8)])); a.wait(16)
+        r = a.text('#pkTab b'); a.cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[])); a.wait(150); return r
+    # the button and the title
+    t = box('#homeView .ltitle'); k = box('#pkTab'); ok('the button sits between the status bar and the title, in the middle', k and k[1] >= 54 and k[1] + k[3] <= t[1] and k[3] == 34 and abs(k[0] + k[2] / 2 - 195) < 1, [k, t])
+    a.js("document.querySelector('#scr').scrollTop=60"); a.wait(400); ok('scrolling takes it away', not there()); a.js("document.querySelector('#scr').scrollTop=0"); a.wait(400); ok('  and back', there())
+    c = a.js('app.pick(4000)'); ok('only the collection is drawn, the longest unworn most often', set(c) == set('abcde') and c['c'] > c['b'] > c['e'] > c['d'] > c['a'], c)
+    # the draw
+    a.tap('#pkTab'); a.wait(500); ok('a tap opens the card and the photos run', a.js("document.querySelector('#pick').className") == 'pick open spin' and box('.pkp') and not box('[data-pkwear]') and a.js("document.querySelector('#scr').inert") is True, a.js("document.querySelector('#pick').className"))
+    idle(); c, q, g = box('.pkc'), box('.pksq'), box('.pkres .avgrp'); ok('the gap around the photo is the same at the top and at the sides', [round(q[0] - c[0]), round(q[1] - c[1]), round(c[0] + c[2] - q[0] - q[2]), round(c[1] + c[3] - g[1] - g[3])] == [16] * 4 and q[2] == q[3], [c, q, g])
+    seen = [name()]
+    for i in range(4): a.tap('[data-pkmore]'); a.wait(250); idle(); seen.append(name())
+    ok('Another offers each watch of the collection once', sorted(seen) == sorted(['One', 'Two', 'Three', 'Four', long]), seen); ok('nothing is saved by looking', not any('2026-12-27' in w.get('worn', []) for w in a.watches().values()))
+    for i in range(6):
+        if name() == long: break
+        a.tap('[data-pkmore]'); a.wait(250); idle()
+    h, c, g = box('.pkn h2'), box('.pkc'), box('.pkres .avgrp'); ok('a long name takes two lines at most and the card grows with it', name() == long and h[3] <= 71 and a.js("parseFloat(getComputedStyle(document.querySelector('.pkn h2')).fontSize)") < 30 and round(c[1] + c[3] - g[1] - g[3]) == 16, [name(), h, c, g])
+    a.pg.touchscreen.tap(195, 700); shut(); ok('a tap beside closes it, the button is back', there() and box('#pkTab') == k and a.js("document.querySelector('#scr').inert") is False and not any('2026-12-27' in w.get('worn', []) for w in a.watches().values()), box('#pkTab'))
+    a.tap('#pkTab'); idle(); n = name(); a.tap('[data-pkwear]'); a.wait(550); i = next(w['id'] for w in ws if w['model'] == n); ok('Wear today saves the wrist check and says so', '2026-12-27' in worn(i) and a.toast() == 'Wrist check saved for today' and n in a.text('.logged .pklab'), [n, a.toast(), a.text('#pick')])
+    shut(); ok('  the button is gone, the title where it was', not there() and box('#homeView .ltitle') == t, box('#homeView .ltitle')); a.tap('#toastBtn', 'Undo'); a.wait(400); ok('  Undo brings it back', there() and '2026-12-27' not in worn(i))
+    # a wrist check saved elsewhere
+    a.tap('#homeView .hbig [data-wlog]'); a.wait(500); a.tap('[data-wsadd=d]'); a.wait(300); a.tap('[data-wsclose].wsdone,.wsdone'); a.wait(600); ok('a wrist check saved the usual way: gone too', not there()); a.js("wristCheck('d')"); a.wait(400); ok('  taken back: there again', there())
+    # pulling
+    ok('pulling Home down says what happens', drag(200, 420, 200, 530) == 'Release to pick'); a.wait(300); ok('  letting go opens the card', a.js("document.querySelector('#pick').classList.contains('open')")); idle(); a.pg.touchscreen.tap(195, 760); shut()
+    ok('a short pull does nothing', drag(200, 420, 200, 470) == 'Pick today’s watch' and a.js("document.querySelector('#pick').className") == 'pick' and a.text('#pkTab b') == 'Pick today’s watch'); drag(195, 74, 195, 180); a.wait(300); ok('the button itself can be pulled', a.js("document.querySelector('#pick').classList.contains('open')")); idle(); a.pg.touchscreen.tap(195, 760); shut()
+    drag(195, 74, 195, 24); a.wait(400); ok('pushed up it hides until tomorrow', not there() and a.toast() == 'Hidden until tomorrow' and box('#homeView .ltitle') == t, a.toast()); a.pg.reload(); a.wait(900); ok('  also after a restart', not there())
+    a.pg.clock.fast_forward(16 * 3600 * 1000); a.wait(500); ok('  the next day it is back', there(), a.js('new Date().toString()'))
+    # Profile
+    home = lambda: (a.js("document.querySelector('#tabs [data-tab=home]').click()"), a.wait(500)); sw = '#settingsView [data-pick]'; on = lambda: a.js("s=>document.querySelector(s).getAttribute('aria-checked')", sw)
+    a.tap('.hprof'); a.wait(500); ok('the switch in Profile is on', on() == 'true'); a.tap(sw); a.wait(200); ok('  off', on() == 'false'); home(); ok('  the button is gone, the title where it was', not there() and box('#homeView .ltitle') == t); a.pg.reload(); a.wait(900); ok('  also after a restart', not there())
+    a.tap('.hprof'); a.wait(500); a.tap(sw); home(); ok('  on again', there())
+    a.js("(async()=>{for(const i of['b','c','d','e']){const{id,...w}=app.watches.find(x=>x.id===i);await write(i,{...w,status:'sold'})}})()"); a.wait(500); ok('one watch in the collection: nothing to pick', not there())
+    a.restore(dict(app='watchbox', v=2, prefs=dict(currency='CZK', pick=False), watches=ws, photos={})); ok('the switch comes back from a backup', not there()); a.tap('.hprof'); a.wait(500); a.tap(sw); home()
+    a.tap('#pkTab'); idle(); up = [box('.pkc')[:3], box('.pksq')]; a.pg.touchscreen.tap(195, 760); shut(); a.pg.set_viewport_size(dict(width=844, height=390)); a.wait(700); a.inset(0, 0, 54, 34); a.wait(200)
+    a.js("document.querySelector('#pkTab').click()"); idle(); ok('phone turned on its side: the same card', [box('.pkc')[:3], box('.pksq')] == up, [up, box('.pkc'), box('.pksq')]); ok('no errors', not a.errors, a.errors); b.close()
+
+
+JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (pick, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
 if __name__ == '__main__': run('app', JOBS)

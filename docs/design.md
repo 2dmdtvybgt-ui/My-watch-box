@@ -75,3 +75,8 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 ## Timegrapher rate scale (Dec 23 2026, owner's pick 12A2)
 - `.tgtrack`: five outlined pieces, all 5.5px high with a 1px outline and 4px gaps (beyond, ±15, ±5, ±15, beyond; grey, yellow, green); only the piece with the result is filled (`.on`); the marker is a 3 × 17px bar with a 2.75px cut-out. Number to scale 21px, scale to labels 27px (centre to baseline).
 - The owner found 9–14px pieces too thick: keep it thin.
+
+## Pick today's watch (Dec 27 2026, owner's pick)
+- Button `#pkTab`: glass, 34px high (44px to tap), 15px/600 in `--acct`, 3px under the safe area, 7px above the title's box; it lies in the band that is empty anyway, so the title stands at the same place with and without it. It fades once Home is scrolled by 8px; the arrow nods twice until the first use.
+- Card `.pkc`: the photo is the square of the watch page (70% of the content, at most 294px, mask 34); the card is as wide as the photo + 16px on each side and the photo starts 16px from its top (**same gap at the top and at the sides**, owner), radius 38 = the photo's 22 + 16. Under it brand 15px, model 30px (a long one down to 20px, then two lines with three dots), the last time 15px, two `.avgrp` buttons.
+- Motion: the card grows out of the button in .46s and shrinks back into it in .36s; the photos run 1.9s (Another 1.5s) and slow down; after Wear today the button shows the watch with a tick for 1.3s and leaves upwards.

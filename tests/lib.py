@@ -10,7 +10,7 @@ SOURCE = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
 # The app keeps its functions to itself; the copy on the test server also puts these on the page, so that a test can start a screen directly.
 HOOK = '''Object.assign(window,{addJournal,autoFill,cleanPhotos,delJournal,exportBackup,importBackup,importWorn,markBought,markSold,save,startAdd,wipeAll,wristCheck,write});
-window.app={okYmd:x=>okYmd(x),get watches(){return watches},get editing(){return editing},get busy(){return fillBusy},get prefs(){return prefs},get tg(){return TGM},get meta(){return META},photo(m){photoMode=m},edit(id){showEditor(watches.find(w=>w.id===id))},range:t=>tgRange(t),plan:t=>notePlan(t),sync:x=>noteSync(x),note:o=>{META.note=o;return saveMeta()},kv:(k,v)=>v===undefined?IDB.get('kv',k):IDB.put('kv',k,v),due(){return watches.flatMap(w=>svcDue(w).map(e=>w.id+':'+e.id))}};
+window.app={okYmd:x=>okYmd(x),get watches(){return watches},get editing(){return editing},get busy(){return fillBusy},get prefs(){return prefs},get tg(){return TGM},get meta(){return META},photo(m){photoMode=m},edit(id){showEditor(watches.find(w=>w.id===id))},range:t=>tgRange(t),pick:n=>{const c={};for(let i=0;i<n;i++){PK.seen=new Set();const w=pkChoose();c[w.id]=(c[w.id]||0)+1}PK.seen=new Set();return c},plan:t=>notePlan(t),sync:x=>noteSync(x),note:o=>{META.note=o;return saveMeta()},kv:(k,v)=>v===undefined?IDB.get('kv',k):IDB.put('kv',k,v),due(){return watches.flatMap(w=>svcDue(w).map(e=>w.id+':'+e.id))}};
 '''
 ANCHOR = 'function showEditor(w,dr){'
 assert SOURCE.count(ANCHOR) == 1, 'index.html changed: the tests hook in before ' + ANCHOR
