@@ -8,6 +8,8 @@
   // what goes wrong is written to the log (Workers & Pages → watchbox-specs → Logs; free plan: 0.5 GB a day, kept 7 days);
   // the requests themselves are not recorded, so no addresses and no names of watches get there
   "observability": { "logs": { "enabled": true, "invocation_logs": false } },
+  // every quarter of an hour: phones whose notification is due (free plan: 5 such timers, 1000 writes to the memory a day)
+  "triggers": { "crons": ["*/15 * * * *"] },
   // memory of watches already looked up (KV namespace "watchbox-cache"; the id is not a secret)
   "kv_namespaces": [{ "binding": "CACHE", "id": "0be5121da7134804baec6117d635b4d2" }]
 }

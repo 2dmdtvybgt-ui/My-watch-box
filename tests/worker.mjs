@@ -12,6 +12,7 @@ const spec = k => { const [brand, model, ref, caliber] = WATCH[k]; return { bran
 const which = t => /rolex/i.test(t) ? 'rolex' : /omega/i.test(t) ? 'omega' : /seiko|spb121/i.test(t) ? 'seiko' : /1675/.test(t) ? 'rolex' : 'other';
 const UNIT = { caseSize: 'mm diameter', thickness: 'mm thickness', lugWidth: 'mm lug width', waterResistance: 'm water resistance', powerReserve: 'hours power reserve', frequency: 'vph', jewels: 'jewels' };
 const reply = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+const pushes = []; let pushStatus = 201; // the made-up Apple
 let aiCalls = 0, google = null; // google = an error answer instead of the made-up one
 globalThis.fetch = async (u, o) => {
   u = String(u?.url || u);
@@ -25,6 +26,7 @@ globalThis.fetch = async (u, o) => {
     const answer = photo ? { dialText: 'Seiko Alpinist', ...id, alternatives: [] } : { ...s, identity: id, urls: [`https://www.${k}.com/w`] };
     return reply({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] }, groundingMetadata: { groundingChunks: [{ web: { uri: `https://www.${k}.com/w`, title: k + '.com' } }] } }] });
   }
+  if (/^https:\/\/(web\.push\.apple|fcm\.googleapis)\.com\//.test(u)) { pushes.push({ u, ...o }); return pushStatus ? new Response(pushStatus < 300 ? null : '{"reason":"Test"}', { status: pushStatus }) : Promise.reject(new Error('down')); }
   if (/ecb\.europa\.eu/.test(u)) return new Response(`<Cube time='2026-12-23'>` + 'USD JPY GBP CHF PLN SEK NOK DKK HUF RON TRY CZK'.split(' ').map(c => `<Cube currency='${c}' rate='2'/>`).join('') + '</Cube>');
   return new Response('<html><body>' + Object.entries(spec(which(u))).map(([a, v]) => `<p>${a}: ${v} ${UNIT[a] || ''}</p>`).join('') + '</body></html>', { headers: { 'content-type': 'text/html' } });
 };
@@ -33,8 +35,9 @@ const logged = []; console.error = (...a) => logged.push(a.join(' '));
 /* ---------- a fresh service with its own memory (kv: ok, get / put = broken, none) ---------- */
 let worker, n = 0;
 async function start(kv = 'ok') {
-  worker = (await import(FILE + '?n=' + ++n)).default; const store = new Map();
-  const CACHE = { get: async (k, t) => { if (kv === 'get') throw new Error('kv'); const v = store.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; }, put: async (k, v) => { if (kv === 'put') throw new Error('kv'); store.set(k, String(v)); } };
+  worker = (await import(FILE + '?n=' + ++n)).default; const store = new Map(), meta = new Map();
+  const CACHE = { get: async (k, t) => { if (kv === 'get') throw new Error('kv'); const v = store.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; }, put: async (k, v, o) => { if (kv === 'put') throw new Error('kv'); store.set(k, String(v)); meta.set(k, o?.metadata); }, delete: async k => { store.delete(k); meta.delete(k); },
+    getWithMetadata: async (k, t) => ({ value: await CACHE.get(k, t), metadata: meta.get(k) ?? null }), list: async ({ prefix }) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name, metadata: meta.get(name) })) }) };
   return { GEMINI_KEY: 'k', store, ...(kv === 'none' ? {} : { CACHE }) };
 }
 const send = async (env, body, ip = '1.1.1.1', raw) => {
@@ -113,5 +116,38 @@ const counters = env => [...env.store].filter(([k]) => k.startsWith('rl:'));
   ok('the log names no watch, link or address', !/seiko|alpinist|spb121|secret|https?:|77\.88/i.test(log), log.slice(0, 600));
   env.CACHE.get = () => { throw new TypeError('boom'); }; logged.length = 0; Object.defineProperty(env, 'GEMINI_KEY', { get() { throw new TypeError('Cannot read "Alpinist"'); } });
   const c = await send(env, ALPINIST); ok('a mistake in the code: still an answer, and in the log', c.status === 500 && c.error === 'failed' && c.cors === ORIGIN && /"what":"exception"/.test(logged[0]) && !/Alpinist/.test(logged[0]), logged[0]);
+}
+{ // notifications: the phone's address and times, the cron, the message only that phone can read
+  const { createECDH, hkdfSync, createDecipheriv, createPublicKey, verify } = await import('node:crypto'), un = x => Buffer.from(x, 'base64url');
+  // opens a message the way a phone does (RFC 8291), written apart from the service; checked first with the example in the RFC itself
+  const openIt = (body, priv, auth) => { body = Buffer.from(body); const salt = body.subarray(0, 16), len = body[20], from = body.subarray(21, 21 + len), e = createECDH('prime256v1'); e.setPrivateKey(priv);
+    const ikm = hkdfSync('sha256', e.computeSecret(from), auth, Buffer.concat([Buffer.from('WebPush: info\0'), e.getPublicKey(), from]), 32), d = createDecipheriv('aes-128-gcm', Buffer.from(hkdfSync('sha256', ikm, salt, 'Content-Encoding: aes128gcm\0', 16)), Buffer.from(hkdfSync('sha256', ikm, salt, 'Content-Encoding: nonce\0', 12)));
+    d.setAuthTag(body.subarray(-16)); const x = Buffer.concat([d.update(body.subarray(21 + len, -16)), d.final()]); return [x.subarray(0, x.lastIndexOf(2)).toString(), body.readUInt32BE(16)]; };
+  const rfc = openIt(un('DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN'), un('q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94'), un('BTBZMqHH6r4Tts7J_aSIgg'));
+  ok('the example in RFC 8291 opens', rfc[0] === 'When I grow up, I want to be a watermelon', rfc[0]);
+
+  const env = await start(), ask = async (body, o = ORIGIN, ip = '9.9.9.9') => { const r = await worker.fetch(new Request('https://x.dev/?push', body ? { method: 'POST', headers: { Origin: o, 'Content-Type': 'application/json', 'CF-Connecting-IP': ip }, body: typeof body === 'string' ? body : JSON.stringify(body) } : { headers: { 'CF-Connecting-IP': ip } }), env, { waitUntil() {} }); return [r.status, await r.json()]; };
+  const now = Math.round(Date.now() / 6e4), cron = t => worker.scheduled({ scheduledTime: t * 6e4 }, env), phone = createECDH('prime256v1'); phone.generateKeys(); const auth = Buffer.alloc(16, 7);
+  ok('before the first round there are no keys', (await ask())[1].error === 'not_ready' && !env.store.has('push:vapid')); await cron(now); const key = (await ask())[1].key; await cron(now); ok('the cron makes one pair of keys and keeps it', un(key || '').length === 65 && (await ask())[1].key === key, key);
+  const sub = (end = 'abc', more = {}) => ({ endpoint: 'https://web.push.apple.com/' + end, p256dh: phone.getPublicKey('base64url'), auth: auth.toString('base64url'), key, times: [now + 30, now + 15, now + 15], ...more }), phones = () => [...env.store.keys()].filter(k => k.startsWith('push:s:')).length;
+  ok('a phone signs up', (await ask(sub()))[1].ok && phones() === 1); ok('  nothing is sent yet', pushes.length === 0); ok('only from the app', (await ask(sub('x'), 'https://evil.example'))[0] === 403 && phones() === 1);
+  for (const [what, x] of Object.entries({ 'a strange address': { endpoint: 'https://evil.example/x' }, 'the inside of the network': { endpoint: 'http://web.push.apple.com/x' }, 'a look-alike': { endpoint: 'https://web.push.apple.com.evil.example/x' }, 'a port': { endpoint: 'https://web.push.apple.com:8443/x' }, 'no key': { p256dh: 'x' }, 'no secret': { auth: 5 }, 'times as text': { times: ['1'] }, 'times long ago': { times: [5] }, 'too many times': { times: Array(201).fill(now) }, 'no times': { times: null } }))
+    ok('refused: ' + what, (await ask(sub('y', x)))[0] === 400 && phones() === 1);
+  ok('refused: not JSON, too long', (await ask('{'))[0] === 400 && (await ask(JSON.stringify(sub('y', { junk: 'x'.repeat(9000) }))))[0] === 400); ok('signed up with other keys: told to sign up again', (await ask(sub('y', { key: 'old' })))[1].error === 'key');
+
+  await cron(now + 14); ok('a minute early: nothing', pushes.length === 0); await cron(now + 15); ok('on time: one message', pushes.length === 1); await cron(now + 15); ok('  only once', pushes.length === 1);
+  const p = pushes[0], [text, size] = openIt(p.body, phone.getPrivateKey(), auth), m = JSON.parse(text), [, t, k] = p.headers.Authorization.match(/^vapid t=(\S+), k=(\S+)$/) || [], [h, c, sig] = (t || '..').split('.');
+  ok('the phone can read it', size === 4096 && m.web_push === 8030 && m.mutable === true && !!m.notification.title && m.notification.navigate === ORIGIN + '/My-watch-box/', text);
+  ok('headers', p.u === 'https://web.push.apple.com/abc' && p.headers['Content-Encoding'] === 'aes128gcm' && +p.headers.TTL > 0 && /^[\w-]{1,32}$/.test(p.headers.Topic), p.headers);
+  const x = un(key), claims = JSON.parse(un(c)); ok('signed by this service', k === key && JSON.parse(un(h)).alg === 'ES256' && verify('sha256', Buffer.from(h + '.' + c), { key: createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: x.subarray(1, 33).toString('base64url'), y: x.subarray(33).toString('base64url') }, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, un(sig)));
+  ok('for Apple, at most a day, with a contact', claims.aud === 'https://web.push.apple.com' && claims.exp > Date.now() / 1000 + 3600 && claims.exp <= Date.now() / 1000 + 86400 && /^https:/.test(claims.sub), claims);
+  await cron(now + 30); ok('the second time', pushes.length === 2 && pushes[1].headers.Authorization === p.headers.Authorization); ok('  no times left: the phone is forgotten', phones() === 0);
+
+  await ask(sub()); pushStatus = 500; await cron(now + 15); ok('Apple is down', pushes.length === 3 && phones() === 1); pushStatus = 0; await cron(now + 16); pushStatus = 201; await cron(now + 17); ok('  sent a while later, once', pushes.length === 5); await cron(now + 18); ok('  and not again', pushes.length === 5);
+  await cron(now + 30 + 181); ok('hours late: dropped', pushes.length === 5 && phones() === 0); await ask(sub()); pushStatus = 410; await cron(now + 15); ok('the phone turned them off: forgotten', phones() === 0); pushStatus = 201;
+  await ask(sub()); ok('changed: no times left', (await ask(sub('abc', { times: [] })))[1].ok && phones() === 0); const T = await ask(sub('abc', { test: 1 })); ok('a trial message at once', T[1].ok && T[1].status === 201 && pushes.length === 7, T[1]); pushStatus = 403; ok('  refused: said', (await ask(sub('abc', { test: 1 })))[1].status === 403); pushStatus = 201;
+  await ask(sub('new', { old: 'https://web.push.apple.com/abc' })); ok('a new address takes the place of the old one', phones() === 1); let full = 0; for (let i = 0; i < 40; i++) if ((await ask(sub('n' + i), ORIGIN, '8.8.' + i + '.1'))[1].error === 'full') full++; ok('25 phones at most', phones() === 25 && full === 16, [phones(), full]);
+  let last; for (let i = 0; i < 65; i++) last = await ask(sub('new', { times: [now + 100 + i] }), ORIGIN, '7.7.' + i + '.1'); ok('one phone can’t use up the memory', last[1].error === 'busy' && last[0] === 429, last);
+  ok('no address, key or time in the log', !logged.some(l => /apple\.com|abc|p256dh/.test(l)), logged.filter(l => /push/.test(l)).slice(-2)); const none = await start('none'); await worker.scheduled({ scheduledTime: Date.now() }, none); ok('without the memory: an answer, no crash', (await (await worker.fetch(new Request('https://x.dev/?push'), none, {})).json()).error === 'not_set_up');
 }
 console.log(`service: ${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

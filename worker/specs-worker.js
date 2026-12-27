@@ -14,6 +14,7 @@
  * The worker's plain address says whether the key and the memory are set up and how many lookups ran and failed today and yesterday
  * (for the daily check on GitHub). There are no test addresses (removed Dec 24 2026: anybody could use the key through them): changes are tested with
  * made-up AI answers, node tests/worker.mjs.
+ * It also sends the app's notifications (free, no AI): see „Notifications“ below.
  */
 
 const ALLOWED_ORIGINS = ['https://2dmdtvybgt-ui.github.io'];
@@ -112,7 +113,105 @@ async function dayNumbers(env) {
   return DAYS.v;
 }
 
+/* Notifications (owner, Dec 27 2026). A phone leaves here only the address its maker (Apple, Google…) gave it for deliveries, with its public keys, and the TIMES
+ * at which it wants to be woken; the texts stay in the phone (sw.js reads them there), so no watch, name or reason ever gets here. Every quarter of an hour
+ * the cron looks whose time has come. The message is Apple's „declarative“ kind (web_push 8030): when the app doesn't put in its own text in time, the
+ * iPhone shows PUSH_TEXT itself and doesn't take the permission away, as it does after silent pushes.
+ * Memory (KV): push:vapid = this service's own pair of keys, made once by the cron (never by a visitor: two at the same time would make two pairs);
+ * push:jwt = its signature for each maker, renewed every 10 hours; push:s:<hash of the address> = one phone, deleted after 100 days without a word from it. */
+const PUSH_HOSTS = /^(?:[a-z0-9-]+\.)*push\.apple\.com$|^fcm\.googleapis\.com$|^updates\.push\.services\.mozilla\.com$|^[a-z0-9-]+\.notify\.windows\.com$/;
+const PUSH_PHONES = 25, PUSH_CHANGES = 60, PUSH_LATE = 180; // phones at most, changes a day from one phone, minutes after which a missed time is dropped
+const APP_URL = ALLOWED_ORIGINS[0] + '/My-watch-box/';
+const PUSH_TEXT = JSON.stringify({ web_push: 8030, notification: { title: 'My Watch Box', body: 'You have a reminder. Tap to see it.', navigate: APP_URL, tag: 'watchbox' }, mutable: true });
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const utf8 = x => new TextEncoder().encode(x);
+const join = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+let VAPID = null;
+async function vapidKeys(env, make) {
+  if (VAPID) return VAPID;
+  let k = await env.CACHE.get('push:vapid', 'json');
+  if (!k && make) {
+    const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    k = { jwk: await crypto.subtle.exportKey('jwk', p.privateKey), pub: b64u(await crypto.subtle.exportKey('raw', p.publicKey)) };
+    await env.CACHE.put('push:vapid', JSON.stringify(k));
+  }
+  return VAPID = k || null;
+}
+// RFC 8292: who sends it. Valid 12 hours, used for 10 (Apple doesn't want a new one more often than once an hour).
+async function vapidToken(env, keys, aud) {
+  const now = Math.floor(Date.now() / 1000), all = (await env.CACHE.get('push:jwt', 'json')) || {};
+  if (all[aud]?.x > now + 7200 && all[aud].k === keys.pub) return all[aud].t;
+  const x = now + 43200, head = b64u(utf8('{"typ":"JWT","alg":"ES256"}')) + '.' + b64u(utf8(JSON.stringify({ aud, exp: x, sub: APP_URL })));
+  const key = await crypto.subtle.importKey('jwk', keys.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const t = head + '.' + b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf8(head)));
+  try { await env.CACHE.put('push:jwt', JSON.stringify({ ...all, [aud]: { t, x, k: keys.pub } }), { expirationTtl: 43200 }); } catch {}
+  return t;
+}
+// RFC 8291 (aes128gcm): only the phone can read the message.
+async function pushSeal(text, phonePub, auth) {
+  const ec = { name: 'ECDH', namedCurve: 'P-256' }, salt = crypto.getRandomValues(new Uint8Array(16)), me = await crypto.subtle.generateKey(ec, true, ['deriveBits']);
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', me.publicKey)), phone = await crypto.subtle.importKey('raw', phonePub, ec, false, []);
+  const hkdf = async (key, salt, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', key, 'HKDF', false, ['deriveBits']), n * 8));
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: phone }, me.privateKey, 256));
+  const ikm = await hkdf(secret, auth, join(utf8('WebPush: info\0'), phonePub, pub), 32);
+  const cek = await hkdf(ikm, salt, utf8('Content-Encoding: aes128gcm\0'), 16), iv = await hkdf(ikm, salt, utf8('Content-Encoding: nonce\0'), 12);
+  const body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']), join(utf8(text), [2]));
+  return join(salt, [0, 0, 16, 0, 65], pub, new Uint8Array(body));
+}
+async function pushSend(env, keys, s) {
+  try {
+    const r = await fetch(s.e, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000), body: await pushSeal(PUSH_TEXT, unb64u(s.p), unb64u(s.a)),
+      headers: { TTL: '28800', Urgency: 'high', Topic: 'reminder' /* of several undelivered ones only the last is kept; the phone then shows everything that is due */, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${await vapidToken(env, keys, new URL(s.e).origin)}, k=${keys.pub}` } });
+    if (!r.ok) logBad('push', { status: r.status, reason: String(((await r.json().catch(() => null)) || {}).reason || '').slice(0, 40) });
+    return r.status;
+  } catch (e) { logBad('push', { error: errText(e) }); return 0; }
+}
+const pushPut = (env, id, s, meta) => env.CACHE.put(id, JSON.stringify(s), { expirationTtl: 100 * 86400, metadata: { ...meta, n: s.t[0] } });
+async function pushAsk(request, env, json) {
+  if (!env.CACHE) return json({ ok: false, error: 'not_set_up' }, 500);
+  const keys = await vapidKeys(env);
+  if (!keys) return json({ ok: false, error: 'not_ready' }, 503);
+  if (request.method === 'GET') return json({ ok: true, key: keys.pub });
+  const text = await request.text();
+  let b = null, u = null;
+  if (text.length < 8000) try { b = JSON.parse(text); u = new URL(b.endpoint); } catch {}
+  const now = Date.now() / 6e4, pub = typeof b?.p256dh === 'string' && /^[\w-]{87}$/.test(b.p256dh) && unb64u(b.p256dh);
+  if (!u || u.protocol !== 'https:' || u.port || u.username || !PUSH_HOSTS.test(u.hostname) || u.href.length > 1000 || !pub || pub[0] !== 4 || typeof b.auth !== 'string' || !/^[\w-]{22}$/.test(b.auth) || !Array.isArray(b.times)
+    || b.times.length > 200 || !b.times.every(x => Number.isInteger(x) && x > now - 1440 && x < now + 144000)) return json({ ok: false, error: 'bad_request' }, 400);
+  if (b.key !== keys.pub) return json({ ok: false, error: 'key' }, 409); // the phone signed up with another pair of keys: it has to sign up again
+  const id = 'push:s:' + b64u(await crypto.subtle.digest('SHA-256', utf8(u.href))), day = new Date().toISOString().slice(0, 10);
+  const { value: old, metadata: m } = await env.CACHE.getWithMetadata(id, 'json'), c = m?.d === day ? m.c + 1 : 1;
+  if (c > PUSH_CHANGES) return json({ ok: false, error: 'busy' }, 429);
+  // a phone that had to sign up again gives its old address too, so it takes no second place
+  if (typeof b.old === 'string' && b.old && b.old !== u.href) await env.CACHE.delete('push:s:' + b64u(await crypto.subtle.digest('SHA-256', utf8(b.old))));
+  if (!old && b.times.length && !b.old && (await env.CACHE.list({ prefix: 'push:s:' })).keys.length >= PUSH_PHONES) return json({ ok: false, error: 'full' }, 429);
+  const s = { e: u.href, p: b.p256dh, a: b.auth, t: [...new Set(b.times)].sort((x, y) => x - y) };
+  if (s.t.length) await pushPut(env, id, s, { d: day, c }); else if (old) await env.CACHE.delete(id);
+  if (!b.test) return json({ ok: true });
+  const status = await pushSend(env, keys, s);
+  return json({ ok: status >= 200 && status < 300, error: status >= 200 && status < 300 ? undefined : 'push', status });
+}
+async function pushRound(env, now) {
+  const keys = await vapidKeys(env, true);
+  const phones = (await env.CACHE.list({ prefix: 'push:s:' })).keys.filter(k => k.metadata?.n <= now);
+  await Promise.all(phones.map(async ({ name, metadata }) => {
+    const s = await env.CACHE.get(name, 'json'), due = s?.t.filter(x => x <= now) || [];
+    if (!due.length) return;
+    if (due.some(x => x > now - PUSH_LATE)) {
+      const status = await pushSend(env, keys, s);
+      if (status === 404 || status === 410) return env.CACHE.delete(name); // the phone doesn't want them any more
+      if (!status || status === 429 || status >= 500) return; // the maker's service is down: again in a quarter of an hour
+    }
+    s.t = s.t.filter(x => x > now);
+    return s.t.length ? pushPut(env, name, s, metadata) : env.CACHE.delete(name);
+  }));
+}
+
 export default {
+  async scheduled(event, env) {
+    try { if (env.CACHE) await pushRound(env, Math.round(event.scheduledTime / 6e4)); } catch (e) { logBad('reminders', { error: errText(e) }); }
+  },
   async fetch(request, env, ctx) {
     try { return await handle(request, env, ctx); } catch (e) {
       // a mistake in this code: the app still gets an answer it can read
@@ -135,7 +234,7 @@ async function handle(request, env, ctx) {
     };
     let kind = ''; // what was asked for, for the log
     const json = (obj, status = 200) => {
-      if (request.method === 'POST' && !obj.ok && !['origin', 'method', 'busy', 'bad_request', 'empty', 'bad_url'].includes(obj.error)) {
+      if (request.method === 'POST' && !obj.ok && !['origin', 'method', 'busy', 'bad_request', 'empty', 'bad_url', 'push', 'key'].includes(obj.error)) {
         logBad(obj.error, { kind, status, detail: obj.detail ? errText({ message: obj.detail }) : undefined });
         // 'limit' with 502 = Google's own limit, with 429 = the day's limit above
         if (['ai_error', 'bad_key'].includes(obj.error) || (obj.error === 'limit' && status === 502)) { const p = countFail(env); ctx?.waitUntil?.(p); }
@@ -144,6 +243,11 @@ async function handle(request, env, ctx) {
     };
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (new URL(request.url).searchParams.has('push') && ['GET', 'POST'].includes(request.method)) {
+      kind = 'push';
+      if (request.method === 'POST' && !allowed) return json({ ok: false, error: 'origin' }, 403);
+      return tooFast(request) ? json({ ok: false, error: 'busy' }, 429) : pushAsk(request, env, json);
+    }
     if (request.method === 'GET') {
       const url = new URL(request.url);
       const out = { ok: true, app: 'My Watch Box spec lookup v5', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
