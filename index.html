@@ -176,7 +176,7 @@ body.in-settings main.band{padding-top:calc(24px + var(--sat))}
 </style>
 <div id="scr"><main class="band"><div class="wrap">
   <h2 class="ltitle atitle ltl" id="listTitle"></h2>
-  <div class="lstick"><div class="ltn" id="listName" role="heading" aria-level="2"></div>
+  <div class="lstick"><div class="ltn" id="listName" role="heading" aria-level="2"></div><div class="vmenu lsm" id="lsMenu" role="menu" aria-label="List"></div>
   <div class="bar">
       <button class="haddw tadd" id="addBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
       <div class="vwrap">
@@ -2029,6 +2029,13 @@ html:not(.kbd) :focus{outline:none}
 .bub dl>dd small{display:block;font-size:13px;line-height:17px;margin-top:2px}
 .nwt{display:flex;gap:14px}.nwt>div{flex:1;min-width:0}.nwar .hthumb{display:grid;width:64px;height:64px}
 .avgrp .avno{background:var(--slot);color:var(--ink)}
+/* The title of Collection and Sold opens a small menu (owner, Dec 27 2026: five icons in the tab bar, Sold under Collection). The room for the title = the row without the view switch and Compare */
+.lstick>.ltn{padding-right:calc(2*clamp(38px,calc(11.2*var(--vw)),44px) + var(--bh) + 28px)}
+.lsw{position:relative;display:inline-flex;align-items:center;height:var(--th);min-height:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.lsw svg{flex:none;width:.56em;height:.56em;margin-left:.18em;color:var(--muted);transition:transform .3s var(--ease)}.lsw[aria-expanded=true] svg{transform:rotate(180deg)}
+.lsw:active{opacity:.6}
+.lsm{left:0;right:auto;top:calc(var(--th) + 10px);width:min(230px,calc(60*var(--vw)));transform-origin:top left;background:color-mix(in srgb,var(--card) 95%,transparent)}/* it lies over the price, so less see-through than the sort menu */
+.lsm button{grid-template-columns:18px 1fr auto}.lsm small{font-size:17px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2160,9 +2167,11 @@ const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload
 
 
 let viewMode='grid',sortBy='value',trashOpen=false,db=null,assets=null,watches=[],prefs={currency:'CZK'},tab='home',loaded=false,editing=null,detailId=null,toastT=0;
-const TABICON={timegrapher:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 2.5h4M12 2.5v3.5M12 13.5l3.2-3.2M18.6 6.4l1.4-1.4"/></svg>',analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></svg>',profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.4 18.4c1.3-2.1 3.2-3.2 5.6-3.2s4.3 1.1 5.6 3.2"/></svg>',collection:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg>',wishlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',sold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/></svg>',settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+const TABICON={timegrapher:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 2.5h4M12 2.5v3.5M12 13.5l3.2-3.2M18.6 6.4l1.4-1.4"/></svg>',analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></svg>',profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.4 18.4c1.3-2.1 3.2-3.2 5.6-3.2s4.3 1.1 5.6 3.2"/></svg>',collection:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="8" y="18" width="8" height="4" rx="1"/><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/></svg>',wishlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
 const STATUSES=[['collection','Collection'],['wishlist','Wishlist'],['sold','Sold']];
 const NAV=[['home','Home'],...STATUSES,['analytics','Wrist log'],['timegrapher','Timegrapher'],['profile','Profile']];
+/* Sold has no icon of its own (owner, Dec 27 2026): it opens from the title of Collection and from Home, and the Collection icon stays lit */
+const barTab=()=>tab==='sold'?'collection':tab;
 const navLabel=k=>(NAV.find(x=>x[0]===k)||NAV[0])[1];
 const CURR=['CZK','EUR','USD','GBP','CHF','PLN','JPY'];
 /* Accent colour (Settings): 12 colours (one neutral, Graphite). Each has a light- and a dark-mode shade chosen to meet WCAG AA:
@@ -3343,6 +3352,13 @@ function renderMenu(){
   else for(const b of sg.querySelectorAll('[data-view]'))b.setAttribute('aria-checked',String(b.dataset.view===viewMode));
   if(typeof SEG==='object'&&SEG)SEG.sync();
 }
+/* Collection ⌄ / Sold ⌄: the menu under the title (owner, Dec 27 2026) */
+function listMenu(open){
+  const m=$('#lsMenu');open=open??!m.classList.contains('open');
+  if(open)m.innerHTML=STATUSES.filter(([k])=>k!=='wishlist').map(([k,l])=>`<button role="menuitemradio" aria-checked="${tab===k}" data-golist="${k}"><span class="ck">${tab===k?'✓':''}</span><span>${l}</span><small>${watches.filter(w=>(w.status||'collection')===k).length}</small></button>`).join('');
+  m.classList.toggle('open',open);$('[data-lsw]')?.setAttribute('aria-expanded',String(open));
+}
+function goList(k){if(tab!==k){tab=k;SCR.scrollTo(0,0);render()}}
 function toggleMenu(open){
   const m=$('#vmenu');open=open??!m.classList.contains('open');
   if(open){renderMenu();
@@ -3517,7 +3533,7 @@ function GlassBar(el,o){
 }
 GlassBar.bad=0;
 let tabAtDown=null; /* the tab that was open when the finger went down: tapping it again scrolls to the top */
-const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),reselect:b=>{if(b.dataset.tab===tabAtDown&&SCR.scrollTop>0)SCR.scrollTo({top:0,behavior:'smooth'})},select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return ()=>{SCR.scrollTo(0,0);render()}},disabled:()=>$('#dock').classList.contains('mini')});
+const TABBAR=GlassBar($('#tabs'),{sel:'[data-tab]',pad:5,active:()=>$('#tabs [aria-pressed=true]'),reselect:b=>{if(tabAtDown==='sold'&&tab==='sold')goList('collection');else if(b.dataset.tab===tabAtDown&&SCR.scrollTop>0)SCR.scrollTo({top:0,behavior:'smooth'})},select:b=>{tab=b.dataset.tab;for(const x of $('#tabs').querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));return ()=>{SCR.scrollTo(0,0);render()}},disabled:()=>$('#dock').classList.contains('mini')});
 const SEG=GlassBar($('#seg'),{sel:'[data-view]',pad:4,active:()=>$('#seg [aria-checked=true]'),select:b=>{viewMode=b.dataset.view;for(const x of $('#seg').querySelectorAll('[data-view]'))x.setAttribute('aria-checked',String(x===b));return()=>{renderMenu();render()}}});
 function moveInd(instant){TABBAR.sync(instant)}
 function onTabButton(t){
@@ -3576,7 +3592,7 @@ let profFrom='home';
   const own='.pics,.hcal,#tgCsw,.jrow,.dwrow,input,textarea,select,canvas,#dock,.tgpage,.avsheet,.wspanel,#sheet,#confirm,#pview';
   const hscroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+1)return true}return false};
   document.addEventListener('touchstart',e=>{sw=null;
-    if(e.touches.length!==1||innerWidth>=700||!keys().includes(tab)||$('#dock').classList.contains('mini')||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open||document.querySelector('.tgpage.open,.avsheet.open'))return;
+    if(e.touches.length!==1||innerWidth>=700||!keys().includes(barTab())||$('#dock').classList.contains('mini')||$('#sheet').classList.contains('open')||$('#confirm').classList.contains('open')||WS.open||document.querySelector('.tgpage.open,.avsheet.open'))return;
     const t=e.touches[0];if(e.target.closest?.(own)||hscroll(e.target))return;
     sw={x0:t.clientX,y0:t.clientY,t0:performance.now(),dx:0,on:false};
   },{passive:true});
@@ -3584,12 +3600,12 @@ let profFrom='home';
     if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
     if(!sw.on){if(Math.abs(dy)>=8&&Math.abs(dy)*1.5>=Math.abs(dx)){sw=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*2||!e.cancelable)return;sw.on=true;sw.x0=t.clientX-(dx>0?1:-1);pg().style.transition='none';e.preventDefault();return}
     if(e.cancelable)e.preventDefault();
-    const k=keys(),i=k.indexOf(tab),d=t.clientX-sw.x0,edge=(d>0&&i===0)||(d<0&&i===k.length-1);
+    const k=keys(),i=k.indexOf(barTab()),d=t.clientX-sw.x0,edge=(d>0&&i===0)||(d<0&&i===k.length-1);
     sw.dx=edge?d/3:d;pg().style.transform=`translateX(${sw.dx}px)`;
   },{passive:false});
   const end=()=>{
     if(!sw)return;const s0=sw;sw=null;if(!s0.on)return;
-    const m=pg(),k=keys(),i=k.indexOf(tab),dir=s0.dx<0?1:-1,j=i+dir,v=Math.abs(s0.dx)/Math.max(1,performance.now()-s0.t0);
+    const m=pg(),k=keys(),i=k.indexOf(barTab()),dir=s0.dx<0?1:-1,j=i+dir,v=Math.abs(s0.dx)/Math.max(1,performance.now()-s0.t0);
     const go=j>=0&&j<k.length&&(Math.abs(s0.dx)>innerWidth*0.3||(v>0.45&&Math.abs(s0.dx)>40));
     const ez='transform .28s cubic-bezier(.32,.72,0,1)';m.style.transition=ez;void m.offsetWidth;
     if(!go){m.style.transform='';setTimeout(()=>{m.style.transition=''},290);return}
@@ -3630,9 +3646,9 @@ function render(){
   renderStats();if(WS.open)queueMicrotask(renderWS); /* the Wrist check sheet can be open over any tab (Home's Wrist log) */
   const ICON=TABICON;
   const tb=$('#tabs');
-  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.filter(([k])=>k!=='profile').map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
-  for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(tab===k));}
-  tb.classList.toggle('noact',!tb.querySelector(`[data-tab="${tab}"]`)); /* on a list page no tab is lit */
+  if(!tb.querySelector('.ind'))tb.innerHTML='<div class="ind"></div>'+NAV.filter(([k])=>k!=='profile'&&k!=='sold').map(([k,l])=>`<button data-tab="${k}" aria-pressed="false" aria-label="${l}" title="${l}">${ICON[k]}</button>`).join('');
+  for(const b of tb.querySelectorAll('[data-tab]')){const k=b.dataset.tab;b.setAttribute('aria-pressed',String(barTab()===k));}
+  tb.classList.toggle('noact',!tb.querySelector(`[data-tab="${barTab()}"]`)); 
   moveInd();
   document.body.classList.toggle('on-sold',tab==='sold');
   const inSet=tab==='settings',inProf=tab==='profile',inHome=tab==='home',inTg=tab==='timegrapher',inAn=tab==='analytics'||inTg;document.body.classList.toggle('in-analytics',inAn);document.body.classList.toggle('meetup',!!prefs.meetup);document.body.classList.toggle('in-tg',inTg);document.body.classList.toggle('in-settings',inSet);document.body.classList.toggle('in-profile',inProf);document.body.classList.toggle('in-home',inHome);
@@ -3651,7 +3667,7 @@ function render(){
   const list=inTab.filter(w=>listHit(w,fold(q))); // search (brand, model or reference, only in this list) + types
   /* filter by type of watch (owner's request): chips of the styles used in this list, in STYLES order; a style no watch here has is dropped */
   {const have=allStyles().filter(st=>inTab.some(w=>stylesOf(w).includes(st)));/* from the whole list, so a search never drops a picked type */
-   {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.textContent!==n)ln.textContent=n;queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
+   {const lt=$('#listTitle'),ln=$('#listName');if(lt){const n=(STATUSES.find(x=>x[0]===tab)||[])[1]||'';if(ln&&ln.dataset.k!==tab){ln.dataset.k=tab;ln.innerHTML=tab==='wishlist'?n:`<button class="lsw" data-lsw aria-haspopup="menu" aria-expanded="false">${n}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>`;listMenu(false)}queueMicrotask(hsStuck)}} /* large list title like Home's (owner): the live dial above, the name centred under it */
    $('#sfilter').innerHTML=have.length?(styleF.length?`<button class="sfclear" data-stf="" aria-label="Clear all filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>Clear all</button>`:`<button aria-pressed="true" data-stf="">All</button>`)+have.map(st=>`<button aria-pressed="${styleF.includes(st)}" data-stf="${esc(st)}">${esc(st)}</button>`).join(''):'';}
   /* Highest price (owner: it sorted wrong): Wishlist has no price paid, so it sorts by the retail price; Collection and Sold
      by the price paid, or the retail price when nothing was paid in; watches without any price go last */
@@ -5026,11 +5042,13 @@ async function shareApp(){
 
 document.addEventListener('click',e=>{
   if($('#addmenu').classList.contains('open')&&!e.target.closest('#addmenu')){addMenu(null);if(e.target.closest('#addBtn,[data-add]'))return}
-  if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);
+  if(!e.target.closest('.vwrap,.lsortw')&&$('#vmenu').classList.contains('open'))toggleMenu(false);if(!e.target.closest('.lsm,[data-lsw]')&&$('#lsMenu').classList.contains('open'))listMenu(false);
   {const jd=e.target.closest('[data-jdel]');if(jd&&detailId){delJournal(detailId,jd.dataset.jdel,true);return}
    if(e.target.closest('[data-jev]'))return;}/* a tap on a Journal row does nothing (owner: delete only by swiping) *//* tap an own Journal entry to delete it */
   const t=e.target.closest('button');if(!t){if(e.target.id==='sheet'){if(editing)leaveEdit();else closeSheet()}if(e.target.id==='xpSheet')e.target.classList.remove('open');if(e.target.closest('[data-tgpkx]'))tgPickClose();return}
   if('pback' in t.dataset){tab=profFrom&&profFrom!=='profile'?profFrom:'home';SCR.scrollTo(0,0);render();return}
+  if(t.hasAttribute('data-lsw')){listMenu();return}
+  if(t.dataset.golist){listMenu(false);goList(t.dataset.golist);return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;SCR.scrollTo(0,0);render();return}
   if(t.dataset.warm){if(TGM.watch!==t.dataset.warm){if(TGM.run)tgStop();TGM.saved={};TGM.watch=t.dataset.warm}tab='timegrapher';SCR.scrollTo(0,0);render();return}
   if(t.dataset.nclose==='war'){const w=watches.find(x=>x.id===t.dataset.wid);if(w){META.war={...META.war,[w.id]:{d:w.warranty,n:svcIn(w.warranty)>7?30:7}};saveMeta()}renderNotice();return}
@@ -5119,7 +5137,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose
   else if(t.hasAttribute('data-cand'))pickCand(+t.dataset.cand);else if(t.hasAttribute('data-candback'))$('#backphoto').click();else{CANDS=null;showCands(null,'')}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
-  if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#confirm').onclick?.({target:$('#confirm')});else if(editing)leaveEdit();else closeSheet()});
+  if(e.key!=='Escape')return;if($('#lsMenu').classList.contains('open')){listMenu(false);return}if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#confirm').onclick?.({target:$('#confirm')});else if(editing)leaveEdit();else closeSheet()});
 document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='f_frequency')fqShow();if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});

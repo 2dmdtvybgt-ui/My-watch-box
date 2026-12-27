@@ -54,7 +54,7 @@ def odd_files(p, ok):
     faces = ['data:image/png;base64,AAAA" onerror="window.xss=1', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/svg+xml,<svg onload=window.xss=1>', 'https://evil.example/x.png', bad]
     for i, face in enumerate(faces):
         c = App(b, s, dict(app='watchbox', v=2, watches=evil, prefs=dict(currency='CZK' if face != bad else bad, name=bad, accent=bad, avatar=face), photos=dict(p1=face, p2=face)), csp=False); c.js('window.xss=0')
-        for t in ('home', 'collection', 'wishlist', 'sold', 'analytics'): c.js(f"document.querySelector('#tabs [data-tab={t}]').click()"); c.wait(120)
+        for t in ('home', 'collection', 'wishlist', 'sold', 'analytics'): c.js(f"document.querySelector('{'#homeView [data-goto=sold]' if t == 'sold' else f'#tabs [data-tab={t}]'}').click()"); c.wait(120)
         for t in ('overview', 'specs', 'journal'): c.js("showDetail('x1')"); c.wait(80); c.js(f"[...document.querySelectorAll('#panel [data-dtab={t}]')].find(b=>b.offsetParent)?.click()"); c.wait(80)
         c.js("app.edit('x1')"); c.wait(300); c.leave(); c.js("document.querySelector('.hprof')?.click()"); c.wait(200); ok(f'doctored backup {i + 1}: no foreign code runs', c.js('window.xss') == 0 and not c.js('app.prefs.avatar'), (c.js('window.xss'), c.js('app.prefs.avatar'))); ok('  no errors', not c.errors, c.errors); c.close()
     a.js("startAdd('name',{brand:'',model:'',ref:''})"); a.wait(400); svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" onload="window.xss=1"><script>window.xss=1</script><rect width="300" height="300"/></svg>'
@@ -204,6 +204,20 @@ def warranty(p, ok):
     a = start(one(warranty='2027-02-31')); ok('a day that doesn’t exist is dropped from a backup', 'warranty' not in a.watches()['a'], a.watches()['a'].get('warranty')); ok('no errors', not a.errors, a.errors)
 
 
+def sold_list(p, ok):
+    """five icons at the bottom; Sold opens from the title of Collection and from Home, its icon is Collection's"""
+    b, s = launch(p), Site(); a = App(b, s, box()); name = lambda: a.text('#listName'); lit = lambda: a.js("[...document.querySelectorAll('#tabs [aria-pressed=true]')].map(x=>x.dataset.tab).join()"); menu = lambda: a.js("document.querySelector('#lsMenu').classList.contains('open')&&document.querySelector('[data-lsw]').getAttribute('aria-expanded')==='true'")
+    count = lambda k: sum(x['status'] == k for x in a.watches().values()); ok('five icons', a.js("[...document.querySelectorAll('#tabs>[data-tab]')].map(x=>x.dataset.tab).join()") == 'home,collection,wishlist,analytics,timegrapher')
+    a.tab('collection'); a.tap('[data-lsw]'); a.wait(500); ok('the title opens a menu with both lists', menu() and a.js("[...document.querySelectorAll('#lsMenu button')].map(x=>x.textContent)") == [f'✓Collection{count("collection")}', f'Sold{count("sold")}'], a.text('#lsMenu')); a.pg.touchscreen.tap(195, 700); a.wait(400); ok('a tap elsewhere closes it', not menu())
+    a.leave(); a.tab('collection'); a.tap('[data-lsw]'); a.wait(500); a.tap('[data-golist=sold]'); a.wait(500); ok('Sold', name() == 'Sold' and not menu() and a.js("document.querySelectorAll('#grid .card[data-id]').length") == count('sold'), name()); ok('  the Collection icon stays lit', lit() == 'collection', lit())
+    a.tab('collection'); a.wait(300); ok('its icon goes back to Collection', name() == 'Collection' and lit() == 'collection', name()); a.tab('home'); a.tap('#homeView [data-goto=sold]'); a.wait(400); ok('Sold from Home', name() == 'Sold'); a.tap('[data-lsw]'); a.wait(500); a.tap('[data-golist=collection]'); a.wait(400); ok('back with the menu', name() == 'Collection', name())
+    def swipe(x0, x1):
+        for i in range(9): a.cdp.send('Input.dispatchTouchEvent', dict(type='touchStart' if i == 0 else 'touchMove', touchPoints=[dict(x=x0 + (x1 - x0) * i / 8, y=600)])); a.wait(16)
+        a.cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[])); a.wait(900)
+    a.tab('home'); a.tap('#homeView [data-goto=sold]'); a.wait(400); swipe(330, 60); ok('a swipe left from Sold: Wishlist', name() == 'Wishlist' and lit() == 'wishlist', (name(), lit())); ok('  no menu there', a.js("!document.querySelector('[data-lsw]')")); swipe(60, 330); ok('a swipe right: Collection', name() == 'Collection' and lit() == 'collection', (name(), lit()))
+    a.tab('home'); a.tap('#homeView [data-goto=sold]'); a.wait(400); swipe(60, 330); ok('a swipe right from Sold: Home', a.js("document.body.classList.contains('in-home')") and lit() == 'home', lit()); ok('no errors', not a.errors, a.errors)
+
+
 def shown(p, ok):
     """how things are written: the frequency on one line, long names on two, Change buttons side by side, the backup reminder only on Home"""
     b, s, d = launch(p), Site(), box(); ws = {w['id']: w for w in d['watches']}; ws['w4'].update(movement='Quartz', frequency='235929600', hz='32768'); ws['w5'].update(hz='4'); ws['w3'].pop('frequency', None); a = App(b, s, d)
@@ -239,5 +253,5 @@ def timegrapher(p, ok):
     ok('no errors', not a.errors, a.errors); os.remove(f)
 
 
-JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
+JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (sold_list, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
 if __name__ == '__main__': run('app', JOBS)
