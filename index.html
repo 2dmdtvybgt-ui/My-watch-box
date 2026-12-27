@@ -2152,7 +2152,7 @@ const saveMeta=()=>IDB.put('kv','meta',META).catch(()=>{});
 /* Warranty ends soon (owner, Dec 27 2026): on Home from 30 days before the last day and, after „Not now“, once more in the last week. It is the last chance to have a
    fault repaired under warranty, so a mechanical watch is to be measured; once it has been measured in that time, the reminder is gone. */
 const mechW=w=>/Automatic|Manual/.test(w.movement||'');
-const warDone=w=>{const d=new Date(w.warranty+'T12:00');d.setDate(d.getDate()-30);return mechW(w)&&(w.tg||[]).some(r=>String(r.at).slice(0,10)>=dkey(d))};
+const warDone=w=>{const d=new Date(w.warranty+'T12:00');d.setDate(d.getDate()-30);return mechW(w)&&(w.tg||[]).some(r=>atDay(r.at)>=dkey(d))};
 const warDue=()=>watches.filter(w=>{if((w.status||'collection')!=='collection'||!okYmd(w.warranty))return false;const n=svcIn(w.warranty),st=n>7?30:7,s=(META.war||{})[w.id];if(n<0||n>30||(s&&s.d===w.warranty&&s.n<=st))return false;
   return !warDone(w)}).sort((a,b)=>a.warranty.localeCompare(b.warranty));
 const isInstalled=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -2522,6 +2522,8 @@ function hsStuck(){const st=(el,on)=>{if(!el)return;const v=on&&SCR.scrollTop>20
   el.classList.toggle('stuck',v)};st(document.querySelector('#homeView .hstick'),tab==='home');st(document.querySelector('.pstick'),tab==='profile');st(document.querySelector('.lstick'),['collection','wishlist','sold'].includes(tab));st(document.querySelector('#analyticsView .atitle.hstick'),tab==='analytics');st(document.querySelector('#tgView .atitle.hstick'),tab==='timegrapher')}
 const WSTART=()=>[0,1,6].includes(prefs.weekStart)?prefs.weekStart:1,wOff=d=>(d.getDay()-WSTART()+7)%7; /* first weekday (owner's setting: Saturday 6, Sunday 0, Monday 1) */
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+/* The day of a stored time by the phone's clock (Dec 27 2026): the text itself is in UTC, so what happened just after midnight still says the day before in it */
+const atDay=x=>{const t=String(x||''),d=new Date(t);return t.length>10&&!isNaN(d)?dkey(d):t.slice(0,10)};
 const wornOf=w=>Array.isArray(w?.worn)?w.worn:[];
 const wname=w=>[w.brand,w.model].filter(Boolean).join(' ')||'Untitled';
 function renderHome(){
@@ -3762,7 +3764,7 @@ function tgRange(t){
 const sgv=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
 /* Journal › Accuracy (owner, Dec 27 2026): a point for each day (the average of all its positions), a new line after every service, green = the maker's range.
    A tap shows the value of the nearest day. All the numbers are in the Timeline under it. */
-function accDays(w){const m=new Map();for(const r of w.tg||[]){const d=String(r.at||'').slice(0,10),v=+r.rate;if(!okYmd(d)||!Number.isFinite(v))continue;const p=m.get(d)||{d,s:0,n:0};p.s+=v;p.n++;m.set(d,p)}
+function accDays(w){const m=new Map();for(const r of w.tg||[]){const d=atDay(r.at),v=+r.rate;if(!okYmd(d)||!Number.isFinite(v))continue;const p=m.get(d)||{d,s:0,n:0};p.s+=v;p.n++;m.set(d,p)}
   return [...m.values()].map(p=>({d:p.d,v:p.s/p.n,n:p.n})).sort((a,b)=>a.d.localeCompare(b.d))}
 const accHead=p=>`<b>${sgn(p.v)} s/d</b><span>${esc(fmtDate(p.d))}${p.n>1?` · average of ${p.n}`:''}</span>`;
 function accChart(w){
@@ -3800,7 +3802,7 @@ function showDetail(id,keep){
   const tile=(l,v,sub)=>`<div class="dtile"><span class="dtl"><span>${esc(l)}</span>${sub?`<em>${esc(sub)}</em>`:''}</span><b>${v?esc(v):'–'}</b></div>`;
   const lastTg=tgs[0];
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
-    <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(String(lastTg.at).slice(0,10)):'')}</div>
+    <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(atDay(lastTg.at)):'')}</div>
     <!-- Wear (Last worn / Times worn) removed from Overview at the owner's request, Dec 16 2026 -->
     ${w.status==='wishlist'?'':list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status!=='sold'||w.warranty?[[...row('warranty'),warLeft(w)]]:[]),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
@@ -3819,7 +3821,7 @@ function showDetail(id,keep){
     added:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>'};
   const JK={service:'Service',battery:'Battery change',note:'Note',strap:'Strap change',polish:'Polish',other:'Other'};/* new entries: service, battery, note (owner, 23:05); the others only for entries made before */
   const mkEv=w=>{const tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));const ev=[]; /* also used by the editor's Journal (owner, Dec 16 2026) */
-  tgs.forEach(r=>ev.push({d:String(r.at).slice(0,10),at:String(r.at),id:'t:'+r.at,k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
+  tgs.forEach(r=>ev.push({d:atDay(r.at),at:String(r.at),id:'t:'+r.at,k:'tg',t:'Timegrapher'+(r.pos?' · '+r.pos:''),s:`${rateTxt(r)} · ${r.amp?r.amp+'°':'–'} · ${(+r.be).toFixed(1)} ms`}));
   /* own entries (owner, Dec 15 2026 23:00): services, strap, battery, polish, other; tap one to delete it */
   const uev=Array.isArray(w.events)?w.events:[],due=svcDue(w);
   uev.forEach(e=>ev.push({d:String(e.d).slice(0,10),at:e.id,k:JK[e.k]?e.k:'other',t:(JK[e.k]||'Other')+(e.k==='service'&&(String(e.d).slice(0,10)>today||due.includes(e))?' (planned)':''),s:e.n||'',id:e.id}));
@@ -3977,7 +3979,7 @@ async function delJournal(id,eid,sure){
   const JKN={service:'Service',battery:'Battery change',note:'Note',strap:'Strap change',polish:'Polish',other:'Other'};
   let what='',msg='';
   if(eid.startsWith('w:')){const d=eid.slice(2);what='Worn · '+fmtDate(d);body.worn=wornOf(w).filter(x=>x!==d)}
-  else if(eid.startsWith('t:')){const at=eid.slice(2),r=(w.tg||[]).find(x=>String(x.at)===at);if(!r)return;what='Timegrapher'+(r.pos?' · '+r.pos:'')+' · '+fmtDate(String(r.at).slice(0,10));body.tg=(w.tg||[]).filter(x=>String(x.at)!==at)}
+  else if(eid.startsWith('t:')){const at=eid.slice(2),r=(w.tg||[]).find(x=>String(x.at)===at);if(!r)return;what='Timegrapher'+(r.pos?' · '+r.pos:'')+' · '+fmtDate(atDay(r.at));body.tg=(w.tg||[]).filter(x=>String(x.at)!==at)}
   else if(eid==='s:'){what='Service · '+fmtDate(String(w.lastService).slice(0,10));msg='Last service will be empty.';const due=svcDue(w),l=svcLast(evs.filter(e=>!due.includes(e)&&String(e.d).slice(0,10)!==String(w.lastService).slice(0,10)),'');if(l)body.lastService=l;else delete body.lastService}
   else if(eid==='x:sold'){what='Sold · '+fmtDate(String(w.soldAt).slice(0,10));msg='The watch stays in Sold, only the date is removed.';delete body.soldAt}
   else if(eid==='x:bought'){what='Bought · '+fmtDate(String(w.acquired).slice(0,10));msg='Date acquired will be empty. Price and shop stay.';delete body.acquired}
@@ -4877,7 +4879,7 @@ function showTrash(keep){
   trashOpen=true;
   openSheet(`<div class="phead nav" data-below>${backBtn()}<h2>Recently deleted</h2></div>
   <p class="tnote">Watches are kept here for 30 days, then deleted permanently by themselves.</p>
-  ${list.length?list.map(w=>`<div class="trow"><div class="pic">${picHtml(w)}</div><div class="tinfo"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div><div class="brand">Deleted ${esc(fmtDate((w.deletedAt||'').slice(0,10))||'')} · ${trashLeft(w)}</div></div><div class="tacts"><button class="pri" data-restorew="${esc(w.id)}">Restore</button><button class="danger" data-purge="${esc(w.id)}">Delete</button></div></div>`).join(''):'<div class="empty"><h2>Nothing here</h2><p>Watches you delete will appear here for 30 days, so you can bring them back.</p></div>'}`,keep);
+  ${list.length?list.map(w=>`<div class="trow"><div class="pic">${picHtml(w)}</div><div class="tinfo"><div class="brand">${esc(w.brand)}</div><div class="model">${esc(w.model||'Untitled')}</div><div class="brand">Deleted ${esc(fmtDate(atDay(w.deletedAt))||'')} · ${trashLeft(w)}</div></div><div class="tacts"><button class="pri" data-restorew="${esc(w.id)}">Restore</button><button class="danger" data-purge="${esc(w.id)}">Delete</button></div></div>`).join(''):'<div class="empty"><h2>Nothing here</h2><p>Watches you delete will appear here for 30 days, so you can bring them back.</p></div>'}`,keep);
 }
 
 function renderSettings(){
