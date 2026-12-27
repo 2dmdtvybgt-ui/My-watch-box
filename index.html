@@ -2042,29 +2042,30 @@ html:not(.kbd) :focus{outline:none}
 .accsvg .accl{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.accsvg circle{fill:var(--acc);stroke:var(--card);stroke-width:2;transition:r .2s}.accsvg circle.on{r:7px}
 .accg{fill:light-dark(#34C759,#30D158);opacity:.17}.accs{fill:var(--ink);font-weight:600}
 .accr{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;color:var(--muted)}.accr i{width:14px;height:10px;border-radius:3px;background:color-mix(in srgb,light-dark(#34C759,#30D158) 30%,transparent)}
-/* Pick today's watch (owner, Dec 27 2026). The button: 34 px high, 7 px above the title's box, in the band that is empty anyway. The card: as wide as the photo + 16 px on each
-   side, the photo 16 px from its top; 38 px = the photo's corner (22) + the gap, so the gap is the same around the corners too */
+/* Pick today's watch (owner, Dec 27 2026). The button: 34 px high, 7 px above the title's box, in the band that is empty anyway. The card: as wide as everything on Home
+   (16 px from the display's edges), the photo as big as on the watch page (70 % of that), so 15 % is left on each side of it (--pkg); the same gap is above the photo and
+   under the buttons */
 #pkTab{position:absolute;z-index:2;top:-41px;left:0;right:0;width:max-content;max-width:100%;height:34px;min-height:34px;margin:0 auto;padding:0 12px 0 17px;display:flex;align-items:center;gap:5px;font:inherit;font-size:15px;font-weight:600;line-height:34px;color:var(--acct);white-space:nowrap;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .35s var(--spring)}
 #pkTab b,.pklab b{font-weight:600}#pkTab::after{content:"";position:absolute;inset:-5px 0}#pkTab:active{filter:brightness(.96)}
 #pkTab i,.pklab i{flex:none;display:block;width:18px;height:18px}#pkTab svg,.pklab svg{display:block;width:100%;height:100%}
 #pkTab.gone{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}#pkTab.off{visibility:hidden}
 #pkTab.hint i{animation:pkHint .5s 1s ease-in-out 2}@keyframes pkHint{50%{transform:translateY(4px)}}
-.pick{position:fixed;inset:0;z-index:50;visibility:hidden;pointer-events:none;touch-action:none;--pks:min(calc((calc(100*var(--vw)) - 2*var(--mx))*.7),294px)}
+.pick{position:fixed;inset:0;z-index:50;visibility:hidden;pointer-events:none;touch-action:none;--pks:min(calc((calc(100*var(--vw)) - 2*var(--mx))*.7),294px);--pkg:calc(var(--pks)*3/14)}
 .pick.open,.pick.shut,.pick.logged{visibility:visible}.pick.open{pointer-events:auto}
 .pkx{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:light-dark(rgba(0,0,0,.2),rgba(0,0,0,.5));-webkit-tap-highlight-color:transparent;animation:pkIn .3s both}.shut .pkx,.logged .pkx{animation:pkOut .3s both}
 @keyframes pkIn{from{opacity:0}}@keyframes pkOut{to{opacity:0}}
-.pkc{position:absolute;left:50%;top:calc(var(--sat) + 3px);width:calc(var(--pks) + 32px);margin-left:calc((var(--pks) + 32px)/-2);border-radius:38px;overflow:hidden;outline:0;transition:none}
+.pkc{position:absolute;left:50%;top:calc(var(--sat) + 3px);width:calc(var(--pks) + 2*var(--pkg));margin-left:calc(var(--pks)/-2 - var(--pkg));border-radius:34px;overflow:hidden;outline:0;transition:none}
 .pkbg{position:absolute;inset:0;background:light-dark(#F2F2F7,#1C1C1E);opacity:.9;animation:pkIn .3s backwards}.shut .pkbg,.logged .pkbg{animation:pkOut .3s both}
 .pklab{position:absolute;z-index:1;left:0;right:0;top:0;height:34px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;font-weight:600;line-height:34px;color:var(--acct);white-space:nowrap;opacity:0;pointer-events:none}
 .open .pklab{animation:pkLab .14s both}@keyframes pkLab{from{opacity:1}to{opacity:0}}.shut .pklab,.logged .pklab{opacity:1;animation:pkIn .2s .14s backwards}
 .logged .pklab{left:50%;right:auto;width:max-content;max-width:calc(calc(100*var(--vw)) - 64px);transform:translateX(-50%);padding:0 13px 0 6px;color:var(--ink)}.logged .pklab b{overflow:hidden;text-overflow:ellipsis}.logged .pklab i{color:var(--acc)}
 .pkth{flex:none;width:24px;height:24px;margin-right:2px;border-radius:50%;overflow:hidden;background:var(--card)}.pkth>*{display:block;width:100%;height:100%;object-fit:cover}
-.pkin{position:relative;left:50%;width:calc(var(--pks) + 32px);margin-left:calc((var(--pks) + 32px)/-2);padding:16px;box-sizing:border-box;animation:pkIn .24s .1s backwards}.shut .pkin,.logged .pkin{animation:pkOut .16s both}
+.pkin{position:relative;left:50%;width:calc(var(--pks) + 2*var(--pkg));margin-left:calc(var(--pks)/-2 - var(--pkg));padding:var(--pkg);box-sizing:border-box;animation:pkIn .24s .1s backwards}.shut .pkin,.logged .pkin{animation:pkOut .16s both}
 .pksq{width:var(--pks);height:var(--pks);overflow:hidden;background:light-dark(#fff,#2C2C2E);-webkit-mask-box-image:var(--sq) 100 / 34px}.pkr span{display:block;width:var(--pks);height:var(--pks)}.pkr span>*{display:block;width:100%;height:100%;object-fit:cover}
 .pkres{margin-top:16px;text-align:center;transition:opacity .28s,transform .4s var(--ease)}.pkn small{display:block;font-size:15px;line-height:19px;color:var(--muted)}.pkn h2{margin:0;font-size:30px;line-height:1.15;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pkn h2+small{margin-top:2px}.pkres .avgrp{margin-top:16px}
 .pkres .avgrp button{padding:0 4px}@media (max-width:359px),(orientation:landscape) and (max-height:359px){.pkres .avgrp{gap:8px}.pkres .avgrp button{font-size:16px;padding:0 2px}}
 .spin .pkres{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,visibility 0s .16s,transform 0s .16s}
-.pkp{position:absolute;left:0;right:0;bottom:86px;margin:0;text-align:center;font-size:17px;font-weight:500;color:var(--muted);opacity:0;transition:opacity .16s}.spin .pkp{opacity:1;transition:opacity .25s .2s}
+.pkp{position:absolute;left:0;right:0;bottom:calc(var(--pkg) + 70px);margin:0;text-align:center;font-size:17px;font-weight:500;color:var(--muted);opacity:0;transition:opacity .16s}.spin .pkp{opacity:1;transition:opacity .25s .2s}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2571,7 +2572,7 @@ function renderHome(){
   hsStuck();
 }
 /* Pick today's watch (owner, Dec 27 2026): a small glass button in the empty band above Home's title (the title never moves). A tap, or pulling Home down, turns it into
-   a card: the photos of the collection run through a square of the watch page's size and stop at one watch, the gap around it is the same at the top and at the sides.
+   a card: the photos of the collection run through a square of the watch page's size and stop at one watch, the gaps to the card's edges are the same on all sides.
    Wear today saves the wrist check, Another picks again, a tap beside the card closes it. The button is gone for the day once a watch is logged for today or when it is
    pushed up; Profile › Preferences switches it off (prefs.pick===false). META.pick: hid = the day it was pushed up, used = opened at least once (the arrow stops hinting). */
 const PK={on:false,run:0,w:null,seen:new Set(),t:0};
@@ -2592,7 +2593,7 @@ function pkOpen(){
   el.innerHTML=`<button class="pkx" data-pkclose aria-label="Close" tabindex="-1"></button><div class="pkc glass"><div class="pkbg"></div><div class="pklab" aria-hidden="true">${lab}</div><div class="pkin"><div class="pksq" aria-hidden="true"><div class="pkr"></div></div><p class="pkp">Picking…</p><div class="pkres"><div class="pkn" aria-live="polite"></div><div class="avgrp"><button data-pkwear>Wear today</button><button class="avno" data-pkmore>Another</button></div></div></div></div>`;
   el.className='pick open spin';pkName();
   const c=el.querySelector('.pkc'),f=c.getBoundingClientRect();
-  c.animate([pkBox(r,17),pkBox(f,38)],{duration:460,easing:'cubic-bezier(.3,1.18,.4,1)'});
+  c.animate([pkBox(r,17),pkBox(f,34)],{duration:460,easing:'cubic-bezier(.3,1.18,.4,1)'});
   pkSpin()}
 const pkBox=(r,a)=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',marginLeft:'0px',borderRadius:a+'px'});
 /* brand, model and the last time like the title of the watch page; a long model gets smaller until it takes two lines at most */
@@ -2627,7 +2628,7 @@ function pkClose(w){
   if(w)lab.innerHTML=`<span class="pkth">${picHtml(w)}</span><b>${esc(w.model||wname(w))}</b><i>${PKOK}</i>`;
   el.className='pick '+(w?'logged':'shut');for(const x of el.children)x.inert=true;
   const wd=w?Math.min(lab.scrollWidth,innerWidth-64):0,r=w||!t?{left:(innerWidth-(wd||34))/2,top:f.top,width:wd||34,height:34}:t.getBoundingClientRect();
-  const a=c.animate([pkBox(f,38),pkBox(r,17)],{duration:360,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}),run=PK.run;
+  const a=c.animate([pkBox(f,34),pkBox(r,17)],{duration:360,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}),run=PK.run;
   const end=()=>{if(PK.run!==run)return;PK.out=false;el.className='pick';el.innerHTML='';$('#pkTab')?.classList.remove('off')};
   a.finished.then(()=>{if(!w)return end();PK.t=setTimeout(()=>{if(PK.run!==run)return;c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-26px) scale(.8)'}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(end,end)},1300)},end)}
 function pkHide(){

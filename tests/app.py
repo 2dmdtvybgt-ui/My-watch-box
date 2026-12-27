@@ -331,17 +331,18 @@ def pick(p, ok):
     c = a.js('app.pick(4000)'); ok('only the collection is drawn, the longest unworn most often', set(c) == set('abcde') and c['c'] > c['b'] > c['e'] > c['d'] > c['a'], c)
     # the draw
     a.tap('#pkTab'); a.wait(500); ok('a tap opens the card and the photos run', a.js("document.querySelector('#pick').className") == 'pick open spin' and box('.pkp') and not box('[data-pkwear]') and a.js("document.querySelector('#scr').inert") is True, a.js("document.querySelector('#pick').className"))
-    idle(); c, q, g = box('.pkc'), box('.pksq'), box('.pkres .avgrp'); ok('the gap around the photo is the same at the top and at the sides', [round(q[0] - c[0]), round(q[1] - c[1]), round(c[0] + c[2] - q[0] - q[2]), round(c[1] + c[3] - g[1] - g[3])] == [16] * 4 and q[2] == q[3], [c, q, g])
+    idle(); c, q, g = box('.pkc'), box('.pksq'), box('.pkres .avgrp'); gaps = [q[0] - c[0], c[0] + c[2] - q[0] - q[2], q[1] - c[1], c[1] + c[3] - g[1] - g[3], g[0] - c[0]]; ok('the card is as wide as the page and the gaps to its edges are the same on all sides', [round(c[0]), round(c[2])] == [16, 358] and max(gaps) - min(gaps) < .3 and gaps[0] > 50, [c, q, g, gaps])
     seen = [name()]
     for i in range(4): a.tap('[data-pkmore]'); a.wait(250); idle(); seen.append(name())
     ok('Another offers each watch of the collection once', sorted(seen) == sorted(['One', 'Two', 'Three', 'Four', long]), seen); ok('nothing is saved by looking', not any('2026-12-27' in w.get('worn', []) for w in a.watches().values()))
     for i in range(6):
         if name() == long: break
         a.tap('[data-pkmore]'); a.wait(250); idle()
-    h, c, g = box('.pkn h2'), box('.pkc'), box('.pkres .avgrp'); ok('a long name takes two lines at most and the card grows with it', name() == long and h[3] <= 71 and a.js("parseFloat(getComputedStyle(document.querySelector('.pkn h2')).fontSize)") < 30 and round(c[1] + c[3] - g[1] - g[3]) == 16, [name(), h, c, g])
+    h, c, g = box('.pkn h2'), box('.pkc'), box('.pkres .avgrp'); ok('a long name takes two lines at most and the card grows with it', name() == long and h[3] <= 71 and a.js("parseFloat(getComputedStyle(document.querySelector('.pkn h2')).fontSize)") < 30 and abs(c[1] + c[3] - g[1] - g[3] - gaps[0]) < .3, [name(), h, c, g])
     a.pg.touchscreen.tap(195, 700); shut(); ok('a tap beside closes it, the button is back', there() and box('#pkTab') == k and a.js("document.querySelector('#scr').inert") is False and not any('2026-12-27' in w.get('worn', []) for w in a.watches().values()), box('#pkTab'))
     a.tap('#pkTab'); idle(); n = name(); a.tap('[data-pkwear]'); a.wait(550); i = next(w['id'] for w in ws if w['model'] == n); ok('Wear today saves the wrist check and says so', '2026-12-27' in worn(i) and a.toast() == 'Wrist check saved for today' and n in a.text('.logged .pklab'), [n, a.toast(), a.text('#pick')])
     shut(); ok('  the button is gone, the title where it was', not there() and box('#homeView .ltitle') == t, box('#homeView .ltitle')); a.tap('#toastBtn', 'Undo'); a.wait(400); ok('  Undo brings it back', there() and '2026-12-27' not in worn(i))
+    a.js("showDetail('a')"); a.wait(600); ok('the photo is as big as on the watch page', box('#panel .hero')[2:] == q[2:] and q[2] == q[3], [box('#panel .hero'), q]); a.js('closeSheet()'); a.wait(500)
     # a wrist check saved elsewhere
     a.tap('#homeView .hbig [data-wlog]'); a.wait(500); a.tap('[data-wsadd=d]'); a.wait(300); a.tap('[data-wsclose].wsdone,.wsdone'); a.wait(600); ok('a wrist check saved the usual way: gone too', not there()); a.js("wristCheck('d')"); a.wait(400); ok('  taken back: there again', there())
     # pulling
