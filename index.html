@@ -2013,6 +2013,12 @@ html:not(.kbd) :focus{outline:none}
 #homeView .hstick>.hbtns2,.lstick>.bar #addBtn{visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
 #homeView .hstick.stuck>.hbtns2,.lstick.stuck>.bar #addBtn{visibility:visible;transition:opacity .2s,visibility 0s}
 #dock{transition:transform .35s var(--ease),opacity .25s,visibility 0s}body.in-profile #dock{visibility:hidden;transition:transform .35s var(--ease),opacity .25s,visibility 0s linear .35s}
+/* Long names on cards get a second line; the text of all cards in a row starts at the same height (owner, Dec 27 2026) */
+.card .model,.hcard .model{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card,.hcard{justify-content:flex-start;align-items:stretch}.card .cbody,.hcard .cbody{justify-content:flex-start}
+#grid.v-grid{grid-auto-rows:auto} /* only a row with a long name is taller */
+/* Compare: both Change buttons in one line, also under names of different length */
+.chead .cchg{margin-top:auto}.chead .model{margin-bottom:8px}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2129,7 +2135,7 @@ function renderNotice(){
   const changed=live.some(w=>Date.parse(w.updated||w.created||0)>last)||watches.length!==META.backupCount;
   let html='';
   if(!isInstalled()&&!installHidden)html=`<div class="notice"><div><b>Keep your watches safe</b><span>Add this app to your Home Screen: tap Share, then Add to Home Screen. In Safari alone, your iPhone can delete saved watches after 7 days without a visit.</span></div><div class="nbtns"><button data-nclose="install">Not now</button></div></div>`;
-  else if(loaded&&changed&&live.length&&now>(META.backupSnooze||0)&&(last?now-last>14*864e5:live.length>=3))
+  else if(tab==='home'/* not in every list (owner, Dec 27 2026) */&&loaded&&changed&&live.length&&now>(META.backupSnooze||0)&&(last?now-last>14*864e5:live.length>=3))
     html=`<div class="notice"><div><b>Back up your watches</b><span>They’re saved only on this phone${last?`; last backup ${esc(fmtDate(dkey(new Date(last))))}`:''}. If the phone is lost or reset, a backup brings them back.</span></div><div class="nbtns"><button class="pri" data-export>Save backup</button><button data-nclose="backup">Later</button></div></div>`;
   if(n.innerHTML!==html)n.innerHTML=html;
 }
@@ -3708,7 +3714,7 @@ function showDetail(id,keep){
      Journal (what happened to it, newest first). A segmented switch under the title shows one part at a time. */
   const fmtV=(k,t,v)=>{if(v==null||v==='')return '';if(t==='date')return fmtDate(v);if(k==='paid'||k==='retail')return money(num(v));return UNITS[k]?v+UNITS[k]:String(v)};
   const FT={};for(const[k,,t]of F)if(k!=='h')FT[k]=t;
-  const row=k=>[LABELS[k],fmtV(k,FT[k],w[k])];
+  const row=k=>[LABELS[k],k==='frequency'?freqTxt(w):fmtV(k,FT[k],w[k])];
   const list=(h,rows)=>rows.length?`<div class="bub">${h?`<h3>${esc(h)}</h3>`:''}<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`:'';
   const today=dkey(new Date()),worn=wornOf(w).filter(d=>d<=today).sort(),tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const rateTxt=r=>`${(r.rate>0?'+':r.rate<0?'−':'±')+Math.abs(r.rate).toFixed(1)} s/d`;
@@ -3722,7 +3728,7 @@ function showDetail(id,keep){
     ${w.status==='wishlist'?'':list('My piece',[...(w.status==='wishlist'?[]:[row('paid')]),row('acquired'),...(w.status==='sold'?[row('soldAt')]:[]),row('source'),row('condition'),row('boxPapers'),row('serial'),row('year')])}`;
   /* Specs */
   const grp=(h,keys)=>list(h,keys.map(row));
-  const sp=grp('Movement',['caliber','baseMovement','movement','frequency','hz','powerReserve','jewels','functions','accuracy','hacking','handWinding','certification'])
+  const sp=grp('Movement',['caliber','baseMovement','movement','frequency','powerReserve','jewels','functions','accuracy','hacking','handWinding','certification'])
     +grp('Case',['caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance'])+grp('Strap / bracelet',['strap','clasp'])+grp('Production & price',['produced','retail']); /* Production years + Retail price at the bottom, with a heading (owner, 22:48) (owner, Dec 15 2026 22:46) */
   /* Journal: dated events, newest first; notes on top */
   const JI={worn:TABICON.collection,tg:TABICON.timegrapher,service:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
@@ -3766,11 +3772,17 @@ const allStyles=extra=>[...STYLES,...ownStyles(extra)];
 const stChips=on=>allStyles(on).map(x=>`<button type="button" class="stchip${on.includes(x)?' on':''}" data-style="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(x)}</button>`).join('')+`<button type="button" class="stchip stadd" data-stadd aria-label="Add your own type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>Add</button>`;
 const stylesOf=w=>String(w?.styles||'').split(',').map(x=>x.trim()).filter(Boolean);
 const SPECS=['brand','model','ref','produced','origin','styles','about','caliber','baseMovement','movement','powerReserve','frequency','jewels','functions','accuracy','hacking','handWinding','certification','caseSize','thickness','lugWidth','material','bezel','crystal','caseBack','waterResistance','strap','clasp'];
-const NUMS=['powerReserve','frequency','hz','jewels','caseSize','thickness','lugWidth','waterResistance'];
-const UNITS={powerReserve:' h',frequency:' vph',hz:' Hz',caseSize:' mm',thickness:' mm',lugWidth:' mm',waterResistance:' m'};
+const NUMS=['powerReserve','frequency','jewels','caseSize','thickness','lugWidth','waterResistance'];
+const UNITS={powerReserve:' h',frequency:' vph',caseSize:' mm',thickness:' mm',lugWidth:' mm',waterResistance:' m'};
+/* The frequency on one line: 21,600 vph (3 Hz), the Hz is worked out (owner, Dec 27 2026). A power of two from 32,768 up is the Hz of a quartz
+   crystal, never the beats of a movement; watches saved before may have only Hz. */
+const fqQuartz=x=>x>=32768&&Number.isInteger(Math.log2(x));
+const freqN=w=>{const f=num(w.frequency),h=num(w.hz);return f?(fqQuartz(f/7200)?f/7200:f):h?(h>60?h:Math.round(h*7200)):null};
+const freqUnit=v=>{const x=num(v);return !x?'vph':fqQuartz(x)?'Hz':`vph (${Math.round(x/72)/100} Hz)`};
+const freqTxt=w=>{const n=freqN(w);return n?n.toLocaleString('en-US')+' '+freqUnit(n):''};
 let LABELS={},pickedBlob=null,fillCtl=null;
 const F0=[['h','Basics'],['brand','Brand','text',1],['model','Model','text',1],['ref','Reference number'],['status','Status','sel',0,STATUSES.map(s=>s[0])],['produced','Production years'],['origin','Country of origin'],['styles','Style','chips'],['about','About','area'],
-['h','Movement'],['caliber','Calibre'],['baseMovement','Base movement'],['movement','Movement type','sel',0,MOVES],['frequency','Frequency (vph)','num'],['hz','Frequency (Hz)','num'],['powerReserve','Power reserve (h)','num'],['jewels','Jewels','num'],['functions','Complications'],['accuracy','Accuracy'],['hacking','Hacking seconds','sel',0,['','Yes','No']],['handWinding','Hand-winding','sel',0,['','Yes','No']],['certification','Certification'],
+['h','Movement'],['caliber','Calibre'],['baseMovement','Base movement'],['movement','Movement type','sel',0,MOVES],['frequency','Frequency (vph)','num'],['powerReserve','Power reserve (h)','num'],['jewels','Jewels','num'],['functions','Complications'],['accuracy','Accuracy'],['hacking','Hacking seconds','sel',0,['','Yes','No']],['handWinding','Hand-winding','sel',0,['','Yes','No']],['certification','Certification'],
 ['h','Case'],['caseSize','Diameter (mm)','num'],['thickness','Thickness (mm)','num'],['lugWidth','Lug width (mm)','num'],['material','Case material'],['bezel','Bezel'],['crystal','Crystal'],['caseBack','Case back'],['waterResistance','Water resistance (m)','num'],
 ['h','Strap / bracelet'],['strap','Type'],['clasp','Clasp'],
 ['h','My piece'],['year','Year made','num'],['serial','Serial number'],['condition','Condition','sel',0,['','Unworn','Excellent','Very good','Good','Fair']],['boxPapers','Box & papers','sel',0,['','Full set','Box only','Papers only','Watch only']],['lastService','Last service','date'],
@@ -3962,6 +3974,7 @@ async function draftLoad(){
 }
 function showEditor(w,dr){autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast='';setTimeout(()=>{if(editing)editSnap=dr?'draft':formSnap()},0);
   editing=dr?{...dr.o,...(w?{id:w.id}:{})}:w?{...w}:{status:tab==='wishlist'?'wishlist':tab==='sold'?'sold':'collection',dialColor:'#2b3440'};pickedBlob=photoJob=null;fillStop();
+  {const n=freqN(editing);if(n)editing.frequency=String(n)} /* a watch saved when it could be typed in Hz */
   const v=k=>editing[k]??'';
   const lab={collection:'In collection',wishlist:'Wishlist',sold:'Sold'};
   const fields=F.map(([k,l,t,req,opts])=>{
@@ -3974,7 +3987,7 @@ function showEditor(w,dr){autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast=''
     else if(t==='date')return `<label class="dfield"><span>${l}</span><span class="dval">${v(k)?esc(fmtDate(v(k))):CALIC}</span><input id="${id}" type="date" value="${esc(v(k))}"><small class="fwarn" data-fw="${k}" hidden></small></label>`;
     else input=`<input id="${id}" type="${t==='num'?'text':t||'text'}" ${t==='num'?'inputmode="decimal"':''} value="${esc(k==='dialColor'?goodColor(v(k)):v(k))}" ${req?'required':''}>`;
     if(k==='about')return `<label class="full solo">${input}</label>`;
-    return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}${unit?`<span class="funit">${esc(unit)}</span>`:''}${t==='num'||k==='ref'?`<small class="fwarn" data-fw="${k}" hidden></small>`:''}</label>`;
+    return `<label class="${full}"><span>${l}${req?' <span class="req">*</span>':''}</span>${input}${k==='frequency'?`<span class="funit" id="fqUnit">${freqUnit(v(k))}</span>`:unit?`<span class="funit">${esc(unit)}</span>`:''}${t==='num'||k==='ref'?`<small class="fwarn" data-fw="${k}" hidden></small>`:''}</label>`;
   }).join('').replace(/^<\/div><\/div>/,'')+'</div></div>';
   /* edit of a saved watch: ✕ top left (the only way out besides ✓), ✓ top right, like iOS edit screens (Dec 22 2026) */
   openSheet(`${w?`<div class="phead nav"><button class="back" data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="titlerow" data-etitle><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2></div>`:`<div class="phead"><div class="titlerow" data-stitle><h2>Add a watch</h2>`}<div class="hacts">${w?'':`<button data-cancel aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}<button class="pri" data-save aria-label="Save" title="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
@@ -4006,7 +4019,7 @@ function showEditor(w,dr){autoPending=dr?!!dr.auto:!w;editSnap=null;draftLast=''
     const mp=group('My piece',['f_paid','f_acquired','f_soldAt','f_source','f_condition','f_boxPapers','f_serial','f_year'],'overview');
     if(editing&&editing.status==='wishlist'&&mp){mp.hidden=true;mp.style.display='none'} /* a wishlist watch isn't yours yet: no My piece (owner, Dec 16 2026) */
     /* Specs */
-    group('Movement',['f_caliber','f_baseMovement','f_movement','f_frequency','f_hz','f_powerReserve','f_jewels','f_functions','f_accuracy','f_hacking','f_handWinding','f_certification'],'specs');
+    group('Movement',['f_caliber','f_baseMovement','f_movement','f_frequency','f_powerReserve','f_jewels','f_functions','f_accuracy','f_hacking','f_handWinding','f_certification'],'specs');
     group('Case',['f_caseSize','f_thickness','f_lugWidth','f_material','f_bezel','f_crystal','f_caseBack','f_waterResistance'],'specs');
     group('Strap / bracelet',['f_strap','f_clasp'],'specs');group('Production & price',['f_produced','f_retail'],'specs');
     /* Journal: the watch page's Timeline with a checkbox left of each row; ticked rows are removed with Delete under it (owner, Dec 16 2026 07:27).
@@ -4214,11 +4227,7 @@ function applyLookup(j){
       if(mine('retail')){if(num(rel.value)!==v)kept.push('retail')}else put('retail',String(v));
     }else price=`${rp.toLocaleString()} ${from} (couldn’t convert it to ${to} without today’s exchange rate, so it wasn’t filled in)`;
   }
-  const fq=$('#f_frequency'),hz=$('#f_hz');
-  if(fq&&hz){
-    if(fq.classList.contains('filled')&&fq.value&&!mine('hz')){syncFreq('frequency');if(hz.value.trim())auto.hz=hz.value.trim()}
-    else if(!mine('frequency')&&hz.value&&!fq.value){syncFreq('hz');if(fq.value.trim())auto.frequency=fq.value.trim()}
-  }
+  fqShow();
   editing.specAuto=auto;
   const srcs=(j.sources||[]).filter(u=>/^https:\/\//.test(u)).slice(0,8);
   const lab=f=>f==='strap'?'strap':f==='clasp'?'clasp':f==='material'?'case material':(LABELS[f]||f).toLowerCase();
@@ -4275,11 +4284,7 @@ async function autoFill(){
     showCands(j,mode);
   }finally{if(fillCtl===ctl){fillCtl=null;fillBusy=false}}
 }
-function syncFreq(from){
-  const fq=$('#f_frequency'),hz=$('#f_hz');if(!fq||!hz)return;
-  if(from==='frequency'){const x=num(fq.value);hz.value=x?String(Math.round(x/7200*100)/100):''}
-  else{const x=num(hz.value);fq.value=x?String(Math.round(x*7200)):''}
-}
+const fqShow=()=>{const f=$('#f_frequency'),u=$('#fqUnit');if(f&&u)u.textContent=freqUnit(f.value)};
 
 /* Narrow iPhones (QA Dec 21 2026): text that would be cut off shrinks just enough to fit, like iOS "adjusts font size to fit width"; nothing changes when it already fits */
 {
@@ -4291,7 +4296,7 @@ function syncFreq(from){
   for(const e of[SCR,$('#panel')])new MutationObserver(go).observe(e,{childList:true,subtree:true,characterData:true});addEventListener('resize',go);go();
 }
 /* QA Dec 21 2026: gentle checks in the editor. A note in red under the field; nothing is blocked. */
-const FRANGE={year:[1700,new Date().getFullYear()+1],caseSize:[10,80],thickness:[2,40],lugWidth:[6,40],waterResistance:[0,15000],frequency:[1000,432000],hz:[.5,60],powerReserve:[1,2400],jewels:[0,150]};
+const FRANGE={year:[1700,new Date().getFullYear()+1],caseSize:[10,80],thickness:[2,40],lugWidth:[6,40],waterResistance:[0,15000],frequency:[1000,432000],powerReserve:[1,2400],jewels:[0,150]};
 /* the same reference already in the app (owner approved, Dec 22 2026): letters and digits only, so L3.781.4 = l37814; another brand's equal number doesn't count */
 const refKey=x=>{const k=String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'');return k==='unknown'||k.length<3?'':k};
 function sameRef(ref,brand,id){const k=refKey(ref),b=fold(brand||'').trim();return k?watches.find(w=>w.id!==id&&w.status!=='deleted'&&refKey(w.ref)===k&&(!b||!w.brand||fold(w.brand).trim()===b)):null}
@@ -4335,7 +4340,7 @@ async function saveNow(){
   if(!o.id){const x=sameRef(o.ref,o.brand);if(x&&!await askConfirm('You already have this watch',`${wname(x)} with the same reference is ${inList(x)}.`,'Add anyway',true))return}
   const id=o.id||db.collection('watches').doc().id;delete o.id;
   origSync(o,watches.find(x=>x.id===id));
-  o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.baseCaliber;delete o.lastWorn;
+  o.created=o.created||new Date().toISOString();o.updated=new Date().toISOString();delete o.wearCount;delete o.value;delete o.hz;delete o.baseCaliber;delete o.lastWorn;
   const btn=$('[data-save]');btn.disabled=true;
   try{await write(id,o);const wasExisting=!!editing?.id;dropDraft();fillStop();editing=null;if(wasExisting){const dt=window.DTAB;detailId=id;showDetail(id);if(dt&&dt!=='overview')$('#panel [data-dtab='+dt+']')?.click()/* back on the part the editor showed (owner) */}else closeSheet();return true}
   catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full — delete some entries first.':'The watch couldn’t be saved on this phone. Try again.')}
@@ -4717,6 +4722,7 @@ async function purge(id){
 let cmp=null; // {sel:[ids], q, from: watch id or null, a, b, view:'pick'|'cmp', diff}
 const cmpBack=label=>`<button class="back" data-cmpback aria-label="${esc(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>${esc(label)}</span></button>`;
 function cmpVal(w,k,t){
+  if(k==='frequency')return freqTxt(w);
   let v=w[k];if(v==null||v==='')return '';
   if(k==='paid'&&w.status==='wishlist')return '';
   if(k==='status')return (STATUSES.find(s=>s[0]===v)||[,''])[1];
@@ -4824,9 +4830,9 @@ async function exportData(kind){
   const clean=w=>{const {photo,photos,photoOrig,photoClean,specStatus,specRequestedAt,specStartedAt,...o}=w;return o};
   let file;
   if(kind==='json'){file=new File([JSON.stringify({app:'watchbox',exported:new Date().toISOString(),currency:prefs.currency||'CZK',watches:list.map(clean)},null,2)],'watch-box-'+today()+'.json',{type:'application/json'})}
-  else{const cols=[['status','Status'],...F.filter(([k])=>k!=='h'&&k!=='status').map(([k,l])=>[k,k==='frequency'||k==='hz'?l:LABELS[k]||l])];
+  else{const cols=[['status','Status'],...F.filter(([k])=>k!=='h'&&k!=='status').map(([k,l])=>[k,k==='frequency'?l:LABELS[k]||l])];
     const q=v=>{v=v==null?'':Array.isArray(v)?v.join(', '):String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-    const rows=[cols.map(c=>q(c[1])).join(','),...list.map(w=>cols.map(([k])=>q(k==='styles'?stylesOf(w):w[k])).join(','))];
+    const rows=[cols.map(c=>q(c[1])).join(','),...list.map(w=>cols.map(([k])=>q(k==='styles'?stylesOf(w):k==='frequency'?freqN(w):w[k])).join(','))];
     file=new File(['\ufeff'+rows.join('\r\n')],'watch-box-'+today()+'.csv',{type:'text/csv'})}
   await shareOut(file,'My Watch Box export')}
 /* Factory reset (owner, Dec 20 2026): empties all of this app's storage on the phone (watches, photos, settings, backup reminders, accent) and restarts it; asks twice */
@@ -5081,7 +5087,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-camclose
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.target.blur();return}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&viewMode==='slider'&&!$('#sheet').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const g=$('#grid'),c=g.querySelector('.slide');if(c){g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(c.offsetWidth+14),behavior:'smooth'});e.preventDefault()}return}
   if(e.key!=='Escape')return;if($('#vmenu').classList.contains('open')){toggleMenu(false);return}if($('.bar').classList.contains('searching')&&!$('#sheet').classList.contains('open')){$('#sClose').click();return}if($('#confirm').classList.contains('open'))$('#confirm').onclick?.({target:$('#confirm')});else if(editing)leaveEdit();else closeSheet()});
-document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='f_frequency')syncFreq('frequency');if(e.target.id==='f_hz')syncFreq('hz');if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.matches?.('.dfield input'))dateShow(e.target);if(e.target.id==='cmpq'&&cmp){cmp.q=e.target.value;cmpList();return}if(e.target.classList?.contains('filled')&&e.target.closest?.('#wform'))e.target.classList.remove('filled');if(e.target.id==='q')render();if(e.target.id==='f_frequency')fqShow();if(e.target.id==='f_dialColor'&&editing&&!editing.photo){editing.dialColor=e.target.value;$('#ppic').innerHTML=dial(e.target.value)}});
 
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='wform')save()});
 

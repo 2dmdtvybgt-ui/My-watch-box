@@ -181,6 +181,22 @@ def everyday(p, ok, w, h):
     ok('nothing got lost', len(a.watches()) == n + 1, len(a.watches()) - n); ok('no errors', not a.errors, a.errors)
 
 
+def shown(p, ok):
+    """how things are written: the frequency on one line, long names on two, Change buttons side by side, the backup reminder only on Home"""
+    b, s, d = launch(p), Site(), box(); ws = {w['id']: w for w in d['watches']}; ws['w4'].update(movement='Quartz', frequency='235929600', hz='32768'); ws['w5'].update(hz='4'); ws['w3'].pop('frequency', None); a = App(b, s, d)
+    line = "[...document.querySelectorAll('#panel dt')].filter(x=>x.textContent==='Frequency').map(x=>x.nextElementSibling.textContent).join()"; unit = "document.querySelector('#fqUnit').textContent"; put = "v=>{const e=document.querySelector('#f_frequency');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    for i, want in (('w1', '25,200 vph (3.5 Hz)'), ('w4', '32,768 Hz'), ('w5', '28,800 vph (4 Hz)'), ('w3', '—')): a.js('i=>showDetail(i)', i); a.wait(120); ok(f'{i}: one frequency line', a.js(line) == want, a.js(line))
+    a.js("app.edit('w5')"); a.wait(400); ok('a watch with only Hz can be edited in vph', a.js("document.querySelector('#f_frequency').value") == '28800' and a.js(unit) == 'vph (4 Hz)'); x = []
+    for v in ('21600', '32768', '', 'abc'): a.js(put, v); x.append(a.js(unit))
+    ok('the unit follows what is typed', x == ['vph (3 Hz)', 'Hz', 'vph', 'vph'], x); a.js(put, '21600'); a.js(TICK); a.wait(500); w = a.watches()['w5']; ok('saved as vph', w['frequency'] == 21600 and 'hz' not in w, (w.get('frequency'), w.get('hz'))); a.leave()
+    a.tab('collection'); m = a.js("[...document.querySelectorAll('#grid .card')].map(c=>{const r=e=>c.querySelector(e).getBoundingClientRect(),q=c.getBoundingClientRect(),m=c.querySelector('.model');return [q.top,r('.brand').top-q.top,Math.round(r('.model').height/parseFloat(getComputedStyle(m).lineHeight)),q.bottom-r('.model').bottom]})")
+    ok('a long name takes two lines, a short one one', {x[2] for x in m} == {1, 2}, m); ok('names start at the same height', max(x[1] for x in m) - min(x[1] for x in m) < 1, m); ok('rows with short names stay low', any(x[2] == 1 and x[3] < 20 for x in m), m)
+    a.js("document.querySelector('#cmpTop').click()"); a.wait(300); a.js("for(const i of['w9','w3'])document.querySelector(`[data-cmptog=${i}]`).click()"); a.js("document.querySelector('[data-cmpgo]').click()"); a.wait(400); y = a.js("[...document.querySelectorAll('.cchg')].map(x=>x.getBoundingClientRect().top)"); ok('Change buttons are in one line', len(y) == 2 and abs(y[0] - y[1]) < 1, y); a.leave()
+    a.js("Object.assign(app.meta,{lastBackup:1,backupSnooze:0})"); note = lambda: 'Back up your watches' in a.text('#notice')
+    for t in ('home', 'collection', 'wishlist', 'home'): a.tab(t); ok(f'{t}: the backup reminder ' + ('is there' if t == 'home' else 'isn’t there'), note() == (t == 'home'))
+    ok('no errors', not a.errors, a.errors)
+
+
 def sound(path, rate, amp, bph=28800, lift=52, sec=24, fs=48000):
     """the ticking of a made-up watch as a sound file"""
     r = random.Random(1); x = array.array('f', bytes(4 * fs * sec)); per, tp = 3600 / bph / (1 + rate / 86400), 7200 / bph / math.pi * math.asin(lift / (2 * amp)); beats = 2 * (int((sec - .1) / per) // 2); per = sec / round(sec / per / 2) / 2 if False else per
@@ -200,5 +216,5 @@ def timegrapher(p, ok):
     ok('no errors', not a.errors, a.errors); os.remove(f)
 
 
-JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
+JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
 if __name__ == '__main__': run('app', JOBS)
