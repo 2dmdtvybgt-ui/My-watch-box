@@ -57,7 +57,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 
 ## Tab bar and lists (Dec 27 2026, owner's pick 10B)
 - Five icons, no labels: Home, Collection, Wishlist, Wrist log, Timegrapher. Sold is a list of Collection: title + chevron (`.lsw`, .56em, `--muted`) opens the menu `.vmenu.lsm` right under it (95% card, it lies over the price).
-- Names on cards: two lines at most, texts of a row start at the same height.
+- Names on cards: always one line, a longer one ends with three dots (two lines were tried and removed).
 
 ## Notifications and warranty (Dec 27 2026)
 - Profile › Notifications: rows 46px with `.mtsw`, a row that depends on a switch (Time) shows only while it is on. Texts: title up to 30 characters, one short sentence, watch by its model only.
@@ -71,7 +71,6 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 
 ## Accuracy chart (Dec 27 2026)
 - One accent line 2.2px with 9px dots (2px ring in the card's colour), green wash 17% = the maker's range with its name in a free corner of the green (else under the chart), dashed ink line „Service“, at most 5 grid lines with numbers on the right, 12px texts. The number and date above it follow a tap.
-- Timegrapher tiles: Watch (photo 38px, name 15px) 1.9 : 1 Position; the line about the range (20px high) takes its room from the beat trace, so the card never changes its height.
 
 ## Timegrapher rate scale (Dec 23 2026, owner's pick 12A2)
 - `.tgtrack`: five outlined pieces, all 5.5px high with a 1px outline and 4px gaps (beyond, ±15, ±5, ±15, beyond; grey, yellow, green); only the piece with the result is filled (`.on`); the marker is a 3 × 17px bar with a 2.75px cut-out. Number to scale 21px, scale to labels 27px (centre to baseline).

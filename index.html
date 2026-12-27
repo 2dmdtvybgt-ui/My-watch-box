@@ -2013,10 +2013,6 @@ html:not(.kbd) :focus{outline:none}
 #homeView .hstick>.hbtns2,.lstick>.bar #addBtn{visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
 #homeView .hstick.stuck>.hbtns2,.lstick.stuck>.bar #addBtn{visibility:visible;transition:opacity .2s,visibility 0s}
 #dock{transition:transform .35s var(--ease),opacity .25s,visibility 0s}body.in-profile #dock{visibility:hidden;transition:transform .35s var(--ease),opacity .25s,visibility 0s linear .35s}
-/* Long names on cards get a second line; the text of all cards in a row starts at the same height (owner, Dec 27 2026) */
-.card .model,.hcard .model{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.card,.hcard{justify-content:flex-start;align-items:stretch}.card .cbody,.hcard .cbody{justify-content:flex-start}
-#grid.v-grid{grid-auto-rows:auto} /* only a row with a long name is taller */
 /* Compare: both Change buttons in one line, also under names of different length */
 .chead .cchg{margin-top:auto}.chead .model{margin-bottom:8px}
 /* Warranty: chips under its date in the editor, what is left on the watch page, the reminder on Home (owner, Dec 27 2026) */
@@ -2038,18 +2034,6 @@ html:not(.kbd) :focus{outline:none}
 .lsm button{grid-template-columns:18px 1fr auto}.lsm small{font-size:17px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Profile › Notifications: the time shows only while the wrist check is on (owner, Dec 27 2026) */
 .bub .form>label[hidden]{display:none}
-/* Timegrapher: the watch is picked first (owner, Dec 27 2026): a tile with its photo next to Position, the line about the maker's range under the scale; the beat trace gives it its room */
-.tgset{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)!important}
-.tgwt{display:flex;align-items:center;gap:10px;min-width:0;min-height:0;height:auto;margin:0;padding:0 12px 0 9px;border:0;border-radius:0;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font:inherit;text-align:left;-webkit-mask-box-image:var(--sq) 100 / 26px;transition:none}
-.tgwt:active{background:color-mix(in srgb,var(--ink) 12%,transparent);transform:none}
-.tgset .tgwt .hthumb{display:grid;width:38px;height:38px}.tgset .tgwn{flex:1;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:3.2px;padding-top:9px}/* the texts stand level with Position's */
-.tgset .tgwn span{line-height:normal}.tgwn b{font-size:15px;font-weight:600;letter-spacing:-.1px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tgwt>svg{flex:none;width:14px;height:14px;color:var(--muted)}
-.tgrng{display:flex;align-items:center;justify-content:center;gap:7px;height:20px;margin:-6px 0 14px;font-size:15px;line-height:20px;color:var(--muted);white-space:nowrap}.tgrng[hidden]{display:none}
-.tgrng.ok,.tgrng.warn{font-weight:600;color:var(--ink)}
-.tgcard.mr .tgtrace{height:92px}
-.tgpkr .ck{margin-left:auto;padding-left:8px;color:var(--acc);font-weight:700}.tgpkn{flex:1}
-.tgsbub label small{display:block;font-size:13px;line-height:17px;color:var(--muted)}.tgsbub label small:empty{display:none}
 /* Journal › Accuracy: the chart (owner, Dec 27 2026) */
 .acc{padding:16px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 34px}
 .acch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}.acch b{font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.acch span{font-size:15px;color:var(--muted)}
@@ -2871,20 +2855,6 @@ const TG_POS=['Dial up','Dial down','Crown down','Crown up','Crown left','Crown 
 const TG_BPH=[0,14400,18000,19800,21600,25200,28800,36000];
 const tgPref=()=>({bph:TG_BPH.includes(prefs.tgBph)?prefs.tgBph:0,lift:prefs.tgLift>=20&&prefs.tgLift<=70?prefs.tgLift:52,cal:Number.isFinite(prefs.tgCal)?prefs.tgCal:0});
 const tgSave=()=>{db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))};
-/* The watch being measured (owner, Dec 27 2026): picked with a tile before the measurement. Green on the scale is then its maker's range (Accuracy in Specs, else ±5 s/d as
-   for an unknown watch), Save goes straight to it and its own lift angle is used (w.lift, set in the Timegrapher's Settings). The beat rate stays automatic: tried with made-up
-   sounds, it finds the right one as fast as when it is told, and a wrong Frequency in Specs would stop the measurement. */
-const tgWatch=()=>watches.find(w=>w.id===TGM.watch&&(w.status||'collection')==='collection')||null;
-const tgLift=()=>{const l=tgWatch()?.lift;return l>=20&&l<=70?l:tgPref().lift};
-/* „−35 / +45 s/d“, „±10 s/day“, „0/+5“, „COSC“ → [from, to] in seconds a day; null = none (a quartz watch's s/month, text without figures) */
-function tgRange(t){
-  t=String(t||'').replace(/[−–—‒]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/\+\s*\/\s*-|\+-/g,'±');
-  const day=/\bday|\bdaily|s(?:ec)?\.?\s*\/\s*d|24\s*h/i,part=t.split(/[();]/).find(x=>day.test(x)&&/\d/.test(x))||(/month|year|annu|\/\s*(?:mo|yr|y)\b/i.test(t)?'':t);
-  let a=null;const pm=part.match(/±\s*(\d+(?:\.\d+)?)/),n=[...part.matchAll(/([+-]?)\s*(\d+(?:\.\d+)?)/g)].map(m=>[m[1],+m[2]]),s=n.filter(x=>x[0]||x[1]===0).map(([g,v])=>g==='-'?-v:v);
-  if(pm)a=[-pm[1],+pm[1]];else if(s.length>1)a=[Math.min(s[0],s[1]),Math.max(s[0],s[1])];else if(s.length&&s[0])a=[Math.min(0,s[0]),Math.max(0,s[0])];else if(n.length===1&&n[0][1])a=[-n[0][1],n[0][1]];
-  else if(!n.length&&/\bCOSC\b/i.test(part))a=[-4,6];else if(!n.length&&/\bMETAS\b|master chronometer/i.test(part))a=[0,5];
-  return a&&a[0]<=0&&a[1]>=0&&a[1]-a[0]>=1&&a[1]-a[0]<=300?a:null}
-const sgv=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
 const sgn=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const WARN='<svg viewBox="0 0 24 24"><path d="M12 3.2 1.8 20.5h20.4z" fill="currentColor"/><path d="M12 9.5v5M12 17.4v.1" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -2907,7 +2877,7 @@ async function tgStart(cal){
     try{TGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{exact:false},noiseSuppression:{exact:false},autoGainControl:{exact:false}}})}
     catch(e){if(e&&e.name==='NotAllowedError')throw e;TGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
     await ctx.resume();
-    const p=tgPref(),set=cal?{bphSet:7200,lift:p.lift,cal:0}:{bphSet:p.bph,lift:tgLift(),cal:p.cal};
+    const p=tgPref(),set=cal?{bphSet:7200,lift:p.lift,cal:0}:{bphSet:p.bph,lift:p.lift,cal:p.cal};
     try{const src=TGEngine.toString()+'\n'+tgWorkerMain.toString()+'\ntgWorkerMain();';
       const w=new Worker(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));
       w.onmessage=m=>{TGM.snap=m.data;tgHist()};w.postMessage({init:{fs:ctx.sampleRate,set}});TGM.wk=w}
@@ -2970,14 +2940,9 @@ function tgPaintTG(full){
   /* rate */
   el('#tgRate',R?sgn(R.rate):'––');$('#tgRateW').classList.toggle('dim',!R||st<3);
   el('#tgPill',!R?(TGM.run?'Listening…':'Idle'):st>=3?'Stable':'Settling…');$('#tgPill')?.classList.toggle('ok',!!R&&st>=3);
-  /* the five pieces: green = the maker's range (±5 without one), yellow up to 10 s beyond it, grey further on */
-  const tw=tgWatch(),rg=tw&&tgRange(tw.accuracy),[lo,up]=rg||[-5,5],zx=[lo-15,lo-10,lo,up,up+10,up+15],zp=[0,12.5,37.5,62.5,87.5,100];
-  document.querySelectorAll('.tgticks span').forEach((e,i)=>{const t=sgv(zx[[0,2,3,5][i]]);if(e.textContent!==t)e.textContent=t});
-  const mk=$('#tgMark');if(R){const x=Math.max(zx[0],Math.min(zx[5],R.rate));let i=1;while(x>zx[i])i++;mk.style.left=`${zp[i-1]+(x-zx[i-1])/(zx[i]-zx[i-1])*(zp[i]-zp[i-1])}%`;mk.hidden=false}else mk.hidden=true;
+  const mk=$('#tgMark');if(R){const x=Math.max(-20,Math.min(20,R.rate));mk.style.left=`${(x+20)/40*100}%`;mk.hidden=false}else mk.hidden=true;
   /* the piece with the result lights up; compared with the number as it is shown (one decimal), so +5.0 is always green */
-  const rr=R?Math.round(R.rate*10)/10:0,zi=R?(rr<zx[1]?0:rr<lo?1:rr<=up?2:rr<=zx[4]?3:4):-1;mk.parentElement.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i===zi));
-  {const e=$('#tgRng'),v=rg&&R&&(st>=3||done)?(zi===2?'ok':'warn'):'',t=!rg?'':v==='ok'?'Within the maker’s range':v?'Outside the maker’s range':`Maker’s range ${sgv(lo)} to ${sgv(up)} s/d`;
-    if(e.dataset.t!==t){e.dataset.t=t;e.hidden=!t;e.className='tgrng'+(v?' '+v:'');e.innerHTML=(v?`<span class="tgic ${v}">${v==='ok'?OKI:WARN}</span>`:'')+`<span>${esc(t)}</span>`;e.closest('.tgcard').classList.toggle('mr',!!t)}}
+  const rr=R?Math.round(R.rate*10)/10:0,zi=R?(rr<-15?0:rr<-5?1:rr<=5?2:rr<=15?3:4):-1;mk.parentElement.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i===zi));
   el('#tgAmp',R&&R.amp?Math.round(R.amp)+'°':'–');
   $('#tgBe').innerHTML=R?`${R.be.toFixed(R.be<10?2:1)}<small> ms</small>`:'–';
   const b=R&&S.bph?S.bph:0;$('#tgBph').innerHTML=b?`${(b/1000).toFixed(b%1000?1:0)}k<small> bph</small>`:'–';
@@ -2991,9 +2956,7 @@ function tgPaintTG(full){
   if(TGM.cal&&S&&S.res&&secs>=60){const c=Math.round(-S.res.rate*100)/100;tgStop();
     if(Math.abs(c)>30)toast('That didn’t look like a quartz watch. Try again.');else{prefs.tgCal=c;tgSave();toast(`Phone correction set to ${sgn(c,2)} s/d`)}}
   tgTrace();
-  if(full){const c=$('#tgCalv');if(c)c.textContent=sgn(p.cal,2)+' s/d';tgTable();
-    const b=$('[data-tgwatch]'),k=tw?tw.id+'|'+(tw.photo||'')+'|'+(tw.model||tw.brand):'';if(b.dataset.k!==k||!b.firstChild.firstChild){b.dataset.k=k;b.firstChild.innerHTML=tw?picHtml(tw):dial();const n=tw?tw.model||tw.brand||'Untitled':'Choose';b.querySelector('b').textContent=n;b.setAttribute('aria-label',`Watch: ${tw?wname(tw):'not chosen'}`)}
-    const l=$('#tglift');if(l){l.value=String(tgLift());$('#tgLiftW').textContent=tw?tw.model||tw.brand||'':''}const q=$('#tgbph');if(q)q.value=String(p.bph)}}
+  if(full){const c=$('#tgCalv');if(c)c.textContent=sgn(p.cal,2)+' s/d';tgTable()}}
 function tgCanvas(id){const c=$(id);if(!c)return null;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return{g,w,h}}
 function tgTrace(){ /* each dot is a beat's offset from a perfect watch over the last 30 s; rising = gaining */
   const C=tgCanvas('#tgTrace');if(!C)return;const{g,w,h}=C,col=TGM.col||(tgColors(),TGM.col),sec=30;
@@ -3058,7 +3021,6 @@ function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
     el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><span class="tgtbs"><button class="morebtn glass tgcog" data-tgpage aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="bub tgsbub"><div class="form">
-      <label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle<small id="tgLiftW"></small></span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label>
       <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
       <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
       <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div></div></div>
@@ -3067,18 +3029,18 @@ function renderTG(){
 <div class="tggc">
 <div class="tggr"><i>1</i><span>Wind the watch fully</span></div>
 <div class="tggr"><i>2</i><span>Take the iPhone out of its case</span></div>
-<div class="tggr"><i>3</i><span>Pick the watch and its position</span></div>
+<div class="tggr"><i>3</i><span>Set the watch in the chosen position</span></div>
 <div class="tggr"><i>4</i><span>Touch its case with the iPhone’s bottom microphone</span></div>
 <div class="tggr"><i>5</i><span>Tap Start and keep still (20–30 s)</span></div>
 <div class="tggr"><i>6</i><span>Tap Save to watch, switch position, repeat</span></div>
 </div>
 <h4>Good values</h4>
 <div class="tggc">
-<div class="tggr"><span>Rate</span><b>in the maker’s range</b></div>
+<div class="tggr"><span>Rate</span><b>within ±10 s/d</b></div>
 <div class="tggr"><span>Amplitude</span><b>270–310°</b></div>
 <div class="tggr"><span>Beat error</span><b>under 0.5 ms</b></div>
 </div>
-<p class="tggf">Fully wound, dial up. The green part of the scale is the maker’s range from Accuracy in the watch’s Specs; without it, ±5 s/d.</p>
+<p class="tggf">Fully wound, dial up. Budget movements (e.g. NH35) are specified wider: −20 to +40 s/d.</p>
 <h4>Tips</h4>
 <div class="tggc">
 <div class="tggr"><span>Conditions</span><b>quiet room, soft pad</b></div>
@@ -3088,12 +3050,11 @@ function renderTG(){
 </div></div></div>
     <p class="tgsub2" id="tgSub2"></p>
     <div class="tgcard">
-      <div class="tgset"><button type="button" class="tgwt" data-tgwatch aria-haspopup="dialog"><span class="hthumb"></span><span class="tgwn"><span>Watch</span><b>Choose</b></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
+      <div class="tgset"><label><span>Beat rate</span><select id="tgbph">${TG_BPH.map(b=>`<option value="${b}"${b===p.bph?' selected':''}>${b?b:'Auto'}</option>`).join('')}</select></label><label><span>Lift angle</span><select id="tglift">${Array.from({length:41},(_,i)=>30+i).map(a=>`<option value="${a}"${a===p.lift?' selected':''}>${a}°</option>`).join('')}</select></label><label class="tgpl"><span>Position</span><select id="tgposs">${TG_POS.map(k=>`<option${k===TGM.pos?' selected':''}>${k}</option>`).join('')}</select></label></div>
       <div class="tghead"><span class="tgip" id="tgIP"><span class="tgic" id="tgIc"></span><b id="tgHead"></b></span><span id="tgMeta"></span></div>
       <div class="tgbody">
         <div class="tgrate" id="tgRateW"><span id="tgRate">––</span><small>s/d</small></div>
         <div class="tgscale"><div class="tgtrack"><i></i><i></i><i></i><i></i><i></i><b id="tgMark" hidden></b></div><div class="tgticks"><span>−20</span><span>−5</span><span>+5</span><span>+20</span></div></div>
-        <div class="tgrng" id="tgRng" hidden></div>
         <div class="tg3"><div><span>Amplitude</span><b id="tgAmp">–</b></div><div><span>Beat error</span><b id="tgBe">–</b></div><div><span>Beat rate</span><b id="tgBph">–</b></div></div>
         <div class="tgbars"><div><div class="tgbl"><span>Signal</span><b id="tgSigL"></b></div><div class="tgbar"><i id="tgSigB"></i></div></div>
           <div><div class="tgbl"><span>Stability</span><b id="tgStaL"></b></div><div class="tgbar"><i id="tgStaB"></i></div></div></div>
@@ -3114,8 +3075,7 @@ function renderTG(){
       </div></div></div></div></div></div>`;
     $('#tgbph').addEventListener('change',e=>{prefs.tgBph=+e.target.value;tgSave();if(TGM.run&&!TGM.cal){tgSend({set:{bphSet:prefs.tgBph},reset:1});TGM.hist=[]}tgPaintTG(true)});
     $('#tgposs').addEventListener('change',e=>{TGM.pos=e.target.value;tgPaintTG()});
-    $('#tglift').addEventListener('change',async e=>{const v=+e.target.value,w=tgWatch();if(TGM.run)tgSend({set:{lift:v}});
-      if(w){const{id:_,...body}=w;try{await write(w.id,{...body,lift:v})}catch(x){toast('Could not save the lift angle.')}}else{prefs.tgLift=v;tgSave()}tgPaintTG(true)});
+    $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)});
     tgWheels();
     { const sw=$('#tgCsw'),dots=[...document.querySelectorAll('.tgcdots i')];const f=0; /* analog is page 1, digital page 2 (owner, Dec 15 2026 21:02) */
       /* Own swiper instead of scroll-snap (owner, Dec 16 2026: on the iPhone the native snap got stuck halfway, because the
@@ -3140,23 +3100,19 @@ function renderTG(){
   if(!TG.at&&!TG.busy)tgSync()}
 /* Save to a watch (owner, Dec 15 2026): after a measurement, pick the Collection watch it was, and the reading is stored
    with that watch (w.tg: list of {at, rate, amp, be, bph, lift, pos}; saved with the watch, so backups carry it) */
-function tgPick(save){
-  const R=save&&TGM.snap&&TGM.snap.S.res,cur=tgWatch();if(save&&!R)return;
+function tgPick(){
+  const R=TGM.snap&&TGM.snap.S.res;if(!R)return;
   const list=watches.filter(w=>w.status==='collection').sort((a,b)=>(b.id===TGM.watch)-(a.id===TGM.watch)||wname(a).localeCompare(wname(b)));
   let el=$('#tgpk');if(!el){el=document.createElement('div');el.id='tgpk';document.body.appendChild(el)}
-  const row=w=>{const a=tgRange(w.accuracy);return `<button class="tgpkr" data-tgw="${esc(w.id)}"${w===cur?' aria-current="true"':''}><span class="hthumb">${picHtml(w)}</span><span class="tgpkn"><b>${esc(wname(w))}</b><small>${esc([save?w.ref:a&&`${sgv(a[0])} to ${sgv(a[1])} s/d`,(w.tg||[]).length?`${w.tg.length} measurement${w.tg.length>1?'s':''}`:''].filter(Boolean).join(' · '))}</small></span>${w===cur?'<span class="ck">✓</span>':''}</button>`};
-  el.dataset.save=save?1:'';
-  el.innerHTML=`<div class="tgpkbg" data-tgpkx></div><div class="tgpkp" role="dialog" aria-label="${save?'Save to a watch':'Watch to measure'}"><div class="tgpkh"><b>${save?'Which watch was it?':'Which watch is it?'}</b><button data-tgpkx>Cancel</button></div>
-    ${save?`<p class="tgpks">${sgn(R.rate)} s/d · ${R.amp?Math.round(R.amp)+'°':'–'} · ${R.be.toFixed(2)} ms · ${esc(TGM.pos)}</p>`:''}
-    <div class="tgpkl">${cur&&!save?`<button class="tgpkr" data-tgw=""><span class="hthumb">${dial()}</span><span class="tgpkn"><b>Another watch</b><small>Not in the Collection: ±5 s/d</small></span></button>`:''}${list.length?list.map(row).join(''):'<p class="tgpks">Your Collection is empty.</p>'}</div></div>`;
+  const row=w=>`<button class="tgpkr" data-tgw="${esc(w.id)}"><span class="hthumb">${picHtml(w)}</span><span class="tgpkn"><b>${esc(wname(w))}</b><small>${esc([w.ref,(w.tg||[]).length?`${w.tg.length} measurement${w.tg.length>1?'s':''}`:''].filter(Boolean).join(' · '))}</small></span></button>`;
+  el.innerHTML=`<div class="tgpkbg" data-tgpkx></div><div class="tgpkp" role="dialog" aria-label="Save to a watch"><div class="tgpkh"><b>Which watch was it?</b><button data-tgpkx>Cancel</button></div>
+    <p class="tgpks">${sgn(R.rate)} s/d · ${R.amp?Math.round(R.amp)+'°':'–'} · ${R.be.toFixed(2)} ms · ${esc(TGM.pos)}</p>
+    <div class="tgpkl">${list.length?list.map(row).join(''):'<p class="tgpks">Your Collection is empty.</p>'}</div></div>`;
   requestAnimationFrame(()=>el.classList.add('on'))}
 function tgPickClose(){const el=$('#tgpk');if(el){el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.innerHTML=''},300)}}
-function tgChoose(id){tgPickClose();if((TGM.watch||'')===id)return;TGM.saved={};TGM.watch=id||null;
-  if(TGM.run&&!TGM.cal){tgSend({set:{lift:tgLift()},reset:1});TGM.t0=Date.now();TGM.warm=false;TGM.avg=[];TGM.snap=null;TGM.hist=[];TGM.okSince=0} /* another watch: it starts over */
-  tgPaintTG(true)}
 async function tgSaveTo(id){
   const R=TGM.snap&&TGM.snap.S.res,w=watches.find(x=>x.id===id);if(!R||!w)return;
-  const rec={at:new Date().toISOString(),rate:+R.rate.toFixed(2),amp:R.amp?Math.round(R.amp):null,be:+R.be.toFixed(2),bph:R.bph,lift:tgLift(),pos:TGM.pos};
+  const rec={at:new Date().toISOString(),rate:+R.rate.toFixed(2),amp:R.amp?Math.round(R.amp):null,be:+R.be.toFixed(2),bph:R.bph,lift:tgPref().lift,pos:TGM.pos};
   const {id:_,...body}=w,prev=w.tg||[];body.tg=[...prev,rec];
   try{await write(id,body);tgPickClose();
     /* one Save (owner, Dec 15 2026 18:27): the reading also goes into the positions table, which belongs to one watch */
@@ -3189,12 +3145,11 @@ function tgClick(t){
   if(t.hasAttribute('data-tgpage')){tgPageOpen(true);return true}
   if(t.hasAttribute('data-tgpback')){tgPageOpen(false);return true}
   if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
-  if('tgw' in t.dataset){if($('#tgpk').dataset.save)tgSaveTo(t.dataset.tgw);else tgChoose(t.dataset.tgw);return true}
-  if(t.hasAttribute('data-tgwatch')){tgPick();return true}
+  if(t.dataset.tgw){tgSaveTo(t.dataset.tgw);return true}
   if(t.hasAttribute('data-tgrun')&&$('#tgwp')?.dataset.for)tgWheelOpen($('#tgwp').dataset.for);
   if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart(false);return true}
-  if(t.hasAttribute('data-tgsave')){if(tgWatch())tgSaveTo(TGM.watch);else tgPick(true);return true}
-  if(t.hasAttribute('data-tgclear')){TGM.saved={};tgPaintTG(true);return true}
+  if(t.hasAttribute('data-tgsave')){tgPick();return true}
+  if(t.hasAttribute('data-tgclear')){TGM.saved={};TGM.watch=null;tgPaintTG(true);return true}
   if(t.hasAttribute('data-tgcal')){if(TGM.cal){tgStop();return true}if(TGM.run)tgStop();tgStart(true);return true}
   if(t.hasAttribute('data-tgcalreset')){prefs.tgCal=0;tgSave();if(TGM.run&&!TGM.cal)tgSend({set:{cal:0}});tgPaintTG(true);toast('Phone correction reset');return true}
   return false}
@@ -3796,6 +3751,15 @@ function openSheet(html,keep){
 const h2t=p=>[...p.querySelectorAll('h2')].find(h=>!h.closest('[aria-hidden]'))?.textContent||'';
 function closeSheet(){if(editing)dropDraft();trashOpen=false;cmp=null;fillStop();$('#sheet').classList.remove('open');SCR.style.overflowY='';editing=null;detailId=null}
 
+/* The maker’s range from Accuracy in Specs: „−35 / +45 s/d“, „±10 s/day“, „0/+5“, „COSC“ → [from, to] in seconds a day; null = none (a quartz watch's s/month, text without figures) */
+function tgRange(t){
+  t=String(t||'').replace(/[−–—‒]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/\+\s*\/\s*-|\+-/g,'±');
+  const day=/\bday|\bdaily|s(?:ec)?\.?\s*\/\s*d|24\s*h/i,part=t.split(/[();]/).find(x=>day.test(x)&&/\d/.test(x))||(/month|year|annu|\/\s*(?:mo|yr|y)\b/i.test(t)?'':t);
+  let a=null;const pm=part.match(/±\s*(\d+(?:\.\d+)?)/),n=[...part.matchAll(/([+-]?)\s*(\d+(?:\.\d+)?)/g)].map(m=>[m[1],+m[2]]),s=n.filter(x=>x[0]||x[1]===0).map(([g,v])=>g==='-'?-v:v);
+  if(pm)a=[-pm[1],+pm[1]];else if(s.length>1)a=[Math.min(s[0],s[1]),Math.max(s[0],s[1])];else if(s.length&&s[0])a=[Math.min(0,s[0]),Math.max(0,s[0])];else if(n.length===1&&n[0][1])a=[-n[0][1],n[0][1]];
+  else if(!n.length&&/\bCOSC\b/i.test(part))a=[-4,6];else if(!n.length&&/\bMETAS\b|master chronometer/i.test(part))a=[0,5];
+  return a&&a[0]<=0&&a[1]>=0&&a[1]-a[0]>=1&&a[1]-a[0]<=300?a:null}
+const sgv=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
 /* Journal › Accuracy (owner, Dec 27 2026): a point for each day (the average of all its positions), a new line after every service, green = the maker's range.
    A tap shows the value of the nearest day. All the numbers are in the Timeline under it. */
 function accDays(w){const m=new Map();for(const r of w.tg||[]){const d=String(r.at||'').slice(0,10),v=+r.rate;if(!okYmd(d)||!Number.isFinite(v))continue;const p=m.get(d)||{d,s:0,n:0};p.s+=v;p.n++;m.set(d,p)}
@@ -5129,7 +5093,6 @@ function cleanW(w){
   if(Array.isArray(o.tg))o.tg=o.tg.filter(r=>r&&typeof r==='object'&&!Array.isArray(r));else delete o.tg;
   if(Array.isArray(o.tags))o.tags=o.tags.filter(t=>typeof t==='string');
   for(const k of['paid','retail'])if(typeof o[k]==='string'&&/^[\d\s.,]+$/.test(o[k])){const n=num(o[k]);if(n!=null)o[k]=n}
-  if(o.lift!=null&&!(o.lift>=20&&o.lift<=70))delete o.lift;
   for(const k of['acquired','soldAt','lastService','warranty'])if(o[k]!=null&&!okYmd(String(o[k]).slice(0,10)))delete o[k];
   return o;
 }
