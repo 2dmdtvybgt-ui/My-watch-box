@@ -34,7 +34,7 @@ STATES = [  # (name, steps to open it, steps to close it)
     ('add menu', [tab('collection'), click('[data-add]')], ['addMenu()']), ('by reference', ['void askRef()'], [click('#rCancel')]), ('new watch', ['showEditor()'], []), ('new watch, looking up', ["document.querySelector('#f_brand').value='Seiko';document.querySelector('#f_model').value='Alpinist';void autoFill()"], []),
     ('new watch, which one', [CANDS], ['dropDraft();0', CLOSE]), ('compare, pick', [tab('collection'), click('#cmpTop')], []), ('compare', ["document.querySelectorAll('[data-cmptog]')[0].click()", "document.querySelectorAll('[data-cmptog]')[4].click()", click('[data-cmpgo]')], []), ('compare, end', [PEND], [CLOSE]),
     ('wrist check', [tab('home'), click('.hwlog')], []), ('wrist check, end', ["document.querySelector('#wsbody').scrollTop=1e6"], ['wsClose()']), ('recently deleted', ['showTrash()'], [CLOSE]),
-    ('profile', [tab('home'), click('.hprof'), TOP], []), ('profile, scrolled', ["document.querySelector('#scr').scrollTop=430"], []), ('profile, end', [END], [TOP]), ('profile photo', ['avOpen()'], ['avClose()']), ('export', ['expMenu()'], ["document.querySelector('#xpSheet').classList.remove('open')"]),
+    ('profile', [tab('home'), click('.hprof'), TOP], []), ('profile, scrolled', ["document.querySelector('#scr').scrollTop=430"], []), ('profile, notifications', ["Object.defineProperty(Notification,'permission',{get:()=>'granted',configurable:true});app.meta.note={wrist:1,svc:1,time:'08:00'};noteShow();document.querySelector('#ntime').scrollIntoView({block:'center'})"], ["app.meta.note=undefined;noteShow()"]), ('profile, end', [END], [TOP]), ('profile photo', ['avOpen()'], ['avClose()']), ('export', ['expMenu()'], ["document.querySelector('#xpSheet').classList.remove('open')"]),
     ('restore', [click('[data-sprestore]')], [SPBACK]), ('licences', [click('[data-splic]')], [SPBACK]), ('erase everything', ['void wipeAll()'], [click('#cCancel')]), ('message', [tab('collection'), "toast('Moved to Collection',()=>{})"], ['hideToast()']), ('new version', ["toast('A new version is ready.',()=>{},'Reload')"], ['hideToast()'])]
 
 CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu lies over it, so only texts of the same layer are compared */
@@ -86,7 +86,7 @@ def look(p, ok, w, scheme):
     for name, steps, back in STATES:
         for x in steps: step(x)
         a.wait(260)
-        for x in a.js(CHECK, any(k in name for k in ('end', 'scrolled', 'menu', 'message', 'new version', 'table', 'warnings'))): all_.setdefault(x, []).append(name)
+        for x in a.js(CHECK, any(k in name for k in ('end', 'scrolled', 'menu', 'message', 'new version', 'table', 'warnings', 'notifications'))): all_.setdefault(x, []).append(name)
         for x in back: step(x)
         ok.n += 1
     for x, where in all_.items(): ok(x, False, 'on: ' + ', '.join(where[:4]) + (f' and {len(where) - 4} more' if len(where) > 4 else ''))

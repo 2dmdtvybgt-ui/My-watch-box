@@ -59,6 +59,11 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Five icons, no labels: Home, Collection, Wishlist, Wrist log, Timegrapher. Sold is a list of Collection: title + chevron (`.lsw`, .56em, `--muted`) opens the menu `.vmenu.lsm` right under it (95% card, it lies over the price).
 - Names on cards: two lines at most, texts of a row start at the same height.
 
+## Notifications and warranty (Dec 27 2026)
+- Profile › Notifications: rows 46px with `.mtsw`, a row that depends on a switch (Time) shows only while it is on. Texts: title up to 30 characters, one short sentence, watch by its model only.
+- Reminder card on Home (`.notice.nwar`): photo 64px (radius 18), title 17px bold, text 15px, two `.avgrp` buttons (accent + grey `.avno`). One card at a time: install → warranty → backup.
+- Chips under a date field (`.wyrs`): 30px high, one of them on = accent; the second row belongs to the field above (no line between them).
+
 ## Planned service (Dec 23 2026)
 - Photo badge `.svcb` (Home, Collection, both views): dark capsule 28px (24px on photo tiles), 8px from the top left corner, wrench + `12 Jan`; almost a year away or more `Jan 2028`; on the day `Today`. Only watches in Collection.
 - Wrist log calendar: service day = 22% accent tint + dot, not faded; rows `.svcr` under the month open the watch's Journal. Forward arrow and swipe work up to the last planned service.

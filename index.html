@@ -2036,6 +2036,8 @@ html:not(.kbd) :focus{outline:none}
 .lsw:active{opacity:.6}
 .lsm{left:0;right:auto;top:calc(var(--th) + 10px);width:min(230px,calc(60*var(--vw)));transform-origin:top left;background:color-mix(in srgb,var(--card) 95%,transparent)}/* it lies over the price, so less see-through than the sort menu */
 .lsm button{grid-template-columns:18px 1fr auto}.lsm small{font-size:17px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Profile › Notifications: the time shows only while the wrist check is on (owner, Dec 27 2026) */
+.bub .form>label[hidden]{display:none}
 </style>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
@@ -2147,19 +2149,24 @@ const saveMeta=()=>IDB.put('kv','meta',META).catch(()=>{});
 /* Warranty ends soon (owner, Dec 27 2026): on Home from 30 days before the last day and, after „Not now“, once more in the last week. It is the last chance to have a
    fault repaired under warranty, so a mechanical watch is to be measured; once it has been measured in that time, the reminder is gone. */
 const mechW=w=>/Automatic|Manual/.test(w.movement||'');
+const warDone=w=>{const d=new Date(w.warranty+'T12:00');d.setDate(d.getDate()-30);return mechW(w)&&(w.tg||[]).some(r=>String(r.at).slice(0,10)>=dkey(d))};
 const warDue=()=>watches.filter(w=>{if((w.status||'collection')!=='collection'||!okYmd(w.warranty))return false;const n=svcIn(w.warranty),st=n>7?30:7,s=(META.war||{})[w.id];if(n<0||n>30||(s&&s.d===w.warranty&&s.n<=st))return false;
-  const d=new Date(w.warranty+'T12:00');d.setDate(d.getDate()-30);return !(mechW(w)&&(w.tg||[]).some(r=>String(r.at).slice(0,10)>=dkey(d)))}).sort((a,b)=>a.warranty.localeCompare(b.warranty));
+  return !warDone(w)}).sort((a,b)=>a.warranty.localeCompare(b.warranty));
 const isInstalled=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 let installHidden=false;
+/* since when a backup is due (0 = it isn't): something has changed and 14 days have passed since the last one, or there are 3 watches and never was one; „Later“ puts it off by a week */
+function backupDue(){
+  const live=watches.filter(w=>w.status!=='deleted'),last=META.lastBackup||0;
+  if(!live.length||!(live.some(w=>Date.parse(w.updated||w.created||0)>last)||watches.length!==META.backupCount))return 0;
+  return last||live.length>=3?Math.max(last?last+14*864e5:1,META.backupSnooze||0):0}
 function renderNotice(){
   const n=$('#notice');if(!n)return;
-  const live=watches.filter(w=>w.status!=='deleted'),now=Date.now(),last=META.lastBackup||0;
-  const changed=live.some(w=>Date.parse(w.updated||w.created||0)>last)||watches.length!==META.backupCount;
+  const last=META.lastBackup||0,bd=backupDue();
   let html='';
   if(!isInstalled()&&!installHidden)html=`<div class="notice"><div><b>Keep your watches safe</b><span>Add this app to your Home Screen: tap Share, then Add to Home Screen. In Safari alone, your iPhone can delete saved watches after 7 days without a visit.</span></div><div class="nbtns"><button data-nclose="install">Not now</button></div></div>`;
   else if(tab==='home'&&loaded&&warDue().length){const w=warDue()[0],n=svcIn(w.warranty),m=mechW(w);
     html=`<div class="notice nwar"><div class="nwt"><span class="hthumb">${picHtml(w)}</span><div><b>Warranty ends ${n>1?`in ${n} days`:n?'tomorrow':'today'}</b><span>${esc(w.model||w.brand||'Untitled')}, on ${esc(fmtDate(w.warranty))}. ${m?'Measure it now: if it runs outside the maker’s range':'Check it now: if something doesn’t work'}, it can still be repaired for free.</span></div></div><div class="avgrp"><button ${m?'data-warm':'data-hw'}="${esc(w.id)}">${m?'Measure':'Show watch'}</button><button class="avno" data-nclose="war" data-wid="${esc(w.id)}">Not now</button></div></div>`}
-  else if(tab==='home'/* not in every list (owner, Dec 27 2026) */&&loaded&&changed&&live.length&&now>(META.backupSnooze||0)&&(last?now-last>14*864e5:live.length>=3))
+  else if(tab==='home'/* not in every list (owner, Dec 27 2026) */&&loaded&&bd&&Date.now()>bd)
     html=`<div class="notice"><div><b>Back up your watches</b><span>They’re saved only on this phone${last?`; last backup ${esc(fmtDate(dkey(new Date(last))))}`:''}. If the phone is lost or reset, a backup brings them back.</span></div><div class="nbtns"><button class="pri" data-export>Save backup</button><button data-nclose="backup">Later</button></div></div>`;
   if(n.innerHTML!==html)n.innerHTML=html;
 }
@@ -4843,6 +4850,8 @@ function renderSettings(){
     v.innerHTML=`<h2 class="ltitle stitle">Settings</h2>
     <div class="pcard"><button type="button" class="pcav avprev" data-avpick aria-label="Change profile photo"></button><div class="pcnl"><input class="pcname" id="pname" readonly placeholder="Your name" autocomplete="name" autocapitalize="words" enterkeyhint="done" maxlength="40" aria-label="Your name"><button type="button" class="pcpen" data-pnedit aria-label="Edit name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.6 3.9a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.4 19.1 3.6 20.4l1.3-4.8z"/><path d="M14.6 5.9l3.5 3.5"/></svg></button></div></div>
     <div class="bub"><h3>Preferences</h3><div class="form"><div class="full mtrow"><span>Meetup mode</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="Meetup mode" data-meetup><i></i></span></div><label><span>Currency</span><select id="cur">${CURR.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>Week starts on</span><select id="wstart"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option></select></label><div class="full accrow"><span>Accent colour</span><div class="swatches" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(([k,l,a,b,v])=>`<button type="button" class="sw" data-accent="${k}" role="radio" aria-label="${l}" title="${l}" style="--c1:${v};--c2:${b}"></button>`).join('')}</div></div></div><p class="bp">Meetup mode hides all prices, so you can show your collection to others.</p></div>
+    <div class="bub"><h3>Notifications</h3><div class="form">${[['wrist','Morning wrist check'],['svc','Service and warranty'],['backup','Backup reminder']].map(([k,l],i)=>`<div class="full mtrow"><span>${l}</span><span class="mtsw" role="switch" tabindex="0" aria-checked="false" aria-label="${l}" data-note="${k}"><i></i></span></div>${i?'':`<label hidden><span>Time</span><select id="ntime">${Array.from({length:29},(_,i)=>{const m=300+15*i,v=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return `<option value="${v}">${esc(new Date(2000,0,1,0,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}</option>`}).join('')}</select></label>`}`).join('')}</div>
+      <p class="bp">They come even when the app is closed. The app’s service gets only their times, never your watches. A phone can stop delivering them, so keep important days in your calendar too.</p></div>
     <div class="bub"><h3>Backup</h3><button type="button" class="bkbtn" data-export>Save backup (<span class="nW"></span>)</button>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button type="button" class="nrow" data-sprestore><span>Restore &amp; Import</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
       <p class="bp">Your watches, photos, wrist log and Journal are stored only on this phone. Save a backup now and then (to Files or iCloud Drive); restoring it brings all of them back, here or on another phone.</p></div>
@@ -4850,7 +4859,7 @@ function renderSettings(){
       <p class="bp">An export holds your watch data without photos, to open in Numbers, Excel or another app; it can’t be restored. Deleted watches stay in Recently deleted for 30 days.</p></div>
     <div class="bub"><h3>Share</h3><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div><p class="bp">Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p></div>
     <div class="bub"><h3>About</h3><div class="form"><div class="full"><span>Version</span><span class="nval">${appVer()}</span></div><div class="full"><button type="button" class="nrow" data-splic><span>Licences</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-      <p class="bp">Your watches and photos stay on this phone. Looking up specs sends that watch’s brand, model, reference and photo to this app’s lookup service and to Google. A watch without a type is looked up by itself, without the photo. Adding a service to your calendar sends the watch’s name and the date.</p></div>
+      <p class="bp">Your watches and photos stay on this phone. Looking up specs sends that watch’s brand, model, reference and photo to this app’s lookup service and to Google. A watch without a type is looked up by itself, without the photo. Adding a service or the end of a warranty to your calendar sends the watch’s name and the date. With notifications on, the app’s service keeps their times and this phone’s delivery address.</p></div>
     <div class="bub dzone"><h3>Danger Zone</h3><div class="form"><div class="full"><button type="button" class="dzbtn" data-wipe><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg><span>Delete All Data</span></button></div><div class="full"><button type="button" class="dzbtn" data-factory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset to Factory Settings</span></button></div></div><p class="bp dznote">Delete All Data permanently deletes all watches, photos, wrist log and Journal, including Recently deleted; your settings stay. Reset to Factory Settings also clears every setting (profile photo, accent colour, currency, Timegrapher calibration), so the app starts as new.</p></div>
     <input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none">`;
     $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f&&await askConfirm('Restore this backup?','Watches in the backup replace the same watches here, with their photos, wrist log and Journal. Watches added since the backup stay.','Restore',true))importBackup(await f.text())});
@@ -4859,15 +4868,91 @@ function renderSettings(){
     {const pn=$('#pname');/* profile name (owner, Dec 20 2026): typed straight into the card, saved when you leave the field */
      pn.addEventListener('blur',()=>{pn.readOnly=true;pn.scrollLeft=0});pn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pn.blur()}});
      pn.addEventListener('change',()=>{const n=pn.value.trim().slice(0,40);pn.value=n;if(n)prefs.name=n;else delete prefs.name;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))})}
+    $('#ntime').addEventListener('change',e=>{META.note={...META.note,time:e.target.value};saveMeta();noteSoon()});
     $('#wstart').addEventListener('change',e=>{prefs.weekStart=+e.target.value;db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'));render()});
   }
-  $('[data-meetup]')?.setAttribute('aria-checked',String(!!prefs.meetup));avSync();$('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());applyAccent(prefs.accent);
+  $('[data-meetup]')?.setAttribute('aria-checked',String(!!prefs.meetup));avSync();$('#cur').value=prefs.currency||'CZK';$('#wstart').value=String(WSTART());noteShow();applyAccent(prefs.accent);
   v.querySelector('.nW').textContent=nw+(nw===1?' watch':' watches');{const lb=META.lastBackup,d=lb?Math.round((new Date().setHours(0,0,0,0)-new Date(lb).setHours(0,0,0,0))/864e5):null,rel=d==null?'Never':d<=0?'Today':d===1?'Yesterday':d+' days ago',stale=nw>0&&(d==null||d>14);
     const warn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
     const L=v.querySelector('.lastb');L.innerHTML=(stale?warn:'')+esc(rel);L.classList.toggle('stale',stale);
     const pn=$('#pname');if(pn&&document.activeElement!==pn)pn.value=prefs.name||''}v.querySelector('.nD').textContent=nd;
 }
-function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render()}
+/* ===== Notifications (owner, Dec 27 2026; on trial) =====
+   The phone works out what is to be said and when (notePlan), keeps the texts in its own storage (kv „notes“) and tells the service only the times. At each
+   time the service wakes sw.js, which shows what is due. META.note = {wrist, svc, backup: switched on, time, since, key, times, mark, at, miss, seen, old}:
+   it belongs to this phone and isn't in backups. */
+const NOTE_KINDS=['wrist','svc','backup'];
+const noteUrl=()=>SPECS_API.replace(/\/specs$/,'')+'/?push',noteCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const noteOn=k=>!!META.note?.[k]&&noteCan()&&Notification.permission==='granted';
+/* the next 60 days: a morning without a wrist check, the day before a service, 30 and 7 days before a warranty ends, a backup once a week while it is due */
+function notePlan(now=Date.now()){
+  const N=META.note||{},out=[],own=watches.filter(w=>(w.status||'collection')==='collection'),nm=w=>w.model||w.brand||'Your watch';
+  const cut=d=>d.split('-').map(Number),plus=(d,n)=>{const[y,m,x]=cut(d);return dkey(new Date(y,m-1,x+n,12))},at=(d,hm)=>{const[y,m,x]=cut(d),[h,i]=hm.split(':').map(Number);return +new Date(y,m-1,x,h,i)};
+  const add=(t,title,body,tag,open)=>{if(t>now&&t<now+60*864e5)out.push({at:t,title,body,tag,open})},today=dkey(new Date(now));
+  const worn=new Set(own.flatMap(w=>wornOf(w).filter(d=>d>=today)));
+  if(N.wrist&&own.length)for(let i=0;i<60;i++){const d=plus(today,i);if(!worn.has(d))add(at(d,N.time||'08:00'),'What’s on your wrist today?','Tap and pick your watch.','wrist','wrist')}
+  if(N.svc)for(const w of own){
+    for(const e of Array.isArray(w.events)?w.events:[]){const d=String(e.d).slice(0,10);if(e.k==='service'&&okYmd(d))add(at(plus(d,-1),'09:00'),'Service tomorrow',nm(w)+(e.n?': '+e.n:''),'svc-'+w.id,'journal:'+w.id)}
+    if(okYmd(w.warranty)&&!warDone(w))for(const n of[30,7])add(at(plus(w.warranty,-n),'09:00'),`Warranty ends in ${n} days`,`${nm(w)}. ${mechW(w)?'Measure':'Check'} it while it can still be repaired for free.`,'war-'+w.id,(mechW(w)?'measure:':'watch:')+w.id)}
+  const b=N.backup&&backupDue();
+  if(b){const from=Math.max(b,N.since||0);let d=dkey(new Date(from));if(at(d,'09:00')<=from)d=plus(d,1);while(at(d,'09:00')<=now)d=plus(d,7);
+    for(let i=0;i<4;i++)add(at(plus(d,7*i),'09:00'),'Back up your watches',META.lastBackup?`The last backup is from ${fmtDate(dkey(new Date(META.lastBackup)))}.`:'They’re saved only on this phone.','backup','backup')}
+  return out.sort((x,y)=>x.at-y.at)}
+let noteT=0,noteRun=null;
+const noteSoon=()=>{if(!META.note)return;clearTimeout(noteT);noteT=setTimeout(()=>{noteT=0;noteSync().catch(()=>{})},1500)};
+const noteSync=test=>noteRun=(async w=>{try{await w}catch(e){}return noteSend(test)})(noteRun);/* one after another */
+async function noteAsk(b){const r=await fetch(noteUrl(),b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),keepalive:true}:{cache:'no-store'});return r.json()}
+async function noteSend(test,again){
+  const N=META.note;if(!N||!noteCan()||Notification.permission!=='granted')return false;
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(no,8000,new Error('no service worker')))]);
+  const now=Date.now(),any=NOTE_KINDS.some(k=>N[k]),plan=any?notePlan(now):[],times=[...new Set(plan.map(n=>Math.ceil(n.at/9e5)*15))];
+  await IDB.put('kv','notes',test?[{at:now,title:'Notifications are on',body:'This is how they will look.',tag:'test'},...plan]:plan);
+  let sub=await reg.pushManager.getSubscription();
+  /* An iPhone sometimes stops delivering without a word: when two announced times pass and nothing arrives, the phone signs up again */
+  const got=(await IDB.get('kv','pushAt'))||0,gone=(N.times||[]).filter(t=>t*6e4<now-36e5);
+  if(got>(N.seen||0)){N.seen=got;N.miss=0}N.miss=(N.miss||0)+gone.filter(t=>t*6e4>got+6e4).length;N.times=(N.times||[]).filter(t=>!gone.includes(t));
+  if(any&&(!sub||again||N.miss>1||!N.key)){
+    const k=await noteAsk();if(!k.key)throw new Error(k.error||'service');
+    if(sub){N.old=N.old||sub.endpoint;await sub.unsubscribe()}
+    const make=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k.key});sub=await make().catch(e=>{if(e?.name==='NotAllowedError')throw e;return new Promise(f=>setTimeout(f,800)).then(make)});
+    N.key=k.key;N.miss=0;N.mark=''}
+  if(!sub){saveMeta();return !any}
+  const mark=sub.endpoint+' '+times;
+  if(test||N.mark!==mark||now-(N.at||0)>20*36e5){
+    const j=await noteAsk({endpoint:sub.endpoint,...sub.toJSON().keys,key:N.key,times,old:N.old&&N.old!==sub.endpoint?N.old:undefined,test:test?1:undefined});
+    if(j.error==='key'&&!again)return noteSend(test,true);
+    if(!j.ok){saveMeta();throw new Error(j.error||'service')}
+    N.mark=mark;N.at=now;N.times=times;delete N.old}
+  if(!any){await sub.unsubscribe();N.mark=''}
+  saveMeta();return true}
+async function noteFlip(k){
+  const on=!noteOn(k),N=META.note=META.note||{time:'08:00'};
+  if(on){
+    if(!noteCan())return toast(isInstalled()?'This phone doesn’t allow notifications from web apps.':'Add the app to your Home Screen first and turn them on there.');
+    const first=!NOTE_KINDS.some(noteOn);let p=Notification.permission;if(p!=='granted')try{p=await Notification.requestPermission()}catch(e){}
+    if(p!=='granted')return toast('Notifications are off for this app. Allow them in the phone’s Settings → Notifications → Watch Box.');
+    if(first)N.since=Date.now();N[k]=1;noteShow();saveMeta();
+    try{if(!await noteSync(first))throw 0;if(first)toast('Notifications are on. The first one is on its way.')}
+    catch(e){delete N[k];noteShow();saveMeta();toast(navigator.onLine?'Couldn’t turn it on. Try again in a while.':'No connection. Try again when you’re online.')}
+  }else{delete N[k];noteShow();saveMeta();noteSync().catch(()=>{})}}
+function noteShow(){const v=$('#settingsView');for(const t of v.querySelectorAll('[data-note]'))t.setAttribute('aria-checked',String(noteOn(t.dataset.note)));const s=$('#ntime');if(s){s.value=META.note?.time||'08:00';s.closest('label').hidden=!noteOn('wrist')}}
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-note]');if(t)noteFlip(t.dataset.note)});
+/* a tapped notification: sw.js leaves here what it was about */
+async function noteOpen(){
+  let o=null;try{o=await IDB.get('kv','open');if(o)await IDB.del('kv','open')}catch(e){}
+  if(!o||Date.now()-o.at>12e4||!loaded||editing||TGM.run)return;
+  const[k,id]=String(o.what).split(':'),w=watches.find(x=>x.id===id&&x.status!=='deleted');if($('#sheet').classList.contains('open'))closeSheet();
+  if(k==='wrist'){HOME.day=dkey(new Date());if(!WS.open)wsOpen()}
+  else if(k==='backup'){profFrom=tab==='profile'?profFrom:tab;tab='profile';render();requestAnimationFrame(()=>{const b=$('#settingsView .bkbtn');if(b)SCR.scrollTo(0,b.getBoundingClientRect().top+SCR.scrollTop-innerHeight/2)})}
+  else if(k==='measure'&&w)tgFor(w.id);
+  else if(w){showDetail(w.id);if(k==='journal')$('#panel [data-dtab=journal]')?.click()}}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='open')noteOpen()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)noteOpen();else if(noteT){clearTimeout(noteT);noteT=0;noteSync().catch(()=>{})}});
+/* the app is being reset: the service forgets this phone (at most 3 s, so it works without internet too) */
+async function noteOff(){if(!META.note)return;const N=META.note;for(const k of NOTE_KINDS)delete N[k];await Promise.race([noteSync().catch(()=>{}),new Promise(f=>setTimeout(f,3000))])}
+/* the Timegrapher with a watch picked */
+function tgFor(id){if(TGM.watch!==id){if(TGM.run)tgStop();TGM.saved={};TGM.watch=id}tab='timegrapher';SCR.scrollTo(0,0);render()}
+function backupDone(){META.lastBackup=Date.now();META.backupCount=watches.length;delete META.backupSnooze;saveMeta();render();noteSoon()}
 /* Export (owner, Dec 20 2026): the watches as plain data to open elsewhere (no photos, can't be restored): JSON, or CSV for Numbers / Excel */
 async function shareOut(file,title){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -4886,6 +4971,7 @@ async function exportData(kind){
 async function factoryReset(){
   if(!await askConfirm('Reset to factory settings?','All watches, photos, wrist log, Journal, Recently deleted and every setting will be deleted forever, and the app restarts as new. Save a backup first if you may need them.','Reset'))return;
   if(!await askConfirm('Are you sure?','This can’t be undone.','Reset'))return;
+  await noteOff();
   try{for(const st of ['watches','photos','kv'])for(const k of await IDB.keys(st))await IDB.del(st,k);
     try{localStorage.removeItem('wb-accent')}catch(_){}
     location.reload()}
@@ -5050,9 +5136,9 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-lsw')){listMenu();return}
   if(t.dataset.golist){listMenu(false);goList(t.dataset.golist);return}
   if(t.dataset.goto){if(t.dataset.goto==='profile'&&tab!=='profile')profFrom=tab;tab=t.dataset.goto;SCR.scrollTo(0,0);render();return}
-  if(t.dataset.warm){if(TGM.watch!==t.dataset.warm){if(TGM.run)tgStop();TGM.saved={};TGM.watch=t.dataset.warm}tab='timegrapher';SCR.scrollTo(0,0);render();return}
+  if(t.dataset.warm){tgFor(t.dataset.warm);return}
   if(t.dataset.nclose==='war'){const w=watches.find(x=>x.id===t.dataset.wid);if(w){META.war={...META.war,[w.id]:{d:w.warranty,n:svcIn(w.warranty)>7?30:7}};saveMeta()}renderNotice();return}
-  if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta()}renderNotice();return}
+  if(t.dataset.nclose){if(t.dataset.nclose==='install')installHidden=true;else{META.backupSnooze=Date.now()+7*864e5;saveMeta();noteSoon()}renderNotice();return}
   if(t.dataset.pw){showDetail(t.dataset.pw);return}
   if(t.dataset.stf!=null){const st=t.dataset.stf;styleF=!st?[]:styleF.includes(st)?styleF.filter(x=>x!==st):[...styleF,st];const sl=$('#sfilter')?.scrollLeft||0;render();if(st&&$('#sfilter'))$('#sfilter').scrollLeft=sl;return}
   if(t.hasAttribute('data-wsclose')){wsClose();return}
@@ -5157,10 +5243,10 @@ window.WBGO=setTimeout(showPage,1000);/* the data are slow: show „Opening your
   let first=true;
   db.collection('watches').onSnapshot(snap=>{
     watches=snap.docs.map(d=>({...d.data(),id:d.id}));loaded=true;sync.textContent='';
-    render();showPage();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
+    render();noteSoon();showPage();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
-    if(first){first=false;purgeOld().catch(()=>{});draftLoad().catch(()=>{}).then(()=>cleanPhotos().catch(()=>{}));getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000);svcT=setTimeout(svcAsk,1500)}
+    if(first){first=false;purgeOld().catch(()=>{});draftLoad().catch(()=>{}).then(()=>cleanPhotos().catch(()=>{}));getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000);svcT=setTimeout(svcAsk,1500);noteOpen()}
   },err=>{loaded=true;sync.textContent='Your collection couldn’t be loaded. Reopen the app to try again.';render();showPage()});
   /* QA Dec 21 2026: ask the browser to keep this app's data even when the phone runs low on space */
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}

@@ -9,7 +9,7 @@ SOURCE = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
 # The app keeps its functions to itself; the copy on the test server also puts these on the page, so that a test can start a screen directly.
 HOOK = '''Object.assign(window,{addJournal,autoFill,cleanPhotos,delJournal,exportBackup,importBackup,importWorn,markBought,markSold,save,startAdd,wipeAll,wristCheck,write});
-window.app={okYmd:x=>okYmd(x),get watches(){return watches},get editing(){return editing},get busy(){return fillBusy},get prefs(){return prefs},get tg(){return TGM},get meta(){return META},photo(m){photoMode=m},edit(id){showEditor(watches.find(w=>w.id===id))},due(){return watches.flatMap(w=>svcDue(w).map(e=>w.id+':'+e.id))}};
+window.app={okYmd:x=>okYmd(x),get watches(){return watches},get editing(){return editing},get busy(){return fillBusy},get prefs(){return prefs},get tg(){return TGM},get meta(){return META},photo(m){photoMode=m},edit(id){showEditor(watches.find(w=>w.id===id))},plan:t=>notePlan(t),sync:x=>noteSync(x),note:o=>{META.note=o;return saveMeta()},kv:(k,v)=>v===undefined?IDB.get('kv',k):IDB.put('kv',k,v),due(){return watches.flatMap(w=>svcDue(w).map(e=>w.id+':'+e.id))}};
 '''
 ANCHOR = 'function showEditor(w,dr){'
 assert SOURCE.count(ANCHOR) == 1, 'index.html changed: the tests hook in before ' + ANCHOR
@@ -83,7 +83,7 @@ class App:
     """one phone with the app open"""
     ALL = "new Promise(r=>{const q=indexedDB.open('watchbox');q.onsuccess=()=>{const out=[],c=q.result.transaction('watches').objectStore('watches').openCursor();c.onsuccess=()=>{const x=c.result;if(!x){q.result.close();return r(out)}out.push({id:x.key,...x.value});x.continue()}}})"
     def __init__(self, browser, site, data=None, w=390, h=844, scheme='light', specs=None, clock=None, safe=(47, 34), open_=True, csp=True, **k):
-        self.site, self.errors, self.sent, self.answer = site, [], [], specs or (lambda q: {'ok': False, 'error': 'empty'})
+        self.site, self.errors, self.sent, self.answer = site, [], [], specs or (lambda q: {'ok': False, 'error': 'empty'}); self.phoned, self.push, self.key = [], {'ok': True}, 'KEY-1'
         self.c = browser.new_context(**{**dict(viewport={'width': w, 'height': h}, color_scheme=scheme, has_touch=True, is_mobile=True, timezone_id='Europe/Bratislava', locale='en-GB'), **k})
         self.c.route('**/*.workers.dev/**', self._service)
         self.pg = self.c.new_page(); self.pg.on('pageerror', lambda e: self.errors.append(str(e)[:300]))
@@ -94,6 +94,10 @@ class App:
         if open_: self.go()
         if data: self.restore(data)
     def _service(self, r):
+        if '?push' in r.request.url: # the notification service: gives its key, takes the phone's address and times
+            q = json.loads(r.request.post_data) if r.request.method == 'POST' else None; self.phoned.append(q)
+            a = self.push if self.push == 'offline' or not self.push['ok'] else {'ok': True, 'key': self.key} if q is None else {'ok': True} if q['key'] == self.key else {'ok': False, 'error': 'key'}
+            return r.abort() if a == 'offline' else r.fulfill(status=200, content_type='application/json', body=json.dumps(a))
         if r.request.method != 'POST': return r.fulfill(status=200, content_type='application/json', body='{}')
         q = json.loads(r.request.post_data); self.sent.append(q); a = self.answer(q)
         if a is None: self.held = r # the test answers later
