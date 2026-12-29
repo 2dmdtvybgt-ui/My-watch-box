@@ -70,6 +70,11 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Wrist log calendar: service day = 22% accent tint + dot, not faded; rows `.svcr` under the month open the watch's Journal. Forward arrow and swipe work up to the last planned service.
 - The day after, the app asks „Was the service done?“ (`svcAsk`, once a day until answered, only when nothing is open): Done = Last service, Not yet = a new date. Until then the Journal says „Service (planned)“ and nothing counts it as done (`svcDue`).
 
+## Calendar on a watch's page (Dec 29 2026, owner)
+- Journal › Wear: the two tiles, 10px, then the Wrist log's calendar, the same card and sizes, with only this watch's days and „N wears“. Today is filled only when the watch was worn today, else just its number is in the accent. Planned services stay in the Timeline.
+- First tap on a day = +, the second one logs this watch at once. A worn day shows the row „Wrist check“ (swipe left = Delete), a second tap lets it go; the page goes up by itself so that 16px + the safe area stay free under the card. A sold watch opens on the last month it was worn; days after its sale are faded.
+- After a wrist check only the tiles and the calendar are drawn again (`wearOnly`), so the title above doesn't blink. A planned service (from the Wrist log or a notification) opens the Journal scrolled to its row (`showSvc`).
+
 ## Accuracy chart (Dec 27 2026)
 - One accent line 2.2px with 9px dots (2px ring in the card's colour), green wash 17% = the maker's range with its name in a free corner of the green (else under the chart), dashed ink line „Service“, at most 5 grid lines with numbers on the right, 12px texts. The number and date above it follow a tap.
 

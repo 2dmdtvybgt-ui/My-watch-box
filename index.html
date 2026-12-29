@@ -1753,6 +1753,10 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 /* Wear heading above Times worn / Last worn, like Timeline (owner, Dec 16 2026) */
 .jbtns{margin-top:16px}
 .bub.jwear .dtiles.jtiles{margin-top:0}
+/* the calendar under them (owner, Dec 29 2026): today is filled only when this watch was worn today, else just its number is blue */
+.jwear>.hcal{margin-top:10px;scroll-margin-bottom:calc(16px + var(--sab))}
+.jwear .hday.today:not(.worn):not(.sel){background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.jwear .hday.today:not(.worn):not(.sel) .hnum{color:var(--acc)!important;font-weight:700}
 /* editor parts (owner, Dec 16 2026): the same three buttons as the watch page, not sticky here */
 .pbody>.cseg.dseg.eseg{position:static;margin-top:16px}
 /* the editor's part buttons have no sticky band (its edge-to-edge layer made the editor slide sideways, owner Dec 16 2026); sheets never scroll sideways */
@@ -2482,7 +2486,7 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
     const lw=card.querySelector('.hdlw');let l1=0,l2=0,ghost=null;
     if(lw){l1=lw.offsetHeight;
       if(card._prevList){l2=card._prevList.h;if(card._prevList.html){ghost=document.createElement('div');ghost.className='hdlghost';ghost.innerHTML=card._prevList.html;lw.prepend(ghost)}delete card._prevList}
-      else{const nh=dayLogged(dkey(new Date()));if(nh===lw.innerHTML)l2=l1;else{const m=document.createElement('div');m.className='hdlw';m.style.cssText=`position:absolute;visibility:hidden;width:${lw.offsetWidth}px;height:auto`;m.innerHTML=nh;card.append(m);l2=m.offsetHeight;m.remove()}}
+      else{const nh=calS(card)===CW?'':dayLogged(dkey(new Date()));if(nh===lw.innerHTML)l2=l1;else{const m=document.createElement('div');m.className='hdlw';m.style.cssText=`position:absolute;visibility:hidden;width:${lw.offsetWidth}px;height:auto`;m.innerHTML=nh;card.append(m);l2=m.offsetHeight;m.remove()}}
       lw.style.height=l1+'px';lw.style.overflow='hidden';lw.style.display='flex';lw.style.flexDirection='column';lw.style.justifyContent='flex-end' /* the list rides on the card's bottom edge (owner: it must leave the same way the card shrinks) */}
     return {card,bv,tv,bt:tr(bv),tt:tr(tv),W:bv.clientWidth||1,Wt:tv.clientWidth||1,h:[ps[0].offsetHeight,ps[1].offsetHeight,ps[2].offsetHeight],noNext:!ps[2].firstElementChild,lw,l1,l2,ghost,own:lw?[...lw.children].filter(c=>c!==ghost):[]}};
   const paint=(g,x)=>{g.x=x;g.bt.style.transform=`translate3d(${(-g.W+x).toFixed(2)}px,0,0)`;g.tt.style.transform=`translate3d(${(-g.Wt+x*g.Wt/g.W).toFixed(2)}px,0,0)`;
@@ -2490,8 +2494,8 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
     if(g.lw&&(g.l1!==g.l2||g.ghost)){g.lw.style.height=(g.l1+(g.l2-g.l1)*p).toFixed(1)+'px';const o=(1-p).toFixed(3);for(const c of g.own)c.style.opacity=o;if(g.ghost)g.ghost.style.opacity=p.toFixed(3)}};
   const cleanup=g=>{if(g.lw){g.lw.style.cssText='';g.ghost?.remove();for(const c of g.own)c.style.opacity=''}g.bv.classList.remove('live');g.tv.classList.remove('live');g.bv.style.cssText='';g.tv.style.cssText='';g.bt.style.cssText='';g.tt.style.cssText=''};
   /* the month really changes: redraw only the calendar card, return the fresh one */
-  const swap=(g,dir)=>{const yv=HOME.cal==='year',m=HOME.m;HOME.m=new Date(m.getFullYear(),m.getMonth()+dir*(yv?12:1),1);pickDay();
-    const t=document.createElement('div');t.innerHTML=calHtml(watches.filter(w=>w.status!=='deleted'));const n=t.firstElementChild;
+  const swap=(g,dir)=>{const S=calS(g.card),m=S.m;S.m=new Date(m.getFullYear(),m.getMonth()+dir*(S.cal==='year'?12:1),1);S.day=null;
+    const t=document.createElement('div');t.innerHTML=calHtml(calAll(S),S);const n=t.firstElementChild;
     if(g.lw){const own=g.own.map(c=>c.outerHTML).join('');n._prevList={h:g.l1,html:own}}
     g.card.replaceWith(n);return n};
   const stop=()=>{if(an){cancelAnimationFrame(an.raf);const a=an;an=null;return a}return null};
@@ -2549,10 +2553,23 @@ const HOME={m:new Date(new Date().getFullYear(),new Date().getMonth(),1),day:nul
   document.addEventListener('click',e=>{if(Date.now()-(window.calSwipedAt||0)<350&&e.target.closest&&e.target.closest('.hcal .cview')){e.stopPropagation();e.preventDefault()}},true);
 })();
 /* no day is picked until the owner taps one; changing the month clears it (owner, Dec 13) */
-const pickDay=()=>{HOME.day=null};
+/* The same calendar on a watch's page (Journal › Wear, owner Dec 29 2026): CW is its own month, view and picked day, w the watch; only the days it was worn are marked. */
+const CW={w:null,m:null,day:null,cal:'month'},calS=el=>el.closest?.('.hcal[data-cw]')?CW:HOME;
+const calAll=S=>watches.filter(w=>S.w?w.id===S.w:w.status!=='deleted');
+const wearEnd=w=>{const t=dkey(new Date());return w.status==='sold'&&okYmd(w.soldAt)&&w.soldAt<t?w.soldAt:t}; /* the last day it can have been worn: today, a sold watch until its sale */
+/* it opens on this month, a sold watch's on the last month it was worn */
+const calOwn=w=>{const t=w.status==='sold'&&wornOf(w).filter(d=>d<=dkey(new Date())).sort().pop()||wearEnd(w);Object.assign(CW,{w:w.id,m:new Date(+t.slice(0,4),+t.slice(5,7)-1,1),day:null,cal:'month'})};
+/* a planned service opens its watch's Journal right at it: the calendar above it would hide it under the screen's edge */
+const showSvc=id=>{showDetail(id);$('#panel [data-dtab=journal]')?.click();const b=$('#panel .pbody'),x=[...document.querySelectorAll('#panel .jrow')].find(e=>e.textContent.includes('(planned)'));
+  if(b&&x){const r=x.getBoundingClientRect(),q=b.getBoundingClientRect();b.scrollTop+=r.top+r.height/2-q.top-q.height/2}};
+/* redraw a calendar: the Wrist log's with its page, the one on a watch's page alone */
+function calDraw(S){if(S===HOME)return render();const c=$('#panel .hcal'),all=calAll(S);if(!c||!all.length)return;const t=document.createElement('div');t.innerHTML=calHtml(all,S);c.replaceWith(t.firstElementChild)}
 /* redraw, then let the calendar card grow / shrink smoothly to its new height instead of jumping (owner, Dec 16 2026) */
-function calFlip(fn){const c=document.querySelector('.hcal'),h0=c?c.offsetHeight:0;fn();const n=document.querySelector('.hcal');if(!c||!n)return;
-  const h1=n.offsetHeight;if(Math.abs(h1-h0)<1)return;n.style.height=h0+'px';n.style.overflow='hidden';void n.offsetHeight;
+function calFlip(S){const q=S===HOME?'#analyticsView .hcal':'#panel .hcal',c=$(q),h0=c?c.offsetHeight:0;calDraw(S);const n=$(q);if(!c||!n)return;
+  const h1=n.offsetHeight;
+  /* a watch's page: the row of a picked day unfolds under the calendar, which usually fills the screen, so the page goes up just enough to show it */
+  if(S===CW&&S.day&&n.querySelector('.hdaylist')){const b=$('#panel .pbody'),d=n.getBoundingClientRect().top+h1+parseFloat(getComputedStyle(n).scrollMarginBottom)-innerHeight;if(d>0)b.scrollTo({top:b.scrollTop+d,behavior:'smooth'})}
+  if(Math.abs(h1-h0)<1)return;n.style.height=h0+'px';n.style.overflow='hidden';void n.offsetHeight;
   n.style.transition='height .34s cubic-bezier(.32,.72,0,1)';n.style.height=h1+'px';
   const done=()=>{n.style.height='';n.style.overflow='';n.style.transition=''};n.addEventListener('transitionend',done,{once:true});setTimeout(done,420)}
 /* Home's sticky header shows its blurred band only once it is stuck at the top */
@@ -3294,14 +3311,14 @@ function renderAnalytics(){
   hsStuck();
 }
 /* wrist-check calendar (owner moved it from Home to Analytics): a month, a watch photo on each worn day */
-function calHtml(all){
+function calHtml(all,S=HOME){ /* S: whose month it is; S.w = only this watch */
   /* Wrist-check calendar, laid out like the owner's reference (Dec 13): centred month + year with "N wears · M watches",
      square nav buttons, a Month / Year switch, squircle day tiles (watch colours as soft bands, a solid pill per watch
      at the bottom), today ringed in the accent, days after today faded, a hint line at the bottom. */
-  const now=new Date(),today=dkey(now),loc=undefined;
+  const now=new Date(),today=dkey(now),loc=undefined,one=S.w?all[0]:null,end=one?wearEnd(one):today;
   const byDay={};for(const w of all)for(const d of wornOf(w))(byDay[d]||(byDay[d]=[])).push(w);
-  const yearV=HOME.cal==='year';
-  const plan=all.flatMap(w=>svcDates(w).map(d=>({w,d}))).sort((a,b)=>a.d.localeCompare(b.d)),svc={};for(const p of plan)(svc[p.d]||(svc[p.d]=[])).push(p.w); /* planned services */
+  const yearV=S.cal==='year';
+  const plan=one?[]:all.flatMap(w=>svcDates(w).map(d=>({w,d}))).sort((a,b)=>a.d.localeCompare(b.d)),svc={};for(const p of plan)(svc[p.d]||(svc[p.d]=[])).push(p.w); /* planned services */
   const thisM=today.slice(0,7);
   /* services under a month: its own ones; the current month without any shows the next one, so it is never hidden in a later month */
   const svcRows=k=>{let l=plan.filter(p=>p.d.startsWith(k));if(!l.length&&k===thisM)l=plan.filter(p=>p.d===plan[0].d);
@@ -3314,14 +3331,14 @@ function calHtml(all){
   const nW=Object.keys(ws0).length;
   const mn=m.toLocaleDateString(loc,{month:'long'}),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
   const later=pre.slice(0,yearV?4:7)>today.slice(0,yearV?4:7),nS=plan.filter(p=>p.d.startsWith(pre)).length; /* a month still to come has no wears, only services */
-  const title=`<div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${later?(nS?`${nS} ${nS===1?'service':'services'} planned`:'No service planned'):`${wears} ${wears===1?'wear':'wears'} · ${nW} ${nW===1?'watch':'watches'}`}</small></div>`;
+  const title=`<div class="cmtitle"><h2>${yearV?y:`${esc(cap(mn))} <span>${y}</span>`}</h2><small>${later?(nS?`${nS} ${nS===1?'service':'services'} planned`:'No service planned'):`${wears} ${wears===1?'wear':'wears'}${one?'':` · ${nW} ${nW===1?'watch':'watches'}`}`}</small></div>`;
   let body='';
   if(!yearV){
     const days=new Date(y,mo+1,0).getDate(),lead=wOff(new Date(y,mo,1)); /* weeks start on the chosen day */
     let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
     for(let d=1;d<=days;d++){
       const k=dkey(new Date(y,mo,d)),ws=byDay[k]||[],sv=svc[k];
-      cells+=`<button class="hday${k===today?' today':''}${k>today?' future':''}${ws.length?' worn':''}${sv?' svc':''}${HOME.day===k?' sel':''}" ${sv&&k>today?`data-svcw="${esc(sv[0].id)}"`:`data-hday="${k}"`} aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+esc(ws.map(wname).join(', ')):''}${sv?', service: '+esc(sv.map(wname).join(', ')):''}"><i class="tp"></i>${ws.length?'<span class="hcols"></span>':''}${sv?'<i class="svcd"></i>':''}<span class="hnum">${HOME.day===k?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
+      cells+=`<button class="hday${k===today?' today':''}${k>end&&!(one&&ws.length)?' future':''}${ws.length?' worn':''}${sv?' svc':''}${S.day===k?' sel':''}" ${sv&&k>today?`data-svcw="${esc(sv[0].id)}"`:`data-hday="${k}"`} aria-label="${esc(new Date(y,mo,d).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${ws.length?': '+(one?'worn':esc(ws.map(wname).join(', '))):''}${sv?', service: '+esc(sv.map(wname).join(', ')):''}"><i class="tp"></i>${ws.length?'<span class="hcols"></span>':''}${sv?'<i class="svcd"></i>':''}<span class="hnum">${S.day===k&&!(one&&ws.length)?'<svg class="hplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>':d}</span></button>`;
     }
     body=`<div class="hgrid">${wd.map(x=>`<span class="hwd">${esc(x)}</span>`).join('')}${cells}</div>${svcRows(pre.slice(0,7))}`;
   }else{
@@ -3334,7 +3351,7 @@ function calHtml(all){
       return `<button class="cym${y===now.getFullYear()&&i===now.getMonth()?' cur':''}" data-hym="${i}" aria-label="${esc(new Date(y,i,1).toLocaleDateString(loc,{month:'long'}))}: ${n} ${n===1?'wear':'wears'}"><span class="cymh"><b>${esc(cap(new Date(y,i,1).toLocaleDateString(loc,{month:'short'})))}</b><small>${n}</small></span><span class="cyg">${c}</span></button>`}).join('')}</div>`;
   }
   return {title,body};};
-  const m=HOME.m,y=m.getFullYear(),mo=m.getMonth();
+  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
   const last=plan.length?plan[plan.length-1].d:today,atEnd=yearV?y>=+last.slice(0,4):`${y}-${String(mo+1).padStart(2,'0')}`>=last.slice(0,7); /* the calendar goes on to the last planned service */
   /* three panes (previous, this, next) side by side so a swipe can slide them (owner) */
   const P=[pane(yearV?new Date(y-1,mo,1):new Date(y,mo-1,1)),pane(m),atEnd?null:pane(yearV?new Date(y+1,mo,1):new Date(y,mo+1,1))];
@@ -3344,22 +3361,22 @@ function calHtml(all){
     <div class="csegrow"><button class="cnav ctoday" data-htoday="1" aria-label="Go to today" title="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/><text x="12" y="18.3" text-anchor="middle" font-size="9.4" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,system-ui,sans-serif">${now.getDate()}</text></svg></button><div class="cseg" role="radiogroup"><button role="radio" aria-checked="${!yearV}" data-hcal="month">Month</button><button role="radio" aria-checked="${yearV}" data-hcal="year">Year</button></div></div>`;
   const body=`<div class="cview cmbv"><div class="ctrack">${P.map(p=>`<div class="cpane">${p?p.body:''}</div>`).join('')}</div></div>`;
   /* one tap on a day: the watches logged that day under the calendar, nothing when none (owner); a second tap opens the sheet */
-  const dayList=dayLogged(!yearV&&HOME.day?HOME.day:dkey(new Date())); /* nothing picked: today's watches (owner) */
+  const day=yearV?null:S.day,dayList=one?(day?dayLogged(day,one):''):dayLogged(day||today); /* nothing picked: today's watches (owner), on a watch's page nothing */
 
-  return `<div class="hbox hcal">${head}${body}<div class="hdlw">${dayList}</div></div>` /* no month/year legend and no hint lines (owner) */;
+  return `<div class="hbox hcal"${one?` data-cw="${esc(one.id)}"`:''}>${head}${body}<div class="hdlw">${dayList}</div></div>` /* no month/year legend and no hint lines (owner) */;
 }
 /* The picked day, inline under the calendar (owner: no popover, so the day's log stays visible):
    the watches logged that day (names, colour dots), "Add a watch" that opens the other collection watches (a tap adds),
    and Edit (round checkboxes + red Delete) to remove logs */
 /* a wrist check in the day list: swipe it left to show Delete, like the Journal (owner, Dec 19 2026) */
-function dwRow(w,k){const r=`<button class="dprow" data-hw="${esc(w.id)}"><span class="hdot" style="background:var(--accv)"></span><span class="dpname">${esc(wname(w))}</span></button>`;
+function dwRow(w,k,one){const x=t=>`<span class="hdot" style="background:var(--accv)"></span><span class="dpname">${t}</span>`,r=one?`<div class="dprow">${x('Wrist check')}</div>`:`<button class="dprow" data-hw="${esc(w.id)}">${x(esc(wname(w)))}</button>`; /* one: on the watch's own page */
   return `<div class="jrow dwrow" data-dw="${esc(w.id)}"><span class="jin">${r}</span><button type="button" class="jdel" data-dwdel="${esc(w.id)}" data-dwday="${k}" aria-label="Delete">Delete</button></div>`}
-function dayLogged(k){
-  const all=watches.filter(w=>w.status!=='deleted');
+function dayLogged(k,one){
+  const all=one?[one]:watches.filter(w=>w.status!=='deleted');
   const logged=all.filter(w=>wornOf(w).includes(k)).sort((a,b)=>wname(a).localeCompare(wname(b)));
   if(!logged.length)return '';
   const date=esc(new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}));
-  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>dwRow(w,k)).join('')}</div>`;
+  return `<div class="hdaylist"><div class="dphead"><b>${date}</b></div>${logged.map(w=>dwRow(w,k,one)).join('')}</div>`;
 }
 /* Wrist check sheet (owner's reference picture): tapping a calendar day slides up a full-width sheet, 90 % of the screen high.
    The week of that day (Mon–Sun, accent dots for logged watches, future days faded), "On your wrist · <day>" with the logged
@@ -3915,6 +3932,11 @@ function accChart(w){
   return `<div class="bub"><h3>Accuracy</h3><div class="acc" data-acc="${esc(w.id)}"><div class="acch">${accHead(P[P.length-1])}</div><svg class="accsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy on ${P.length} days, from ${sgn(P[0].v)} to ${sgn(P[P.length-1].v)} seconds a day">${band}${grid}${lab}${marks}<g class="accl">${lines}</g>${dots.map(([x,y])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="4.6"/>`).join('')}</svg>${cap}</div></div>`}
 document.addEventListener('click',e=>{const s=e.target.closest?.('.accsvg');if(!s)return;const c=s.parentElement,P=accDays(watches.find(w=>w.id===c.dataset.acc)||{}),r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*s.viewBox.baseVal.width,o=[...s.querySelectorAll('circle')];
   if(!P.length||o.length!==P.length)return;const i=o.reduce((b,q,k)=>Math.abs(q.cx.baseVal.value-x)<Math.abs(o[b].cx.baseVal.value-x)?k:b,0);o.forEach((q,k)=>q.classList.toggle('on',k===i));c.querySelector('.acch').innerHTML=accHead(P[i])});
+const tile=(l,v,sub)=>`<div class="dtile"><span class="dtl"><span>${esc(l)}</span>${sub?`<em>${esc(sub)}</em>`:''}</span><b>${v?esc(v):'–'}</b></div>`;
+const wearTiles=w=>{const d=wornOf(w).filter(x=>x<=dkey(new Date())).sort();return tile('Times worn',d.length?String(d.length):'')+tile('Last worn',d.length?fmtDate(d[d.length-1]):'')};
+/* Only a worn day of the watch on the open page has changed (its calendar, Undo): the tiles and the calendar are redrawn alone, so nothing else on the page blinks */
+function wearOnly(was){const w=watches.find(x=>x.id===detailId),t=$('#panel .jtiles'),k=o=>JSON.stringify(Object.entries({...o,worn:0}).sort());
+  if(!was||!w||!t||CW.w!==w.id||String(was.worn)===String(w.worn)||k(was)!==k(w))return false;t.innerHTML=wearTiles(w);calFlip(CW);return true}
 function showDetail(id,keep){
   const w=watches.find(x=>x.id===id);if(!w)return closeSheet();detailId=id;
   /* Watch page in three parts (owner, Dec 15 2026): Overview (what it is at a glance + my piece), Specs (manufacturer data),
@@ -3923,11 +3945,10 @@ function showDetail(id,keep){
   const FT={};for(const[k,,t]of F)if(k!=='h')FT[k]=t;
   const row=k=>[LABELS[k],k==='frequency'?freqTxt(w):fmtV(k,FT[k],w[k])];
   const list=(h,rows)=>rows.length?`<div class="bub">${h?`<h3>${esc(h)}</h3>`:''}<dl>${rows.map(([k,v,sub])=>`<dt>${esc(k)}</dt>${v?`<dd style="white-space:pre-wrap">${esc(v)}${sub?`<small>${esc(sub)}</small>`:''}</dd>`:'<dd class="none">—</dd>'}`).join('')}</dl></div>`:'';
-  const today=dkey(new Date()),worn=wornOf(w).filter(d=>d<=today).sort(),tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const today=dkey(new Date()),tgs=(w.tg||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const rateTxt=r=>`${(r.rate>0?'+':r.rate<0?'−':'±')+Math.abs(r.rate).toFixed(1)} s/d`;
   /* Overview */
   const chips=[...new Set([w.origin,w.movement,...stylesOf(w)].map(x=>String(x||'').trim()).filter(Boolean))];
-  const tile=(l,v,sub)=>`<div class="dtile"><span class="dtl"><span>${esc(l)}</span>${sub?`<em>${esc(sub)}</em>`:''}</span><b>${v?esc(v):'–'}</b></div>`;
   const lastTg=tgs[0];
   const ov=`${chips.length?`<div class="wchips">${chips.map(x=>`<span class="wchip">${esc(x)}</span>`).join('')}</div>`:''}${w.about?`<p class="wabout">${esc(w.about)}</p>`:''}
     <div class="dtiles">${tile('Diameter',fmtV('caseSize','num',w.caseSize))}${tile('Water resistance',fmtV('waterResistance','num',w.waterResistance))}${tile('Power reserve',fmtV('powerReserve','num',w.powerReserve))}${tile('Accuracy',lastTg?rateTxt(lastTg):'',lastTg?fmtDate(atDay(lastTg.at)):'')}</div>
@@ -3958,7 +3979,8 @@ function showDetail(id,keep){
   /* Timeline = Timegrapher readings and service only (owner, Dec 16 2026): wear is in the Wrist log calendar, purchase in Overview */
   ev.sort((a,b)=>b.d.localeCompare(a.d)||String(b.at||'').localeCompare(String(a.at||'')));return ev};window.jEvents=mkEv;window.jIcons=JI;const ev=mkEv(w);
   const jr=ev.map(e=>`<div class="jrow${e.id?' jown':''}"${e.id?` data-jev="${esc(e.id)}" role="button"`:''}><span class="jin"><span class="jic">${JI[e.k]}</span><span class="jtx"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span><span class="jd">${esc(fmtDate(e.d))}</span></span>${e.id?`<button type="button" class="jdel" data-jdel="${esc(e.id)}" aria-label="Delete">Delete</button>`:''}</div>`).join('');
-  const jn=`<div class="jbtns"><button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button><button class="jadd jsvc" data-jsvc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add service date</button></div>${w.status==='wishlist'?'':`<div class="bub jwear"><h3>Wear</h3><div class="dtiles jtiles">${tile('Times worn',worn.length?String(worn.length):'')}${tile('Last worn',worn.length?fmtDate(worn[worn.length-1]):'')}</div></div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.status==='wishlist'?'':accChart(w)}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Timegrapher measurements and services will show up here.</p></div></div>'}`;
+  if(!keep||CW.w!==id)calOwn(w);
+  const jn=`<div class="jbtns"><button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button><button class="jadd jsvc" data-jsvc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add service date</button></div>${w.status==='wishlist'?'':`<div class="bub jwear"><h3>Wear</h3><div class="dtiles jtiles">${wearTiles(w)}</div>${calHtml([w],CW)}</div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.status==='wishlist'?'':accChart(w)}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Timegrapher measurements and services will show up here.</p></div></div>'}`;
   const jnW='<div class="bub"><div class="jlist"><p class="jempty">This watch is not in your collection yet.</p></div></div>'; /* wishlist: only a note in the Journal (owner, Dec 16 2026) */
   if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
   const seg=`<div class="cseg dseg" role="radiogroup">${[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('')}</div>`;
@@ -4512,7 +4534,7 @@ const fqShow=()=>{const f=$('#f_frequency'),u=$('#fqUnit');if(f&&u)u.textContent
     const r=document.createRange();r.selectNodeContents(el);let tw=r.getBoundingClientRect().width,z=fs;for(let i=0;i<8&&tw>av+.02&&z>min;i++){z=Math.max(min,Math.min(z-.1,Math.floor(z*av/tw*10)/10));el.style.fontSize=z+'px';tw=r.getBoundingClientRect().width}};
   let q=0;const run=()=>{q=0;for(const[sel,min,same]of FIT){const els=[...document.querySelectorAll(sel)].filter(el=>el.offsetParent);els.forEach(el=>fit(el,min));if(same){const z=Math.min(...els.map(el=>parseFloat(el.style.fontSize)||99));if(z<99)els.forEach(el=>{el.style.fontSize=z+'px'})}}};
   let last=0;const go=()=>{if(q)return;const w=Math.max(0,300-(performance.now()-last));q=setTimeout(()=>requestAnimationFrame(()=>{last=performance.now();run()}),w)};/* at most ~3 times a second, so the Timegrapher's live numbers don't cause extra work */
-  for(const e of[SCR,$('#panel')])new MutationObserver(go).observe(e,{childList:true,subtree:true,characterData:true});addEventListener('resize',go);go();
+  for(const e of[SCR,$('#panel')])new MutationObserver(go).observe(e,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});addEventListener('resize',go);go();
 }
 /* QA Dec 21 2026: gentle checks in the editor. A note in red under the field; nothing is blocked. */
 const FRANGE={year:[1700,new Date().getFullYear()+1],caseSize:[10,80],thickness:[2,40],lugWidth:[6,40],waterResistance:[0,15000],frequency:[1000,432000],powerReserve:[1,2400],jewels:[0,150]};
@@ -5164,7 +5186,7 @@ async function noteOpen(){
   if(k==='wrist'){HOME.day=dkey(new Date());if(!WS.open)wsOpen()}
   else if(k==='backup'){profFrom=tab==='profile'?profFrom:tab;tab='profile';render();requestAnimationFrame(()=>{const b=$('#settingsView .bkbtn');if(b)SCR.scrollTo(0,b.getBoundingClientRect().top+SCR.scrollTop-innerHeight/2)})}
   else if(k==='measure'&&w)tgFor(w.id);
-  else if(w){showDetail(w.id);if(k==='journal')$('#panel [data-dtab=journal]')?.click()}}
+  else if(w){if(k==='journal')showSvc(w.id);else showDetail(w.id)}}
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='open')noteOpen()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)noteOpen();else if(nRead(),noteT){clearTimeout(noteT);noteT=0;noteSync().catch(()=>{})}});
 /* the app is being reset: the service forgets this phone (at most 3 s, so it works without internet too) */
@@ -5365,22 +5387,25 @@ document.addEventListener('click',e=>{
   if(t.dataset.wsadd){wristCheck(t.dataset.wsadd,HOME.day);return}
   if(t.dataset.wsrm){unlogDay([t.dataset.wsrm],HOME.day);return}
   if(t.dataset.dwdel){wristCheck(t.dataset.dwdel,t.dataset.dwday);return}
-  if(t.dataset.htoday){const n=new Date();HOME.m=new Date(n.getFullYear(),n.getMonth(),1);HOME.cal='month';pickDay();calFlip(render);return} /* calendar: back to today (owner) */
-  if(t.dataset.hm){HOME.m=new Date(HOME.m.getFullYear(),HOME.m.getMonth()+(+t.dataset.hm),1);pickDay();calFlip(render);return}
+  if(t.dataset.htoday){const S=calS(t),n=new Date();S.m=new Date(n.getFullYear(),n.getMonth(),1);S.cal='month';S.day=null;calFlip(S);return} /* calendar: back to today (owner) */
+  if(t.dataset.hm){const S=calS(t);S.m=new Date(S.m.getFullYear(),S.m.getMonth()+(+t.dataset.hm),1);S.day=null;calFlip(S);return}
   if(tgClick(t))return;
   if(t.hasAttribute('data-tgcheck')){tgSync();return}
   if(t.hasAttribute('data-tgx')){TGX.open=!TGX.open;TGX.min=-1;setTimeout(tgxFit,60);setTimeout(tgxFit,400);t.setAttribute('aria-expanded',String(TGX.open));$('#tgx').classList.toggle('open',TGX.open);tgPaint();return}
   if(t.dataset.dtab){window.DTAB=t.dataset.dtab;const sc=t.closest('.pbody')||document;sc.querySelectorAll('[data-dtab]').forEach(b=>b.setAttribute('aria-checked',String(b===t)));sc.querySelectorAll('.dpane').forEach(x=>x.hidden=x.dataset.dp!==t.dataset.dtab);if(t.closest('.hseg')){const b=$('#panel>.pbody');if(b)b.scrollTop=0}return} /* watch page parts (owner) */
   if(t.dataset.wtsort){HOME.wtSort=t.dataset.wtsort;render();return}
-  if(t.dataset.hcal){HOME.cal=t.dataset.hcal;render();return}
-  if(t.dataset.hym!=null){HOME.m=new Date(HOME.m.getFullYear(),+t.dataset.hym,1);HOME.cal='month';pickDay();render();return}
+  if(t.dataset.hcal){const S=calS(t);S.cal=t.dataset.hcal;calDraw(S);return}
+  if(t.dataset.hym!=null){const S=calS(t);S.m=new Date(S.m.getFullYear(),+t.dataset.hym,1);S.cal='month';S.day=null;calDraw(S);return}
   if(t.hasAttribute('data-wlog')){HOME.day=dkey(new Date());wsOpen();return} /* Home's Wrist log button: the sheet for today (owner) */
   if(t.dataset.hday>dkey(new Date()))return; /* a day still to come can't be logged */
+  if(t.dataset.hday&&calS(t)===CW){/* on a watch's page the second tap logs this watch right away; a worn day shows its row (swipe left = Delete), a second tap lets it go */
+    const k=t.dataset.hday,w=watches.find(x=>x.id===CW.w);if(!w)return;const on=wornOf(w).includes(k);if(!on&&k>wearEnd(w))return;
+    if(CW.day!==k)CW.day=k;else{CW.day=null;if(!on){wristCheck(w.id,k);return}}calFlip(CW);return}
   if(t.dataset.hday){/* first tap picks the day and shows + on it, a second tap on it opens the sheet (owner) */if(HOME.day===t.dataset.hday)wsOpen();else{HOME.day=t.dataset.hday;render()}return}
   if(t.hasAttribute('data-wtmore')){HOME.wtMore=!HOME.wtMore;render();return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
   if(t.dataset.hw){showDetail(t.dataset.hw);return}
-  if(t.dataset.svcw){showDetail(t.dataset.svcw);$('#panel [data-dtab=journal]')?.click();return} /* a planned service in the calendar: the watch's Journal */
+  if(t.dataset.svcw){showSvc(t.dataset.svcw);return} /* a planned service in the calendar: the watch's Journal */
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}
   if(t.dataset.view){if(SEG.suppressed)return;viewMode=t.dataset.view;renderMenu();render();return}
@@ -5463,8 +5488,8 @@ window.WBGO=setTimeout(showPage,1000);/* the data are slow: show „Opening your
   db.doc('settings/prefs').onSnapshot(s=>{if(s.exists){prefs={currency:'CZK',...s.data()};applyAccent(prefs.accent);render()}});
   let first=true;
   db.collection('watches').onSnapshot(snap=>{
-    watches=snap.docs.map(d=>({...d.data(),id:d.id}));loaded=true;sync.textContent='';
-    render();noteSoon();showPage();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open'))showDetail(detailId,true);
+    const was=watches.find(w=>w.id===detailId);watches=snap.docs.map(d=>({...d.data(),id:d.id}));loaded=true;sync.textContent='';
+    render();noteSoon();showPage();if(detailId&&!editing&&!cmp&&$('#sheet').classList.contains('open')&&!wearOnly(was))showDetail(detailId,true);
     if(trashOpen)showTrash(true);
     else if(cmp&&$('#sheet').classList.contains('open')){if(cmp.view==='pick')cmpList();else showCompare(true)}
     if(first){first=false;purgeOld().catch(()=>{});draftLoad().catch(()=>{}).then(()=>cleanPhotos().catch(()=>{}));getRates().then(migrateRetail).catch(()=>{});setTimeout(()=>fillTypes().catch(()=>{}),4000);svcT=setTimeout(svcAsk,1500);noteOpen()}
