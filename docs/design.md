@@ -49,7 +49,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
   - **Button** (owner rule since Dec 20): filled squircle, radius 26, 17px/600, side by side with a 12px gap, never list-style choice rows. 71px high for the main pair on a screen (Home, lists, Timegrapher, bottom of a watch), otherwise `--bh`. Fills: accent (`--accv` + `--accink`) = the main action, light blue (`--tint` + `--acct`) = the second one, grey + `--ink` = calm, red (`--del`) = deleting; Sold stays light. An icon alone is a square of the same with a 22px icon (Sort, arrows, Today, + in Wrist check). Words that do something are buttons, not text (Clear positions, Delete photos, Keep as it is).
   - **Question** (`.cbtns`): Cancel grey on the left, the answer filled (accent, or red when it deletes).
   - **Chip**: capsule 30px, 15px/600, 11px at the sides; off = grey, on = accent, + Add dashed.
-  - **Glass** = everything that floats (top bar, over a photo), `--bh` high: a circle with an icon or a capsule with a word (17px/600), one recipe for all; accent glass for ✓, Add and Compare.
+  - **Glass** = everything that floats (top bar, over a photo), `--bh` high: a circle with an icon or a capsule with a word (17px/600), one recipe for all; accent glass only for ✓. Compare and Add in the top right corner are ordinary filled Buttons (owner, Dec 29 2026).
   - **Text** 17px: 600 confirms (Done), 400 cancels, opens or is a row.
   - Left as they were by the owner: swipe Delete (36px, radius 12, 16px/600), Month/Year and Most/Least worn (segmented control, 15px/600) and how each button answers to a press.
 - Sticky bars: the blurred band ends 20px under the lowest button/title on every screen (one var `--sbgap:20px`, owner Dec 20 2026). At rest nothing on the page may lie under that band: a watch's photo starts exactly where it ends (owner, Dec 29 2026).
@@ -64,7 +64,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 
 ## Tab bar and lists (Dec 27 2026, owner's pick 10B)
 - Five icons, no labels: Home, Collection, Wishlist, Wrist log, Timegrapher. Sold is a list of Collection: title + chevron (`.lsw`, .56em, `--muted`) opens the menu `.vmenu.lsm` right under it (95% card, it lies over the price).
-- Lists with ticks (Compare, Sold › Add watch › From Collection): `tickRow` in a `.cpick` card, circle 24px on the left, photo 56px, the action as a `.cgo` pill in the top right corner with the number of ticks; ticks stay while searching.
+- Lists with ticks (Compare, Sold › Add watch › From Collection): `tickRow` in a `.cpick` card, circle 24px on the left, photo 56px, the action as a `.cgo` Button in the top right corner with the number of ticks; ticks stay while searching.
 - Names on cards: always one line, a longer one ends with three dots (two lines were tried and removed). Text gaps in every watch card (Home and the lists): 12px top, 16px sides, 14px bottom, i.e. about 17px from the letters to the left and bottom edge, so the text sits well inside the rounded corner (owner, Dec 27 2026).
 
 ## Notifications and warranty (Dec 27 2026)
