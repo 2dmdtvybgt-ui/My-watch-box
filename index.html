@@ -3882,7 +3882,7 @@ function openSheet(html,keep){
       head.appendChild(mini);
     }
     const h2=tt.querySelector('h2'),itl=document.createElement('div');itl.className='itl';itl.textContent=h2?h2.textContent:'';head.appendChild(itl);
-    const pad=()=>{body.style.paddingTop=(head.offsetHeight+16+(head.hasAttribute('data-below')?20:0))+'px'}/* +16: the blurred band reaches 12 px below the buttons; the brand starts 4 px further down (owner) */;pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
+    const pad=()=>{body.style.paddingTop=(mini?Math.ceil(head.getBoundingClientRect().height)+20:head.offsetHeight+16+(head.hasAttribute('data-below')?20:0))+'px'}/* the blurred band reaches 20 px (--sbgap) below the buttons: a watch's photo starts where it ends, otherwise the band cuts its top off (owner, Dec 29 2026); a title may start 4 px higher, its letters are lower anyway */;pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(head);
     const onScroll=()=>{head.classList.toggle('edge',body.scrollTop>2);if(head.hasAttribute('data-below')){head.style.setProperty('--sk',Math.max(0,body.scrollTop)+'px');head.classList.toggle('stuck',body.scrollTop>=30)}
       /* Overview / Specs / Journal stay under the sticky title once they reach it (owner, Dec 15 2026 22:54) */
       const dseg=mini&&body.querySelector(':scope>.dseg');if(dseg){const bt=head.getBoundingClientRect().bottom+mini.offsetHeight,st=Math.round(bt-body.getBoundingClientRect().top-parseFloat(getComputedStyle(body).paddingTop));/* sticky counts from inside the scroller's padding */body.style.setProperty('--segtop',st+'px');

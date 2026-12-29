@@ -46,7 +46,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Switch: iOS 51×31 track, 27px white knob (`.mtsw`). Selects show as tiles with a chevron. Primary button: tinted accent (`.pri`). Destructive text button: `.pgdel`.
 - UI text in English, short, sentence case.
 - Buttons (owner rule, Dec 20 2026): always filled squircle buttons like the Profile Photo sheet (`.avgrp`: `--bh`, radius 26, accent fill, 17px/600, side by side, 12px gap, red = destructive). Never list-style choice rows.
-- Sticky bars: the blurred band ends 20px under the lowest button/title on every screen (one var `--sbgap:20px`, owner Dec 20 2026).
+- Sticky bars: the blurred band ends 20px under the lowest button/title on every screen (one var `--sbgap:20px`, owner Dec 20 2026). At rest nothing on the page may lie under that band: a watch's photo starts exactly where it ends (owner, Dec 29 2026).
 - Scrolling: the page itself never scrolls; `#scr` (fixed, wraps `<main>`) is the scroller, so the tab bar stays fixed (iOS 26 viewport bugs). Use `SCR.scrollTop` / `SCR.scrollTo`, never `window.scrollY` / `scrollTo`.
 - Field warnings: red 13px note under the row (`.fwarn`), shown after leaving the field, hidden while typing; never blocks Save.
 - Orientation: the app never turns. Phone in landscape (`max-height:500px`): `html.rot90/rot270` turns `body` back by 90° at portrait size; CSS uses `var(--vw/--vh/--lvh/--dvh)` instead of vw/vh and `var(--sat/--sab/--sal/--sar)` instead of `env(safe-area-inset-*)`; the first script maps touches, clicks, rects and innerWidth/innerHeight to the upright app and scrolls by itself while turned. Never write raw vw/vh/env() in new CSS.
