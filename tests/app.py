@@ -290,7 +290,7 @@ def watch_calendar(p, ok):
     a.tap(d('12-09')); a.wait(400); ok('the first tap shows + on the day, nothing is saved yet', days('sel') == [9] and a.js('s=>!!document.querySelector(s)', d('12-09') + ' svg') and row() == '' and worn('a') == old)
     a.js("document.querySelector('#panel .phead').dataset.old=1"); a.tap(d('12-09')); a.wait(500); ok('the second one saves it for this watch', worn('a') == sorted(old + D('12-09')) and worn('b') == ws[1]['worn'] and a.toast() == 'Wrist check saved' and title() == 'December 20265 wears' and 'Times worn8' in a.text('#panel .jtiles') and days('sel') == [], [worn('a'), a.toast(), title()])
     a.tap('#toastBtn', 'Undo'); a.wait(500); ok('  Undo', worn('a') == old and title() == 'December 20264 wears'); ok('  nothing else on the page was drawn again', a.js("document.querySelector('#panel .phead').dataset.old") == '1')
-    a.tap(d('12-24')); a.wait(900); low = a.js("[document.querySelector('#panel .hcal').getBoundingClientRect().bottom,innerHeight]"); ok('a worn day shows its row, without +', row() == 'Thursday 24 DecemberWrist checkDelete' and not a.js('s=>!!document.querySelector(s)', d('12-24') + ' svg'), row()); ok('  the page goes up so that it can be seen', abs(low[1] - low[0] - 50) < 1, low)
+    a.js("document.querySelector('#panel .pbody').scrollTop-=40"); a.wait(200); a.tap(d('12-24')); a.wait(900); low = a.js("[document.querySelector('#panel .hcal').getBoundingClientRect().bottom,innerHeight]"); ok('a worn day shows its row, without +', row() == 'Thursday 24 DecemberWrist checkDelete' and not a.js('s=>!!document.querySelector(s)', d('12-24') + ' svg'), row()); ok('  the page goes up so that it can be seen', abs(low[1] - low[0] - 50) < 1, low)
     a.tap(d('12-24')); a.wait(500); ok('  a second tap lets it go, nothing changed', row() == '' and days('sel') == [] and worn('a') == old)
     a.tap(d('12-24')); a.wait(900); drag(300, 180, '#panel .dwrow'); a.tap('#panel .dwrow .jdel'); a.wait(500); ok('swiped left and deleted', worn('a') == [x for x in old if x != '2026-12-24'] and a.toast() == 'Wrist check removed' and row() == '', worn('a')); a.tap('#toastBtn', 'Undo'); a.wait(500); ok('  Undo', worn('a') == old and row().startswith('Thursday 24'))
     drag(100, 290, d('12-16')); ok('a finger moves the months, the row goes away', title() == 'November 20262 wears' and row() == '', title()); drag(290, 100, '#panel [data-hday="2026-11-18"]'); drag(290, 100, d('12-16')); ok('  back, and not past this month', title() == 'December 20264 wears', title())
@@ -300,6 +300,27 @@ def watch_calendar(p, ok):
     open_('a'); ok('opened again it starts with this month', title() == 'December 20264 wears', title()); a.tap(d('12-29')); a.wait(300); a.tap(d('12-29')); a.wait(500); ok('worn today: saved and filled', worn('a')[-1] == '2026-12-29' and a.toast() == 'Wrist check saved for today' and look('12-29')[0] != look('12-10')[0] and days() == [11, 13, 24, 28, 29], [a.toast(), look('12-29')])
     open_('c'); ok('a sold watch: the last month it was worn', title() == 'October 20261 wear', title()); a.tap(d('10-20')); a.wait(200); a.tap(d('10-20')); a.wait(300); ok('  no day after its sale', days('future')[0] == 18 and days('sel') == [] and worn('c') == ws[2]['worn']); a.tap(d('10-17')); a.wait(300); a.tap(d('10-17')); a.wait(500); ok('  the day of the sale is fine', worn('c')[-1] == '2026-10-17')
     open_('d'); ok('a wishlist watch has none', a.js("!document.querySelector('#panel .hcal')")); ok('no errors', not a.errors, a.errors)
+
+
+def margins(p, ok):
+    """the owner, Dec 29 2026: both calendars and Wrist time have the same margin, 16, on all four sides and in every row, on every width of an iPhone; many watches scroll instead of being squeezed"""
+    b = launch(p); D = lambda *l: [f'2026-12-{x:02d}' for x in l]; off = lambda m: {k: v for k, v in m.items() if any(abs(x - 16) > .7 for x in v)}
+    ws = [dict(id=f'w{i}', brand='Halden', model=f'Diver {i}', status='collection', styles='Diver', worn=D(*range(2, 24 - 2 * i, 3))) for i in range(5)]; many = ws + [dict(id=f'm{i}', brand='Marlow', model=f'Field {i}', status='collection', styles='Field') for i in range(20)]
+    cal = """s=>{const c=document.querySelector(s),C=c.getBoundingClientRect(),q=x=>[...c.querySelectorAll(x)].map(e=>e.getBoundingClientRect()),n=q('.cmhead>.cnav'),d=q('.cmbv .cpane:nth-child(2) '+(c.querySelector('.cyear')?'.cyg i':'.hday')),L=a=>Math.min(...a.map(r=>r.left))-C.left,R=a=>C.right-Math.max(...a.map(r=>r.right));
+      return {arrows:[L(n),R(n),n[0].top-C.top,n[1].top-C.top],today:[L(q('.ctoday'))],switch:[R(q('.csegrow .cseg'))],days:[L(d),R(d),C.bottom-Math.max(...d.map(r=>r.bottom))]}}"""
+    for w, h in ((320, 568), (375, 667), (390, 844), (402, 874), (430, 932), (440, 956)):
+        a = App(b, Site(), dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=ws, photos={}), w=w, h=h, clock=datetime.datetime(2026, 12, 29, 10)); bad = {}
+        def check(name, sel):
+            for v in ('month', 'year'): a.js("([s,v])=>document.querySelector(s+' [data-hcal='+v+']').click()", [sel, v]); a.wait(120); m = off(a.js(cal, sel)); bad.update({f'{name}, {v}, {k}': x for k, x in m.items()})
+            a.js("s=>document.querySelector(s+' [data-hcal=month]').click()", sel); a.wait(120)
+        a.tab('analytics'); check('Wrist log', '#analyticsView .hcal'); same = a.js("(()=>{const f=s=>document.querySelector('#analyticsView '+s).getBoundingClientRect().width;return Math.abs(f('.cnav')-f('.cpane:nth-child(2) .hday'))})()")
+        for more in (1, 0):  # with More under the list and with three watches only
+            m = a.js("""()=>{const c=document.querySelector('.hchart'),C=c.getBoundingClientRect(),q=x=>[...c.querySelectorAll(x)].map(e=>e.getBoundingClientRect()),L=a=>Math.min(...a.map(r=>r.left))-C.left,R=a=>C.right-Math.max(...a.map(r=>r.right)),b=q('.wtmore'),t=q('.hthumb');return {switch:[L(q('.wtseg')),R(q('.wtseg')),q('.wtseg')[0].top-C.top],period:[L(q('.wtchips button')),R(q('.wtchips button'))],rows:[L(t),R(q('.htrack'))],end:[C.bottom-(b[0]||t.at(-1)).bottom]}}"""); bad.update({f'Wrist time, {k}': x for k, x in off(m).items()})
+            if more: a.js("(()=>{for(const i of ['w3','w4']){const x=app.watches.find(w=>w.id===i);x.status='sold';x.worn=[]}render()})()"); a.wait(200)
+        a.js("showDetail('w0')"); a.wait(500); a.tap('#panel [data-dtab=journal]'); a.wait(200); check('Journal', '#panel .hcal')
+        ok(f'{w} px: 16 on every side', not bad, bad); ok(f'{w} px: the arrows are as wide as a day', same < .5, same); ok('no errors', not a.errors, a.errors); a.close()
+    a = App(b, Site(), dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=many, photos={}), w=430, h=932); a.tab('timegrapher'); a.js("{const T=app.tg;T.snap={S:{state:'track',bph:28800,step:3,res:{rate:-12.4,amp:284,be:.24,snr:12,step:3,bph:28800}},trace:[]};T.hist=[-12,-12,-13,-12,-12,-12];tgPaintTG(true)}"); a.wait(200); a.js('tgPick()'); a.wait(600)
+    r = a.js("[...document.querySelectorAll('.tgpkr')].map(e=>Math.round(e.getBoundingClientRect().height))"); ok('25 watches to save a measurement to: full rows, they scroll', len(r) >= 25 and min(r) >= 64, r)
 
 
 def accuracy(p, ok):
@@ -409,5 +430,5 @@ def pick(p, ok):
     a.tap('[data-pkwear]'); shut(); a.tap('#toastBtn', 'Undo'); a.wait(500); a.js("toast('Wrist check saved for today',()=>{})"); a.wait(700); m, k = box('#toast'), box('#pkTab'); ok('  messages stand above the button', k and m[1] + m[3] <= k[1] - 8, [m, k]); ok('  no errors', not a.errors, a.errors); b.close()
 
 
-JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (pick, ()), (watch_calendar, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
+JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (pick, ()), (watch_calendar, ()), (margins, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
 if __name__ == '__main__': run('app', JOBS)

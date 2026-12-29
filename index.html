@@ -295,7 +295,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .wsday.fut{opacity:.35}
 .wsh{margin:6px 2px 8px;font-size:15px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
 .wscard,.wsrow{display:flex;align-items:center;gap:12px}
-.wscard{background:var(--card);padding:10px 10px 10px 12px;margin:0 0 8px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.wscard{background:var(--card);padding:10px;margin:0 0 8px;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .wsrow{padding:8px 0;border-bottom:.5px solid var(--line)}
 .wsrow:last-child{border-bottom:0}
 .wsthumb{flex:none;width:52px;height:52px;background:#fff;display:grid;place-items:center;overflow:hidden;-webkit-mask-box-image:var(--sq) 100 / 18px}
@@ -352,13 +352,14 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 /* hairline across the whole screen width, edge to edge (like the one under the watch page title) */
 
 .hbox{background:var(--card);color:var(--ink);border-radius:22px;corner-shape:squircle;margin:0 0 16px}
-.hcal{padding:16px 14px 12px}
+/* 16px between the card's edge and what is drawn in it, on all four sides (owner, Dec 29 2026); its buttons are exactly as big as a day: card - 2 x 16 - 6 gaps of 6 */
+.hcal{padding:16px;--bh:min(calc((calc(100*var(--vw)) - 2*var(--mx) - 68px)/7),49px)}
 .cview{overflow:hidden;min-width:0;touch-action:pan-y}
 .ctrack{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;transform:translate3d(-100%,0,0)}
 .cpane{min-width:0}
 .cmbv:not(.live) .cpane:not(:nth-child(2)){height:0}
 .cmtv .cpane:not(:nth-child(2)){visibility:hidden}.cmtv.live .cpane{visibility:visible}
-.cmhead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 0 12px}
+.cmhead{display:grid;grid-template:var(--bh)/var(--bh) 1fr var(--bh);align-items:center;gap:8px;margin:0 0 12px}
 .cnav{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .cnav svg{width:20px;height:20px}.cnav:active{transform:scale(.92)}
 .cnav:disabled{opacity:.3}
@@ -415,20 +416,20 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .cyg i.cx{visibility:hidden}
 .cyg i.f{opacity:.35}
 .cym:active{transform:scale(.96)}
-.hdaylist{border-top:1px solid var(--line);margin:12px -14px 0;padding:10px 16px 0}
+.hdaylist{border-top:1px solid var(--line);margin:12px -16px 0;padding:10px 16px 0}
 .hdaylist>b{display:block;font-size:15px;margin:0 0 6px;text-transform:capitalize}
 
 .hthumb{flex:none;width:36px;height:36px;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 18px;overflow:hidden;background:#fff;display:grid;place-items:center}
 .hthumb img{width:100%;height:100%;object-fit:cover}.hthumb svg{width:85%;height:85%}
 .hname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hnone{color:var(--muted);font-size:15px;margin:6px 0}
-.hchart{padding:14px 14px 10px}
+.hchart{padding:16px}.hbars:last-child{margin-bottom:0}.hbars:last-child .hbar:last-child{padding-bottom:0}.hchart>.hnone:last-child{margin-bottom:-4px}
 
 .hseg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:999px;padding:2px}
 .hseg button{border:0;margin:0;min-height:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .hseg button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .hbars{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
-.wtseg{margin:2px 0 10px}
+.wtseg{margin:0 0 10px}
 .wtchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px;padding:2px 0}
 .wtchips button{min-width:0;min-height:0;height:34px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;margin:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
 .wtchips button[aria-checked=true]{background:var(--accv);color:var(--accink);font-weight:600}
@@ -838,13 +839,13 @@ html,body{overflow:hidden;overscroll-behavior:none}
 /* Add menu (blue +): iOS context menu in glass, two ways to add a watch */
 .addmenu{position:fixed;z-index:60;min-width:236px;padding:6px;border-radius:24px;background:light-dark(rgba(250,250,252,.86),rgba(40,40,44,.86));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:0 18px 50px #0000003d,inset 0 0 0 .5px var(--gedge),inset 0 1px 0 var(--grim2);opacity:0;transform:scale(.25);pointer-events:none;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
 .addmenu.open{opacity:1;transform:none;pointer-events:auto}
-.hdaylist .dphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;min-height:32px}
+.hdaylist .dphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-height:32px}
 .hdaylist .dphead b{font-size:15px;margin:0;text-transform:capitalize}
 
-.dprow{display:flex;align-items:center;gap:12px;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;border-bottom:.5px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:16px;font-weight:400;text-align:left}
+.dprow{display:flex;align-items:center;gap:12px;width:100%;height:52px;min-height:52px;margin:0;padding:0;border:0;border-bottom:.5px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:16px;font-weight:400;text-align:left}
 .dprow:last-child{border-bottom:0}
 .dpname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dprow .hdot{width:12px;height:12px;margin:0 4px 0 2px}
+.dprow .hdot{width:12px;height:12px;margin:0 6px 0 0}
 
 .addmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left}
 .addmenu button+button{box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
@@ -1466,7 +1467,8 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 /* Position as a full-width grey button under Beat rate / Lift angle; saving sits right under the card */
 .tgset .tgpl{grid-column:1/-1}
 .tgposb{margin:0 0 12px}.tgposb .tgsave{margin:0}.tgposb #tgTable:empty{display:none}
-.tgposb #tgTable{background:var(--card);padding:4px 16px 8px;margin-top:12px;-webkit-mask-box-image:var(--sq) 100 / 34px}
+.tgposb #tgTable .tgtw{margin:9px 0 4px}
+.tgposb #tgTable{background:var(--card);padding:4px 16px 5px;margin-top:12px;-webkit-mask-box-image:var(--sq) 100 / 34px}
 /* Beat rate, Lift angle and Position side by side (owner, Dec 15 2026 18:05) */
 .tgset{grid-template-columns:minmax(0,.95fr) minmax(0,.8fr) minmax(0,1.3fr);gap:8px} /* Position needs room for "Crown right" */
 .tgset .tgpl{grid-column:auto}
@@ -1492,8 +1494,8 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgpkh b{font-size:20px}.tgpkh button{min-height:0;padding:6px 2px;border:0;background:none;color:var(--acc);font-size:17px}
 .tgpks{margin:0 0 12px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tgpkl{overflow:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
-.tgpkr{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:10px 12px;border:0;background:var(--card);color:var(--ink);text-align:left;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0}
-.tgpkr .hthumb{flex:none;width:var(--bh);height:var(--bh)}
+.tgpkr{flex:none;/* more watches scroll, they aren't squeezed */display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:10px;border:0;background:var(--card);color:var(--ink);text-align:left;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0}
+.tgpkr .hthumb{flex:none;width:max(40px,var(--bh));height:max(40px,var(--bh))}
 .tgpkn{display:flex;flex-direction:column;min-width:0}.tgpkn b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tgpkn small{font-size:13px;color:var(--muted)}
 /* Beat trace lower and more compact, same width (owner, Dec 15 2026 18:10) */
 
@@ -1796,10 +1798,10 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .toast #toastBtn[hidden]{display:none!important}
 
 /* calendar: the day list's wrapper is what shrinks during a month swipe; the old list fades on top of the new one */
-.hdlw{position:relative;display:flow-root;margin:0 -14px}
-.hdlw>.hdaylist{margin-left:0;margin-right:0}
+.hdlw{position:relative;display:flow-root;margin:0 -16px}
+.hdlw>.hdaylist{margin-left:0;margin-right:0;margin-bottom:-16px}/* the last row ends at the card's edge, like the Journal's list */
 .hdlw>.hdlghost{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
-.dwrow{border-bottom:.5px solid var(--line)}.dwrow:last-child{border-bottom:0}.dwrow .jin{min-height:44px;padding:0}.dwrow .dprow{border-bottom:0}
+.dwrow{border-bottom:.5px solid var(--line)}.dwrow:last-child{border-bottom:0}.dwrow .jin{padding:0}.dwrow .dprow{border-bottom:0}
 .tgcog{width:var(--bh);height:var(--bh);flex:none}.tgcog svg{width:24px;height:24px}
 .tgpage{position:fixed;inset:0;z-index:500;overflow-y:auto;background:var(--bg);padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 28px);transform:translateX(100%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
 .tgpage.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1)}
@@ -1870,7 +1872,7 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .bkbtn{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);min-height:var(--bh);margin:0 0 8px;padding:0 16px;border:0;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 26px;background:var(--accv);color:var(--accink);font:inherit;font-size:17px;font-weight:600;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .bkbtn:active{transform:scale(1.04)}.bkbtn:disabled{opacity:.6}
 /* Profile layout (owner, Dec 20 2026): profile card, footers under cards, rows with chevrons, sub pages, export sheet */
-.pcard{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 26px;padding:12px 16px;border:0;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 34px;background:var(--card);color:var(--ink);font:inherit;text-align:left;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.pcard{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 26px;padding:16px;border:0;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 34px;background:var(--card);color:var(--ink);font:inherit;text-align:left;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .pcav{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--muted)}
 .pcav svg{width:34px;height:34px}.pcav img{width:100%;height:100%;object-fit:cover;display:block}
 
@@ -1982,8 +1984,8 @@ html:not(.kbd) :focus{outline:none}
 .hday.svc{opacity:1}.hday.svc:not(.today):not(.sel):not(.worn){background:color-mix(in srgb,var(--acc) 22%,transparent)}.hday.svc:not(.today):not(.sel) .hnum{color:var(--acct);font-weight:700}
 .hday .svcd{position:absolute;z-index:3;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acct)}.hday.today .svcd,.hday.sel .svcd{background:var(--accink)}
 .cyg i.s{opacity:1;box-shadow:inset 0 0 0 1.5px var(--acc)}
-.svcl{margin-top:12px;border-top:.5px solid var(--line);padding-top:6px}
-.svcr{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:6px 2px;border:0;border-radius:0;background:none;color:var(--ink);text-align:left}
+.svcl{margin:12px 0 -7px;border-top:.5px solid var(--line);padding-top:5px}
+.svcr{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;color:var(--ink);text-align:left}
 .svcr:active{opacity:.6}.svcr>svg{flex:none;width:18px;height:18px;color:var(--muted)}
 .svcp{flex:none;width:42px;height:42px;overflow:hidden;background:#fff;display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 18px}.svcp img{width:100%;height:100%;object-fit:cover}.svcp svg{width:85%;height:85%}
 .svct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.svct b{font-size:17px;font-weight:600;line-height:22px}.svct span{font-size:15px;line-height:20px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2041,12 +2043,12 @@ html:not(.kbd) :focus{outline:none}
 /* Profile › Notifications: the time shows only while the wrist check is on (owner, Dec 27 2026) */
 .bub .form>label[hidden]{display:none}
 /* Journal › Accuracy: the chart (owner, Dec 27 2026) */
-.acc{padding:16px;background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 34px}
+.acc{padding:12px 16px 8px;/* 16 to the letters, as at the sides */background:var(--card);-webkit-mask-box-image:var(--sq) 100 / 34px}
 .acch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}.acch b{font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.acch span{font-size:15px;color:var(--muted)}
 .accsvg{display:block;width:100%;height:auto;overflow:visible;font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .accsvg .accl{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.accsvg circle{fill:var(--acc);stroke:var(--card);stroke-width:2;transition:r .2s}.accsvg circle.on{r:7px}
 .accg{fill:light-dark(#34C759,#30D158);opacity:.17}.accs{fill:var(--ink);font-weight:600}
-.accr{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;color:var(--muted)}.accr i{width:14px;height:10px;border-radius:3px;background:color-mix(in srgb,light-dark(#34C759,#30D158) 30%,transparent)}
+.accr{display:flex;align-items:center;gap:6px;margin:8px 0 4px;font-size:13px;color:var(--muted)}.accr i{width:14px;height:10px;border-radius:3px;background:color-mix(in srgb,light-dark(#34C759,#30D158) 30%,transparent)}
 /* Pick today's watch (owner, Dec 27 2026). The button: 34 px high, in the middle, 12 px above the menu (24 + 64 + 12 = 100 px from the bottom). The card stands at the same place, as wide
    as everything on Home (16 px from the display's edges); the photo is as big as on the watch page (70 % of that), so 15 % is left on each side of it (--pkg); the same gap
    is above the photo and under the buttons. Its background is solid (owner) */

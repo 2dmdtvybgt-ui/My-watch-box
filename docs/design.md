@@ -19,7 +19,8 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Side margin of every page and sheet: `var(--mx)` (16px). Title row height `var(--th)`; the first card is 16px under the title on every page. Never raw 4vw/5vw margins.
 - Page with a back button: back button and title (`.ltitle.hbt`) are two sticky rows with exactly Collection's numbers. At rest: first row 46px under the status bar, 16px to the title, 16px to the first card. Scrolled: 16px, 12px between the rows, blurred band 20px (`--sbgap`) under the title.
 - Blurred band under a sticky header: if the last row holds the page title, 20px from the title's letters (baseline, `--tbl`), also with a round button beside it; if the last row is only buttons, 20px from their edge. Check every page with one measuring run after any change.
-- Gaps: 6 / 8 / 10 / 12px (12 default between items). Card padding 12–16px vertical, 16px horizontal. Between cards/sections 16px.
+- Gaps: 6 / 8 / 10 / 12px (12 default between items). Between cards/sections 16px.
+- **Margins inside a card (strict, owner Dec 29 2026): 16px on all four sides**, from the card's edge to the nearest box, picture or letter; small cards with a picture and a name (Wrist check, Save to a watch) 10px on all four sides. Every row in a card starts and ends at that same margin, so a button next to others takes its size from the same variable (the calendar sets its own `--bh` = one day). Only a list differs: its last row ends at the card's edge. Checked on every screen by `tests/screens.py` („uneven margins“) and in exact numbers for 320–440 px by `tests/app.py margins`.
 - Section label above a card: 13px uppercase, `--muted`, 16px side inset (`.pghead h3`, `.bub h3`).
 - Rows: min 44px tall (52px with subtitle), `.5px solid var(--line)` separator, none on the last row.
 

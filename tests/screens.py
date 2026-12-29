@@ -60,6 +60,14 @@ CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu l
   if(!moves){if(b.left<-1&&L<-1||b.right>W+1&&R>W+1)say('outside the screen',e,'"'+t.slice(0,30)+'"');else if(!dots&&(b.right>R+1.5||b.left<L-1.5))say('cut off',e,'"'+t.slice(0,30)+'" '+Math.round(Math.max(b.right-R,L-b.left))+' px')}
   T.push({e,t,l,r:q,t0:u,b:d})}
  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j];if(!a.e.closest('#pkTab')!==!b.e.closest('#pkTab'))continue;/* that button floats over the page on its own glass */if(loose&&layer(a.e)!==layer(b.e)||a.e===b.e||a.e.contains(b.e)||b.e.contains(a.e))continue;if(Math.min(a.r,b.r)-Math.max(a.l,b.l)>3&&Math.min(a.b,b.b)-Math.max(a.t0,b.t0)>4)say('over each other',a.e,'"'+a.t.slice(0,18)+'" and '+id(b.e)+' "'+b.t.slice(0,18)+'"')}
+ // a card as wide as the page: boxes and pictures in it are equally far from all its four sides (owner, Dec 29 2026: 16px); lists have rows, a side where letters or an icon stand closer isn't measured
+ const alpha=c=>{const m=/rgba?\(([^)]+)\)/.exec(c);if(!m)return /transparent/.test(c)?0:1;const p=m[1].split(/[ ,/]+/).map(parseFloat);return p.length<4?1:p[3]};
+ for(const c of document.querySelectorAll('.hbox,.acc,.notice,.pcard,.tgcard,.tggc,.wscard,.tgpkr,.bub>div,.anpage>div,.panel .pbody>div')){const s=getComputedStyle(c),r=c.getBoundingClientRect();if(!r.height||r.bottom<0||r.top>H||r.width<W-90||alpha(s.backgroundColor)<.5||s.webkitMaskBoxImageSource==='none'&&parseFloat(s.borderTopLeftRadius)<18||c.matches('.form,.jlist,.cpick,dl')||!seen(c))continue;
+  const m={l:[1e9,0],r:[1e9,0],t:[1e9,0],b:[1e9,0]},add=(q,e,box)=>{let l=q.left,t=q.top,R=q.right,b=q.bottom;for(let p=e;p&&p!==c;p=p.parentElement)if((p!==e||!box)&&getComputedStyle(p).overflowX!=='visible'){const y=p.getBoundingClientRect();l=Math.max(l,y.left);t=Math.max(t,y.top);R=Math.min(R,y.right);b=Math.min(b,y.bottom)}if(R-l<2||b-t<2)return;
+   for(const[k,v]of[['l',l-r.left],['r',r.right-R],['t',t-r.top],['b',r.bottom-b]])if(v<m[k][0]-.3)m[k]=[v,box,e]};
+  const x=document.createTreeWalker(c,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while(n=x.nextNode()){if(n.nodeType===3){const p=n.parentElement;if(!n.textContent.trim()||!seen(p)||p.closest('svg,option,.vh,.sr'))continue;const g=document.createRange();g.selectNodeContents(n);const f=parseFloat(getComputedStyle(p).fontSize);for(const q of g.getClientRects()){const y=(q.top+q.bottom)/2;add({left:q.left,right:q.right,top:y-f*.36,bottom:y+f*.36},p,0)}continue}
+   if(!seen(n)||n.parentElement.closest('svg'))continue;if(n.tagName==='svg'){add(n.getBoundingClientRect(),n,0);continue}const z=getComputedStyle(n),row=n.closest('.jrow'),q=n.getBoundingClientRect();if(n.tagName==='IMG'||alpha(z.backgroundColor)>.02&&!(q.width>r.width-3)&&!n.matches('.jin'))add(q,n,row&&c.contains(row)?0:1)}
+  const v=Object.entries(m).filter(([,a])=>a[1]&&a[0]<60),a=v.map(([,a])=>a[0]);if(v.length>1&&Math.max(...a)-Math.min(...a)>1)say('uneven margins',c,v.map(([k,a])=>({l:'left',r:'right',t:'top',b:'bottom'}[k]+' '+a[0].toFixed(1))).join(', '))}
  // the end of a page isn't under the menu
  const scr=document.querySelector('#scr'),bar=document.querySelector('#tabs');
  if(seen(bar)&&!document.querySelector('.sheet.open,.wsheet.open,.tgpage.open')&&scr.scrollHeight>scr.clientHeight+4&&scr.scrollTop+scr.clientHeight>=scr.scrollHeight-2){const y=bar.getBoundingClientRect().top,x=T.filter(x=>scr.contains(x.e)).sort((a,b)=>b.b-a.b)[0];if(x&&x.b>y+1)say('under the menu',x.e,'"'+x.t.slice(0,30)+'"')}
@@ -99,5 +107,5 @@ def look(p, ok, w, scheme):
     ok('the phone’s top bar has the colour of the page', c == want, c); ok('no errors', not a.errors, a.errors)
 
 
-JOBS = [(look, (w, m)) for w, m in ((320, 'light'), (390, 'dark'), (390, 'light'), (375, 'light'), (430, 'light'))]
+JOBS = [(look, (w, m)) for w, m in ((320, 'light'), (430, 'dark'), (390, 'dark'), (390, 'light'), (375, 'light'), (430, 'light'))]  # the owner's iPhone: 430 px wide, dark
 if __name__ == '__main__': run('screens', JOBS)
