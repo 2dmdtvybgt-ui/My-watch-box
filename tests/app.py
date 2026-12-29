@@ -321,6 +321,14 @@ def margins(p, ok):
         ok(f'{w} px: 16 on every side', not bad, bad); ok(f'{w} px: the arrows are as wide as a day', same < .5, same); ok('no errors', not a.errors, a.errors); a.close()
     a = App(b, Site(), dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=many, photos={}), w=430, h=932); a.tab('timegrapher'); a.js("{const T=app.tg;T.snap={S:{state:'track',bph:28800,step:3,res:{rate:-12.4,amp:284,be:.24,snr:12,step:3,bph:28800}},trace:[]};T.hist=[-12,-12,-13,-12,-12,-12];tgPaintTG(true)}"); a.wait(200); a.js('tgPick()'); a.wait(600)
     r = a.js("[...document.querySelectorAll('.tgpkr')].map(e=>Math.round(e.getBoundingClientRect().height))"); ok('25 watches to save a measurement to: full rows, they scroll', len(r) >= 25 and min(r) >= 64, r)
+    # Journal: Add entry / Add service date right above the Timeline (owner, Dec 29 2026), as far from what is above as from what is below
+    J = """()=>{const p=document.querySelector('#panel .dpane[data-dp=journal]'),R=e=>e.getBoundingClientRect(),b=p.querySelector('.jbtns'),n=b.nextElementSibling,h=n.querySelector('h3');let y=R(n).top;if(h){const g=document.createRange();g.selectNodeContents(h);const q=R(g);y=(q.top+q.bottom)/2-parseFloat(getComputedStyle(h).fontSize)*.36}
+      return [[...p.children].map(e=>e.matches('.jbtns')?'buttons':e.querySelector('h3')?.textContent||'empty').join(),R(b).top-R(b.previousElementSibling).bottom,y-R(b).bottom]}"""
+    full = [dict(ws[0], id='j1', notes='Bought in Zurich', worn=['2026-12-24'], events=[dict(id='e', d='2026-11-02', k='note', n='Bracelet sized')], tg=[dict(at='2026-12-12T10:00:00Z', rate=3.4, amp=281, be=.3, pos='Dial up'), dict(at='2026-12-20T10:00:00Z', rate=4.1, amp=279, be=.3, pos='Dial up')]), dict(ws[1], id='j2', worn=[])]
+    a = App(b, Site(), dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=full, photos={}), w=430, h=932, clock=datetime.datetime(2026, 12, 29, 10))
+    for i, want in (('j1', 'Wear,Accuracy,Notes,buttons,Timeline'), ('j2', 'Wear,buttons,empty')):
+        a.js("i=>{closeSheet();showDetail(i)}", i); a.wait(500); a.tap('#panel [data-dtab=journal]'); a.wait(200); r = a.js(J); ok(f'the buttons stand right above the Timeline ({want})', r[0] == want, r); ok('  the same gap above and below them', abs(r[1] - r[2]) < 1, r)
+    a.tap('#panel [data-jadd]'); a.wait(400); ok('Add entry still asks what to add', a.js("!!document.querySelector('#jask')?.checkVisibility()")); ok('no errors', not a.errors, a.errors)
 
 
 def accuracy(p, ok):
