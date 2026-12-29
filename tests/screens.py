@@ -78,13 +78,25 @@ CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu l
  const cv=document.createElement('canvas');cv.width=cv.height=1;const g=cv.getContext('2d',{willReadFrequently:true}),px=c=>{g.clearRect(0,0,1,1);g.fillStyle='#000';g.fillStyle=c;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255]},over=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3])).concat(1),lum=c=>{const f=c.slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2]};
  for(const{e,t}of T){if(e.closest('svg,[disabled],[aria-disabled=true]'))continue;const s=getComputedStyle(e),st=[];for(let p=e;p;p=p.parentElement){const c=px(getComputedStyle(p).backgroundColor);if(c[3]>0)st.push(c);if(c[3]>=1)break}
   let bg=st.length&&st[st.length-1][3]>=1?st.pop():px(getComputedStyle(document.body).backgroundColor);while(st.length)bg=over(st.pop(),bg);const a=lum(over(px(s.color),bg)),b=lum(bg),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),fs=parseFloat(s.fontSize),big=fs>=24||fs>=18.66&&+s.fontWeight>=700;if(c<(big?3:4.5)-.01)say('weak contrast',e,c.toFixed(2)+' "'+t.slice(0,24)+'"')}
+ // every button is one of the kinds of docs/design.md "Buttons" (owner, Dec 29 2026: as few kinds and sizes as possible)
+ {const bh=Math.min((W-96)/7,48),cal=Math.min((W-100)/7,49),near=(a,...v)=>v.some(b=>Math.abs(a-b)<.6),KINDS=[
+   ['.haddw,.ladd,.tgrun,.tgsave,.tgcheck,.tgxb,.bkbtn,.wtmore,.jadd,.cchg,.tgclear,.clink,.pgdel,.wact,.delwatch,.avgrp button,.tacts button,.nbtns button,.cbtns button,.dseg button',[71,bh,cal],'17px 600','26px'],
+   ['.sfilter button,.wtchips button,.stchip,.wyrs button,.jtypes button',[30],'15px 600',''],
+   ['.lsort,.cnav,.wsplus',[bh,cal],'','26px'],
+   ['.editbtn,.cgo',[bh],'17px 600',''],['.back,.cmpbtn,.hacts button,.morebtn,.pvx',[bh],'','']],
+  REST='.jdel,.cseg button,.seg button,.tabs button,#pkTab,.lens *,.card,.ghost-card,.hcard,.pcard,.stat,.prow,.wsrow,.cprow,.tgpkr,.svcr,.hbar,.dprow,.hday,.cym,.wsday,.pt,.cands [data-cand],.lsw,.hsh,.vmenu button,.addmenu button,.nrow,.form button,.avtxt,.wsdone,.tgpkh button,.pgsel,#toastBtn,.ejchk,.wsx,.pcpen,.pcav,.sw,.wcol button,.cambar button,.avcbar button,.pkx,.wsback';
+  for(const b of document.querySelectorAll('button')){if(!seen(b)||b.closest('.lens'))continue;const k=KINDS.find(k=>b.matches(k[0])),c=getComputedStyle(b),h=b.offsetHeight&&b.getBoundingClientRect().height,t=(b.getAttribute('aria-label')||b.textContent).trim().slice(0,20);
+   if(!k){if(!b.matches(REST))say('button of no kind',b,'"'+t+'"');continue}
+   if(!near(h,...k[1])&&c.transform==='none'&&!(W<375&&b.matches('.ladd'))/* as high as the price beside it, two lines on the narrowest phone */)say('button of another height',b,h.toFixed(1)+' "'+t+'"');
+   if(k[2]&&W>=375&&!b.style.fontSize&&c.fontSize+' '+c.fontWeight!==k[2])say('button with another font',b,c.fontSize+' '+c.fontWeight+' "'+t+'"');
+   if(k[3]&&c.webkitMaskBoxImageWidth!==k[3])say('button of another shape',b,'"'+t+'"')}}
  // tap areas, names for VoiceOver, invisible but reachable
  const same=(b,x,y)=>{const h=at(x,y);return h&&(h===b||b.contains(h)||h.tagName==='LABEL'&&h.contains(b))},name=e=>(e.getAttribute('aria-label')||e.getAttribute('title')||document.getElementById(e.getAttribute('aria-labelledby')||'-')?.textContent||(e.labels?[...e.labels].map(x=>[...x.childNodes].filter(c=>c!==e).map(c=>c.textContent).join(' ')).join(' '):'')||(/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)?'':e.innerText||e.textContent)||'').trim();
  for(const b of document.querySelectorAll('button,a[href],input:not([type=hidden]):not([type=file]),select,textarea,summary,[role=button],[role=switch],[role=radio],[tabindex]:not([tabindex="-1"])')){
   const r=b.getBoundingClientRect();if(!r.width||!r.height||b.closest('[inert],[aria-hidden=true],[hidden]')||b.disabled)continue;const s=getComputedStyle(b);if(s.visibility==='hidden')continue;
   if(!seen(b)){if(b.tabIndex>=0&&b.checkVisibility()&&!b.closest('.dfield')/* the date is shown by the text under its field */)say('invisible but reachable',b,'"'+name(b).slice(0,20)+'"');continue}if(!name(b))say('no name',b,(b.parentElement.id||b.parentElement.className||'').toString().slice(0,30));
   const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||x>W||y<0||y>H||!same(b,x,y))continue;const go=(dx,dy)=>{let k=0;while(k<30&&same(b,x+dx*(k+1),y+dy*(k+1)))k++;return k},l=go(-1,0),q=go(1,0),u=go(0,-1),d=go(0,1),ww=l+q+1,hh=u+d+1;
-  /* partly under a header or a menu is fine, so is a number at the edge of a wheel */if((ww<30||hh<30)&&!b.closest('.wcol')&&y-u>2&&y+d<H-2&&!([[x-l-2,y],[x+q+2,y],[x,y-u-2],[x,y+d+2]].some(([i,j])=>{const k=at(i,j);return k&&layer(k)!==layer(b)})))say('small tap area',b,ww+'x'+hh+' "'+name(b).slice(0,20)+'"')}
+  /* partly under a header or a menu is fine, so is a number at the edge of a wheel */if((ww<30||hh<30)&&!b.closest('.wcol')&&y-u>2&&y+d<H-2&&x-l>2&&x+q<W-2/* a chip cut by the screen's edge in a row that scrolls */&&!([[x-l-2,y],[x+q+2,y],[x,y-u-2],[x,y+d+2]].some(([i,j])=>{const k=at(i,j);return k&&layer(k)!==layer(b)})))say('small tap area',b,ww+'x'+hh+' "'+name(b).slice(0,20)+'"')}
  return[...new Set(out)]}"""
 
 

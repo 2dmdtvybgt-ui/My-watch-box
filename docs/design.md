@@ -5,14 +5,14 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 ## Colours (CSS variables only, never hex in new code)
 - Page `--bg`, card `--card`, text `--ink`, secondary text `--muted`, separators `--line`, grey fills `--fill` / `--slot`.
 - The phone's top bar (`theme-color`) has the page's colour: light #f2f2f7, dark #000 (Android and browsers; iOS ignores it). The start screen in `manifest.webmanifest` can have only one colour: black, so that it never dazzles at night.
-- Accent `--acc` (text/icons), `--accv` (filled backgrounds), `--accink` (text on `--accv`). Tinted button: `color-mix(in srgb,var(--acc) 16%,transparent)` + `color:var(--acc)`.
+- Accent `--acc` (text/icons), `--accv` (filled backgrounds), `--accink` (text on `--accv`). Light blue under a second action: `--tint` (14 % accent over `--card`, the same on the page and in a card) + `color:var(--acct)`. Grey: `--fill` inside a card or a question, `--card` on the page.
 - Destructive: red fill `--del`, red text `--delt`; accent-coloured text on a tint `--acct`. Text needs at least 4.5 : 1 against its background in light and dark (large numbers and icons 3 : 1). In dialogs (`.cbox`, see-through grey) the accent text of the buttons is `--accd` and `--muted` is stronger there by itself (Dec 24 2026). Empty values („—“) are `--muted`. iOS switch on: accent `var(--accv)`.
 - Everything works in light and dark (`light-dark()`).
 
 ## Shapes
 - Corners are squircles: `-webkit-mask-box-image:var(--sq) 100 / Rpx` (+ `border-radius:0`). Only four sizes (Dec 22 2026): **34** cards, sections, lists, big photo; **26** buttons, search and other fields, info tiles; **21** photo tiles; **18** small things (thumbnails, calendar days). Where a mask can't be used (blur, sliders) the plain radius is R / 1.53 (34 → 22px). Sheets: top corners 26px.
 - Round things (icon buttons, pills, switches): `border-radius:999px` / 50%.
-- Round icon buttons: `.morebtn glass`, size `var(--bh)`, icon 24px. One button height everywhere: `--bh`.
+- Round icon buttons: `.morebtn glass`, size `var(--bh)`, icon 24px. Button heights: 71px, `--bh` and 30px (see Buttons).
 - Floating controls use `.glass` (blur 22px, 62% card, hairline border, soft shadow).
 
 ## Spacing
@@ -43,9 +43,15 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Every change gets a toast; destructive ones offer Undo.
 
 ## Controls
-- Switch: iOS 51×31 track, 27px white knob (`.mtsw`). Selects show as tiles with a chevron. Primary button: tinted accent (`.pri`). Destructive text button: `.pgdel`.
+- Switch: iOS 51×31 track, 27px white knob (`.mtsw`). Selects show as tiles with a chevron. 
 - UI text in English, short, sentence case.
-- Buttons (owner rule, Dec 20 2026): always filled squircle buttons like the Profile Photo sheet (`.avgrp`: `--bh`, radius 26, accent fill, 17px/600, side by side, 12px gap, red = destructive). Never list-style choice rows.
+- **Buttons: as few kinds and sizes as possible (owner, Dec 29 2026).** `tests/screens.py` fails for a button of no kind or with another height, font or shape; a new class goes into its lists.
+  - **Button** (owner rule since Dec 20): filled squircle, radius 26, 17px/600, side by side with a 12px gap, never list-style choice rows. 71px high for the main pair on a screen (Home, lists, Timegrapher, bottom of a watch), otherwise `--bh`. Fills: accent (`--accv` + `--accink`) = the main action, light blue (`--tint` + `--acct`) = the second one, grey + `--ink` = calm, red (`--del`) = deleting; Sold stays light. An icon alone is a square of the same with a 22px icon (Sort, arrows, Today, + in Wrist check). Words that do something are buttons, not text (Clear positions, Delete photos, Keep as it is).
+  - **Question** (`.cbtns`): Cancel grey on the left, the answer filled (accent, or red when it deletes).
+  - **Chip**: capsule 30px, 15px/600, 11px at the sides; off = grey, on = accent, + Add dashed.
+  - **Glass** = everything that floats (top bar, over a photo), `--bh` high: a circle with an icon or a capsule with a word (17px/600), one recipe for all; accent glass for ✓, Add and Compare.
+  - **Text** 17px: 600 confirms (Done), 400 cancels, opens or is a row.
+  - Left as they were by the owner: swipe Delete (36px, radius 12, 16px/600), Month/Year and Most/Least worn (segmented control, 15px/600) and how each button answers to a press.
 - Sticky bars: the blurred band ends 20px under the lowest button/title on every screen (one var `--sbgap:20px`, owner Dec 20 2026). At rest nothing on the page may lie under that band: a watch's photo starts exactly where it ends (owner, Dec 29 2026).
 - Scrolling: the page itself never scrolls; `#scr` (fixed, wraps `<main>`) is the scroller, so the tab bar stays fixed (iOS 26 viewport bugs). Use `SCR.scrollTop` / `SCR.scrollTo`, never `window.scrollY` / `scrollTo`.
 - Field warnings: red 13px note under the row (`.fwarn`), shown after leaving the field, hidden while typing; never blocks Save.
