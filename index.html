@@ -1910,7 +1910,10 @@ html.rot,html.rot *{touch-action:none}/* turned: the app scrolls itself (see the
 .sfnone{grid-column:1/-1;margin:24px 0;text-align:center;font-size:15px;color:var(--muted)}
 /* grey with a dashed outline, like the Add watch card (owner, Dec 22 2026); --dr 999 = pill */
 .stchip.stadd{display:inline-flex;align-items:center;gap:4px;background:transparent;color:var(--muted);--dr:999}.stchip.stadd svg:not(.dash){width:14px;height:14px}
-.stchip.stinp{width:120px;outline:0;box-shadow:inset 0 0 0 1.5px var(--accv);color:var(--ink)}
+.stchip.stinp{position:relative;display:inline-grid;max-width:100%;box-sizing:border-box;overflow:hidden;background:transparent;box-shadow:inset 0 0 0 1.5px var(--accv);cursor:text}/* a chip to write in (owner, Dec 30 2026): as wide as "New type" or as what is written */
+.stinp::before,.stinp::after{content:"New type";height:0;overflow:hidden;visibility:hidden;white-space:pre;padding-right:2px}.stinp::after{content:attr(data-v)}
+.form .stchips .stinp input{position:absolute;left:11px;top:0;width:calc((100% - 22px)/.9375);height:30px;min-height:0;margin:0;padding:0;border:0;border-radius:0;outline:0;box-shadow:none;background:none;color:var(--ink);caret-color:var(--accv);font:inherit;font-size:16px;font-weight:600;line-height:30px;text-align:left;transform:scale(.9375);transform-origin:0 50%}/* 16px drawn as 15px like in the chips: under 16px the iPhone zooms in */
+.form .stchips .stinp input::placeholder{color:var(--muted);opacity:1}
 .addmenu [hidden]{display:none!important}
 /* editor rows like the watch page's (Dec 22 2026): units after the value, picked values in the text colour, one Delete button size */
 .bub .form label .funit{flex:none;color:var(--muted);margin-left:-6px}
@@ -4645,7 +4648,7 @@ function askRef(){
 function stylesSync(){const el=$('#f_styles');if(!el)return;const on=el.value.split(',').map(x=>x.trim()).filter(Boolean);document.querySelectorAll('.stchip').forEach(b=>{const x=on.includes(b.dataset.style);b.classList.toggle('on',x);b.setAttribute('aria-pressed',x)})}
 document.addEventListener('click',e=>{const b=e.target.closest?.('.stchip:not(.stinp)');if(!b)return;e.preventDefault();const el=$('#f_styles');if(!el)return;
   if(b.hasAttribute('data-stadd')){/* Add: the chip turns into a small text box; Enter or leaving it adds the type */
-    const inp=document.createElement('input');inp.className='stchip stinp';inp.maxLength=24;inp.placeholder='New type';inp.setAttribute('enterkeyhint','done');inp.setAttribute('autocapitalize','words');b.replaceWith(inp);inp.focus();
+    const inp=document.createElement('input'),box0=document.createElement('span');box0.className='stchip stinp';box0.append(inp);inp.setAttribute('aria-label','New type');inp.maxLength=24;inp.placeholder='New type';inp.setAttribute('enterkeyhint','done');inp.setAttribute('autocapitalize','words');b.replaceWith(box0);inp.addEventListener('input',()=>box0.dataset.v=inp.value);inp.focus();
     let done=false;const fin=()=>{if(done)return;done=true;const v=inp.value.replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim();let on=el.value.split(',').map(x=>x.trim()).filter(Boolean);
       if(v){const known=allStyles(on).find(y=>y.toLowerCase()===v.toLowerCase())||v;if(!on.includes(known))on.push(known)}
       el.value=allStyles(on).filter(y=>on.includes(y)).join(', ');const box=inp.closest('.stchips');if(box)box.innerHTML=stChips(on);el.dispatchEvent(new Event('change',{bubbles:true}))};
