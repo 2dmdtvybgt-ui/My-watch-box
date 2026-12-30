@@ -328,6 +328,12 @@ def margins(p, ok):
     a = App(b, Site(), dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=full, photos={}), w=430, h=932, clock=datetime.datetime(2026, 12, 29, 10))
     for i, want in (('j1', 'Wear,Accuracy,Notes,buttons,Timeline'), ('j2', 'Wear,buttons,empty')):
         a.js("i=>{closeSheet();showDetail(i)}", i); a.wait(500); a.tap('#panel [data-dtab=journal]'); a.wait(200); r = a.js(J); ok(f'the buttons stand right above the Timeline ({want})', r[0] == want, r); ok('  the same gap above and below them', abs(r[1] - r[2]) < 1, r)
+    # Delete behind a swiped row: as far from the card's bottom (in the Timeline also top) as from its right side (owner, Dec 30 2026)
+    DEL = """([row,card])=>{const R=[...document.querySelectorAll(row)].filter(e=>e.offsetWidth),c=document.querySelector(card).getBoundingClientRect(),b=e=>e.querySelector('.jdel').getBoundingClientRect(),z=b(R.at(-1)),n=[c.right-z.right,c.bottom-z.bottom];if(card.includes('jlist'))n.push(b(R[0]).top-c.top);return n.map(v=>Math.round(v*10)/10)}"""
+    a.js("i=>{closeSheet();showDetail(i)}", 'j1'); a.wait(500); a.tap('#panel [data-dtab=journal]'); a.wait(200); a.js("[...document.querySelectorAll('#panel .jlist .jrow:not([data-jev])')].forEach(e=>e.remove())"); r = a.js(DEL, ['#panel .jlist .jrow', '#panel .jlist']); ok('Delete is 16 from every edge of the Timeline', all(abs(x - 16) < .7 for x in r), r)
+    a.js("document.querySelector('#panel .cpane:nth-child(2) .hday.worn').click()"); a.wait(500); r = a.js(DEL, ['#panel .dwrow', '#panel .hcal']); ok('  and of the calendar in the Journal', all(abs(x - 16) < .7 for x in r), r)
+    a.js("closeSheet()"); a.wait(500); a.tab('analytics'); a.wait(200); a.js("document.querySelector('#analyticsView .cpane:nth-child(2) .hday.worn').click()"); a.wait(500); r = a.js(DEL, ['#analyticsView .dwrow', '#analyticsView .hcal']); ok('  and of the Wrist log', all(abs(x - 16) < .7 for x in r), r)
+    a.js("i=>{closeSheet();showDetail(i)}", 'j2'); a.wait(500); a.tap('#panel [data-dtab=journal]'); a.wait(200)
     a.tap('#panel [data-jadd]'); a.wait(400); ok('Add entry still asks what to add', a.js("!!document.querySelector('#jask')?.checkVisibility()")); ok('no errors', not a.errors, a.errors)
 
 

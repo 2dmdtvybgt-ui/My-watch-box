@@ -1817,7 +1817,8 @@ body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focu
 .mtsw[aria-checked="true"] i{transform:translateX(20px)}
 .mtsw:active i{width:33px}
 .mtsw[aria-checked="true"]:active i{transform:translateX(14px)}
-.hdaylist{overflow:hidden;overflow:clip;border-radius:0 0 22px 22px}/* swiped rows slide to the card edge, like the Journal, and are cut by its round corners too */
+.hdaylist{overflow:hidden;overflow:clip;border-radius:0 0 22px 22px;padding-bottom:8px}/* swiped rows slide to the card edge, like the Journal, and are cut by its round corners too; 8 + 8 in the row: Delete is 16 from the card's bottom as from its right side (owner, Dec 30 2026) */
+.jlist>.jrow[data-jev]:is(:first-child,:last-child)>.jin{min-height:68px}/* the same in the Timeline: 16 + Delete 36 + 16 */
 @supports (corner-shape: squircle){.hdaylist{corner-shape:squircle;border-radius:0 0 34px 34px}}
 /* Atomic time: day + date window at 3 o'clock, time zone above / date below the digital time (owner, Dec 19 2026) */
 .tgana text.tgadw{font:600 9px -apple-system,system-ui,sans-serif;letter-spacing:.06em;fill:var(--ink);text-anchor:middle}
