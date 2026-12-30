@@ -3924,7 +3924,7 @@ const wearTiles=w=>{const d=wornOf(w).filter(x=>x<=dkey(new Date())).sort();retu
 /* Only a worn day of the watch on the open page has changed (its calendar, Undo): the tiles and the calendar are redrawn alone, so nothing else on the page blinks */
 function wearOnly(was){const w=watches.find(x=>x.id===detailId),t=$('#panel .jtiles'),k=o=>JSON.stringify(Object.entries({...o,worn:0}).sort());
   if(!was||!w||!t||CW.w!==w.id||String(was.worn)===String(w.worn)||k(was)!==k(w))return false;t.innerHTML=wearTiles(w);calFlip(CW);return true}
-function showDetail(id,keep){
+function showDetail(id,keep,part){/* part: the section it opens on, Overview unless told otherwise */
   const w=watches.find(x=>x.id===id);if(!w)return closeSheet();detailId=id;
   /* Watch page in three parts (owner, Dec 15 2026): Overview (what it is at a glance + my piece), Specs (manufacturer data),
      Journal (what happened to it, newest first). A segmented switch under the title shows one part at a time. */
@@ -3969,7 +3969,7 @@ function showDetail(id,keep){
   if(!keep||CW.w!==id)calOwn(w);
   const jn=`${w.status==='wishlist'?'':`<div class="bub jwear"><h3>Wear</h3><div class="dtiles jtiles">${wearTiles(w)}</div>${calHtml([w],CW)}</div>`/* wear tiles on top of the Journal, like Overview's tiles (owner, Dec 16 2026) */}${w.status==='wishlist'?'':accChart(w)}${w.notes?`<div class="bub"><h3>Notes</h3><div class="jnote">${esc(w.notes)}</div></div>`:''}<div class="jbtns"><button class="jadd" data-jadd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button><button class="jadd jsvc" data-jsvc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add service date</button></div>${jr?`<div class="bub"><h3>Timeline</h3><div class="jlist">${jr}</div></div>`:'<div class="bub"><div class="jlist"><p class="jempty">Nothing here yet. Timegrapher measurements and services will show up here.</p></div></div>'}`;
   const jnW='<div class="bub"><div class="jlist"><p class="jempty">This watch is not in your collection yet.</p></div></div>'; /* wishlist: only a note in the Journal (owner, Dec 16 2026) */
-  if(!keep)window.DTAB='overview';const DT=window.DTAB||'overview';
+  if(!keep)window.DTAB=part||'overview';const DT=window.DTAB||'overview';
   const seg=`<div class="cseg dseg" role="radiogroup">${[['overview','Overview'],['specs','Specs'],['journal','Journal']].map(([k,l])=>`<button role="radio" aria-checked="${DT===k}" data-dtab="${k}">${l}</button>`).join('')}</div>`;
   const body=`${seg}<div class="dpane" data-dp="overview"${DT==='overview'?'':' hidden'}>${ov}</div><div class="dpane" data-dp="specs"${DT==='specs'?'':' hidden'}>${sp}</div><div class="dpane" data-dp="journal"${DT==='journal'?'':' hidden'}>${w.status==='wishlist'?jnW:jn}</div>`;
   openSheet(`<div class="phead nav">${backBtn()}<div class="titlerow"><div><div class="brand">${esc(w.brand)}</div><h2>${esc(w.model||'Untitled')}</h2>${w.ref?`<div class="pref">${esc(w.ref)}</div>`:''}</div><div class="hbtns"><button class="cmpbtn" data-compare aria-label="Compare with another watch" title="Compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/><path d="M19 7l-2.8 6.2a3 3 0 0 0 5.6 0z"/></svg></button><button class="editbtn" data-edit>Edit</button></div></div></div>
@@ -5391,7 +5391,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.hday){/* first tap picks the day and shows + on it, a second tap on it opens the sheet (owner) */if(HOME.day===t.dataset.hday)wsOpen();else{HOME.day=t.dataset.hday;render()}return}
   if(t.hasAttribute('data-wtmore')){HOME.wtMore=!HOME.wtMore;render();return}
   if(t.dataset.hrange){HOME.range=t.dataset.hrange;render();return}
-  if(t.dataset.hw){showDetail(t.dataset.hw);return}
+  if(t.dataset.hw){showDetail(t.dataset.hw,false,t.classList.contains('hbar')?'journal':'');return} /* a watch in Wrist time opens on its Journal, with its calendar (owner, Dec 30 2026) */
   if(t.dataset.svcw){showSvc(t.dataset.svcw);return} /* a planned service in the calendar: the watch's Journal */
   if(t.id==='priceBtn'){priceOpen=!priceOpen;t.classList.toggle('open',priceOpen);t.setAttribute('aria-expanded',String(priceOpen));$('#plist').classList.toggle('open',priceOpen);return}
   if(t.id==='viewBtn'){toggleMenu();return}

@@ -334,3 +334,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 30 2026: Delete behind a swiped row is as far from the card's bottom as from its right side, 16 (owner; it was 8): 8px under the calendar's day list, and in the Timeline the first and last row that can be deleted are 68px high (16 + 36 + 16).
 - Dec 30 2026: New type in the editor's Style is a chip to write in (owner approved a drawing): 30px capsule with an accent edge in the place of + Add, as wide as its text; it was a 44px field with square corners.
 - Dec 30 2026: Timegrapher: the gear is a question mark (owner's pick of four icons) and its page is called Guide; the card Phone correction / Calibrate with a quartz watch / Reset correction is gone, an older value in the phone or in a backup is ignored.
+- Dec 30 2026: a watch tapped in Wrist time opens on its Journal (its calendar), not on Overview (owner); every other place opens Overview as before.
