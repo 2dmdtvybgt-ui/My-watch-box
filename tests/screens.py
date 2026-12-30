@@ -80,11 +80,11 @@ CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu l
   let bg=st.length&&st[st.length-1][3]>=1?st.pop():px(getComputedStyle(document.body).backgroundColor);while(st.length)bg=over(st.pop(),bg);const a=lum(over(px(s.color),bg)),b=lum(bg),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),fs=parseFloat(s.fontSize),big=fs>=24||fs>=18.66&&+s.fontWeight>=700;if(c<(big?3:4.5)-.01)say('weak contrast',e,c.toFixed(2)+' "'+t.slice(0,24)+'"')}
  // every button is one of the kinds of docs/design.md "Buttons" (owner, Dec 29 2026: as few kinds and sizes as possible)
  {const bh=Math.min((W-96)/7,48),cal=Math.min((W-100)/7,49),near=(a,...v)=>v.some(b=>Math.abs(a-b)<.6),KINDS=[
-   ['.haddw,.ladd,.tgrun,.tgsave,.tgcheck,.tgxb,.bkbtn,.wtmore,.jadd,.cchg,.tgclear,.clink,.pgdel,.wact,.delwatch,.avgrp button,.tacts button,.nbtns button,.cbtns button,.dseg button,.cgo',[71,bh,cal],'17px 600','26px'],
+   ['.haddw,.ladd,.tgrun,.tgsave,.tgcheck,.tgxb,.bkbtn,.wtmore,.jadd,.cchg,.tgclear,.clink,.pgdel,.wact,.delwatch,.avgrp button,.tacts button,.nbtns button,.cbtns button,.dseg button,.cgo',[64,bh,cal],'17px 600','26px'],
    ['.sfilter button,.wtchips button,.stchip,.wyrs button,.jtypes button',[30],'15px 600',''],
    ['.lsort,.cnav,.wsplus',[bh,cal],'','26px'],
-   ['.editbtn',[bh],'17px 600',''],['.back,.cmpbtn,.hacts button,.morebtn,.pvx',[bh],'','']],
-  REST='.jdel,.cseg button,.seg button,.tabs button,#pkTab,.lens *,.card,.ghost-card,.hcard,.pcard,.stat,.prow,.wsrow,.cprow,.tgpkr,.svcr,.hbar,.dprow,.hday,.cym,.wsday,.pt,.cands [data-cand],.lsw,.hsh,.vmenu button,.addmenu button,.nrow,.form button,.avtxt,.wsdone,.tgpkh button,.pgsel,#toastBtn,.ejchk,.wsx,.pcpen,.pcav,.sw,.wcol button,.cambar button,.avcbar button,.pkx,.wsback';
+   ['.editbtn,.cambar [data-camlib]',[bh],'17px 600',''],['.back,.cmpbtn,.hacts button,.morebtn,.pvx,.cambar [data-camclose]',[bh],'','']],
+  REST='.jdel,.cseg button,.seg button,.tabs button,#pkTab,.lens *,.card,.ghost-card,.hcard,.pcard,.stat,.prow,.wsrow,.cprow,.tgpkr,.svcr,.hbar,.dprow,.hday,.cym,.wsday,.pt,.cands [data-cand],.lsw,.hsh,.vmenu button,.addmenu button,.nrow,.form button,.avtxt,.wsdone,.tgpkh button,.pgsel,#toastBtn,.ejchk,.wsx,.pcpen,.pcav,.sw,.wcol button,.shutter,.avcbar button,.pkx,.wsback';
   for(const b of document.querySelectorAll('button')){if(!seen(b)||b.closest('.lens'))continue;const k=KINDS.find(k=>b.matches(k[0])),c=getComputedStyle(b),h=b.offsetHeight&&b.getBoundingClientRect().height,t=(b.getAttribute('aria-label')||b.textContent).trim().slice(0,20);
    if(!k){if(!b.matches(REST))say('button of no kind',b,'"'+t+'"');continue}
    if(!near(h,...k[1])&&c.transform==='none'&&!(W<375&&b.matches('.ladd'))/* as high as the price beside it, two lines on the narrowest phone */)say('button of another height',b,h.toFixed(1)+' "'+t+'"');

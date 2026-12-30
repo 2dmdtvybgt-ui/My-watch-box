@@ -56,7 +56,7 @@ button:active{transform:scale(.96)}
 .wrap{max-width:1240px;margin:0 auto}
 /* Sold / Bought / Move to Collection and Delete watch side by side, as tall as the big Add watch (71 px) (owner, Dec 16 2026) */
 .wacts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
-.wacts>.wact,.wacts>.delwatch{height:71px!important;min-height:71px!important;margin:0!important;padding:0 10px;border-radius:0!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px;line-height:1.2}
+.wacts>.wact,.wacts>.delwatch{height:64px!important;min-height:64px!important;margin:0!important;padding:0 10px;border-radius:0!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px;line-height:1.2}
 .wacts>:only-child{grid-column:1/-1}
 </style>
 </head>
@@ -248,7 +248,7 @@ body.in-home main.band{padding-top:calc(var(--tg,28px) + 16px + var(--sat))}
 .sfilter{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1*var(--mx)) 14px;padding:2px var(--mx)}
 .sfilter:empty{display:none}
 .sfilter::-webkit-scrollbar{display:none}
-.sfilter button{flex:none;min-height:0;height:34px;padding:0 11px;margin:0;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap}
+.sfilter button{flex:none;min-height:0;height:34px;padding:0 11px;margin:0;border:0;border-radius:999px;background:var(--btn);color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap}
 .sfilter button[aria-pressed=true]{background:var(--accv);color:var(--accink)}
 .sfilter .sfclear{display:inline-flex;align-items:center;gap:5px}.sfilter .sfclear svg{width:14px;height:14px}
 .sfilter button:active{transform:scale(.95)}
@@ -259,7 +259,7 @@ body.in-home .ltl,body.in-analytics .ltl,body.in-profile .ltl,body.in-settings .
 .lsrow{display:flex;gap:8px;align-items:center;margin:0 0 12px}
 .lsortw{position:relative;flex:none}
 .lsfield input{font-size:16px}.lsfield input::placeholder{font-size:15px}.lsfield{gap:6px!important;padding:0 10px!important}
-.lsort{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;display:grid;place-items:center;background:var(--card);color:var(--ink);-webkit-mask-box-image:var(--sq) 100 / 26px}
+.lsort{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;display:grid;place-items:center;background:var(--btn);color:var(--ink);-webkit-mask-box-image:var(--sq) 100 / 26px}
 .lsort svg{width:22px;height:22px}
 .lsort:active{transform:scale(.94)}
 .lsortw .vmenu{top:52px}
@@ -342,7 +342,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
   -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);opacity:0;transition:opacity .2s}
 .lstick.stuck::before{opacity:1}
 #listTitle.ltl{margin:4px 0 8px!important}
-.hwlog{background:var(--tint)!important;color:var(--acct)!important}
+#homeView .haddw:not(.hwlog){background:var(--tint);color:var(--acct)}/* Wrist check is the main one on Home (owner, Dec 30 2026) */
 .haddw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .haddw svg{width:20px;height:20px}
 .haddw:active{transform:scale(.97);opacity:.9}
@@ -360,7 +360,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .cmbv:not(.live) .cpane:not(:nth-child(2)){height:0}
 .cmtv .cpane:not(:nth-child(2)){visibility:hidden}.cmtv.live .cpane{visibility:visible}
 .cmhead{display:grid;grid-template:var(--bh)/var(--bh) 1fr var(--bh);align-items:center;gap:8px;margin:0 0 12px}
-.cnav{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:var(--fill);color:var(--ink);display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.cnav{width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:var(--btn);color:var(--ink);display:grid;place-items:center;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .cnav svg{width:22px;height:22px}.cnav:active{transform:scale(.92)}
 .cnav:disabled{opacity:.3}
 .csegrow{display:flex;gap:8px;align-items:center;margin:0 0 14px}.csegrow .cseg{flex:1;margin:0;height:44px;box-sizing:border-box}
@@ -431,7 +431,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .hbars{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
 .wtseg{margin:0 0 10px}
 .wtchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px;padding:2px 0}
-.wtchips button{min-width:0;min-height:0;height:34px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;margin:0;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap}
+.wtchips button{min-width:0;min-height:0;height:34px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;margin:0;border:0;border-radius:999px;background:var(--btn);color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap}
 .wtchips button[aria-checked=true]{background:var(--accv);color:var(--accink)}
 .wtchips button:active{transform:scale(.95)}
 
@@ -561,7 +561,7 @@ dt{color:var(--muted);font-size:14px}
 <input type="file" id="addphoto" accept="image/*" style="display:none"><input type="file" id="labelphoto" accept="image/*" style="display:none"><input type="file" id="backphoto" accept="image/*" style="display:none">
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-label="Pick today’s watch"></div>
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pic" id="pvpic"></div></div>
-<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><svg class="camsvg" id="camsvg" aria-hidden="true"></svg><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose>Cancel</button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
+<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><svg class="camsvg" id="camsvg" aria-hidden="true"></svg><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" aria-label="Reference number" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="jask" role="dialog" aria-modal="true" aria-labelledby="jTitle"><div class="cbox"><h2 id="jTitle">Add to Journal</h2><div class="jtypes" id="jtypes"><button data-jt="service">Service</button><button data-jt="battery">Battery</button><button data-jt="note">Note</button></div><label class="pin jpin"><span>Date</span><input id="jdate" type="date"></label><label class="pin jpin jnotep"><span>Note</span><textarea id="jnote" rows="3" autocomplete="off" placeholder="Optional" maxlength="120"></textarea></label><div class="cbtns"><button id="jCancel">Cancel</button><button id="jOk" class="okb">Add</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Add to collection</h2><p id="pMsg"></p><div class="pin"><input id="pricein" aria-label="Price paid" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Add</button></div></div></div>
@@ -698,7 +698,7 @@ button:active{transform:scale(.97)}
 .cbox h2{font-size:17px;font-weight:600;margin-bottom:6px}
 .cbox p{font-size:15px;color:var(--ink);opacity:.8;margin-bottom:18px}
 .cbtns button{min-height:48px}
-.cbtns button{background:var(--fill);color:var(--ink)}
+.cbtns button{background:var(--btn);color:var(--ink)}
 .cbtns .okb{background:var(--accv);color:var(--accink)}
 .cbtns .del{background:var(--del);color:#fff}
 @supports (-webkit-mask-box-image: none){.cbox{--sqe:34px}}
@@ -760,7 +760,7 @@ button:active{transform:scale(.97)}
 .notice{display:flex;flex-direction:column;gap:12px;background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px}
 .notice b{display:block;font-size:17px;margin-bottom:3px}
 .notice span{display:block;font-size:15px;color:var(--muted);line-height:1.35}
-.nbtns{display:flex;gap:12px}.nbtns button{flex:1;padding:0 10px;border:0;border-radius:0;background:var(--fill);color:var(--ink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}.nbtns .pri{background:var(--accv);color:var(--accink)}
+.nbtns{display:flex;gap:12px}.nbtns button{flex:1;padding:0 10px;border:0;border-radius:0;background:var(--btn);color:var(--ink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}.nbtns .pri{background:var(--accv);color:var(--accink)}
 #notice:empty{display:none}
 body.in-settings #notice{display:none}
 .bub .form>div.full>span.lastb{color:var(--muted)}
@@ -1008,7 +1008,7 @@ html,body{overflow-x:clip;max-width:100%}
 
 /* Clear Liquid Glass for the floating top buttons (like native iOS 26 apps): what is behind stays visible, only lightly
    softened and brightened, with a thin sharp light rim; no frosted look, no soft glow. */
-.morebtn,.bar .seg,.pview:not(.zoomed) .pvx,.panel>.phead .back,.panel>.phead .editbtn,.panel>.phead .cmpbtn,.panel>.phead .hacts button:not(.pri){
+.morebtn,.bar .seg,.pview:not(.zoomed) .pvx,.panel>.phead .back,.panel>.phead .editbtn,.panel>.phead .cmpbtn,.panel>.phead .hacts button:not(.pri),.cambar [data-camclose],.cambar [data-camlib]{
   background:light-dark(rgba(255,255,255,.22),rgba(44,44,48,.32))!important;
   -webkit-backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;backdrop-filter:blur(2.5px) saturate(1.8) brightness(1.08)!important;
   box-shadow:inset 1.2px 1.2px 0 -.2px light-dark(rgba(255,255,255,.9),rgba(255,255,255,.45)),inset -1px -1px 0 -.2px light-dark(rgba(255,255,255,.45),rgba(255,255,255,.18)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.14)),0 4px 16px rgba(0,0,0,.16)!important}
@@ -1154,7 +1154,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .stylesrow{display:block!important;padding:11px 0 13px!important}
 .stylesrow>span{display:block;margin-bottom:9px}
 .stchips{display:flex;flex-wrap:wrap;gap:8px}
-.stchip{height:32px;min-height:0;padding:0 11px;margin:0;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:transform .15s}
+.stchip{height:32px;min-height:0;padding:0 11px;margin:0;border:0;border-radius:999px;background:var(--btn);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:transform .15s}
 .stchip:active{transform:scale(.94)}
 .stchip.on{background:var(--accv);color:var(--accink)}
 
@@ -1175,7 +1175,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .camhint{position:absolute;left:0;right:0;top:calc(var(--sat) + 28px);margin:0;text-align:center;font-size:17px;font-weight:600;text-shadow:0 1px 6px #000a;padding:0 24px}
 .cambar{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 28px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px}
 .cambar button{background:none;border:0;color:#fff;font:inherit;font-size:17px;padding:12px 4px}
-.cambar [data-camclose]{justify-self:start}.cambar [data-camlib]{justify-self:end}
+.cambar [data-camclose]{justify-self:start;display:grid;place-items:center;width:var(--bh);height:var(--bh);min-height:0;padding:0;border-radius:50%;color-scheme:dark}.cambar [data-camlib]{justify-self:end;height:var(--bh);min-height:0;padding:0 18px;border-radius:999px;font-weight:600;color-scheme:dark}.cambar svg{width:24px;height:24px}@media (max-width:374px){.cambar{padding:0 16px}.cambar [data-camlib]{padding:0 12px;font-size:15px}}
 .cambar .shutter{width:74px;height:74px;border-radius:50%;padding:0;background:#fff;box-shadow:0 0 0 4px #000,0 0 0 7px #fff}
 .cambar .shutter:active{transform:scale(.92)}
 .cambar .shutter:disabled{opacity:.4}
@@ -1318,8 +1318,8 @@ body.in-analytics .navbar{display:none!important}
 .lstats{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important}
 body.in-home .lstats,body.in-analytics .lstats,body.in-profile .lstats,body.in-settings .lstats{display:none!important}
 .lstats>.plist{grid-column:1/-1}
-.lstats .stat.main{min-height:71px;grid-column:auto!important;width:auto!important;margin:0!important;padding:14px 16px!important;justify-content:center}
-.lstats .stat.main .pchev{position:absolute!important;top:12px!important;right:12px!important;width:16px!important;height:16px!important;margin:0!important}
+.lstats .stat.main{min-height:64px;grid-column:auto!important;width:auto!important;margin:0!important;padding:8px 16px!important;justify-content:center}
+.lstats .stat.main .pchev{position:absolute!important;top:11px!important;right:12px!important;width:16px!important;height:16px!important;margin:0!important}
 .lstats .stat.main span{padding-right:18px}
 .lstats .stat.main b{font-size:22px;white-space:nowrap;overflow:hidden;max-width:100%}
 .lstats .stat.main span{font-size:14px}
@@ -1338,7 +1338,7 @@ button.wsrow .wsplus{pointer-events:none}
 /* Home (owner): big Add watch / Wrist check buttons as tall as the list page's Add watch + price row; the small ones in the
    sticky header only fade in once it has stuck (absolute, so nothing jumps) */
 #homeView .hbig{margin:16px 0 0;gap:12px}
-#homeView .hbig .haddw{height:71px!important;min-height:71px!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px}
+#homeView .hbig .haddw{height:64px!important;min-height:64px!important;--sqe:26px;-webkit-mask-box-image:var(--sq) 100 / 26px}
 #homeView .hstick>.hbtns2{position:absolute;left:0;right:0;top:calc(100% + 12px);margin:0;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s}
 #homeView .hstick.stuck>.hbtns2{opacity:1;pointer-events:auto}
 #homeView .hstick.stuck::before{bottom:calc(-12px - var(--sbgap) - var(--bh))!important}
@@ -1406,7 +1406,7 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
 .tgbar i{display:block;height:100%;border-radius:3px;background:var(--accv);transform-origin:left;transform:scaleX(0);transition:transform .3s}
 
-.tgrun{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:71px;margin:0;border:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0!important}
+.tgrun{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:64px;margin:0;border:0;background:var(--accv);color:var(--accink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px;border-radius:0!important}
 .tgrun svg{width:22px;height:22px}.tgrun.stop{background:var(--tint);color:var(--acct)}.tgrun:disabled{opacity:.5}
 .tgtrace{display:block;width:100%;height:190px;margin-top:10px}
 .tgbub{margin-top:26px}
@@ -1417,7 +1417,7 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgtab th,.tgtab td{padding:7px 0;text-align:right;border-top:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);font-weight:400;white-space:nowrap}
 .tgtab th:first-child{text-align:left;color:var(--ink)}.tgtab tr:first-child th{border-top:0;color:var(--muted);font-size:12px;padding-top:0}
 .tgtab td{color:var(--ink)}.tgtab .sum th,.tgtab .sum td{font-weight:600}
-.tgclear[hidden]{display:none}.tgclear{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);min-height:0;margin:12px 0 0;padding:0 12px;border:0;border-radius:0;background:var(--card);color:var(--ink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
+.tgclear[hidden]{display:none}.tgclear{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);min-height:0;margin:12px 0 0;padding:0 12px;border:0;border-radius:0;background:var(--btn);color:var(--ink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .tgcv{color:var(--muted);font-variant-numeric:tabular-nums}
 
 .tgbub .tgclock{margin:0 0 12px!important}
@@ -1575,7 +1575,7 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgtin .tgtrace{height:120px}
 .tgact{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tgact .tgrun{min-width:0;padding:0 8px;gap:6px}
-.tgact .tgsave{margin:0!important;height:71px;flex-direction:column;gap:0;line-height:1.15;min-width:0;padding:0 8px}
+.tgact .tgsave{margin:0!important;height:64px;flex-direction:column;gap:0;line-height:1.15;min-width:0;padding:0 8px}
 .tgact .tgsave small{font-size:13px;font-weight:500;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tgact .tgrun.stop small{padding-left:8px!important;margin-left:2px!important}
 .tgposb #tgTable{margin-top:0}
@@ -1703,7 +1703,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .jadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--bh);min-height:0;margin:12px 0 0;padding:0;border:0;border-radius:0;background:var(--tint);color:var(--acct);font:inherit;font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .jadd svg{width:18px;height:18px}
 .jtypes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}
-.jtypes button{height:30px;padding:0 11px;border-radius:15px;border:0;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;font-weight:600;min-height:0!important}
+.jtypes button{height:30px;padding:0 11px;border-radius:15px;border:0;background:var(--btn);color:var(--ink);font:inherit;font-size:15px;font-weight:600;min-height:0!important}
 .jtypes button[aria-pressed=true]{background:var(--accv);color:var(--accink)}
 .jpin{margin:0 0 10px}.jpin span{flex:none;font-size:17px;color:var(--ink)}
 .jpin input{text-align:right;font-size:17px}
@@ -1714,7 +1714,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 #jask .cbtns{margin-top:6px}
 /* Overview / Specs / Journal as three separate, bolder buttons (owner, Dec 15 2026 22:00) */
 .cseg.dseg{background:transparent!important;padding:0!important;gap:8px;border-radius:0}
-.cseg.dseg button{height:100%;padding:0;border-radius:0;background:var(--card);color:var(--ink);font-size:17px;font-weight:600;box-shadow:none!important;-webkit-mask-box-image:var(--sq) 100 / 26px;transition:background .2s,color .2s}
+.cseg.dseg button{height:100%;padding:0;border-radius:0;background:var(--btn);color:var(--ink);font-size:17px;font-weight:600;box-shadow:none!important;-webkit-mask-box-image:var(--sq) 100 / 26px;transition:background .2s,color .2s}
 .cseg.dseg button[aria-checked=true]{background:var(--accv)!important;color:var(--accink)!important}
 .dtile .dtl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0}
 .dtile .dtl>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1916,13 +1916,13 @@ body.meetup #f_paid:not(:focus)~.funit,body.meetup #f_retail:not(:focus)~.funit{
 .bub .form label select{color:var(--ink)}
 .bub .form label select:has(option[value=""]:checked){color:var(--muted)}
 .form textarea,.bub .form label.full textarea{resize:none;field-sizing:content}
-.delwatch{height:71px!important;min-height:71px!important;margin:48px 0 var(--sab);--sqe:26px!important;-webkit-mask-box-image:var(--sq) 100 / 26px!important}
+.delwatch{height:64px!important;min-height:64px!important;margin:48px 0 var(--sab);--sqe:26px!important;-webkit-mask-box-image:var(--sq) 100 / 26px!important}
 .dpane>.pgal{margin-top:0}
 .bub .form label input:focus-visible,.bub .form label select:focus-visible,.bub .form label textarea:focus-visible{outline:none}/* a form row shows the caret, no cut-off frame */
 /* one title row height on every page (= the round button next to it), so the title and the first card never jump between tabs (Dec 22 2026) */
 .lstick>.ltn,.atitle .ltn{line-height:var(--th)!important}
 /* Readable and easy to tap (Dec 22 2026): --del / --delt = red fill / red text, --acct = accent text on an accent tint; all at least 4.5 : 1 */
-:root{--tint:color-mix(in srgb,var(--accv) 14%,var(--card));--del:#DE2D26;--delt:light-dark(#D70015,#FF453A);--acct:light-dark(color-mix(in srgb,var(--acc) 80%,#000),var(--acc))}
+:root{--tint:color-mix(in srgb,var(--accv) 14%,var(--card));--btn:light-dark(rgba(120,120,128,.2),rgba(120,120,128,.36));/* grey of every calm button, always a step lighter than what it lies on */--del:#DE2D26;--delt:light-dark(#D70015,#FF453A);--acct:light-dark(color-mix(in srgb,var(--acc) 80%,#000),var(--acc))}
 /* Dialogs (Dec 24 2026): their see-through grey takes contrast away, so the accent text on their buttons and the grey labels are a bit stronger there */
 :root{--accd:light-dark(color-mix(in srgb,var(--acc) 78%,#000),color-mix(in srgb,var(--acc) 82%,#fff))}
 .cbox{--muted:light-dark(rgba(60,60,67,.9),rgba(235,235,245,.72))}.cbtns{--acc:var(--accd)}
@@ -2006,10 +2006,10 @@ html:not(.kbd) :focus{outline:none}
    Chrome cuts the area off on buttons with a squircle mask (they are at least 42 px high on a 390 px phone anyway); Safari not checked. */
 :root{--tp:min(0px,calc((var(--bh) - 44px)/2))}
 :where(.haddw,.lstats .ladd,.nbtns button,.cbtns button,.cseg button,.avgrp button,.bkbtn,.cchg,.cgo,.tacts button,.wtmore,.tgcheck,.tgxb,.jadd,.pgdel,.tgclear,.tgpkh button,.clink,.wsdone,.avtxt,.jtypes button,.ejchk,.lnk,#toastBtn,.wssearch,.csearch,
-  .morebtn,.back,.cmpbtn,.editbtn,.hacts button,.cnav,.lsort,.pvx,.wsx){position:relative}
+  .morebtn,.back,.cmpbtn,.editbtn,.hacts button,.cnav,.lsort,.pvx,.wsx,.cambar [data-camclose],.cambar [data-camlib]){position:relative}
 .haddw::after,.nbtns button::after,.cbtns button::after,.cseg button::after,.avgrp button::after,.bkbtn::after,.cchg::after,.cgo::after,.tacts button::after,.wtmore::after,.tgcheck::after,.tgxb::after,.jadd::after,.pgdel::after,.clink::after,.wsdone::after,.wssearch::after,.csearch::after,
 .seg button::after,.jtypes button::after,.tgclear::after,.tgpkh button::after,.avtxt::after,#toastBtn::after,.lnk::after,.ejchk::after,.mtsw::after{content:"";position:absolute;inset:var(--tp) 0}
-:where(.morebtn:not(#sOpen),.back,.cmpbtn,.editbtn,.hacts button,.cnav,.lsort,.pvx,.wsx)::after{content:"";position:absolute;inset:var(--tp) max(var(--tp),-5px)}
+:where(.morebtn:not(#sOpen),.back,.cmpbtn,.editbtn,.hacts button,.cnav,.lsort,.pvx,.wsx,.cambar [data-camclose],.cambar [data-camlib])::after{content:"";position:absolute;inset:var(--tp) max(var(--tp),-5px)}
 .panel>.phead.nav .hbtns .editbtn{position:relative;inset:auto!important}/* it stays where the row puts it */
 .wssearch::after,.csearch::after{z-index:-1}/* behind the text field, so a tap still puts the cursor where it lands */
 .seg button::after{inset:calc(var(--tp) - 5px) 0}.cseg:not(.dseg) button::after{inset:calc(var(--tp) - 4px) 0}
@@ -2026,12 +2026,12 @@ html:not(.kbd) :focus{outline:none}
 .bub .form>.dfield:has(+.wyrs){border-bottom:0}
 .bub .form>.wyrs{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 0 12px;margin-top:-2px;border-bottom:.5px solid var(--line)}
 .wyrs span{flex:1;min-width:0;font-size:15px;color:var(--muted);white-space:nowrap}
-.wyrs button{position:relative;flex:none;height:30px;min-height:0;padding:0 11px;margin:0;border:0;border-radius:15px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;transition:transform .15s}
+.wyrs button{position:relative;flex:none;height:30px;min-height:0;padding:0 11px;margin:0;border:0;border-radius:15px;background:var(--btn);color:var(--ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;transition:transform .15s}
 .wyrs button:active{transform:scale(.94)}.wyrs button::after{content:"";position:absolute;inset:-7px -4px}
 .wyrs button[aria-pressed=true]{background:var(--accv);color:var(--accink)}
 .bub dl>dd small{display:block;font-size:13px;line-height:17px;margin-top:2px}
 .nwt{display:flex;gap:14px}.nwt>div{flex:1;min-width:0}.nwar .hthumb{display:grid;width:64px;height:64px}
-.avgrp .avno{background:var(--fill);color:var(--ink)}
+.avgrp .avno{background:var(--btn);color:var(--ink)}
 /* The title of Collection and Sold opens a small menu (owner, Dec 27 2026: five icons in the tab bar, Sold under Collection). The room for the title = the row without the view switch and Compare */
 .lstick>.ltn{padding-right:calc(2*clamp(38px,calc(11.2*var(--vw)),44px) + var(--bh) + 28px)}
 .lsw{position:relative;display:inline-flex;align-items:center;height:var(--th);min-height:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -2048,11 +2048,11 @@ html:not(.kbd) :focus{outline:none}
 .accsvg .accl{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.accsvg circle{fill:var(--acc);stroke:var(--card);stroke-width:2;transition:r .2s}.accsvg circle.on{r:7px}
 .accg{fill:light-dark(#34C759,#30D158);opacity:.17}.accs{fill:var(--ink);font-weight:600}
 .accr{display:flex;align-items:center;gap:6px;margin:8px 0 4px;font-size:13px;color:var(--muted)}.accr i{width:14px;height:10px;border-radius:3px;background:color-mix(in srgb,light-dark(#34C759,#30D158) 30%,transparent)}
-/* Pick today's watch (owner, Dec 27 2026). The button: 34 px high, in the middle, 12 px above the menu (24 + 64 + 12 = 100 px from the bottom). The card stands at the same place, as wide
+/* Pick today's watch (owner, Dec 27 2026). The button: 30 px high, in the middle, 12 px above the menu (24 + 64 + 12 = 100 px from the bottom). The card stands at the same place, as wide
    as everything on Home (16 px from the display's edges); the photo is as big as on the watch page (70 % of that), so 15 % is left on each side of it (--pkg); the same gap
    is above the photo and under the buttons. Its background is solid (owner) */
-#pkTab{position:fixed;z-index:5;bottom:100px;left:0;right:0;width:max-content;max-width:calc(calc(100*var(--vw)) - 32px);height:34px;min-height:34px;margin:0 auto;padding:0 17px 0 14px;display:flex;align-items:center;gap:7px;font:inherit;font-size:15px;font-weight:600;line-height:34px;color:var(--acct);white-space:nowrap;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .35s var(--spring)}
-#pkTab b,.pklab b{font-weight:600}#pkTab::after{content:"";position:absolute;inset:-5px 0}#pkTab:active{filter:brightness(.96)}
+#pkTab{position:fixed;z-index:5;bottom:100px;left:0;right:0;width:max-content;max-width:calc(calc(100*var(--vw)) - 32px);height:30px;min-height:30px;margin:0 auto;padding:0 13px 0 11px;display:flex;align-items:center;gap:7px;font:inherit;font-size:15px;font-weight:600;line-height:30px;color:var(--acct);white-space:nowrap;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .35s var(--spring)}
+#pkTab b,.pklab b{font-weight:600}#pkTab::after{content:"";position:absolute;inset:-7px 0}#pkTab:active{filter:brightness(.96)}
 #pkTab[hidden]{display:none}#pkTab i,.pklab i{flex:none;display:block;width:18px;height:18px}#pkTab svg,.pklab svg{display:block;width:100%;height:100%}
 /* a thicker glass than the menu's: its blue text has to be readable over any photo */
 #pkTab,.pkc{background:light-dark(rgba(250,250,252,.88),rgba(38,38,42,.9))!important;-webkit-backdrop-filter:blur(24px) saturate(190%)!important;backdrop-filter:blur(24px) saturate(190%)!important}
@@ -2065,7 +2065,7 @@ body.in-home .toast{bottom:max(calc(120px + var(--sab)),146px)}
 @keyframes pkIn{from{opacity:0}}@keyframes pkOut{to{opacity:0}}
 .pkc{position:absolute;left:50%;bottom:100px;width:calc(var(--pks) + 2*var(--pkg));margin-left:calc(var(--pks)/-2 - var(--pkg));border-radius:34px;overflow:hidden;outline:0;transition:none}
 .pkbg{position:absolute;inset:0;background:light-dark(#F2F2F7,#1C1C1E);animation:pkIn .16s backwards}.shut .pkbg,.logged .pkbg{animation:pkOut .3s both}
-.pklab{position:absolute;z-index:1;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;line-height:34px;color:var(--acct);white-space:nowrap;opacity:0;pointer-events:none}
+.pklab{position:absolute;z-index:1;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;line-height:30px;color:var(--acct);white-space:nowrap;opacity:0;pointer-events:none}
 .open .pklab{animation:pkLab .14s both}@keyframes pkLab{from{opacity:1}to{opacity:0}}.shut .pklab,.logged .pklab{opacity:1;animation:pkIn .2s .14s backwards}
 .logged .pklab{left:50%;right:auto;width:max-content;max-width:calc(calc(100*var(--vw)) - 64px);transform:translateX(-50%);padding:0 13px 0 6px;color:var(--ink)}.logged .pklab b{overflow:hidden;text-overflow:ellipsis}.logged .pklab i{color:var(--acc)}
 .pkth{flex:none;width:24px;height:24px;margin-right:2px;border-radius:50%;overflow:hidden;background:var(--card)}.pkth>*{display:block;width:100%;height:100%;object-fit:cover}
@@ -2628,7 +2628,7 @@ function pkOpen(){
   el.innerHTML=`<button class="pkx" data-pkclose aria-label="Close" tabindex="-1"></button><div class="pkc glass"><div class="pkbg"></div><div class="pklab" aria-hidden="true">${lab}</div><div class="pkin"><div class="pksq" aria-hidden="true"><div class="pkr"></div></div><p class="pkp">Picking…</p><div class="pkres"><div class="pkn" aria-live="polite"></div><div class="avgrp"><button data-pkwear>Wear today</button><button class="avno" data-pkmore>Another</button></div></div></div></div>`;
   el.className='pick open spin';pkName();
   const c=el.querySelector('.pkc'),f=c.getBoundingClientRect();
-  c.animate([pkBox(r,17),pkBox(f,34)],{duration:460,easing:'cubic-bezier(.3,1.18,.4,1)'});
+  c.animate([pkBox(r,15),pkBox(f,34)],{duration:460,easing:'cubic-bezier(.3,1.18,.4,1)'});
   pkSpin()}
 const pkBox=(r,a)=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',marginLeft:'0px',borderRadius:a+'px'});
 /* brand, model and the last time like the title of the watch page; a long model gets smaller until it takes two lines at most */
@@ -2663,7 +2663,7 @@ function pkClose(w){
   if(w)lab.innerHTML=`<span class="pkth">${picHtml(w)}</span><b>${esc(w.model||wname(w))}</b><i>${PKOK}</i>`;
   el.className='pick '+(w?'logged':'shut');for(const x of el.children)x.inert=true;
   const wd=w?Math.min(lab.scrollWidth,innerWidth-64):0,r=w||!t||t.hidden?{left:(innerWidth-(wd||34))/2,top:f.bottom-34,width:wd||34,height:34}:t.getBoundingClientRect();
-  const a=c.animate([pkBox(f,34),pkBox(r,17)],{duration:360,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}),run=PK.run;
+  const a=c.animate([pkBox(f,34),pkBox(r,15)],{duration:360,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}),run=PK.run;
   const end=()=>{if(PK.run!==run)return;PK.out=false;el.className='pick';el.innerHTML='';$('#pkTab')?.classList.remove('off')};
   a.finished.then(()=>{if(!w)return end();PK.t=setTimeout(()=>{if(PK.run!==run)return;c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(22px) scale(.85)'}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(end,end)},1300)},end)}
 function pkHide(){

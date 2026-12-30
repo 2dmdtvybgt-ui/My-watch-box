@@ -400,7 +400,7 @@ def pick(p, ok):
         for i in range(9): a.cdp.send('Input.dispatchTouchEvent', dict(type='touchStart' if i == 0 else 'touchMove', touchPoints=[dict(x=x0 + (x1 - x0) * i / 8, y=y0 + (y1 - y0) * i / 8)])); a.wait(16)
         r = a.text('#pkTab b'); a.cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[])); a.wait(150); return r
     # the button and the title
-    t = box('#homeView .ltitle'); k = box('#pkTab'); d = box('#dock'); ok('the button sits 12 px above the menu, in the middle, with an icon', k and round(k[1] + k[3]) == round(d[1]) - 12 and k[3] == 34 and abs(k[0] + k[2] / 2 - 195) < 1 and box('#pkTab svg'), [k, d])
+    t = box('#homeView .ltitle'); k = box('#pkTab'); d = box('#dock'); ok('the button sits 12 px above the menu, in the middle, with an icon', k and round(k[1] + k[3]) == round(d[1]) - 12 and k[3] == 30 and abs(k[0] + k[2] / 2 - 195) < 1 and box('#pkTab svg'), [k, d])
     a.js("document.querySelector('#scr').scrollTop=60"); a.wait(400); ok('scrolling takes it away', not there()); a.js("document.querySelector('#scr').scrollTop=0"); a.wait(400); ok('  and back', there())
     a.tab('collection'); ok('it is only on Home', not there()); a.tab('home'); ok('  and back there', there()); a.js("document.querySelector('#hq').focus()"); a.type('#hq', 'one'); a.wait(300); ok('not while searching', not there()); a.type('#hq', ''); a.js("document.querySelector('#hq').blur()"); a.wait(300); ok('  the search is empty: there again', there())
     drag(300, 125, 80, 125); a.wait(700); ok('swiped to Collection: gone with Home', a.js("document.body.classList.contains('in-home')") is False and not there()); drag(80, 125, 300, 125); a.wait(900); ok('  swiped back: there', there() and box('#pkTab') == k, box('#pkTab'))
