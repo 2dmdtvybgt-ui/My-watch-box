@@ -33,7 +33,7 @@ Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own
 - Animate only transform/opacity/filter. Never animate on screen change, only on the user's action (no flashes).
 
 ## Gestures (all like iOS)
-- Pushed page (Profile, Timegrapher Settings): slides in from the right, Back button top-left, swipe from the left edge (≤24px) goes back.
+- Pushed page (Profile, Timegrapher Guide behind the round ? button): slides in from the right, Back button top-left, swipe from the left edge (≤24px) goes back.
 - Sheets: slide up, grabber, swipe down / Done / tap above closes.
 - Delete in lists: swipe row left → red rounded Delete button (`.jrow` / `.jin` / `.jdel`), row content slides to the card edge (clip on the card/list, not the row), cut by the card's round corners, Delete is 16px from the card's right side and as far from its bottom (and top) edge, tap Delete = delete at once + Undo toast.
 - Tab pages: swipe left/right anywhere (except areas with their own sideways gesture) moves to the next/previous tab-bar item; page follows the finger, rubber-bands at the ends.

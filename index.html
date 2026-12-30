@@ -1418,7 +1418,6 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgtab th:first-child{text-align:left;color:var(--ink)}.tgtab tr:first-child th{border-top:0;color:var(--muted);font-size:12px;padding-top:0}
 .tgtab td{color:var(--ink)}.tgtab .sum th,.tgtab .sum td{font-weight:600}
 .tgclear[hidden]{display:none}.tgclear{display:flex;align-items:center;justify-content:center;width:100%;height:var(--bh);min-height:0;margin:12px 0 0;padding:0 12px;border:0;border-radius:0;background:var(--btn);color:var(--ink);font-size:17px;font-weight:600;-webkit-mask-box-image:var(--sq) 100 / 26px}
-.tgcv{color:var(--muted);font-variant-numeric:tabular-nums}
 
 .tgbub .tgclock{margin:0 0 12px!important}
 .tgcheck:disabled{opacity:.5}
@@ -1508,14 +1507,9 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgh2{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px}
 .tgh2 .ltn{flex:1;min-width:0;width:auto!important}
 
-.tgtip{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease,ease),margin .35s;margin:0}
-.tgtip>div{overflow:hidden}
-.tgtip.open{grid-template-rows:1fr;margin:0 0 12px}
-.tgtip p{margin:0;padding:12px 16px;background:var(--card);font-size:15px;line-height:20px;color:var(--muted);-webkit-mask-box-image:var(--sq) 100 / 26px}
 /* more room between Signal / Stability and the Start button (owner, Dec 15 2026 18:15) */
 .tgbars{margin:16px 0 24px}
 
-#tgTip b{color:var(--ink)}
 .tgtw{margin:14px 4px 4px;font-size:15px;font-weight:600;color:var(--ink)}
 /* no status line; the running button shows the time and Stop (owner, Dec 15 2026 18:35) */
 .tgcard .tghead{display:none}
@@ -1523,14 +1517,14 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgrun.stop small{font-size:17px!important;font-weight:600!important;opacity:1!important;margin-left:6px!important;padding-left:12px;border-left:1.5px solid color-mix(in srgb,currentColor 35%,transparent)}
 /* Guide button and structured guide (owner, Dec 15 2026 18:36) */
 
-#tgGuide h4,#tgTip h4{margin:14px 0 6px;font-size:17px;font-weight:600;color:var(--ink)}
-#tgGuide ol,#tgGuide ul,#tgTip ol,#tgTip ul{margin:0;padding:0;list-style:none}
-#tgGuide li,#tgTip li{position:relative;padding-left:30px;margin:0 0 8px}
-#tgGuide li:last-child,#tgTip li:last-child{margin-bottom:0}
-#tgGuide ol,#tgTip ol{counter-reset:g}
-#tgGuide ol li,#tgTip ol li{counter-increment:g}
-#tgGuide ol li::before,#tgTip ol li::before{content:counter(g);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--accv);color:var(--accink);font-size:12px;font-weight:700;line-height:21px;text-align:center}
-#tgGuide ul li::before,#tgTip ul li::before{content:"";position:absolute;left:8px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+#tgGuide h4{margin:14px 0 6px;font-size:17px;font-weight:600;color:var(--ink)}
+#tgGuide ol,#tgGuide ul{margin:0;padding:0;list-style:none}
+#tgGuide li{position:relative;padding-left:30px;margin:0 0 8px}
+#tgGuide li:last-child{margin-bottom:0}
+#tgGuide ol{counter-reset:g}
+#tgGuide ol li{counter-increment:g}
+#tgGuide ol li::before{content:counter(g);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--accv);color:var(--accink);font-size:12px;font-weight:700;line-height:21px;text-align:center}
+#tgGuide ul li::before{content:"";position:absolute;left:8px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
 /* Time zone & Moon (owner, Dec 15 2026 18:42) */
 .tgxb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:var(--bh);min-height:0;margin:12px 0 0;padding:0 12px;border:0;background:var(--tint);color:var(--acct);font-size:17px;font-weight:600;border-radius:0;-webkit-mask-box-image:var(--sq) 100 / 26px}
 .tgxb svg{width:16px;height:16px;transition:transform .3s}
@@ -1584,8 +1578,6 @@ body.in-tg #tgView{display:block;animation:fadeUp .4s var(--ease) both}
 .tgact .tgsave span{white-space:nowrap}
 .tgact .tgrun.again .tgmic{display:none}
 /* Settings behind the title button, Guide inside Settings (owner, Dec 15 2026 19:02) */
-.tgsbub{margin:0!important}
-.tgsbub .form{margin:0}
 
 .tgguide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease,ease)}
 .tgguide.open{grid-template-rows:1fr}
@@ -1805,7 +1797,7 @@ body.in-profile #dock{transform:translateY(calc(100% + 40px));opacity:0;pointer-
 .tgpage{position:fixed;inset:0;z-index:500;overflow-y:auto;background:var(--bg);padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 28px);transform:translateX(100%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
 .tgpage.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1)}
 .tgpage .tgpbar{display:flex;margin:0 0 6px}.tgpage .ltitle{margin:0 0 14px}
-.tgpage .tgtip,.tgpage .tgguide{grid-template-rows:1fr;margin:0 0 12px}
+.tgpage .tgguide{grid-template-rows:1fr;margin:0 0 12px}
 /* Meetup mode: prices blur (owner, Dec 19 2026); animated only while the switch is flipped, never on a screen change */
 body.mnyanim .mny,body.mnyanim #f_paid,body.mnyanim #f_retail{transition:filter .45s cubic-bezier(.32,.72,0,1),opacity .45s}
 body.meetup .mny,body.meetup #f_paid:not(:focus),body.meetup #f_retail:not(:focus){filter:blur(7px);opacity:.85;-webkit-user-select:none;user-select:none}
@@ -3002,10 +2994,10 @@ function tgWorkerMain(){let E=null;onmessage=m=>{const d=m.data;
    status line under the title; a measuring card (status row with time and lift angle, RATE with a Settling / Stable pill,
    the big rate, a −20…+20 s/d scale, Amplitude / Beat error / Beat rate, Signal and Stability bars, a hint, Start /
    Stop / Measure again); a BEAT TRACE card; Positions; Settings; Atomic time. The engine runs in a Web Worker. */
-const TGM={run:false,cal:false,ctx:null,stream:null,node:null,wk:null,snap:null,hist:[],wake:null,raf:0,last:0,t0:0,t1:0,lvl:0,pos:'Dial up',saved:{},col:null,inline:null};
+const TGM={run:false,ctx:null,stream:null,node:null,wk:null,snap:null,hist:[],wake:null,raf:0,last:0,t0:0,t1:0,lvl:0,pos:'Dial up',saved:{},col:null,inline:null};
 const TG_POS=['Dial up','Dial down','Crown down','Crown up','Crown left','Crown right'];
 const TG_BPH=[0,14400,18000,19800,21600,25200,28800,36000];
-const tgPref=()=>({bph:TG_BPH.includes(prefs.tgBph)?prefs.tgBph:0,lift:prefs.tgLift>=20&&prefs.tgLift<=70?prefs.tgLift:52,cal:Number.isFinite(prefs.tgCal)?prefs.tgCal:0});
+const tgPref=()=>({bph:TG_BPH.includes(prefs.tgBph)?prefs.tgBph:0,lift:prefs.tgLift>=20&&prefs.tgLift<=70?prefs.tgLift:52});
 const tgSave=()=>{db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))};
 const sgn=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
@@ -3020,16 +3012,16 @@ function tgStab(){ /* Low / Fair / Good / Excellent from tg's buffer length and 
   const r=TGM.snap&&TGM.snap.S.res;if(!r)return 0;const h=TGM.hist,spr=h.length>2?Math.max(...h)-Math.min(...h):99;
   if(r.step>=3&&spr<.6)return 4;if(r.step>=2&&spr<1.5)return 3;if(r.step>=1)return 2;return 1}
 function tgSig(){const r=TGM.snap&&TGM.snap.S.res;if(!r)return TGM.run?Math.min(1,TGM.lvl*3)*.3:0;return Math.min(1,r.snr/14)}
-async function tgStart(cal){
+async function tgStart(){
   if(TGM.run)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia){toast('This browser can’t use the microphone.');return}
-  const ctx=new AC();TGM.ctx=ctx;TGM.cal=!!cal;TGM.out=null;TGM.okSince=0;TGM.warm=false;TGM.avg=[];TGM.run=true;TGM.snap=null;TGM.hist=[];TGM.t0=Date.now();tgPaintTG(true);
+  const ctx=new AC();TGM.ctx=ctx;TGM.out=null;TGM.okSince=0;TGM.warm=false;TGM.avg=[];TGM.run=true;TGM.snap=null;TGM.hist=[];TGM.t0=Date.now();tgPaintTG(true);
   try{
     /* every iPhone sound processing off (Safari turns echo cancellation on unless it is switched off explicitly); exact first, plain false if that is refused */
     try{TGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{exact:false},noiseSuppression:{exact:false},autoGainControl:{exact:false}}})}
     catch(e){if(e&&e.name==='NotAllowedError')throw e;TGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
     await ctx.resume();
-    const p=tgPref(),set=cal?{bphSet:7200,lift:p.lift,cal:0}:{bphSet:p.bph,lift:p.lift,cal:p.cal};
+    const p=tgPref(),set={bphSet:p.bph,lift:p.lift};
     try{const src=TGEngine.toString()+'\n'+tgWorkerMain.toString()+'\ntgWorkerMain();';
       const w=new Worker(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));
       w.onmessage=m=>{TGM.snap=m.data;tgHist()};w.postMessage({init:{fs:ctx.sampleRate,set}});TGM.wk=w}
@@ -3053,23 +3045,22 @@ function tgStop(){
   try{TGM.wake&&TGM.wake.release()}catch(e){}
   try{TGM.wk&&TGM.wk.terminate()}catch(e){}
   TGM.stream=TGM.node=TGM.ctx=TGM.wake=TGM.wk=TGM.inline=null;
-  if(TGM.cal){TGM.snap=null;TGM.hist=[]}
-  TGM.cal=false;tgPaintTG(true)}
+  tgPaintTG(true)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&TGM.run)tgStop()});
 function tgRunLoop(){cancelAnimationFrame(TGM.raf);const f=t=>{if(!TGM.run)return;if(t-TGM.last>100){TGM.last=t;tgPaintTG()}TGM.raf=requestAnimationFrame(f)};TGM.raf=requestAnimationFrame(f)}
 const STAB=['–','Low','Fair','Good','Excellent'],SIGW=v=>v>.75?'Excellent':v>.45?'Good':v>.2?'Fair':v>0?'Weak':'–';
 function tgPaintTG(full){
   const v=$('#tgView');if(!v||!v.dataset.v3)return;
   tgWheelSync();
-  const snap=TGM.snap,S=snap&&snap.S,R=S&&S.res&&!TGM.cal?S.res:null,p=tgPref(),st=tgStab(),sig=tgSig(),done=!TGM.run&&R;
+  const snap=TGM.snap,S=snap&&snap.S,R=S&&S.res?S.res:null,p=tgPref(),st=tgStab(),sig=tgSig(),done=!TGM.run&&R;
   const el=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
   /* lines */
   const secs=Math.round(((TGM.run?Date.now():TGM.t1||TGM.t0)-TGM.t0)/1000),tm=TGM.t0?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · `:'';
   /* auto stop (owner, Dec 15 2026): success once Stability is Excellent, or Good for 5 s in a row; failure after 60 s */
   /* owner, Dec 15 2026 19:37: the first 5 s are thrown away (the watch settles after being laid down / turned),
      success needs at least 20 s since Start, and the result is the average of the stable readings of the last 20 s */
-  if(TGM.run&&!TGM.cal&&!TGM.warm&&Date.now()-TGM.t0>=5000){TGM.warm=true;tgSend({reset:1});TGM.snap=null;TGM.hist=[];TGM.avg=[];TGM.okSince=0;return tgPaintTG(full)}
-  if(TGM.run&&!TGM.cal&&S&&TGM.warm){const now=Date.now();
+  if(TGM.run&&!TGM.warm&&Date.now()-TGM.t0>=5000){TGM.warm=true;tgSend({reset:1});TGM.snap=null;TGM.hist=[];TGM.avg=[];TGM.okSince=0;return tgPaintTG(full)}
+  if(TGM.run&&S&&TGM.warm){const now=Date.now();
     if(R&&st>=3){TGM.avg.push({t:now,rate:R.rate,amp:R.amp,be:R.be});TGM.avg=TGM.avg.filter(a=>a.t>=now-20000)}
     if(R&&st>=3){TGM.okSince=TGM.okSince||now;if(now-TGM.t0>=20000&&(st===4||now-TGM.okSince>=5000)){
       const A=TGM.avg,m=k=>{const v=A.map(a=>a[k]).filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((x,y)=>x+y,0)/v.length:R[k]};
@@ -3080,7 +3071,6 @@ function tgPaintTG(full){
   if(TGM.out&&!TGM.run){const o=TGM.out;
     if(o.ok){sub='Save it to a position below, or measure again.';head='Measurement successful';ic='ok'}
     else{sub=o.why==='silent'?'No ticks were heard. Press the watch closer to the microphone, in a quiet room, and try again.':'The reading kept moving. Hold the watch still in a quiet room and try again.';head=o.why==='silent'?'No ticks heard · try again':'Didn’t settle · try again';ic='fail'}}
-  else if(TGM.cal){sub='Calibrating with a quartz watch.';head=S&&S.res?`Calibrating · ${Math.min(60,secs)} of 60 s`:'Listening for the quartz watch…'}
   else if(!TGM.run&&!R){sub='Lay the watch on the bottom of your iPhone, then tap Start.';head='Ready to measure'}
   else if(TGM.run&&!R){sub='Listening… hold the watch still on the microphone.';head=S&&S.state==='track'?'Locking on…':'Listening…'}
   else if(st>=3){sub=done?'Reading finished.':'The reading is stable.';head='Stable · ready to save';ic='ok'}
@@ -3102,18 +3092,15 @@ function tgPaintTG(full){
   $('#tgSigB').style.transform=`scaleX(${sig})`;el('#tgSigL',TGM.run||R?SIGW(sig):'–');$('#tgSigL').dataset.l=sig>.45?'good':sig>.2?'fair':'low';
   $('#tgStaB').style.transform=`scaleX(${[0,.12,.45,.75,1][st]})`;el('#tgStaL',STAB[st]);$('#tgStaL').dataset.l=st>=3?'good':st===2?'fair':'low';
   /* button */
-  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`:(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.classList.toggle('again',!TGM.run&&!!(R||TGM.out));btn.disabled=TGM.cal;
+  const btn=$('[data-tgrun]');$('#tgRunL').textContent=TGM.run?`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`:(R||TGM.out)?'Measure again':'Start';btn.style.setProperty('--lv',Math.min(1,TGM.lvl*6).toFixed(2));btn.classList.toggle('stop',TGM.run);btn.classList.toggle('again',!TGM.run&&!!(R||TGM.out));
   const sv=$('[data-tgsave]');sv.disabled=!R||(TGM.run&&st<3);el('#tgSvP',TGM.pos);
-  const cb=$('[data-tgcal]');if(cb)cb.textContent=TGM.cal?'Stop calibrating':'Calibrate with a quartz watch';
-  if(TGM.cal&&S&&S.res&&secs>=60){const c=Math.round(-S.res.rate*100)/100;tgStop();
-    if(Math.abs(c)>30)toast('That didn’t look like a quartz watch. Try again.');else{prefs.tgCal=c;tgSave();toast(`Phone correction set to ${sgn(c,2)} s/d`)}}
   tgTrace();
-  if(full){const c=$('#tgCalv');if(c)c.textContent=sgn(p.cal,2)+' s/d';tgTable()}}
+  if(full)tgTable()}
 function tgCanvas(id){const c=$(id);if(!c)return null;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return{g,w,h}}
 function tgTrace(){ /* each dot is a beat's offset from a perfect watch over the last 30 s; rising = gaining */
   const C=tgCanvas('#tgTrace');if(!C)return;const{g,w,h}=C,col=TGM.col||(tgColors(),TGM.col),sec=30;
   const L=34,B=20,T=6,R=4,pw=w-L-R,ph=h-T-B;
-  const pts=TGM.snap&&!TGM.cal?TGM.snap.trace:[];
+  const pts=TGM.snap?TGM.snap.trace:[];
   let lo=0,hi=0;for(const q of pts){if(q.y<lo)lo=q.y;if(q.y>hi)hi=q.y}const mid=pts.length?(lo+hi)/2:0;
   const need=Math.max(Math.abs(hi-mid),Math.abs(lo-mid))*1.15,sc=[3,5,10,20,50,100].find(s=>s>=need)||100;
   const X=x=>L+(1+x/sec)*pw,Y=y=>T+ph/2-(y-mid)/sc*(ph/2);
@@ -3172,11 +3159,7 @@ function tgWheelSync(){
 function renderTG(){
   const el=$('#tgView');if(!el)return;
   if(!el.dataset.v3){el.dataset.v3=1;const p=tgPref();
-    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><span class="tgtbs"><button class="morebtn glass tgcog" data-tgpage aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></h2><div class="anpage"><div class="tgtip" id="tgTip"><div><div class="bub tgsbub"><div class="form">
-      <div class="full"><span>Phone correction</span><span class="tgcv" id="tgCalv"></span></div>
-      <div class="full"><button data-tgcal>Calibrate with a quartz watch</button></div>
-      <div class="full"><button data-tgcalreset>Reset correction</button></div></div></div></div></div>
-      <div class="tgguide" id="tgGuide"><div><div class="tgg">
+    el.innerHTML=`<h2 class="ltitle atitle ahd hstick tgh2"><span class="ltn">Timegrapher</span><span class="tgtbs"><button class="morebtn glass tgcog" data-tgpage aria-label="Guide" title="Guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 8.7a3.8 3.8 0 1 1 5.9 3.2c-1.4.9-2.2 1.7-2.2 3.4"/><path d="M12 19.5v.01" stroke-width="2.8"/></svg></button></span></h2><div class="anpage"><div class="tgguide" id="tgGuide"><div><div class="tgg">
 <h4>How to measure</h4>
 <div class="tggc">
 <div class="tggr"><i>1</i><span>Wind the watch fully</span></div>
@@ -3225,7 +3208,7 @@ function renderTG(){
         <div class="tgxc"><span>Moon phase</span><b id="tgxMoon">–</b><small id="tgxMoonS"></small></div>
         <div class="tgxc"><span>Next full moon</span><b id="tgxFull">–</b><small id="tgxFullS"></small></div>
       </div></div></div></div></div></div>`;
-    $('#tgbph').addEventListener('change',e=>{prefs.tgBph=+e.target.value;tgSave();if(TGM.run&&!TGM.cal){tgSend({set:{bphSet:prefs.tgBph},reset:1});TGM.hist=[]}tgPaintTG(true)});
+    $('#tgbph').addEventListener('change',e=>{prefs.tgBph=+e.target.value;tgSave();if(TGM.run){tgSend({set:{bphSet:prefs.tgBph},reset:1});TGM.hist=[]}tgPaintTG(true)});
     $('#tgposs').addEventListener('change',e=>{TGM.pos=e.target.value;tgPaintTG()});
     $('#tglift').addEventListener('change',e=>{prefs.tgLift=+e.target.value;tgSave();if(TGM.run)tgSend({set:{lift:prefs.tgLift}});tgPaintTG(true)});
     tgWheels();
@@ -3274,14 +3257,14 @@ async function tgSaveTo(id){
     if(TGM.run){tgSend({reset:1});TGM.t0=Date.now();TGM.warm=false}TGM.avg=[];TGM.snap=null;TGM.hist=[];TGM.out=null;TGM.t0=TGM.run?TGM.t0:0;tgPaintTG(true);
     toast(nx?`Saved to ${wname(w)}. Now switch position to ${nx.toLowerCase()}.`:`Saved to ${wname(w)}. All positions done.`,async()=>{const {id:__,...b}=w;b.tg=prev;await write(id,b)})}
   catch(e){toast('Could not save the measurement.')}}
-/* Timegrapher Settings + Guide: one round cogwheel button opens them as their own page that slides in from the right, like Profile (owner, Dec 19 2026) */
+/* Timegrapher Guide: the round ? button opens it as its own page that slides in from the right, like Profile (owner, Dec 19 2026; the phone correction left it on Dec 30) */
 function tgPageOpen(on){
   let pg=$('#tgPage');
   if(on){
-    if(pg&&document.querySelectorAll('#tgTip').length>1){pg.remove();pg=null}
-    if(!pg){pg=document.createElement('div');pg.id='tgPage';pg.className='tgpage';pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-label','Timegrapher settings');
-      pg.innerHTML='<div class="tgpbar hstick"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle hbt">Settings</h2><div class="tgpbody"></div>';
-      const b=pg.querySelector('.tgpbody');['#tgTip','#tgGuide'].forEach(q=>{const n=$(q);if(n)b.appendChild(n)});pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>{const b=pg.querySelector('.tgpbar');b.classList.toggle('stuck',pg.scrollTop>=30)},{passive:true});document.body.appendChild(pg)}
+    if(pg&&document.querySelectorAll('#tgGuide').length>1){pg.remove();pg=null}
+    if(!pg){pg=document.createElement('div');pg.id='tgPage';pg.className='tgpage';pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-label','Timegrapher guide');
+      pg.innerHTML='<div class="tgpbar hstick"><button class="morebtn glass pback" data-tgpback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle hbt">Guide</h2><div class="tgpbody"></div>';
+      const b=pg.querySelector('.tgpbody');b.appendChild($('#tgGuide'));pg.addEventListener('touchmove',e=>window.tgPgMove&&tgPgMove(e),{passive:false});pg.addEventListener('scroll',()=>{const b=pg.querySelector('.tgpbar');b.classList.toggle('stuck',pg.scrollTop>=30)},{passive:true});document.body.appendChild(pg)}
     void pg.offsetWidth;pg.style.transform='';pg.classList.add('open')}
   else if(pg){pg.style.transition='';pg.style.transform='';pg.classList.remove('open')}
 }
@@ -3299,11 +3282,9 @@ function tgClick(t){
   if(t.hasAttribute('data-tgpkx')){tgPickClose();return true}
   if(t.dataset.tgw){tgSaveTo(t.dataset.tgw);return true}
   if(t.hasAttribute('data-tgrun')&&$('#tgwp')?.dataset.for)tgWheelOpen($('#tgwp').dataset.for);
-  if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart(false);return true}
+  if(t.hasAttribute('data-tgrun')){TGM.run?tgStop():tgStart();return true}
   if(t.hasAttribute('data-tgsave')){tgPick();return true}
   if(t.hasAttribute('data-tgclear')){TGM.saved={};TGM.watch=null;tgPaintTG(true);return true}
-  if(t.hasAttribute('data-tgcal')){if(TGM.cal){tgStop();return true}if(TGM.run)tgStop();tgStart(true);return true}
-  if(t.hasAttribute('data-tgcalreset')){prefs.tgCal=0;tgSave();if(TGM.run&&!TGM.cal)tgSend({set:{cal:0}});tgPaintTG(true);toast('Phone correction reset');return true}
   return false}
 function renderAnalytics(){
   if(WS.open)queueMicrotask(renderWS);
@@ -5362,7 +5343,7 @@ async function importBackup(text){
   /* watches that stay here but aren't in the backup keep their value when the backup uses another currency */
   if(d.prefs&&CURR.includes(d.prefs.currency)&&d.prefs.currency!==(prefs.currency||'CZK')){const rest=watches.filter(w=>!done.has(w.id)&&(num(w.paid)>0||num(w.retail)>0));
     if(rest.length){const R=await getRates().catch(()=>null);if(R?.rates)for(const w of rest)await write(w.id,reprice(w,prefs.currency||'CZK',d.prefs.currency,R.rates)).catch(()=>{})}}
-  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift','tgCal'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(d.prefs.avatar))prefs.avatar=d.prefs.avatar;/* only a real picture, nothing else hidden in it */if(typeof d.prefs.name==='string')prefs.name=d.prefs.name.slice(0,40);if(typeof d.prefs.pick==='boolean')prefs.pick=d.prefs.pick;try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
+  if(d.prefs&&CURR.includes(d.prefs.currency)){prefs={...prefs,currency:d.prefs.currency};if([0,1,6].includes(d.prefs.weekStart))prefs.weekStart=d.prefs.weekStart;for(const k of['tgBph','tgLift'])if(Number.isFinite(d.prefs[k]))prefs[k]=d.prefs[k];if(typeof d.prefs.avatar==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(d.prefs.avatar))prefs.avatar=d.prefs.avatar;/* only a real picture, nothing else hidden in it */if(typeof d.prefs.name==='string')prefs.name=d.prefs.name.slice(0,40);if(typeof d.prefs.pick==='boolean')prefs.pick=d.prefs.pick;try{await db.doc('settings/prefs').set({...prefs})}catch(e){}}
   cleanPhotos().catch(()=>{});
   tab='collection';render();
   toast(done.size===list.length?`Restored ${done.size} watch${done.size===1?'':'es'}`:`Restored ${done.size} of ${list.length} watches`);

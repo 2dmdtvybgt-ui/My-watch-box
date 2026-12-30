@@ -393,7 +393,9 @@ def sound(path, rate, amp, bph=28800, lift=52, sec=24, fs=48000):
 def timegrapher(p, ok):
     """the whole way through the app: microphone → result → saved with a watch"""
     f = tempfile.mktemp(suffix='.wav'); sound(f, 6, 280); b, s = launch(p, '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-audio-capture={f}', '--autoplay-policy=no-user-gesture-required'), Site()
-    a = App(b, s, box()); a.tab('timegrapher'); a.tap('[data-tgrun]'); a.until('app.tg.snap?.S?.res', 25); a.wait(9000); r = a.js('(({rate,amp,be})=>({rate,amp,be,bph:app.tg.snap.S.bph}))(app.tg.snap.S.res)')
+    d = box(); d['prefs']['tgCal'] = 25  # a phone correction from an old backup: the app no longer has one (owner, Dec 30 2026)
+    a = App(b, s, d); a.tab('timegrapher'); a.tap('.tgcog'); a.wait(600); g = a.text('#tgPage'); ok('? opens the Guide, without the phone correction', a.text('#tgPage .ltitle') == 'Guide' and 'HOW TO MEASURE' in g.upper() and 'orrection' not in g and 'quartz' not in g, g[:80]); a.tap('[data-tgpback]'); a.wait(600)
+    a.tap('[data-tgrun]'); a.until('app.tg.snap?.S?.res', 25); a.wait(9000); r = a.js('(({rate,amp,be})=>({rate,amp,be,bph:app.tg.snap.S.bph}))(app.tg.snap.S.res)')
     ok('beat rate found', r['bph'] == 28800, r); ok('rate', abs(r['rate'] - 6) < 1.5, r); ok('amplitude', abs(r['amp'] - 280) < 15, r); ok('beat error', abs(r['be']) < .3, r); a.tap('[data-tgrun]'); a.wait(500)
     a.tap('[data-tgrun]'); a.wait(1500); on = a.js('app.tg.run'); a.tab('home'); a.wait(300); ok('going Home turns the microphone off', on and not a.js('app.tg.run') and not a.js('app.tg.stream'), on); ok('no errors', not a.errors, a.errors); os.remove(f)
 
