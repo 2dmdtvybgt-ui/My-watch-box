@@ -344,3 +344,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 31 2026: new app icon (owner's pick D7: W and Q on a diver's bezel, hands at a quarter past twelve, white on blue; also in the other 7 accents), and the same logo, moving, instead of the thin clock on watches without a photo; that clock showed the real time, the logo's hour and minute hands stand still. An icon already on the Home Screen doesn't change by itself.
 - Dec 31 2026: the logo's hands have round ends (owner), in the icons and in the moving one.
 - Dec 31 2026: the moving logo shows the right time with all three hands and its bezel no longer turns (owner); the icon keeps a quarter past twelve.
+- Dec 31 2026: the moving logo is smaller (60 % of the tile, like the old clock) and neutral: white on the dark card or black on the white one, as the phone is set, no longer on the accent (owner).

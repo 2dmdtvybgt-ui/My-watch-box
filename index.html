@@ -1112,10 +1112,9 @@ input,select,textarea{font-size:max(16px,1em)}
 /* Safari doesn't clip a scrolling layer with its parent's mask, so the photo slider gets the squircle mask itself */
 @supports (-webkit-mask-box-image: none){.hero .pics{-webkit-mask-box-image:var(--sq) 100 / 34px}}
 
-/* a watch without a photo: the app's icon (logo and colours: --lg / --lgk, the accent of the Home Screen icon, the same in light and dark; applyAccent) */
-:root{--lg:#0063CF;--lgk:#fff}
-.pic:has(>svg.dial){background:var(--lg)!important}svg.dial{display:block;width:100%!important;height:100%!important;background:var(--lg)}
-.dial .dk{fill:none;stroke:var(--lgk)}.dial .di{fill:var(--lgk)}.dial .dg{fill:var(--lg)}
+/* a watch without a photo: the app's logo in one neutral colour on the colour of the card, dark or light like the phone (owner, Dec 31 2026) */
+.pic:has(>svg.dial){background:var(--card)!important}svg.dial{display:block;box-sizing:border-box;width:100%!important;height:100%!important;padding:10.8%;background:var(--card)}/* the padding makes the logo 60 % of the tile; not the viewBox: with another origin the hands leave the centre */
+.dial .dk{fill:none;stroke:var(--ink)}.dial .di{fill:var(--ink)}.dial .dg{fill:var(--card)}
 
 /* swipe a watch's photos right on its card (Grid and Photos views; the Slider view already scrolls sideways). The scroller carries its own squircle mask because Safari doesn't clip it with the card's. */
 .card .pdots{bottom:6px;gap:5px;padding:4px 6px}
@@ -1992,7 +1991,7 @@ html:not(.kbd) :focus{outline:none}
 .phet>*{flex:none}
 .haddw,.lstats .ladd{white-space:nowrap}
 .tg3 b small{font-size:.6667em}.tg3>div{padding-right:2px}/* the longest value may use the room at the edge before it gets smaller */
-.hthumb:has(>svg.dial),.wsthumb:has(>svg.dial){background:var(--lg)}/* a watch without a photo: the same tile as in Collection */
+.hthumb:has(>svg.dial),.wsthumb:has(>svg.dial){background:var(--card)}/* a watch without a photo: the same tile as in Collection */
 @media (max-width:367px),(orientation:landscape) and (max-height:367px){
   .haddw,.lstats .ladd{padding:0 8px;gap:6px}
   .tgset label{padding:9px 8px!important}.tgset label>span{padding-right:9px}
@@ -2270,7 +2269,7 @@ const ACCENTS=[['blue','Blue','#0063CF','#51A8FF','#007AFF','#0063CF','#fff'],['
 }
 function applyAccent(k){
   const a=ACCENTS.find(x=>x[0]===k)||ACCENTS[0],r=document.documentElement.style;
-  r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accv',`light-dark(${a[5]},${a[3]})`);r.setProperty('--accink',`light-dark(${a[6]},#000)`);r.setProperty('--lg',a[5]);r.setProperty('--lgk',a[6]);
+  r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accv',`light-dark(${a[5]},${a[3]})`);r.setProperty('--accink',`light-dark(${a[6]},#000)`);
   try{localStorage.setItem('wb-accent',a[0])}catch(e){}
   /* the Home Screen icon in the same colour (icons/make.py): iOS takes the icon when the app is added to the Home Screen */
   const ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href='icons/apple-touch-icon-'+a[0]+'.png?v=3';/* v=3: the logo of Dec 31 2026; Safari keeps icons by their address, so a new drawing needs a new number (also in the head) */
