@@ -461,7 +461,7 @@ body.in-home .lstick,body.in-analytics .lstick,body.in-profile .lstick,body.in-s
 .hcard .brand,.hcard .model{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Wrist check: sticky at the bottom of a collection watch's page */
 </style>
-<div id="pkTab" class="glass" hidden><button class="pkgo" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5h2.7c1.7 0 3.3-.9 4.2-2.3l4.2-6.4c.9-1.4 2.5-2.3 4.2-2.3h3.2M2.5 6.5h2.7c1.7 0 3.3.9 4.2 2.3l.4.6M13.2 14.6l.4.6c.9 1.4 2.5 2.3 4.2 2.3h3.2"/><path d="M18 3.3l3.2 3.2L18 9.7M18 14.3l3.2 3.2-3.2 3.2"/></svg></i><b>Pick today’s watch</b></button><button class="pkno" aria-label="Hide until tomorrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="pkTab" class="glass" hidden><button class="pkgo" aria-haspopup="dialog" aria-label="Pick today’s watch"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5h2.7c1.7 0 3.3-.9 4.2-2.3l4.2-6.4c.9-1.4 2.5-2.3 4.2-2.3h3.2M2.5 6.5h2.7c1.7 0 3.3.9 4.2 2.3l.4.6M13.2 14.6l.4.6c.9 1.4 2.5 2.3 4.2 2.3h3.2"/><path d="M18 3.3l3.2 3.2L18 9.7M18 14.3l3.2 3.2-3.2 3.2"/></svg></i><b>Today’s watch</b><span class="pkb">Pick</span></button><button class="pkno" aria-label="Hide until tomorrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <nav class="dock" id="dock" aria-label="Lists and search">
   <div class="tabs glass" id="tabs"></div>
 </nav>
@@ -2045,16 +2045,18 @@ html:not(.kbd) :focus{outline:none}
 .accsvg .accl{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.accsvg circle{fill:var(--acc);stroke:var(--card);stroke-width:2;transition:r .2s}.accsvg circle.on{r:7px}
 .accg{fill:light-dark(#34C759,#30D158);opacity:.17}.accs{fill:var(--ink);font-weight:600}
 .accr{display:flex;align-items:center;gap:6px;margin:8px 0 4px;font-size:13px;color:var(--muted)}.accr i{width:14px;height:10px;border-radius:3px;background:color-mix(in srgb,light-dark(#34C759,#30D158) 30%,transparent)}
-/* Pick today's watch (owner, Dec 27 2026). The button: as high as the others (--bh), with a ✕ that hides it until tomorrow (owner, Dec 31 2026), in the middle, 12 px above the menu (24 + 64 + 12 = 100 px from the bottom). The card stands at the same place, as wide
+/* Pick today's watch (owner, Dec 27 2026). The button: as high as the others (--bh), with a blue Pick like a chip that is on, so it is clear what to tap, and a ✕ that hides it until tomorrow (owner, Dec 31 2026), in the middle, 12 px above the menu (24 + 64 + 12 = 100 px from the bottom). The card stands at the same place, as wide
    as everything on Home (16 px from the display's edges); the photo is as big as on the watch page (70 % of that), so 15 % is left on each side of it (--pkg); the same gap
    is above the photo and under the buttons. Its background is solid (owner) */
 #pkTab{position:fixed;z-index:5;bottom:100px;left:0;right:0;width:max-content;max-width:calc(calc(100*var(--vw)) - 32px);height:var(--bh);margin:0 auto;display:flex;border-radius:999px;font-size:17px;font-weight:600;line-height:1.2;color:var(--ink);white-space:nowrap;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .35s var(--spring)}
 #pkTab b,.pklab b{font-weight:600}#pkTab:active{filter:brightness(.96)}
 /* its two parts; the card's label (.pklab) is a copy of them, so the card grows out of the very same picture */
 .pkgo,.pkno{position:relative;display:flex;align-items:center;height:100%;min-height:0;margin:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;line-height:inherit;touch-action:none;-webkit-tap-highlight-color:transparent}
-.pkgo{gap:9px;padding:0 14px 0 20px}.pkgo i{color:var(--acct)}.pkno{flex:none;width:49px;padding:0 15px 0 14px;color:var(--muted)}
+.pkgo{gap:9px;padding:0 11px 0 20px}.pkgo i{color:var(--acct)}
+.pkb{--h:min(30px,calc(var(--bh) - 8px));height:var(--h);margin-left:5px;padding:0 15px;border-radius:15px;background:var(--accv);color:var(--accink);font-size:15px;line-height:var(--h)}.pkno{flex:none;width:49px;padding:0 15px 0 14px;color:var(--muted)}
 .pkno::before{content:"";position:absolute;left:0;top:50%;width:.5px;height:20px;margin-top:-10px;background:var(--line)}
 #pkTab button::after{content:"";position:absolute;inset:var(--tp) 0}
+@media (max-width:359px),(orientation:landscape) and (max-height:359px){.pkgo{gap:7px;padding:0 8px 0 14px}}
 #pkTab[hidden]{display:none}#pkTab i,.pklab i{flex:none;display:block;width:21px;height:21px}#pkTab svg,.pklab svg{display:block;width:100%;height:100%}
 /* a thicker glass than the menu's: its text has to be readable over any photo */
 #pkTab,.pkc{background:light-dark(rgba(250,250,252,.88),rgba(38,38,42,.9))!important;-webkit-backdrop-filter:blur(24px) saturate(190%)!important;backdrop-filter:blur(24px) saturate(190%)!important}
@@ -2678,7 +2680,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('#pkTab,[data-p
     db&&db.doc('settings/prefs').set({...prefs}).catch(()=>toast('Could not save the setting.'))}});
 /* pulling Home down by 80 px and letting go opens the card too; on the button itself the finger moves it: up opens, down (behind the menu) hides it until tomorrow */
 {
-  const PULL=80;let g=null;const say=on=>{const b=$('#pkTab b');if(b)b.textContent=on?'Release to pick':'Pick today’s watch'};
+  const PULL=80;let g=null;const say=on=>{const b=$('#pkTab .pkb');if(b)b.textContent=on?'Release':'Pick'};
   document.addEventListener('touchstart',e=>{g=null;const t=$('#pkTab');
     if(!t||t.hidden||t.classList.contains('gone')||PK.on||e.touches.length!==1||SCR.scrollTop>0||WS.open||document.querySelector('#sheet.open,.tgpage.open,.avsheet.open,.avcrop.open,.confirm.open,#pview.open,#cam.open'))return;
     const own=!!e.target.closest?.('#pkTab');if(!own&&(!e.target.closest?.('#homeView')||e.target.closest('input')))return;

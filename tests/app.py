@@ -413,7 +413,7 @@ def pick(p, ok):
     idle = lambda: (a.until("document.querySelector('#pick').className==='pick open'"), a.wait(420)); shut = lambda: (a.until("document.querySelector('#pick').className==='pick'"), a.wait(60))
     def drag(x0, y0, x1, y1):
         for i in range(9): a.cdp.send('Input.dispatchTouchEvent', dict(type='touchStart' if i == 0 else 'touchMove', touchPoints=[dict(x=x0 + (x1 - x0) * i / 8, y=y0 + (y1 - y0) * i / 8)])); a.wait(16)
-        r = a.text('#pkTab b'); a.cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[])); a.wait(150); return r
+        r = a.text('#pkTab .pkb'); a.cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[])); a.wait(150); return r
     # the button and the title
     t = box('#homeView .ltitle'); k = box('#pkTab'); d = box('#dock'); ok('the button sits 12 px above the menu, in the middle, as high as the others, with an icon', k and round(k[1] + k[3]) == round(d[1]) - 12 and abs(k[3] - 42) < .1 and abs(k[0] + k[2] / 2 - 195) < 1 and box('#pkTab svg'), [k, d])
     a.js("document.querySelector('#scr').scrollTop=60"); a.wait(400); ok('scrolling takes it away', not there()); a.js("document.querySelector('#scr').scrollTop=0"); a.wait(400); ok('  and back', there())
@@ -437,12 +437,13 @@ def pick(p, ok):
     # a wrist check saved elsewhere
     a.tap('#homeView .hbig [data-wlog]'); a.wait(500); a.tap('[data-wsadd=d]'); a.wait(300); a.tap('[data-wsclose].wsdone,.wsdone'); a.wait(600); ok('a wrist check saved the usual way: gone too', not there()); a.js("wristCheck('d')"); a.wait(400); ok('  taken back: there again', there())
     # pulling
-    ok('pulling Home down says what happens', drag(200, 420, 200, 530) == 'Release to pick'); a.wait(300); ok('  letting go opens the card', a.js("document.querySelector('#pick').classList.contains('open')")); idle(); a.pg.touchscreen.tap(195, 110); shut()
-    ok('a short pull does nothing', drag(200, 420, 200, 470) == 'Pick today’s watch' and a.js("document.querySelector('#pick').className") == 'pick' and a.text('#pkTab b') == 'Pick today’s watch'); drag(195, 727, 195, 620); a.wait(300); ok('the button itself can be pushed up', a.js("document.querySelector('#pick').classList.contains('open')")); idle(); a.pg.touchscreen.tap(195, 110); shut()
+    ok('pulling Home down says what happens', drag(200, 420, 200, 530) == 'Release'); a.wait(300); ok('  letting go opens the card', a.js("document.querySelector('#pick').classList.contains('open')")); idle(); a.pg.touchscreen.tap(195, 110); shut()
+    ok('a short pull does nothing', drag(200, 420, 200, 470) == 'Pick' and a.js("document.querySelector('#pick').className") == 'pick' and a.text('#pkTab .pkgo') == 'Today’s watchPick'); drag(195, 727, 195, 620); a.wait(300); ok('the button itself can be pushed up', a.js("document.querySelector('#pick').classList.contains('open')")); idle(); a.pg.touchscreen.tap(195, 110); shut()
     drag(195, 727, 195, 777); a.wait(400); ok('pushed down behind the menu it hides until tomorrow', not there() and a.toast() == 'Hidden until tomorrow' and box('#homeView .ltitle') == t, a.toast()); a.pg.reload(); a.wait(900); ok('  also after a restart', not there())
     a.pg.clock.fast_forward(16 * 3600 * 1000); a.wait(500); ok('  the next day it is back', there(), a.js('new Date().toString()'))
     # the cross (owner, Dec 31 2026)
     x, m = box('#pkTab .pkno'), box('#pkTab .pkgo'); ok('its ✕ stands at the right end, wide enough for a finger', x[2] >= 44 and abs(x[0] + x[2] - k[0] - k[2]) < .2 and abs(m[0] + m[2] - x[0]) < .2 and a.js("document.querySelector('.pkno').getAttribute('aria-label')") == 'Hide until tomorrow', [m, x, k])
+    y = box('#pkTab .pkb'); ok('a blue Pick stands before it, as high as a chip, and says what to tap', y[3] == 30 and abs(y[1] - k[1] - (k[3] - 30) / 2) < .2 and abs(x[0] - y[0] - y[2] - 11) < .2 and a.js("(()=>{const f=s=>getComputedStyle(document.querySelector(s)).backgroundColor;return f('.pkb')===f('.hbig .hwlog')})()"), [y, k, x]); a.pg.touchscreen.tap(y[0] + y[2] / 2, y[1] + y[3] / 2); idle(); ok('  it opens the card, no watch is named before', a.js("document.querySelector('#pick').className") == 'pick open'); a.pg.touchscreen.tap(195, 110); shut()
     a.tap('#pkTab .pkno'); a.wait(600); q = box('#toast'); ok('  a tap on it hides the button until tomorrow and opens nothing', not there() and a.toast() == 'Hidden until tomorrow' and a.js("document.querySelector('#pick').className") == 'pick', a.toast()); a.tap('#toastBtn', 'Undo'); a.wait(500); ok('  Undo brings it back, the message stood above it', there() and box('#pkTab') == k and q[1] + q[3] <= k[1] - 10, [q, k])
     # Profile
     home = lambda: (a.js("document.querySelector('#tabs [data-tab=home]').click()"), a.wait(500)); sw = '#settingsView [data-pick]'; on = lambda: a.js("s=>document.querySelector(s).getAttribute('aria-checked')", sw)
