@@ -335,3 +335,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 30 2026: New type in the editor's Style is a chip to write in (owner approved a drawing): 30px capsule with an accent edge in the place of + Add, as wide as its text; it was a 44px field with square corners.
 - Dec 30 2026: Timegrapher: the gear is a question mark (owner's pick of four icons) and its page is called Guide; the card Phone correction / Calibrate with a quartz watch / Reset correction is gone, an older value in the phone or in a backup is ignored.
 - Dec 30 2026: a watch tapped in Wrist time opens on its Journal (its calendar), not on Overview (owner); every other place opens Overview as before.
+- Dec 31 2026: Pick today's watch: the button is as high as the others (30 → --bh), white text, and has a ✕ that hides it until tomorrow (owner's pick no. 11 of 50 drawings; pushing it down still works); messages stand 12 px above it.

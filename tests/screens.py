@@ -82,9 +82,9 @@ CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu l
  {const bh=Math.min((W-96)/7,48),cal=Math.min((W-100)/7,49),near=(a,...v)=>v.some(b=>Math.abs(a-b)<.6),KINDS=[
    ['.haddw,.ladd,.tgrun,.tgsave,.tgcheck,.tgxb,.bkbtn,.wtmore,.jadd,.cchg,.tgclear,.clink,.pgdel,.wact,.delwatch,.avgrp button,.tacts button,.nbtns button,.cbtns button,.dseg button,.cgo',[64,bh,cal],'17px 600','26px'],
    ['.sfilter button,.wtchips button,.stchip,.wyrs button,.jtypes button',[30],'15px 600',''],
-   ['.lsort,.cnav,.wsplus',[bh,cal],'','26px'],
+   ['.lsort,.cnav,.wsplus',[bh,cal],'','26px'],['.pkgo',[bh],'17px 600',''],['.pkno',[bh],'',''],
    ['.editbtn,.cambar [data-camlib]',[bh],'17px 600',''],['.back,.cmpbtn,.hacts button,.morebtn,.pvx,.cambar [data-camclose]',[bh],'','']],
-  REST='.jdel,.cseg button,.seg button,.tabs button,#pkTab,.lens *,.card,.ghost-card,.hcard,.pcard,.stat,.prow,.wsrow,.cprow,.tgpkr,.svcr,.hbar,.dprow,.hday,.cym,.wsday,.pt,.cands [data-cand],.lsw,.hsh,.vmenu button,.addmenu button,.nrow,.form button,.avtxt,.wsdone,.tgpkh button,.pgsel,#toastBtn,.ejchk,.wsx,.pcpen,.pcav,.sw,.wcol button,.shutter,.avcbar button,.pkx,.wsback';
+  REST='.jdel,.cseg button,.seg button,.tabs button,.lens *,.card,.ghost-card,.hcard,.pcard,.stat,.prow,.wsrow,.cprow,.tgpkr,.svcr,.hbar,.dprow,.hday,.cym,.wsday,.pt,.cands [data-cand],.lsw,.hsh,.vmenu button,.addmenu button,.nrow,.form button,.avtxt,.wsdone,.tgpkh button,.pgsel,#toastBtn,.ejchk,.wsx,.pcpen,.pcav,.sw,.wcol button,.shutter,.avcbar button,.pkx,.wsback';
   for(const b of document.querySelectorAll('button')){if(!seen(b)||b.closest('.lens'))continue;const k=KINDS.find(k=>b.matches(k[0])),c=getComputedStyle(b),h=b.offsetHeight&&b.getBoundingClientRect().height,t=(b.getAttribute('aria-label')||b.textContent).trim().slice(0,20);
    if(!k){if(!b.matches(REST))say('button of no kind',b,'"'+t+'"');continue}
    if(!near(h,...k[1])&&c.transform==='none'&&!(W<375&&b.matches('.ladd'))/* as high as the price beside it, two lines on the narrowest phone */)say('button of another height',b,h.toFixed(1)+' "'+t+'"');
