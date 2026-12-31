@@ -69,7 +69,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   if (!list.length) {
     if (e.notification) return; /* iOS 18.4 and newer shows the text from the message by itself */
     let m = {}; try { m = e.data.json().notification || {}; } catch (_) {}
-    list = [{ title: m.title || 'My Watch Box', body: m.body || '', tag: 'watchbox' }];
+    list = [{ title: m.title || 'Watch Quarter', body: m.body || '', tag: 'watchbox' }];
   }
   await Promise.all(list.map(n => self.registration.showNotification(n.title, { body: n.body, tag: n.tag, icon: './icon-192.png', data: n.open || '' })));
 })()));

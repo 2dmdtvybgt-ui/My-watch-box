@@ -1,4 +1,4 @@
-# Watch Box design system (follow for every edit and new feature)
+# Watch Quarter design system (follow for every edit and new feature)
 
 Look: iOS 26 Settings / Liquid Glass. If unsure, copy what Apple does in its own apps, then reuse an existing class from `index.html` instead of inventing one.
 

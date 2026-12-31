@@ -1,6 +1,6 @@
 {
-  "name": "My Watch Box",
-  "short_name": "Watch Box",
+  "name": "Watch Quarter",
+  "short_name": "Watch Quarter",
   "description": "A private watch collection app. Your watches stay on your phone.",
   "start_url": "./",
   "scope": "./",

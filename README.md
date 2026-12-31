@@ -1,4 +1,4 @@
-# My Watch Box
+# Watch Quarter
 
 A small web app for keeping track of a watch collection: your collection, a wishlist and watches you've sold, with photos and full specs.
 

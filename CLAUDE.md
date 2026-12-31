@@ -1,4 +1,4 @@
-# My Watch Box: notes for Claude (keep this file to one page)
+# Watch Quarter (until Dec 31 2026 My Watch Box): notes for Claude (keep this file to one page)
 
 Full history of every feature and design decision: `docs/history.md`. Open it only when a task needs a detail from it (search it, don't read it whole).
 
@@ -11,10 +11,10 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 - If something fails twice, stop and propose a different approach.
 - Before asking for approval of a stage, always list in plain words everything it contains (Dec 24 2026).
 - Keep this file short (max one page); move details to `docs/history.md`.
-- After a change say: "Zavri Watch Box úplne, aj z prepínača aplikácií, a otvor ho znova z plochy."
+- After a change say: "Zavri appku úplne, aj z prepínača aplikácií, a otvor ju znova z plochy."
 
 ## What the app is
-- Watch collection app for the owner's iPhone (Home Screen web app, iOS 26 / Liquid Glass look, UI in English). Single file `index.html`; offline via `sw.js`. Free on GitHub Pages: https://2dmdtvybgt-ui.github.io/My-watch-box/ ("Watch Box").
+- Watch collection app for the owner's iPhone (Home Screen web app, iOS 26 / Liquid Glass look, UI in English). Single file `index.html`; offline via `sw.js`. Free on GitHub Pages: https://2dmdtvybgt-ui.github.io/My-watch-box/ (renamed Watch Quarter on Dec 31 2026; the address, `watchbox` in the data and the backups, and the label under the icon already on his phone stay the old ones: iOS never updates an added icon or its name).
 - Data only on the phone (IndexedDB `watchbox`); backups as a JSON file.
 - Features: Home (with Pick today's watch), Collection / Wishlist lists (Sold opens from Collection's title; its Add watch also takes several watches from the Collection at once), watch page (Overview · Specs · Journal with the calendar of its wears and an accuracy chart), editor in the same three parts, Wrist log (calendar, wrist checks, Wrist time), Timegrapher (microphone, GPL port of tg, `LICENSE-tg`; atomic time, moon phase), warranty end, notifications (on trial; each with its own time), compare, backups, import of wrist log + Journal from a backup, Recently deleted (30 days).
 - Spec lookup: Cloudflare worker `worker/specs-worker.js` (https://watchbox-specs.dapacut.workers.dev) with Gemini + Google Search; a lookup never overwrites what the owner typed. Limits: 20 paid lookups a day per address, 40 for everybody (`PER_DAY`, `ALL_DAY`). No test addresses: test the worker locally with made-up AI answers.
@@ -48,6 +48,6 @@ Full history of every feature and design decision: `docs/history.md`. Open it on
 
 ## Next
 - Refused by the owner (Dec 24 2026), don't do or propose again: larger system text (3.3), computer (3.4: Escape, low window, two windows). The QA plan is closed.
-- If the owner misses something from WB Beta: its data stay in the phone until he deletes its icon. Bring the folder back (`git checkout 74abdff -- beta`), he saves a backup there and imports it in Watch Box → Profile → Restore & Import; without internet the old icon opens even without the folder.
+- If the owner misses something from WB Beta: its data stay in the phone until he deletes its icon. Bring the folder back (`git checkout 74abdff -- beta`), he saves a backup there and imports it in the app → Profile → Restore & Import; without internet the old icon opens even without the folder.
 - GitHub's alert e-mails don't reach the owner yet (Dec 24): he checks github.com/settings/notifications (Default notifications email; System → Actions → Email, only failed workflows). When he has set it, send a test: a failing run on the branch `tests-setup` (it can't be deleted from here).
-- Wait for the owner's feedback on the unconfirmed items above and fix what fails. Notifications don't arrive: he checks the phone's Settings → Notifications → Watch Box, switches one off and on in Profile (a trial one comes at once); reasons in the worker's Logs (`push`, Apple's answer).
+- Wait for the owner's feedback on the unconfirmed items above and fix what fails. Notifications don't arrive: he checks the phone's Settings → Notifications → Watch Box (its old name there), switches one off and on in Profile (a trial one comes at once); reasons in the worker's Logs (`push`, Apple's answer).

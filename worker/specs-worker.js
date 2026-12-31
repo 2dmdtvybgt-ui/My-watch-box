@@ -1,5 +1,5 @@
 /*
- * My Watch Box – spec lookup (Cloudflare Worker, free plan; Gemini with a prepaid key) · v5
+ * Watch Quarter – spec lookup (Cloudflare Worker, free plan; Gemini with a prepaid key) · v5
  *
  * The app sends a watch's brand, model, reference and (optionally) a small photo. One request does the whole job:
  *   0. A photo: Gemini identifies the watch from it. When it clearly shows a different watch than the one typed
@@ -122,7 +122,7 @@ async function dayNumbers(env) {
 const PUSH_HOSTS = /^(?:[a-z0-9-]+\.)*push\.apple\.com$|^fcm\.googleapis\.com$|^updates\.push\.services\.mozilla\.com$|^[a-z0-9-]+\.notify\.windows\.com$/;
 const PUSH_PHONES = 25, PUSH_CHANGES = 60, PUSH_LATE = 180; // phones at most, changes a day from one phone, minutes after which a missed time is dropped
 const APP_URL = ALLOWED_ORIGINS[0] + '/My-watch-box/';
-const PUSH_TEXT = JSON.stringify({ web_push: 8030, notification: { title: 'My Watch Box', body: 'You have a reminder. Tap to see it.', navigate: APP_URL, tag: 'watchbox' }, mutable: true });
+const PUSH_TEXT = JSON.stringify({ web_push: 8030, notification: { title: 'Watch Quarter', body: 'You have a reminder. Tap to see it.', navigate: APP_URL, tag: 'watchbox' }, mutable: true });
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const utf8 = x => new TextEncoder().encode(x);
@@ -250,7 +250,7 @@ async function handle(request, env, ctx) {
     }
     if (request.method === 'GET') {
       const url = new URL(request.url);
-      const out = { ok: true, app: 'My Watch Box spec lookup v5', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
+      const out = { ok: true, app: 'Watch Quarter spec lookup v5', key: !!env.GEMINI_KEY, cache: !!env.CACHE };
       // Server time for the app's Timegrapher (free, no AI): Cloudflare's clocks are kept in sync over NTP with stratum-1 time
       // sources (atomic / GPS). Date.now() in a Worker is the time of the last I/O, here the moment the request arrived.
       if (url.searchParams.has('time')) return new Response(JSON.stringify({ ok: true, t: Date.now() }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -266,7 +266,7 @@ async function handle(request, env, ctx) {
         const b = Math.min(60, Math.max(1, parseInt(url.searchParams.get('b'), 10) || 1)), ahead = b > 1 ? `-P${b - 1}DT15H` : '-PT15H';
         const nx = new Date(+day + 864e5).toISOString().slice(0, 10).replace(/-/g, '');
         const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-        const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Watch Box//Service//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+        const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Watch Quarter//Service//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
           'UID:' + d + '-' + crypto.randomUUID() + '@mywatchbox', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + nx,
           'SUMMARY:' + esc(t), 'TRANSP:OPAQUE', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(t), 'TRIGGER:' + ahead, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
         return new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="service.ics"', 'Cache-Control': 'no-store' } });

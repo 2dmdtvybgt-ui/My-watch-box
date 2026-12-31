@@ -340,3 +340,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 31 2026: Add entry / Add service date moved from above the Timeline to right under it, the end of the Journal (owner).
 - Dec 31 2026: one name, Today's watch, on the bar and on its switch in Profile; Pick is only the button (owner). The text under the switch also says what the ✕ does.
 - Dec 31 2026: Profile: the grey notes under the sections became an ⓘ at the right end of each heading, which opens the text in a bubble (owner).
+- Dec 31 2026: the app is called Watch Quarter (owner; before: My Watch Box / Watch Box): titles of Home and Profile, manifest, messages, files of backups and exports, worker's notification. Not changed: the address of the page and the worker, IndexedDB `watchbox` and `app:'watchbox'` in backups (older backups must keep working). Messages that sent him to the app's name in Settings are neutral, because an icon already added keeps its old name.

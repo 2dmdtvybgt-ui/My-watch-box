@@ -9,14 +9,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Watch Box">
+<meta name="apple-mobile-web-app-title" content="Watch Quarter">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="description" content="A private watch collection app. Your watches stay on your phone.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>My Watch Box</title>
+<title>Watch Quarter</title>
 <style>
 /* VOICE: calm, precise, a collector's private ledger.
    IDEA: a lined watch box — each piece sits in its own cushioned slot.
@@ -193,7 +193,7 @@ body.in-settings main.band{padding-top:calc(24px + var(--sat))}
   <div class="lsrow"><label class="wssearch lsfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lq" type="search" aria-label="Search this list" placeholder="Search brand, model, reference" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div class="lsortw"><button class="lsort" id="viewBtn" aria-label="Sort" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button><div class="vmenu" id="vmenu" role="menu"></div></div></div>
   <div class="sfilter" id="sfilter" role="radiogroup" aria-label="Filter by style"></div>
   <div class="grid" id="grid"></div>
-  <div class="hstick pstick"><button class="morebtn glass pback" data-pback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle hbt">My Watch Box</h2>
+  <div class="hstick pstick"><button class="morebtn glass pback" data-pback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div><h2 class="ltitle hbt">Watch Quarter</h2>
   <section id="homeView" aria-label="Home"></section>
   <section id="analyticsView" aria-label="Analytics"></section>
   <section id="tgView" aria-label="Timegrapher"></section>
@@ -2605,7 +2605,7 @@ function renderHome(){
     const ws=all.filter(w=>(w.status||'collection')===k).sort((a,b)=>{const pa=pr(a),pb=pr(b);return (pa==null)-(pb==null)||(pb??0)-(pa??0)||(b.created||'').localeCompare(a.created||'')});
     return `<section class="hsec"><button class="hsh" data-goto="${k}"><span>${l}</span><small>${ws.length}</small>${chev('M9 5l7 7-7 7')}</button>${ws.length?`<div class="hslider">${ws.map(w=>`<button class="hcard" data-hw="${esc(w.id)}"><span class="pic">${picHtml(w)}${svcBadge(w)}</span><span class="cbody"><span class="brand">${esc(w.brand)}</span><span class="model">${esc(w.model||'Untitled')}</span></span></button>`).join('')}</div>`:`<p class="hnone">${k==='sold'?'Nothing sold yet.':k==='wishlist'?'No grails yet.':'Your watch box is empty.'}</p>`}</section>`};
   const hqF=document.activeElement?.id==='hq';
-  el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">My Watch Box</h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${avIcon()}</button></div>
+  el.innerHTML=`<div class="hstick"><div class="hhead"><h2 class="ltitle">Watch Quarter</h2><button class="morebtn glass hprof" data-goto="profile" aria-label="Profile" title="Profile">${avIcon()}</button></div>
   <div class="hbtns2"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div></div><div class="hbtns2 hbig"><button class="haddw" data-add${db?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add watch</button><button class="haddw hwlog" data-wlog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 9.6 2h4.8l.6 2.5M9 19.5l.6 2.5h4.8l.6-2.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 9v3l2 1.5"/></svg>Wrist check</button></div>
   <label class="wssearch hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" aria-label="Search all watches" placeholder="Search brand, model, reference" value="${esc(HOME.q||'')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label><div id="hres">${homeResults()}</div>
   ${''/* the Wrist check button was removed from Home (owner) */}
@@ -2822,7 +2822,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='ti
 /* TG-ENGINE-START */
 /*  Timegrapher engine: a JavaScript port of the analysis in tg by Marcello Mamino (https://github.com/vacaboja/tg,
     fork https://github.com/xyzzy42/tg), src/algo.c and src/computer.c.
-    tg: Copyright (C) 2015 Marcello Mamino. This port: My Watch Box, 2026.
+    tg: Copyright (C) 2015 Marcello Mamino. This port: Watch Quarter, 2026.
     This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
     License version 2 as published by the Free Software Foundation. It is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -3049,7 +3049,7 @@ async function tgStart(){
     src.connect(node);node.connect(mute);mute.connect(ctx.destination);TGM.node=node;
     try{TGM.wake=await navigator.wakeLock?.request('screen')}catch(e){}
     tgRunLoop()}
-  catch(e){tgStop();toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is off. Turn it on in Settings → Apps → Safari → Microphone, then close and reopen Watch Box.':e&&e.name==='NotFoundError'?'No microphone was found on this device.':e&&(e.name==='NotReadableError'||e.name==='AbortError')?'The microphone is busy (a call or another app). Close it and try again.':'The microphone couldn’t start. Close Watch Box fully and try again.')}}
+  catch(e){tgStop();toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is off. Turn it on in Settings → Apps → Safari → Microphone, then close this app and open it again.':e&&e.name==='NotFoundError'?'No microphone was found on this device.':e&&(e.name==='NotReadableError'||e.name==='AbortError')?'The microphone is busy (a call or another app). Close it and try again.':'The microphone couldn’t start. Close this app fully and try again.')}}
 function tgStop(){
   TGM.run=false;TGM.t1=Date.now();cancelAnimationFrame(TGM.raf);
   try{TGM.stream&&TGM.stream.getTracks().forEach(t=>t.stop())}catch(e){}
@@ -3714,7 +3714,7 @@ function setMini(on){
   SCR.addEventListener('scroll',()=>{
     const y=SCR.scrollTop;
     hsStuck();
-    const nb=$('#navbar');if(nb){const ttl=tab==='profile'||tab==='home'?'My Watch Box':tab==='analytics'?'Wrist log':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
+    const nb=$('#navbar');if(nb){const ttl=tab==='profile'||tab==='home'?'Watch Quarter':tab==='analytics'?'Wrist log':'';if(nb.textContent!==ttl)nb.textContent=ttl;nb.classList.toggle('on',y>(ttl?40:6))}
     /* the owner wants the bottom menu to stay full size while scrolling (no shrinking) */
   },{passive:true});
 }
@@ -5085,7 +5085,7 @@ function renderSettings(){
     <div class="bub"><h3>Backup</h3>${infoI("Backup")}<p class="inote" hidden>Your watches, photos, wrist log and Journal are stored only on this phone. Save a backup now and then (to Files or iCloud Drive); restoring it brings all of them back, here or on another phone.</p><button type="button" class="bkbtn" data-export>Save backup (<span class="nW"></span>)</button>
       <div class="form"><div class="full"><span>Last backup</span><span class="lastb"></span></div><div class="full"><button type="button" class="nrow" data-sprestore><span>Restore &amp; Import</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div></div>
     <div class="bub"><h3>Data</h3>${infoI("Data")}<p class="inote" hidden>An export holds your watch data without photos, to open in Numbers, Excel or another app; it can’t be restored. Deleted watches stay in Recently deleted for 30 days.</p><div class="form"><div class="full"><button type="button" data-expmenu>Export Data…</button></div><div class="full"><button type="button" class="nrow" data-trash><span>Recently deleted</span><span class="nval"><span class="nD"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button></div></div></div>
-    <div class="bub"><h3>Share</h3>${infoI("Share")}<p class="inote" hidden>Send this app to a friend. They get their own empty watch box; your watches stay on your phone.</p><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div></div>
+    <div class="bub"><h3>Share</h3>${infoI("Share")}<p class="inote" hidden>Send this app to a friend. They get their own empty collection; your watches stay on your phone.</p><div class="form"><div class="full"><button data-shareapp>Share this app</button></div></div></div>
     <div class="bub"><h3>About</h3>${infoI("About")}<p class="inote" hidden>Your watches and photos stay on this phone. Looking up specs sends that watch’s brand, model, reference and photo to this app’s lookup service and to Google. A watch without a type is looked up by itself, without the photo. Adding a service or the end of a warranty to your calendar sends the watch’s name and the date. With notifications on, the app’s service keeps their times and this phone’s delivery address.</p><div class="form"><div class="full"><span>Version</span><span class="nval">${appVer()}</span></div><div class="full"><button type="button" class="nrow" data-splic><span>Licences</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div></div>
     <div class="bub dzone"><h3>Danger Zone</h3>${infoI("Danger Zone")}<p class="inote" hidden>Delete All Data permanently deletes all watches, photos, wrist log and Journal, including Recently deleted; your settings stay. Reset to Factory Settings also clears every setting (profile photo, accent colour, currency), so the app starts as new.</p><div class="form"><div class="full"><button type="button" class="dzbtn" data-wipe><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/></svg><span>Delete All Data</span></button></div><div class="full"><button type="button" class="dzbtn" data-factory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset to Factory Settings</span></button></div></div></div>
     <input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none">`;
@@ -5157,7 +5157,7 @@ async function noteFlip(k){
   if(on){
     if(!noteCan())return toast(isInstalled()?'This phone doesn’t allow notifications from web apps.':'Add the app to your Home Screen first and turn them on there.');
     const first=!NOTE_KINDS.some(noteOn);let p=Notification.permission;if(p!=='granted')try{p=await Notification.requestPermission()}catch(e){}
-    if(p!=='granted')return toast('Notifications are off for this app. Allow them in the phone’s Settings → Notifications → Watch Box.');
+    if(p!=='granted')return toast('Notifications are off for this app. Allow them in the phone’s Settings → Notifications, under this app’s name.');
     if(first)N.since=Date.now();N[k]=1;noteShow();saveMeta();
     try{if(!await noteSync(first))throw 0;if(first)toast('Notifications are on. The first one is on its way.')}
     catch(e){delete N[k];noteShow();saveMeta();toast(navigator.onLine?'Couldn’t turn it on. Try again in a while.':'No connection. Try again when you’re online.')}
@@ -5209,12 +5209,12 @@ async function exportData(kind){
   const list=watches.filter(w=>w.status!=='deleted');if(!list.length)return toast('No watches to export yet.');
   const clean=w=>{const {photo,photos,photoOrig,photoClean,specStatus,specRequestedAt,specStartedAt,...o}=w;return o};
   let file;
-  if(kind==='json'){file=new File([JSON.stringify({app:'watchbox',exported:new Date().toISOString(),currency:prefs.currency||'CZK',watches:list.map(clean)},null,2)],'watch-box-'+today()+'.json',{type:'application/json'})}
+  if(kind==='json'){file=new File([JSON.stringify({app:'watchbox',exported:new Date().toISOString(),currency:prefs.currency||'CZK',watches:list.map(clean)},null,2)],'watch-quarter-'+today()+'.json',{type:'application/json'})}
   else{const cols=[['status','Status'],...F.filter(([k])=>k!=='h'&&k!=='status').map(([k,l])=>[k,k==='frequency'?l:LABELS[k]||l])];
     const q=v=>{v=v==null?'':Array.isArray(v)?v.join(', '):String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     const rows=[cols.map(c=>q(c[1])).join(','),...list.map(w=>cols.map(([k])=>q(k==='styles'?stylesOf(w):k==='frequency'?freqN(w):w[k])).join(','))];
-    file=new File(['\ufeff'+rows.join('\r\n')],'watch-box-'+today()+'.csv',{type:'text/csv'})}
-  await shareOut(file,'My Watch Box export')}
+    file=new File(['\ufeff'+rows.join('\r\n')],'watch-quarter-'+today()+'.csv',{type:'text/csv'})}
+  await shareOut(file,'Watch Quarter export')}
 /* Factory reset (owner, Dec 20 2026): empties all of this app's storage on the phone (watches, photos, settings, backup reminders, accent) and restarts it; asks twice */
 async function factoryReset(){
   if(!await askConfirm('Reset to factory settings?','All watches, photos, wrist log, Journal, Recently deleted and every setting will be deleted forever, and the app restarts as new. Save a backup first if you may need them.','Reset'))return;
@@ -5275,8 +5275,8 @@ async function exportBackup(){
     for(const w of watches)for(const pid of pics(w))if(!seen.has(pid)){seen.add(pid);const b=await IDB.get('photos',pid).catch(()=>null);if(!b)continue;
       parts.push(new Blob([(first?'':',')+JSON.stringify(pid)+':'+JSON.stringify(await blobToDataURL(b))]));first=false}
     parts.push('}}');
-    const name='watch-box-backup-'+today()+'.json',file=new File(parts,name,{type:'application/json'});
-    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My Watch Box backup'});backupDone();return}}
+    const name='watch-quarter-backup-'+today()+'.json',file=new File(parts,name,{type:'application/json'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Watch Quarter backup'});backupDone();return}}
     catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('Backup saved');backupDone();
@@ -5370,7 +5370,7 @@ async function importBackup(text){
 }
 async function shareApp(){
   const url=location.origin+location.pathname.replace(/index\.html$/,'');
-  try{if(navigator.share){await navigator.share({title:'My Watch Box',text:'A watch collection app',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share({title:'Watch Quarter',text:'A watch collection app',url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);toast('Link copied: '+url)}catch(e){toast(url)}
 }
 
