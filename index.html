@@ -1112,8 +1112,10 @@ input,select,textarea{font-size:max(16px,1em)}
 /* Safari doesn't clip a scrolling layer with its parent's mask, so the photo slider gets the squircle mask itself */
 @supports (-webkit-mask-box-image: none){.hero .pics{-webkit-mask-box-image:var(--sq) 100 / 34px}}
 
-/* placeholder watch: background follows light/dark mode (photos keep their white), seconds hand in the accent colour */
-.pic:has(>svg.dial){background:var(--card)!important}
+/* a watch without a photo: the app's icon (logo and colours: --lg / --lgk, the accent of the Home Screen icon, the same in light and dark; applyAccent) */
+:root{--lg:#0063CF;--lgk:#fff}
+.pic:has(>svg.dial){background:var(--lg)!important}svg.dial{display:block;width:100%!important;height:100%!important;background:var(--lg)}
+.dial .dk{fill:none;stroke:var(--lgk)}.dial .di{fill:var(--lgk)}.dial .dg,.dial .db{fill:var(--lg)}
 
 /* swipe a watch's photos right on its card (Grid and Photos views; the Slider view already scrolls sideways). The scroller carries its own squircle mask because Safari doesn't clip it with the card's. */
 .card .pdots{bottom:6px;gap:5px;padding:4px 6px}
@@ -1163,7 +1165,7 @@ svg.dash path{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);str
 .ptitle.under::after{content:'';display:block;height:0;border-bottom:.5px solid var(--line);margin:16px calc(-1 * var(--mx)) 0}
 .ptitle.under+.wchips{margin-top:16px}
 .ptitle .pref{font-size:15px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
-.dial .dh,.dial .dm,.dial .ds{transform-box:view-box;transform-origin:50% 50%}.dial .dh{transform:rotate(var(--dh,-55deg))}.dial .dm{transform:rotate(var(--dm,60deg))}.dial .ds{transform:rotate(calc(var(--ds0,170deg)))}
+.dial .ds,.dial .db{transform-box:view-box;transform-origin:50% 50%}.dial .ds{transform:rotate(225deg)}
 .fill.top:has(#fillstat:empty):not(:has(#variants *)){display:none}
 
 /* Beta: camera screen with a circle to line up the dial (the photo is cropped to it at full resolution) */
@@ -1990,7 +1992,7 @@ html:not(.kbd) :focus{outline:none}
 .phet>*{flex:none}
 .haddw,.lstats .ladd{white-space:nowrap}
 .tg3 b small{font-size:.6667em}.tg3>div{padding-right:2px}/* the longest value may use the room at the edge before it gets smaller */
-.hthumb:has(>svg.dial),.wsthumb:has(>svg.dial){background:var(--card)}/* a watch without a photo: dark tile in dark mode, like in Collection */
+.hthumb:has(>svg.dial),.wsthumb:has(>svg.dial){background:var(--lg)}/* a watch without a photo: the same tile as in Collection */
 @media (max-width:367px),(orientation:landscape) and (max-height:367px){
   .haddw,.lstats .ladd{padding:0 8px;gap:6px}
   .tgset label{padding:9px 8px!important}.tgset label>span{padding-right:9px}
@@ -2268,9 +2270,9 @@ const ACCENTS=[['blue','Blue','#0063CF','#51A8FF','#007AFF','#0063CF','#fff'],['
 }
 function applyAccent(k){
   const a=ACCENTS.find(x=>x[0]===k)||ACCENTS[0],r=document.documentElement.style;
-  r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accv',`light-dark(${a[5]},${a[3]})`);r.setProperty('--accink',`light-dark(${a[6]},#000)`);
+  r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accv',`light-dark(${a[5]},${a[3]})`);r.setProperty('--accink',`light-dark(${a[6]},#000)`);r.setProperty('--lg',a[5]);r.setProperty('--lgk',a[6]);
   try{localStorage.setItem('wb-accent',a[0])}catch(e){}
-  /* the Home Screen icon in the same colour: iOS takes the icon when the app is added to the Home Screen */
+  /* the Home Screen icon in the same colour (icons/make.py): iOS takes the icon when the app is added to the Home Screen */
   const ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href='icons/apple-touch-icon-'+a[0]+'.png';
   for(const b of document.querySelectorAll('[data-accent]'))b.setAttribute('aria-checked',String(b.dataset.accent===a[0]));
 }
@@ -2341,35 +2343,26 @@ function markMny(){if(!MNY.size)return;const all=[...MNY],w=document.createTreeW
   while(n=w.nextNode()){const t=n.data;if(t.length<2)continue;if(all.some(m=>t.includes(m))){const e=n.parentElement;if(e&&!e.classList.contains('mny'))e.classList.add('mny')}}}
 {new MutationObserver(()=>{if(document.body.classList.contains('meetup'))markMny()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}
 
-/* placeholder when a watch has no photo: a thin, quiet outline drawing in a Bauhaus spirit (owner's choice) */
-function dial(){
-  const g='#8E8E93';let t='';
-  for(let i=0;i<12;i++){const a=i*Math.PI/6,r1=i%3?27.5:26,r2=29.5;t+=`<line x1="${(50+r1*Math.sin(a)).toFixed(2)}" y1="${(50-r1*Math.cos(a)).toFixed(2)}" x2="${(50+r2*Math.sin(a)).toFixed(2)}" y2="${(50-r2*Math.cos(a)).toFixed(2)}"/>`}
-  const hand=(deg,len,tail=0)=>{const a=deg*Math.PI/180;return `x1="${(50-tail*Math.sin(a)).toFixed(2)}" y1="${(50+tail*Math.cos(a)).toFixed(2)}" x2="${(50+len*Math.sin(a)).toFixed(2)}" y2="${(50-len*Math.cos(a)).toFixed(2)}"`};
-  return `<svg class="dial" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${g}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="34"/><g stroke-width=".8">${t}</g><line class="dh" ${hand(0,16)} stroke-width="1.6"/><line class="dm" ${hand(0,23)} stroke-width="1.2"/><line class="ds" ${hand(0,25,7)} style="stroke:var(--accv)" stroke-width=".7"/><circle cx="50" cy="50" r="1.4" fill="${g}" stroke="none"/></svg>`;
-}
-
-/* The placeholder dial shows the real time. Hours and minutes: CSS variables on <html>, set once a second; paused while the app is hidden. The seconds hand sweeps smoothly (owner's request) with a Web Animation per hand, its start aligned to the clock so every dial shows the same second; new dials are picked up by a MutationObserver. */
-function dialTick(){
-  const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=d.getHours()%12+m/60,hv=h*30+'deg',mv=m*6+'deg';
-  /* set on each dial only: a variable on <html> restyled the whole app every second and made scrolling stutter (Dec 19 2026) */
-  document.querySelectorAll('svg.dial').forEach(el=>{const r=el.style;if(r.getPropertyValue('--dh')!==hv)r.setProperty('--dh',hv);if(r.getPropertyValue('--dm')!==mv)r.setProperty('--dm',mv)});
-}
+/* a watch without a photo shows the app's logo (icons/make.py), alive (owner, Dec 31 2026; before it a thin drawing of a clock): the hour hand stays at 12 and the minute hand at 3 */
+const DIAL=`<svg class="dial" viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="326" class="dk" stroke-width="132"/><g class="db"><path d="M475.5 230.4H496.2L508 185C509.7 178.3 510.8 171.2 511.9 163.8C513.2 171.4 514.4 178.6 516 185L527.8 230.4H548.5L572.4 141.6H552.5L542.2 185.3C540.4 193.4 538.8 202.9 537.4 212C535.8 202.9 534.2 193.4 532.2 185.3L521.4 141.6H502.6L491.7 185.3C489.7 193.4 488.1 203.1 486.5 212.2C485.1 203.1 483.6 193.4 481.8 185.3L471.5 141.6H451.6ZM511.6 883.6C517.4 883.6 522.8 882.6 527.6 880.7L535 889.8H551.9L539.1 873.6C547.7 865.9 553 853.8 553 838.1C553 809 535.1 792.4 511.6 792.4C488.1 792.4 470.2 809 470.2 838.1C470.2 866.9 488.1 883.6 511.6 883.6ZM506 851.9 517.3 866.8C515.5 867.2 513.6 867.4 511.6 867.4C497.9 867.4 488.7 857.1 488.7 838.1C488.7 819 497.9 808.6 511.6 808.6C525.4 808.6 534.5 818.9 534.5 838.1C534.5 847.8 532.2 855.2 528 860.2L521.6 851.9ZM150 499h72v26h-72zM802 499h72v26h-72z"/></g><path class="di" d="M490 362h44v150h-44zM512 495h214v34H512z"/><g class="ds"><path class="di" d="M504 298h16v214h-16zM500 512h24v82h-24z"/></g><circle cx="512" cy="512" r="38" class="di"/><circle cx="512" cy="512" r="13" class="dg"/></svg>`;
+function dial(){return DIAL}
+/* the seconds hand sweeps with the phone's clock; every quarter of a minute the bezel turns once around, counter-clockwise like a diver's one. One Web Animation a minute long for each, their start aligned to the clock, so every
+   logo on the screen moves together; new ones are picked up by a MutationObserver. Nothing runs every second. */
+const DIALMV={ds:[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],
+  db:[0,1,2,3].flatMap(q=>[{offset:q/4,transform:`rotate(${-q*360}deg)`,easing:'cubic-bezier(.6,0,.2,1)'},{offset:q/4+.03,transform:`rotate(${-(q+1)*360}deg)`}]).concat({offset:1,transform:'rotate(-1440deg)'})};
 function dialSweep(resync){
   const t0=document.timeline.currentTime-(Date.now()%60000);
-  document.querySelectorAll('svg.dial .ds').forEach(el=>{
+  document.querySelectorAll('svg.dial .ds,svg.dial .db').forEach(el=>{
     let a=el._sw;
-    if(!a){if(!el.animate)return;a=el._sw=el.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:60000,iterations:Infinity})}
+    if(!a){if(!el.animate)return;a=el._sw=el.animate(DIALMV[el.classList[0]],{duration:60000,iterations:Infinity})}
     else if(!resync)return;
     a.startTime=t0;
   });
 }
-let dialT=0;
-function dialRun(){clearTimeout(dialT);if(document.hidden)return;dialTick();dialT=setTimeout(dialRun,1000-new Date().getMilliseconds()+5)}
-document.addEventListener('visibilitychange',()=>{dialRun();if(!document.hidden)dialSweep(true)});dialRun();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dialSweep(true)});
 /* QA Dec 22 2026: back in the app on a new day (or still open at midnight): redraw so "today" is right */
 {let day=today();const chk=()=>{if(today()!==day){day=today();if(!document.hidden&&!document.querySelector('#sheet.open'))render()}};document.addEventListener('visibilitychange',chk);setInterval(chk,60000)}
-let dialQ=0;new MutationObserver(()=>{if(!dialQ)dialQ=requestAnimationFrame(()=>{dialQ=0;dialTick();dialSweep()})}).observe(document.documentElement,{childList:true,subtree:true});
+let dialQ=0;new MutationObserver(()=>{if(!dialQ)dialQ=requestAnimationFrame(()=>{dialQ=0;dialSweep()})}).observe(document.documentElement,{childList:true,subtree:true});
 requestAnimationFrame(()=>dialSweep());
 
 /* "Add watch" and "Add photo" cards: no background, a dashed outline drawn as an SVG squircle (Apple's corner curve) so the dashes follow the same corners as every other card. */

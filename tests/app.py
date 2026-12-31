@@ -1,7 +1,7 @@
 # How the app works: backups, dates, lookups, photos, the question after a service, opening without internet, everyday taps, the Timegrapher.
 # python3 tests/app.py            everything (about 2 minutes)
 # python3 tests/app.py lookup     only the tests with „lookup“ in their name
-import array, json, math, random, tempfile, wave, zoneinfo
+import array, json, math, random, re, tempfile, wave, zoneinfo
 from lib import *
 
 TICK = "document.querySelector('[data-save]').click()"
@@ -402,6 +402,18 @@ def timegrapher(p, ok):
     a.tap('[data-tgrun]'); a.wait(1500); on = a.js('app.tg.run'); a.tab('home'); a.wait(300); ok('going Home turns the microphone off', on and not a.js('app.tg.run') and not a.js('app.tg.stream'), on); ok('no errors', not a.errors, a.errors); os.remove(f)
 
 
+def logo(p, ok):
+    """the app's logo (owner, Dec 31 2026): the icons in every accent colour and the animated tile of a watch without a photo"""
+    b = launch(p); a = App(b, Site(), box(), w=430, h=932, scheme='dark'); a.wait(500); acc = re.findall(r"\['(\w+)','\w+','#\w+','#\w+','#\w+','(#\w+)',", SOURCE.split('const ACCENTS=')[1].split(';')[0]); px = lambda f: a.js("async u=>{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);return [i.width,i.height,...g.getImageData(4,4,1,1).data].slice(0,5)}", 'data:image/png;base64,' + base64.b64encode(open(os.path.join(ROOT, f), 'rb').read()).decode()); hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    bad = [n for n, c in acc if px(f'icons/apple-touch-icon-{n}.png') != [180, 180, *hx(c)]]; ok('an icon in each of the 8 accent colours, on exactly that colour', len(acc) == 8 and not bad, bad)
+    ok('  the three main ones are the blue one', all(px(f) == [s, s, *hx(acc[0][1])] for f, s in (('apple-touch-icon.png', 180), ('icon-192.png', 192), ('icon-512.png', 512))))
+    a.tap('.hprof'); a.wait(500); a.tap('#settingsView [data-accent=orange]'); a.js("document.querySelector('#tabs [data-tab=home]').click()"); a.wait(500)
+    a.tab('collection'); a.wait(400); r = a.js("[...document.querySelectorAll('#grid .pic>svg.dial')].map(e=>{const a=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect(),s=[...e.querySelectorAll('.ds,.db')].map(x=>x._sw?.playState);return [Math.round(b.width-a.width),Math.round(b.height-a.height),s.join(),getComputedStyle(e).backgroundColor]})")
+    ok('a watch without a photo shows it over the whole tile, in the accent colour, and it moves', len(r) >= 2 and all(x == [0, 0, 'running,running', 'rgb(%d, %d, %d)' % hx(dict(acc)['orange'])] for x in r), r)
+    at = lambda t: a.js("t=>{const e=document.querySelector('#grid svg.dial'),g=q=>{const x=e.querySelector(q);x._sw.pause();x._sw.currentTime=t;const m=new DOMMatrix(getComputedStyle(x).transform);return Math.round((Math.atan2(m.b,m.a)*180/Math.PI+360)%360)};return [g('.ds'),g('.db')]}", t); s = [at(t) for t in (10000, 15900, 20000, 45000)]
+    ok('  the seconds hand sweeps; the bezel turns only at a quarter of a minute and stops with W on top', [x[0] for x in s] == [60, 95, 120, 270] and s[0][1] == s[2][1] == s[3][1] == 0 and 20 < s[1][1] < 340, s); ok('no errors', not a.errors, a.errors)
+
+
 def pick(p, ok):
     """Pick today's watch: the button above Home's title, the draw, saving, closing, pulling, hiding until tomorrow and the switch in Profile"""
     b, s, T, long = launch(p), Site(), datetime.datetime(2026, 12, 27, 9), 'Chronograph Automatic Power Reserve Limited Anniversary Edition'
@@ -462,5 +474,5 @@ def pick(p, ok):
     a.tap('[data-pkwear]'); shut(); a.tap('#toastBtn', 'Undo'); a.wait(500); a.js("toast('Wrist check saved for today',()=>{})"); a.wait(700); m, k = box('#toast'), box('#pkTab'); ok('  messages stand above the button', k and m[1] + m[3] <= k[1] - 8, [m, k]); ok('  no errors', not a.errors, a.errors); b.close()
 
 
-JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (pick, ()), (watch_calendar, ()), (margins, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
+JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (logo, ()), (pick, ()), (watch_calendar, ()), (margins, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
 if __name__ == '__main__': run('app', JOBS)
