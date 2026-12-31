@@ -14,7 +14,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="description" content="A private watch collection app. Your watches stay on your phone.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" href="icon-192.png">
 <title>Watch Quarter</title>
 <style>
@@ -2273,7 +2273,7 @@ function applyAccent(k){
   r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accv',`light-dark(${a[5]},${a[3]})`);r.setProperty('--accink',`light-dark(${a[6]},#000)`);r.setProperty('--lg',a[5]);r.setProperty('--lgk',a[6]);
   try{localStorage.setItem('wb-accent',a[0])}catch(e){}
   /* the Home Screen icon in the same colour (icons/make.py): iOS takes the icon when the app is added to the Home Screen */
-  const ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href='icons/apple-touch-icon-'+a[0]+'.png?v=2';/* v=2: the logo of Dec 31 2026; Safari keeps icons by their address, so a new drawing needs a new number (also in the head) */
+  const ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href='icons/apple-touch-icon-'+a[0]+'.png?v=3';/* v=3: the logo of Dec 31 2026; Safari keeps icons by their address, so a new drawing needs a new number (also in the head) */
   for(const b of document.querySelectorAll('[data-accent]'))b.setAttribute('aria-checked',String(b.dataset.accent===a[0]));
 }
 try{applyAccent(localStorage.getItem('wb-accent')||'blue')}catch(e){}
@@ -2344,7 +2344,7 @@ function markMny(){if(!MNY.size)return;const all=[...MNY],w=document.createTreeW
 {new MutationObserver(()=>{if(document.body.classList.contains('meetup'))markMny()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}
 
 /* a watch without a photo shows the app's logo (icons/make.py), alive (owner, Dec 31 2026; before it a thin drawing of a clock): the hour hand stays at 12 and the minute hand at 3 */
-const DIAL=`<svg class="dial" viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="326" class="dk" stroke-width="132"/><g class="db"><path d="M475.5 230.4H496.2L508 185C509.7 178.3 510.8 171.2 511.9 163.8C513.2 171.4 514.4 178.6 516 185L527.8 230.4H548.5L572.4 141.6H552.5L542.2 185.3C540.4 193.4 538.8 202.9 537.4 212C535.8 202.9 534.2 193.4 532.2 185.3L521.4 141.6H502.6L491.7 185.3C489.7 193.4 488.1 203.1 486.5 212.2C485.1 203.1 483.6 193.4 481.8 185.3L471.5 141.6H451.6ZM511.6 883.6C517.4 883.6 522.8 882.6 527.6 880.7L535 889.8H551.9L539.1 873.6C547.7 865.9 553 853.8 553 838.1C553 809 535.1 792.4 511.6 792.4C488.1 792.4 470.2 809 470.2 838.1C470.2 866.9 488.1 883.6 511.6 883.6ZM506 851.9 517.3 866.8C515.5 867.2 513.6 867.4 511.6 867.4C497.9 867.4 488.7 857.1 488.7 838.1C488.7 819 497.9 808.6 511.6 808.6C525.4 808.6 534.5 818.9 534.5 838.1C534.5 847.8 532.2 855.2 528 860.2L521.6 851.9ZM150 499h72v26h-72zM802 499h72v26h-72z"/></g><path class="di" d="M490 362h44v150h-44zM512 495h214v34H512z"/><g class="ds"><path class="di" d="M504 298h16v214h-16zM500 512h24v82h-24z"/></g><circle cx="512" cy="512" r="38" class="di"/><circle cx="512" cy="512" r="13" class="dg"/></svg>`;
+const DIAL=`<svg class="dial" viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="326" class="dk" stroke-width="132"/><g class="db"><path d="M475.5 230.4H496.2L508 185C509.7 178.3 510.8 171.2 511.9 163.8C513.2 171.4 514.4 178.6 516 185L527.8 230.4H548.5L572.4 141.6H552.5L542.2 185.3C540.4 193.4 538.8 202.9 537.4 212C535.8 202.9 534.2 193.4 532.2 185.3L521.4 141.6H502.6L491.7 185.3C489.7 193.4 488.1 203.1 486.5 212.2C485.1 203.1 483.6 193.4 481.8 185.3L471.5 141.6H451.6ZM511.6 883.6C517.4 883.6 522.8 882.6 527.6 880.7L535 889.8H551.9L539.1 873.6C547.7 865.9 553 853.8 553 838.1C553 809 535.1 792.4 511.6 792.4C488.1 792.4 470.2 809 470.2 838.1C470.2 866.9 488.1 883.6 511.6 883.6ZM506 851.9 517.3 866.8C515.5 867.2 513.6 867.4 511.6 867.4C497.9 867.4 488.7 857.1 488.7 838.1C488.7 819 497.9 808.6 511.6 808.6C525.4 808.6 534.5 818.9 534.5 838.1C534.5 847.8 532.2 855.2 528 860.2L521.6 851.9ZM150 499h72v26h-72zM802 499h72v26h-72z"/></g><path class="di" d="M490 384a22 22 0 0 1 44 0v128h-44zM512 495h197a17 17 0 0 1 0 34H512z"/><g class="ds"><path class="di" d="M504 306a8 8 0 0 1 16 0v206h-16zM500 512h24v70a12 12 0 0 1-24 0z"/></g><circle cx="512" cy="512" r="38" class="di"/><circle cx="512" cy="512" r="13" class="dg"/></svg>`;
 function dial(){return DIAL}
 /* the seconds hand sweeps with the phone's clock; every quarter of a minute the bezel turns once around, counter-clockwise like a diver's one. One Web Animation a minute long for each, their start aligned to the clock, so every
    logo on the screen moves together; new ones are picked up by a MutationObserver. Nothing runs every second. */

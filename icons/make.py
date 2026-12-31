@@ -15,7 +15,7 @@ def glyph(c, y, size=122, font='/usr/share/fonts/opentype/inter/Inter-Bold.otf')
 
 PARTS = dict(ring='<circle cx="512" cy="512" r="326" fill="none" stroke="INK" stroke-width="132"/>',
              bezel=f'<path fill="BG" d="{glyph("W", 186)}{glyph("Q", 838)}M150 499h72v26h-72zM802 499h72v26h-72z"/>',
-             hands='<path fill="INK" d="M490 362h44v150h-44zM512 495h214v34H512z"/>', seconds='<path fill="INK" d="M504 298h16v214h-16zM500 512h24v82h-24z"/>',
+             hands='<path fill="INK" d="M490 384a22 22 0 0 1 44 0v128h-44zM512 495h197a17 17 0 0 1 0 34H512z"/>', seconds='<path fill="INK" d="M504 306a8 8 0 0 1 16 0v206h-16zM500 512h24v70a12 12 0 0 1-24 0z"/>',
              hub='<circle cx="512" cy="512" r="38" fill="INK"/><circle cx="512" cy="512" r="13" fill="BG"/>')
 def logo(bg, ink):
     s = PARTS['ring'] + PARTS['bezel'] + PARTS['hands'] + f'<g transform="rotate(225 512 512)">{PARTS["seconds"]}</g>' + PARTS['hub']
