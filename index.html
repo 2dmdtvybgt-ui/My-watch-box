@@ -14,7 +14,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="description" content="A private watch collection app. Your watches stay on your phone.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png">
 <title>Watch Quarter</title>
 <style>
@@ -2273,7 +2273,7 @@ function applyAccent(k){
   r.setProperty('--acc',`light-dark(${a[2]},${a[3]})`);r.setProperty('--accv',`light-dark(${a[5]},${a[3]})`);r.setProperty('--accink',`light-dark(${a[6]},#000)`);r.setProperty('--lg',a[5]);r.setProperty('--lgk',a[6]);
   try{localStorage.setItem('wb-accent',a[0])}catch(e){}
   /* the Home Screen icon in the same colour (icons/make.py): iOS takes the icon when the app is added to the Home Screen */
-  const ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href='icons/apple-touch-icon-'+a[0]+'.png';
+  const ic=document.querySelector('link[rel=apple-touch-icon]');if(ic)ic.href='icons/apple-touch-icon-'+a[0]+'.png?v=2';/* v=2: the logo of Dec 31 2026; Safari keeps icons by their address, so a new drawing needs a new number (also in the head) */
   for(const b of document.querySelectorAll('[data-accent]'))b.setAttribute('aria-checked',String(b.dataset.accent===a[0]));
 }
 try{applyAccent(localStorage.getItem('wb-accent')||'blue')}catch(e){}
