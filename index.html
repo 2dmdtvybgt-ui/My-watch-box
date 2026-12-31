@@ -562,6 +562,7 @@ dt{color:var(--muted);font-size:14px}
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-label="Pick today’s watch"></div>
 <div class="pview" id="pview" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="pvx" data-pvclose aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pic" id="pvpic"></div></div>
 <div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Take a photo of the watch"><video id="camv" playsinline muted autoplay></video><svg class="camsvg" id="camsvg" aria-hidden="true"></svg><div class="camring" id="camring"></div><p class="camhint" id="camhint">Hold the phone a bit further away and fit the dial inside the circle</p><div class="cambar"><button type="button" data-camclose aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="shutter" data-camshot aria-label="Take photo"></button><button type="button" data-camlib>Library</button></div></div>
+<div class="hold" id="hold" role="dialog" aria-modal="true"></div>
 <div class="confirm" id="refask" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="cbox"><h2 id="rTitle">Reference number</h2><p>Type the reference number from the watch, its box or papers. The specs are looked up from it.</p><input id="refin" aria-label="Reference number" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SPB143J1" enterkeyhint="search"><div class="cbtns"><button id="rCancel">Cancel</button><button id="rOk" class="okb">Search</button></div></div></div>
 <div class="confirm" id="jask" role="dialog" aria-modal="true" aria-labelledby="jTitle"><div class="cbox"><h2 id="jTitle">Add to Journal</h2><div class="jtypes" id="jtypes"><button data-jt="service">Service</button><button data-jt="battery">Battery</button><button data-jt="note">Note</button></div><label class="pin jpin"><span>Date</span><input id="jdate" type="date"></label><label class="pin jpin jnotep"><span>Note</span><textarea id="jnote" rows="3" autocomplete="off" placeholder="Optional" maxlength="120"></textarea></label><div class="cbtns"><button id="jCancel">Cancel</button><button id="jOk" class="okb">Add</button></div></div></div>
 <div class="confirm" id="priceask" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="cbox"><h2 id="pTitle">Add to collection</h2><p id="pMsg"></p><div class="pin"><input id="pricein" aria-label="Price paid" inputmode="decimal" autocomplete="off" placeholder="Price paid" enterkeyhint="done"><span id="pcur"></span></div><div class="cbtns"><button id="pCancel">Cancel</button><button id="pOk" class="okb">Add</button></div></div></div>
@@ -1052,13 +1053,13 @@ input,select,textarea{font-size:max(16px,1em)}
 
 /* Apple continuous corners everywhere (owner's request). Rounded rectangles get the superellipse mask (--sq, the real iOS curve; edge = 1.53 × the iOS radius); circles and capsules stay true circles/capsules like iOS. Glass with backdrop blur and cards inside the horizontal slider can't take a mask in Safari, so they use corner-shape:squircle (works once the browser supports it, plain rounded corners before that). */
 @supports (-webkit-mask-box-image: none){
-  #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,#grid:not(.v-slider) .tile,
+  #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,#grid:not(.v-slider) .tile,.hold .card,
   .plist>div,.bub dl,.bub .form,#pcounts .pcard,.notice,.fill:not(.top),.cgrp,.cpick,.chead .pic,
   .wact,.delwatch,.csearch,#refin,.pin,.cprow .pic,.trow .pic,.photo .pic,.addmenu button,.vmenu button{-webkit-mask-box-image:var(--sq) 100 / var(--sqe,34px);border-radius:0!important}
-  #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,.plist>div,.bub dl,.bub .form,.notice,.fill:not(.top){--sqe:34px}
+  #grid:not(.v-slider) .card,#grid:not(.v-slider) .ghost-card,.hold .card,.plist>div,.bub dl,.bub .form,.notice,.fill:not(.top){--sqe:34px}
   .cgrp,.cpick,.chead .pic,#pcounts .pcard{--sqe:34px}
   .wact,.delwatch{--sqe:26px}
-  #grid:not(.v-slider) .tile,.trow .pic{--sqe:21px}
+  #grid:not(.v-slider) .tile,.hold .tile,.trow .pic{--sqe:21px}
   .photo .pic{--sqe:18px}.addmenu button{--sqe:26px}
   .vmenu button{--sqe:26px}
   #grid:not(.v-slider) .ghost-card.gtile{--sqe:21px}
@@ -1120,8 +1121,8 @@ input,select,textarea{font-size:max(16px,1em)}
 .card .pdots{bottom:6px;gap:5px;padding:4px 6px}
 .card .pdots i{width:5px;height:5px}
 @supports (-webkit-mask-box-image: none){
-  #grid.v-grid .card .pics{-webkit-mask-box-image:var(--sq) 100 / 34px 34px 0 34px}
-  #grid.v-photos .tile .pics{-webkit-mask-box-image:var(--sq) 100 / 21px}
+  #grid.v-grid .card .pics,.hold .card .pics{-webkit-mask-box-image:var(--sq) 100 / 34px 34px 0 34px}
+  #grid.v-photos .tile .pics,.hold .tile .pics{-webkit-mask-box-image:var(--sq) 100 / 21px}
 }
 
 /* dashed "add" cards (owner's request): no background, the outline is the svg.dash squircle */
@@ -1977,7 +1978,7 @@ html:not(.kbd) :focus{outline:none}
 /* planned service (owner, Dec 23 2026): wrench + date on the photo; tinted day with a dot, and rows with the watch, in the calendar */
 .svcb{position:absolute;z-index:5;left:8px;top:8px;height:28px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;font-weight:600;line-height:28px;white-space:nowrap;pointer-events:none}
 .svcb svg{width:15px!important;height:15px!important;flex:none}
-#grid.v-photos .svcb{left:6px;top:6px;height:24px;line-height:24px;font-size:12px;padding:0 8px 0 6px;gap:4px}#grid.v-photos .svcb svg{width:13px!important;height:13px!important}
+#grid.v-photos .svcb,.hold .tile .svcb{left:6px;top:6px;height:24px;line-height:24px;font-size:12px;padding:0 8px 0 6px;gap:4px}#grid.v-photos .svcb svg,.hold .tile .svcb svg{width:13px!important;height:13px!important}
 .hcard .pic,.card .pic{position:relative}
 .hday.svc{opacity:1}.hday.svc:not(.today):not(.sel):not(.worn){background:color-mix(in srgb,var(--acc) 22%,transparent)}.hday.svc:not(.today):not(.sel) .hnum{color:var(--acct);font-weight:700}
 .hday .svcd{position:absolute;z-index:3;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acct)}.hday.today .svcd,.hday.sel .svcd{background:var(--accink)}
@@ -2098,6 +2099,20 @@ body.in-home .toast{bottom:max(calc(120px + var(--sab)),calc(112px + var(--bh)))
 .inote{position:absolute;z-index:1;top:27px;right:0;width:min(300px,100%);margin:0;padding:16px;box-sizing:border-box;border-radius:22px;background:light-dark(#fff,#2C2C2E);color:var(--ink);font-size:15px;line-height:1.4;box-shadow:0 12px 40px light-dark(rgba(0,0,0,.22),rgba(0,0,0,.6));transform-origin:calc(100% - 26px) 0;opacity:0;transform:scale(.85);transition:transform .25s var(--ease),opacity .2s}
 .inote.up{top:auto;bottom:calc(100% + 8px);transform-origin:calc(100% - 26px) 100%}
 .inote.open{opacity:1;transform:none;transition:transform .4s var(--spring),opacity .2s}
+/* Press and hold a watch (owner, Dec 31 2026): its card rises, the rest dims and a menu unfolds beside it. A web app can't add anything to iPhone's own menu of a photo, so that one is off on the cards. */
+.card[data-id],.hcard,#hres .wsrow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.card[data-id] img,.hcard img,#hres .wsrow img{-webkit-user-drag:none}
+.hold{position:fixed;inset:0;z-index:65;padding:var(--sat) 0 var(--sab);visibility:hidden;outline:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background .3s var(--ease),visibility 0s linear .35s}
+.hold.open{visibility:visible;background:light-dark(rgba(0,0,0,.28),rgba(0,0,0,.55));transition:background .3s var(--ease),visibility 0s}
+.hup{position:absolute;pointer-events:none;transition:transform .3s var(--ease),opacity .2s}
+.hold.open .hup{transition:transform .42s cubic-bezier(.3,1.35,.5,1)}
+.hup::before{content:'';position:absolute;inset:8px;border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.35)}
+.hup>*{position:relative;width:100%!important;height:100%!important;max-width:none;margin:0!important;transform:none!important;animation:none!important}
+.hup .wsrow{padding:8px!important;border:0!important;border-radius:22px!important;background:var(--card)!important}
+.hold .addmenu{position:absolute;min-width:0}
+.hmname{margin:0;padding:10px 14px 8px;font-size:13px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmname+button{box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.hold .hdel{color:var(--delt)}.hold [data-hm].hot{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 </style>
 <input type="file" id="impfile" accept=".json,application/json,text/plain" style="display:none"><input type="file" id="impworn" accept=".json,application/json,text/plain" style="display:none">
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
@@ -2252,7 +2267,7 @@ const ACCENTS=[['blue','Blue','#0063CF','#51A8FF','#007AFF','#0063CF','#fff'],['
 /* VoiceOver and keyboards see only the top-most page, sheet or dialog: everything under it is inert while it is open (Dec 22 2026).
    The focus frame shows only while a keyboard is used (html.kbd). */
 {
-  const LAYERS=['#sheet.open','.wsheet.open','.tgpage.open','.avsheet.open','.avcrop.open','#tgpk.on','#cam.open','#pview.open','#pick.open','.confirm.open'],KIND='.pick,.sheet,.wsheet,.tgpage,.avsheet,.avcrop,#tgpk,.cam,.pview,.confirm';
+  const LAYERS=['#hold.open','#sheet.open','.wsheet.open','.tgpage.open','.avsheet.open','.avcrop.open','#tgpk.on','#cam.open','#pview.open','#pick.open','.confirm.open'],KIND='.hold,.pick,.sheet,.wsheet,.tgpage,.avsheet,.avcrop,#tgpk,.cam,.pview,.confirm';
   const stack=[];let lastBtn=null;
   document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.classList.add('kbd')},true);
   document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
@@ -4032,21 +4047,28 @@ document.addEventListener('change',e=>{if(e.target.id==='f_acquired'){const n=+(
 function paidVis(){const r=$('#f_paid')?.closest('label'),s=$('#f_status');if(r&&s)r.style.display=s.value==='wishlist'?'none':'';
   const d=$('#f_soldAt')?.closest('label');if(d&&s)d.style.display=s.value==='sold'?'':'none'/* Date sold only for sold watches (owner, Dec 15 2026) */}
 /* Collection watches get a Sold button, wishlist watches a Bought button (bottom of the watch page). */
-async function markSold(id){
+async function markSold(id,sure){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const name=[w.brand,w.model].filter(Boolean).join(' ')||'this watch';
-  if(!await askConfirm('Mark as sold?',`${name} will move to Sold.`,'Sold',true))return;
+  if(!sure&&!await askConfirm('Mark as sold?',`${name} will move to Sold.`,'Sold',true))return;
   const {id:_,...body}=w;body.status='sold';body.soldAt=dkey(new Date());body.updated=new Date().toISOString();
   try{await write(id,body);toast('Moved to Sold',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
 /* Sold watch back to Collection (owner's request): confirm, move, Undo in the toast */
-async function markUnsold(id){
+async function markUnsold(id,sure){
   const w=watches.find(x=>x.id===id);if(!w)return;
   const name=[w.brand,w.model].filter(Boolean).join(' ')||'this watch';
-  if(!await askConfirm('Move back to Collection?',`${name} will move from Sold to Collection.`,'Move',true))return;
+  if(!sure&&!await askConfirm('Move back to Collection?',`${name} will move from Sold to Collection.`,'Move',true))return;
   const {id:_,...body}=w;body.status='collection';delete body.soldAt;body.updated=new Date().toISOString();
   try{await write(id,body);toast('Moved to Collection',async()=>{const {id:__,...b}=w;await write(id,b)})}
+  catch(e){toast('Could not move it. Try again.')}
+}
+/* To the Wishlist, from the menu of a held watch. Its price, days and Journal stay with it, like after a change of status in the editor. */
+async function markWish(id){
+  const w=watches.find(x=>x.id===id);if(!w)return;
+  const {id:_,...body}=w;body.status='wishlist';delete body.soldAt;body.updated=new Date().toISOString();
+  try{await write(id,body);toast('Moved to Wishlist',async()=>{const {id:__,...b}=w;await write(id,b)})}
   catch(e){toast('Could not move it. Try again.')}
 }
 /* Journal entries (owner, Dec 15 2026 23:00): w.events = [{id, d:'YYYY-MM-DD', k:service|strap|battery|polish|other, n:note}];
@@ -4089,7 +4111,7 @@ async function svcAsk(){
   clearTimeout(svcT);if(svcAsking||!loaded)return;const t=dkey(new Date());
   const next=()=>{for(const w of watches)for(const e of svcDue(w))if((META.svcAsked||{})[e.id]!==t)return [w,e];return null};
   if(!next())return;
-  const busy=()=>document.hidden||editing||TGM.run||$('#toast').classList.contains('show')||document.querySelector('.sheet.open,.wsheet.open,.tgpage.open,.avsheet.open,.avcrop.open,.cam.open,.pview.open,.confirm.open,.addmenu.open,.vmenu.open,#tgpk.on');
+  const busy=()=>document.hidden||editing||TGM.run||$('#toast').classList.contains('show')||document.querySelector('.sheet.open,.wsheet.open,.tgpage.open,.avsheet.open,.avcrop.open,.cam.open,.pview.open,.confirm.open,.addmenu.open,.vmenu.open,.hold.open,#tgpk.on');
   if(busy()){svcT=setTimeout(svcAsk,2500);return}
   svcAsking=true;
   try{let n;while(!document.hidden&&(n=next())){
@@ -5238,7 +5260,7 @@ function appVer(){
 const MYCODE=[...document.querySelectorAll('script:not([src]),style')].map(x=>x.textContent).filter(x=>x.length>400);
 {
   let at=0,told='',wait=0;
-  const free=()=>!document.hidden&&!editing&&!TGM.run&&!fillBusy&&!$('#toast').classList.contains('show')&&!document.querySelector('.sheet.open,.wsheet.open,.tgpage.open,.avsheet.open,.avcrop.open,.cam.open,.pview.open,.confirm.open');
+  const free=()=>!document.hidden&&!editing&&!TGM.run&&!fillBusy&&!$('#toast').classList.contains('show')&&!document.querySelector('.sheet.open,.wsheet.open,.tgpage.open,.avsheet.open,.avcrop.open,.cam.open,.pview.open,.hold.open,.confirm.open');
   const tell=()=>{clearTimeout(wait);if(!free()){wait=setTimeout(tell,5000);return}toast('A new version is ready.',()=>location.reload(),'Reload')};
   const look=async()=>{
     if(document.hidden||!navigator.onLine||Date.now()-at<9e5)return;at=Date.now();
@@ -5404,6 +5426,60 @@ $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
   if(watches.length&&!await askConfirm('Import this backup?','Watches in the backup replace the same watches here, with their photos, wrist log and Journal, and your settings change to the ones in it. Watches added since the backup stay.','Import',true))return;
   importBackup(await f.text())});
 $('#impworn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importWorn(await f.text())});
+/* Press and hold a watch (owner, Dec 31 2026), in Collection, Wishlist, Sold (cards and photos) and on Home (cards and what the search finds): 0.4 s without moving and a copy
+   of its card rises to where there is room for the menu under or over it. The finger can be lifted, or slide straight onto a row and let go there, like in iPhone's own menu. */
+async function sharePhoto(w,id){
+  const b=await IDB.get('photos',id).catch(()=>null);if(!b)return toast('Could not open the photo.');
+  const name=wname(w).replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'Watch';
+  await giveFile(new File([b],name+({'image/png':'.png','image/webp':'.webp'}[b.type]||'.jpg'),{type:b.type||'image/jpeg'}),['Share this photo?','Tap Save and choose where it goes.'])}
+{
+  const SEL='.card[data-id],#homeView .hcard[data-hw],#hres .wsrow[data-hw]',H=$('#hold'),svg=(p,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const ICON={share:svg('<path d="M12 15V3.5M8 7.2l4-3.7 4 3.7M8 10.5H6.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16"/>'),collection:TABICON.collection,wishlist:TABICON.wishlist,
+    sold:svg('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/>'),del:svg('<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/>',1.8)};
+  let wait=null,on=null,held=null; /* a finger that rests on a card; the open menu; the finger that opened it and hasn't been lifted yet */
+  const off=()=>{if(wait){clearTimeout(wait.t);wait=null}},fit=(v,a,b)=>Math.max(a,Math.min(v,Math.max(a,b)));
+  const open=(el,fx)=>{
+    const id=el.dataset.id||el.dataset.hw,w=watches.find(x=>x.id===id);if(!w)return false;
+    document.activeElement?.blur?.();if(!el.isConnected)return false;
+    const pid=pics(w).filter(photoSrc)[picIdx(el)]||'',row=(k,l)=>`<button type="button" role="menuitem" data-hm="${k}"${k==='del'?' class="hdel"':''}><span>${l}</span>${ICON[k]}</button>`;
+    H.innerHTML=`<div class="hup" aria-hidden="true"></div><div class="addmenu" role="menu">${el.matches('.tile')?`<p class="hmname">${esc(wname(w))}</p>`:''}${pid?row('share','Share photo'):''}${STATUSES.filter(([k])=>k!==(w.status||'collection')).map(([k,l])=>row(k,'Move to '+l)).join('')}${row('del','Delete')}</div>`;
+    H.setAttribute('aria-label',wname(w));
+    const up=H.firstChild,m=H.lastChild,c=el.cloneNode(true);for(const k of['data-id','data-hw','style'])c.removeAttribute(k);c.classList.remove('in');c.tabIndex=-1;for(const i of c.querySelectorAll('img'))i.decoding='sync';
+    up.appendChild(c);dialSweep();
+    /* where it stands now and where it goes: 24px bigger, whole on the screen, moved only when the menu wouldn't fit */
+    const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,pad=el.matches('.wsrow')?8:0,es=getComputedStyle(el),W=parseFloat(es.width)+2*pad,T=parseFloat(es.height),k=Math.min(1+24/Math.max(W,T),(innerWidth-16)/W),w2=W*k,h2=T*k;
+    const cs=getComputedStyle(H),top=parseFloat(cs.paddingTop)+8,bot=innerHeight-parseFloat(cs.paddingBottom)-8,mw=Math.min(250,innerWidth-32);m.style.width=mw+'px';const mh=m.offsetHeight,gap=10;
+    const x=fit(cx-w2/2,8,innerWidth-8-w2);let y=fit(cy-h2/2,top,bot-h2),under=y+h2+gap+mh<=bot;
+    if(!under&&y-gap-mh<top){under=true;y=Math.max(top,bot-mh-gap-h2)}
+    const left=fx<innerWidth/2;m.style.left=fit(left?x:x+w2-mw,16,innerWidth-16-mw)+'px';m.style.top=(under?y+h2+gap:y-gap-mh)+'px';m.style.transformOrigin=(left?'0':'100%')+' '+(under?'0':'100%');
+    up.style.cssText=`left:${cx-W/2}px;top:${cy-T/2}px;width:${W}px;height:${T}px;transition:none;transform:${es.transform}`;void up.offsetWidth;up.style.transition='';/* from exactly how the pressed card looks now */
+    H.classList.add('open');m.classList.add('open');up.style.transform=`translate(${x+w2/2-cx}px,${y+h2/2-cy}px) scale(${k})`;
+    on={el,id,pid,up,m,at:performance.now(),touched:false};requestAnimationFrame(()=>requestAnimationFrame(()=>{if(on?.el===el)el.style.visibility='hidden'}));return true};
+  /* gone = the watch leaves this list: its card fades where it is; otherwise it goes back to its place */
+  const close=gone=>{const o=on;if(!o)return;on=held=null;H.classList.remove('open');o.m.classList.remove('open');if(gone)o.up.style.opacity='0';else o.up.style.transform='';
+    setTimeout(()=>{o.el.style.visibility='';setTimeout(()=>{if(!on)H.innerHTML=''},70)},290)};/* first the card, then its copy goes: nothing blinks */
+  /* lifting the finger that opened the menu is no tap: neither beside it, nor on the card under it */
+  document.addEventListener('click',e=>{if(on&&!H.contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
+  H.addEventListener('click',e=>{
+    e.stopPropagation();const k=e.target.closest?.('[data-hm]')?.dataset.hm,o=on;if(!o||(!k&&!o.touched&&performance.now()-o.at<1200))return;const w=watches.find(x=>x.id===o.id),st=w?.status||'collection',ask=k==='share'||k==='del'||(k==='collection'&&st==='wishlist');
+    close(!!k&&!ask);if(!k||!w)return;
+    if(k==='share')sharePhoto(w,o.pid);else if(k==='del')del(o.id);else if(k==='wishlist')markWish(o.id);else if(k==='sold')markSold(o.id,true);else if(st==='wishlist')markBought(o.id);else markUnsold(o.id,true)});
+  H.addEventListener('touchstart',e=>{e.stopPropagation();if(on)on.touched=true},{passive:true});addEventListener('touchstart',()=>{held=null},{capture:true,passive:true});H.addEventListener('touchmove',e=>{e.stopPropagation();if(e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('touchstart',e=>{
+    off();if(e.touches.length!==1||on)return;const el=e.target.closest?.(SEL);if(!el)return;const p=e.touches[0],at=el.getBoundingClientRect().top;
+    wait={x:p.clientX,y:p.clientY,t:setTimeout(()=>{const a=wait;wait=null;if(!a||!el.isConnected||Math.abs(el.getBoundingClientRect().top-at)>6)return;
+      /* the finger belongs to the menu from now on: the swipes of photos and lists that were waiting for it give up */
+      document.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));document.dispatchEvent(new Event('touchcancel',{bubbles:true}));
+      if(open(el,a.x))held={x:a.x,y:a.y,far:false,b:null}},400)}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(wait&&(e.touches.length!==1||Math.hypot(e.touches[0].clientX-wait.x,e.touches[0].clientY-wait.y)>8))off()},{passive:true});
+  document.addEventListener('touchend',off);document.addEventListener('touchcancel',off);
+  document.addEventListener('contextmenu',e=>{if(on||e.target.closest?.(SEL))e.preventDefault()});
+  for(const n of['touchmove','touchend','touchcancel','pointermove','pointerup','pointercancel'])addEventListener(n,e=>{
+    if(!held)return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();
+    if(n==='touchmove'){const{clientX:x,clientY:y}=e.touches[0];if(!held.far&&Math.hypot(x-held.x,y-held.y)<12)return;held.far=true;
+      const b=[...H.querySelectorAll('[data-hm]')].find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})||null;if(b!==held.b){held.b?.classList.remove('hot');b?.classList.add('hot');held.b=b}}
+    else if(n==='touchend'||n==='touchcancel'){const b=held.b;held=null;if(b)if(n==='touchend')b.click();else b.classList.remove('hot')}},{capture:true,passive:false});
+}
 async function shareApp(){
   const url=location.origin+location.pathname.replace(/index\.html$/,'');
   try{if(navigator.share){await navigator.share({title:'Watch Quarter',text:'A watch collection app',url});return}}catch(e){if(e&&e.name==='AbortError')return}
