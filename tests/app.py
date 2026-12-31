@@ -28,6 +28,57 @@ def backup(p, ok):
     ok('settings', all(two['prefs'].get(k) == one['prefs'].get(k) for k in ('name', 'accent', 'currency')), two['prefs']); ok('no errors', not a.errors + c.errors, a.errors + c.errors)
 
 
+# a made-up notification centre of the phone: permission, delivery addresses
+PUSH = """(()=>{const G=()=>JSON.parse(localStorage.fake||'null'),mk=x=>x&&({endpoint:x,toJSON:()=>({endpoint:x,keys:{p256dh:'P',auth:'A'}}),unsubscribe:async()=>{localStorage.fake='null';return true}});
+  if(!window.PushManager)return;PushManager.prototype.getSubscription=async()=>mk(G());PushManager.prototype.subscribe=async o=>{window.asked=o;localStorage.fake=JSON.stringify('https://web.push.apple.com/s'+(localStorage.n=+(localStorage.n||0)+1));return mk(G())};
+  window.perm='default';Object.defineProperty(Notification,'permission',{get:()=>localStorage.perm||'default'});Notification.requestPermission=async()=>localStorage.perm=window.allow===false?'denied':'granted'})()"""
+# all the app keeps in the phone; photos by their content, their names are new in every phone
+ALL = """async()=>{const db=await new Promise(r=>{const q=indexedDB.open('watchbox');q.onsuccess=()=>r(q.result)}),out={ls:{...localStorage},stores:[...db.objectStoreNames]};
+  for(const s of out.stores){out[s]={};const rows=await new Promise(r=>{const o=[],c=db.transaction(s).objectStore(s).openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return r(o);o.push([x.key,x.value]);x.continue()}});
+    for(const[k,v]of rows)out[s][k]=v instanceof Blob?v.type+' '+[...new Uint8Array(await crypto.subtle.digest('SHA-256',await v.arrayBuffer()))].join():v}
+  db.close();return out}"""
+
+
+def everything(p, ok):
+    """one file holds all the app remembers and one tap brings it into a new app (owner, Dec 31 2026)"""
+    used = {k: set(re.findall(r, SOURCE)) for k, r in dict(prefs=r'\bprefs\.([a-z]\w*)', meta=r'\bMETA\.([a-z]\w*)', kv=r"IDB\.(?:get|put|del)\('kv','(\w+)'", ls=r"localStorage\.\w+Item\('([\w-]+)'").items()}
+    ok('something new the app remembers: put it into the backup too (exportBackup, importAll) and then here', used == dict(prefs={'currency', 'weekStart', 'accent', 'meetup', 'pick', 'tgBph', 'tgLift', 'name', 'avatar'}, meta={'war', 'svcAsked', 'pick', 'note', 'lastBackup', 'backupCount', 'backupSnooze'}, kv={'prefs', 'meta', 'drafts', 'rates', 'notes', 'pushAt', 'open'}, ls={'wb-accent'}), used)
+    b, s = launch(p), Site(); s.html = s.html.replace("&&location.protocol==='https:'", ''); size = dict(w=430, h=932, scheme='dark', safe=(59, 34))
+    def phone(): a = App(b, s, open_=False, **size); a.pg.add_init_script(PUSH + ";Object.defineProperty(navigator,'standalone',{get:()=>true})"); a.go(); return a
+    a = phone(); a.js("localStorage.perm='granted'"); a.restore(box())
+    a.js("""async av=>{Object.assign(app.prefs,{accent:'purple',meetup:true,weekStart:0,tgBph:21600,tgLift:49,pick:false,name:'Tester',avatar:av});await app.kv('prefs',{...app.prefs});const T=new Date().toISOString().slice(0,10);
+      Object.assign(app.meta,{war:{w1:{d:'2030-03-14',n:30}},svcAsked:{e1:T},pick:{hid:T},lastBackup:17e11,backupCount:3,note:{wrist:1,svc:1,hm:{wrist:'07:15',svc:'18:30',backup:'20:00'},since:1}});await app.kv('meta',{...app.meta});
+      const db=await new Promise(r=>{const q=indexedDB.open('watchbox');q.onsuccess=()=>r(q.result)}),photo=async n=>{const c=document.createElement('canvas');c.width=c.height=50;const g=c.getContext('2d');g.fillStyle=n==='A'?'#c22':'#2c2';g.fillRect(0,0,50,50);const x=await new Promise(r=>c.toBlob(r,'image/jpeg'));await new Promise(r=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').put(x,'draft'+n);t.oncomplete=r});return 'draft'+n},one=await photo('A'),two=await photo('BB'),{id,...w2}=app.watches.find(w=>w.id==='w2');db.close();
+      await app.kv('drafts',{new:{o:{status:'collection',brand:'Draft',model:'New one',photos:[one],photo:one},base:'',at:Date.now(),auto:true},w2:{o:{...w2,model:'DS Action, edited',photos:[...w2.photos,two]},base:w2.updated||'',at:Date.now(),auto:false}});await app.kv('rates',{rates:{EUR:1,CZK:25},date:'2026-12-30',at:Date.now()})}""", data_url(png(60, 60, (200, 30, 30))))
+    a.pg.reload(); a.wait(1300); one = a.js(ALL)
+    # saving: a big backup takes longer than a tap counts, so the phone refuses the share sheet once; the sheet gets the file alone (a title would be saved as a second file)
+    a.js("window.shared=[];navigator.canShare=()=>true;navigator.share=async x=>{shared.push(x);if(shared.length===1)throw new DOMException('late','NotAllowedError')};0"); a.tap('.hprof'); a.wait(500); a.tap('#settingsView .bkbtn'); a.wait(600)
+    ok('one more tap when it took long', a.text('#cTitle') == 'Your backup is ready' and a.seen('#confirm .cbox'), a.text('#cTitle')); a.tap('#cOk'); a.wait(500); r = a.js("shared.map(x=>Object.keys(x).join()+x.files.length+x.files[0].name.replace(/\\d/g,'0'))"); ok('one file and nothing beside it', r == ['files1watch-quarter-backup-0000-00-00.json'] * 2, r)
+    ok('  says what is in it', a.toast() == 'Saved in one file: 9 watches, 8 photos and your settings' and a.text('.lastb') == 'Today', (a.toast(), a.text('.lastb'))); file = a.js('shared[1].files[0].text()'); ok('  no delivery address of this phone', 'push.apple' not in file and '"key"' not in file)
+    def choose(a, css, text=file):
+        with a.pg.expect_file_chooser() as f: a.tap(css)
+        f.value.set_files(dict(name='b.json', mimeType='application/json', buffer=text.encode())); a.wait(700)
+    # a new app: Import backup on Home, the file, everything is there
+    c = phone(); ok('a new app offers the import', 'Already have a backup?' in c.text('#notice')); choose(c, '#notice [data-import]'); c.until("document.querySelector('#confirm.open')"); c.wait(300)
+    ok('no question before, only about notifications after', c.text('#cTitle') == 'Turn notifications on?' and c.text('#cMsg').startswith('Imported 9 watches, 8 photos and your settings. In the backup these were on: Wrist check 7:15, Service and warranty 18:30.') and c.seen('#confirm .cbox'), c.text('#cMsg'))
+    c.phoned.clear(); c.tap('#cOk'); c.wait(1200); note = c.js('app.meta.note'); ok('  one tap turns them on at the same times', note.get('wrist') == note.get('svc') == 1 and not note.get('backup') and note['hm'] == {'wrist': '07:15', 'svc': '18:30', 'backup': '20:00'} and c.phoned[-1]['times'], (note, c.phoned)); two = c.js(ALL)
+    def same(d):
+        name = lambda x: d['photos'].get(x, 'lost ' + str(x)); w = lambda o: {k: [name(x) for x in v] if k == 'photos' else name(v) if k == 'photo' and v else v for k, v in o.items()}; m = d['kv']['meta']
+        return dict(watches={k: w(v) for k, v in d['watches'].items()}, photos=sorted(d['photos'].values()), prefs=d['kv']['prefs'], accent=d['ls']['wb-accent'], drafts={k: {**v, 'o': w(v['o'])} for k, v in d['kv']['drafts'].items()}, rates=d['kv']['rates'], meta={k: m.get(k) for k in ('war', 'svcAsked', 'pick')}, note={k: m['note'].get(k) for k in ('wrist', 'svc', 'backup', 'hm')}, stores=d['stores'])
+    x, y = same(one), same(two); ok('ten watches with their photos, nine settings', len(x['watches']) == 10 and len(x['photos']) == 8 and len(x['prefs']) == 9, (len(x['watches']), len(x['photos']), list(x['prefs'])))
+    for k in x: ok(f'the same in the new app: {k}', x[k] == y[k], [(i, str(x[k].get(i))[:90], str(y[k].get(i))[:90]) for i in {**x[k], **y[k]} if x[k].get(i) != y[k].get(i)] if isinstance(x[k], dict) else (x[k], y[k]))
+    ok('the file is the last backup, no reminder', c.js("app.meta.backupCount===10&&Date.now()-app.meta.lastBackup<9e5")); c.pg.reload(); c.wait(1300); ok('after reopening: the unfinished watch is offered', c.toast() == 'You started adding Draft New one.' and c.text('#notice') == '', (c.toast(), c.text('#notice')))
+    # in an app with watches: Profile, Import; the question and the results can be seen
+    c.tap('.hprof'); c.wait(500); c.tap('[data-sprestore]'); c.wait(600); choose(c, '#spRestore [data-import]'); ok('asks before it replaces anything', c.text('#cTitle') == 'Import this backup?' and c.seen('#confirm .cbox'), c.text('#cTitle')); c.tap('#cCancel'); c.wait(400)
+    choose(c, '#spRestore [data-importworn]'); ok('the result is seen over the page', c.toast() == 'All of that is already here' and c.seen('#toast'), c.toast()); choose(c, '#spRestore [data-import]', 'nonsense'); c.tap('#cOk'); c.wait(400); ok('a wrong file: says so', c.toast() == 'That doesn’t look like a backup.' and c.seen('#toast'), c.toast())
+    choose(c, '#spRestore [data-import]'); c.tap('#cOk'); c.wait(1200); ok('imported again: the page closes, nothing is doubled', c.toast().startswith('Imported 9 watches') and not c.js("!!document.querySelector('#spRestore.open')") and same(c.js(ALL)) == y, c.toast())
+    # doctored: nothing of it is taken over
+    bad = '"><img src=x onerror="window.xss=1">'; n = phone(); n.js('window.xss=0'); choose(n, '#notice [data-import]', json.dumps(dict(app='watchbox', watches=[dict(id='q', brand='Q')], prefs=dict(accent=bad, meetup=bad, weekStart=9, currency=bad, tgLift=bad), exported='2999-01-01', photos=dict(a='data:image/svg+xml;base64,PHN2Zz4=', b='data:image/png;base64,%%', c=5),
+      state=dict(meta=dict(war=dict(q=bad), svcAsked=[bad], pick=dict(hid=bad)), notes=dict(on=[bad, '__proto__'], hm=dict(wrist=bad)), drafts=dict(new=dict(o=bad, at=1), q=dict(o=dict(brand=bad, photos=['a', bad]), at=5, base=5), zz=dict(o={}, at=1)), rates=dict(rates=dict(EUR=bad, X=1), at=bad)))))
+    k = n.js(ALL)['kv']; ok('a doctored file changes nothing else', n.toast() == 'Imported 1 of 1 watches and 0 of 3 photos' and k['prefs'] == {'currency': 'CZK'} if 'prefs' in k else True, (n.toast(), k)); ok('  reminders, times and rates stay out', not k['meta'].get('note') and not k['meta'].get('lastBackup') and k['meta']['war'] == k['meta']['svcAsked'] == {} and 'rates' not in k and set(k['drafts']) == {'q'} and k['drafts']['q']['o']['photos'] == [], k)
+    n.pg.reload(); n.wait(1000); ok('  no foreign code runs', not n.js('window.xss')); ok('no errors', not a.errors + c.errors + n.errors, a.errors + c.errors + n.errors)
+
+
 def dates(p, ok, zone):
     """days stay the same days all around the world"""
     b, s, d = launch(p), Site(), box(); a = App(b, s, d, timezone_id=zone); src = {w['id']: w for w in d['watches']}
@@ -217,12 +268,9 @@ def warranty(p, ok):
 def reminders(p, ok):
     """notifications: what is announced and when, turning them on and off, what goes to the service, what the phone shows, what a tap opens"""
     b, s, T = launch(p), Site(), datetime.datetime(2027, 1, 14, 7, 10); s.html = s.html.replace("&&location.protocol==='https:'", ''); D = lambda n: day(n, T.date())
-    fake = """(()=>{const G=()=>JSON.parse(localStorage.fake||'null'),mk=x=>x&&({endpoint:x,toJSON:()=>({endpoint:x,keys:{p256dh:'P',auth:'A'}}),unsubscribe:async()=>{localStorage.fake='null';return true}});
-      if(!window.PushManager)return;PushManager.prototype.getSubscription=async()=>mk(G());PushManager.prototype.subscribe=async o=>{window.asked=o;localStorage.fake=JSON.stringify('https://web.push.apple.com/s'+(localStorage.n=+(localStorage.n||0)+1));return mk(G())};
-      window.perm='default';Object.defineProperty(Notification,'permission',{get:()=>localStorage.perm||'default'});Notification.requestPermission=async()=>localStorage.perm=window.allow===false?'denied':'granted'})()"""
     ws = [dict(id='m1', brand='Halden', model='Diver 41', status='collection', styles='Diver', movement='Automatic', warranty=D(37), events=[dict(id='s1', d=D(3), k='service', n='pressure test')], worn=[D(-1)]),
           dict(id='m2', brand='Orlo', model='Dress 36', status='collection', styles='Dress', movement='Quartz', warranty=D(7)), dict(id='m3', brand='Corvo', model='Racer', status='sold', styles='Racing', warranty=D(30), events=[dict(id='s2', d=D(5), k='service', n='')]), dict(id='m4', brand='Aurel', model='Moon', status='wishlist', styles='Dress')]
-    def start(data=None, clock=T, **k): a = App(b, s, clock=clock, open_=False, **k); a.pg.add_init_script(fake); a.go(); a.restore(data or dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=ws, photos={})) if data != 0 else None; return a
+    def start(data=None, clock=T, **k): a = App(b, s, clock=clock, open_=False, **k); a.pg.add_init_script(PUSH); a.go(); a.restore(data or dict(app='watchbox', v=2, prefs=dict(currency='CZK'), watches=ws, photos={})) if data != 0 else None; return a
     a = start(); on = lambda: a.js("[...document.querySelectorAll('[data-nopen]')].filter(x=>x.querySelector('.nt').textContent!=='Off').map(x=>x.dataset.nopen).join()"); shut = lambda: (a.tap('#nsheet .wsdone'), a.wait(600)); flip = lambda k: (a.tap(f'[data-nopen={k}]'), a.wait(600), a.tap('#nsheet [data-note]'), a.wait(700), shut()); at = lambda: a.js("[...document.querySelectorAll('[data-nopen] .nt')].map(x=>x.textContent)"); wheel = lambda: a.js("[...document.querySelectorAll('#nsheet .wcol')].map(c=>c.scrollTop/38)"); local = lambda ms: datetime.datetime.fromtimestamp(ms / 1000, zoneinfo.ZoneInfo('Europe/Bratislava')).strftime('%Y-%m-%d %H:%M')
     plan = lambda **n: [(local(x['at']), x['title'], x['body'], x['open']) for x in a.js("n=>{app.note(n);return app.plan()}", dict(time='08:00', **n))]
     x = plan(wrist=1); ok('every morning for 60 days, today too', len(x) == 60 and x[0][0] == f'{D(0)} 08:00' and x[-1][0] == f'{D(59)} 08:00' and x[0][1:] == ('What’s on your wrist today?', 'Tap and pick your watch.', 'wrist'), (len(x), x[:1])); a.js("wristCheck('m2')"); a.wait(300); x = plan(wrist=1); ok('not on a day that is already logged', x[0][0] == f'{D(1)} 08:00', x[:1])
@@ -477,5 +525,5 @@ def pick(p, ok):
     a.tap('[data-pkwear]'); shut(); a.tap('#toastBtn', 'Undo'); a.wait(500); a.js("toast('Wrist check saved for today',()=>{})"); a.wait(700); m, k = box('#toast'), box('#pkTab'); ok('  messages stand above the button', k and m[1] + m[3] <= k[1] - 8, [m, k]); ok('  no errors', not a.errors, a.errors); b.close()
 
 
-JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (logo, ()), (pick, ()), (watch_calendar, ()), (margins, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
+JOBS = [(opening, ()), (photo_and_tick, ()), (lookup, ()), (odd_files, ()), (everyday, (390, 844)), (everyday, (320, 568)), (service, ()), (warranty, ()), (reminders, ()), (sold_list, ()), (logo, ()), (pick, ()), (watch_calendar, ()), (margins, ()), (accuracy, ()), (shown, ()), (timegrapher, ()), (backup, ()), (everything, ()), (stranger, ())] + [(dates, (z,)) for z in ('Pacific/Kiritimati', 'Pacific/Apia', 'Pacific/Pago_Pago', 'Europe/Bratislava')]
 if __name__ == '__main__': run('app', JOBS)

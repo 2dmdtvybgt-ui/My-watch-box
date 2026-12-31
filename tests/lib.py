@@ -113,13 +113,18 @@ class App:
     def restore(self, data):
         self.js("document.querySelector('.hprof').click()"); self.wait(250)
         self.pg.set_input_files('#impfile', dict(name='backup.json', mimeType='application/json', buffer=(data if isinstance(data, str) else json.dumps(data)).encode()))
-        self.until("document.querySelector('#confirm').classList.contains('open')"); self.wait(100); self.js("document.querySelector('#cOk').click()")
-        self.until("document.querySelector('#toastMsg').textContent.startsWith('Restored')", 60); self.pg.reload(); self.until("document.querySelector('#homeView .haddw')?.offsetParent"); self.wait(350)
+        self.until("document.querySelector('#confirm.open')||document.querySelector('#toastMsg').textContent.startsWith('Import')"); self.wait(100); self.js("document.querySelector('#confirm.open #cOk')?.click()")  # an empty app asks nothing
+        self.until("document.querySelector('#toastMsg').textContent.startsWith('Imported')", 60); self.pg.reload(); self.until("document.querySelector('#homeView .haddw')?.offsetParent"); self.wait(350)
         self.js("document.querySelector('[data-nclose]')?.click()")
     def watches(self): return {w['id']: w for w in self.js(self.ALL)}
     def named(self, model): return [w for w in self.watches().values() if w.get('model') == model]
     def toast(self): return self.js("document.querySelector('#toast').classList.contains('show')?document.querySelector('#toastMsg').textContent:''")
     def text(self, css): return self.js("s=>document.querySelector(s)?.textContent??''", css)
+    def seen(self, css):
+        """really on the screen: the picture changes when it goes away (a tap in a test reaches a dialog even when a page is drawn over it)"""
+        r = self.js("s=>{const b=document.querySelector(s)?.getBoundingClientRect();return b&&b.width?{x:b.x,y:b.y,width:b.width,height:b.height}:null}", css)
+        if not r: return False
+        hide = "([s,o])=>{const x=document.querySelector(s).style;x.transition=o?'none':'';x.opacity=o}"; one = self.pg.screenshot(clip=r); self.js(hide, [css, '0']); two = self.pg.screenshot(clip=r); self.js(hide, [css, '']); return one != two
     def tab(self, name): self.tap(f'#tabs [data-tab="{name}"]'); self.wait(350)
     def tap(self, css, text=None):
         """a real tap in the middle of the first visible one; fails when it doesn't show up in 5 s or something else lies over it"""
