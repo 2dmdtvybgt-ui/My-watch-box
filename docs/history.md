@@ -339,3 +339,4 @@ Edit `index.html`, check the script parses (for example extract the last `<scrip
 - Dec 31 2026: Pick today's watch: the pill says Today's watch and has a blue Pick, because only the ✕ looked like a button (owner). Refused on the way: a watch chosen in advance in the pill (like a mini player), the button on Home beside Wrist check, the choice inside the Wrist check sheet: the choice belongs to the card.
 - Dec 31 2026: Add entry / Add service date moved from above the Timeline to right under it, the end of the Journal (owner).
 - Dec 31 2026: one name, Today's watch, on the bar and on its switch in Profile; Pick is only the button (owner). The text under the switch also says what the ✕ does.
+- Dec 31 2026: Profile: the grey notes under the sections became an ⓘ at the right end of each heading, which opens the text in a bubble (owner).

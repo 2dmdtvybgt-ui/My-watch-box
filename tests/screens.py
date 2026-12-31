@@ -39,14 +39,14 @@ STATES = [  # (name, steps to open it, steps to close it)
     ('add menu', [tab('collection'), click('[data-add]')], ['addMenu()']), ('by reference', ['void askRef()'], [click('#rCancel')]), ('new watch', ['showEditor()'], []), ('new watch, looking up', ["document.querySelector('#f_brand').value='Seiko';document.querySelector('#f_model').value='Alpinist';void autoFill()"], []),
     ('new watch, which one', [CANDS], ['dropDraft();0', CLOSE]), ('compare, pick', [tab('collection'), click('#cmpTop')], []), ('compare', ["document.querySelectorAll('[data-cmptog]')[0].click()", "document.querySelectorAll('[data-cmptog]')[4].click()", click('[data-cmpgo]')], []), ('compare, end', [PEND], [CLOSE]),
     ('wrist check', [tab('home'), click('.hwlog')], []), ('wrist check, end', ["document.querySelector('#wsbody').scrollTop=1e6"], ['wsClose()']), ('recently deleted', ['showTrash()'], [CLOSE]),
-    ('profile', [tab('home'), click('.hprof'), TOP], []), ('profile, scrolled', ["document.querySelector('#scr').scrollTop=430"], []), ('profile, notifications', ["Object.defineProperty(Notification,'permission',{get:()=>'granted',configurable:true});app.meta.note={wrist:1,svc:1,time:'08:00'};noteShow();document.querySelector('[data-nopen]').scrollIntoView({block:'center'})"], []), ('one notification', ["nOpen('svc')"], ['nClose()', 500]), ('one notification, off', ["nOpen('backup')"], ['nClose()', 500, "app.meta.note=undefined;noteShow()"]), ('profile, end', [END], [TOP]), ('profile photo', ['avOpen()'], ['avClose()']), ('export', ['expMenu()'], ["document.querySelector('#xpSheet').classList.remove('open')"]),
+    ('profile', [tab('home'), click('.hprof'), TOP], []), ('profile, scrolled', ["document.querySelector('#scr').scrollTop=430"], []), ('profile, notifications', ["Object.defineProperty(Notification,'permission',{get:()=>'granted',configurable:true});app.meta.note={wrist:1,svc:1,time:'08:00'};noteShow();document.querySelector('[data-nopen]').scrollIntoView({block:'center'})"], []), ('one notification', ["nOpen('svc')"], ['nClose()', 500]), ('one notification, off', ["nOpen('backup')"], ['nClose()', 500, "app.meta.note=undefined;noteShow()"]), ('profile, a note over it', [TOP, click('.ibtn'), 500], [click('.inote.open'), 300]), ('profile, end', [END], []), ('profile, the end with a note over it', ["[...document.querySelectorAll('.ibtn')].pop().click()", 500], ['inoteShow()', 300, TOP]), ('profile photo', ['avOpen()'], ['avClose()']), ('export', ['expMenu()'], ["document.querySelector('#xpSheet').classList.remove('open')"]),
     ('restore', [click('[data-sprestore]')], [SPBACK]), ('licences', [click('[data-splic]')], [SPBACK]), ('erase everything', ['void wipeAll()'], [click('#cCancel')]), ('message', [tab('collection'), "toast('Moved to Collection',()=>{})"], ['hideToast()']), ('new version', ["toast('A new version is ready.',()=>{},'Reload')"], ['hideToast()'])]
 
 CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu lies over it, so only texts of the same layer are compared */
  const W=innerWidth,H=innerHeight,out=[],de=document.documentElement,at=(x,y)=>document.elementFromPoint(x,y),memo=new Map();
  const id=e=>(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+'.'+String(e.className.baseVal??e.className).trim().split(/\s+/).slice(0,2).join('.')).replace(/\.$/,'').slice(0,46),say=(what,e,more='')=>out.push(what+': '+id(e)+(more?' '+more:''));
  const seen=e=>{if(!e||e.nodeType!==1)return true;if(memo.has(e))return memo.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>=.06&&seen(e.parentElement);memo.set(e,v);return v};
- const layer=e=>e.closest('#vmenu,#addmenu,#toast,#dock,.phead,.hstick,.lstick,.dseg.stuck,.bar,.hbt,.confirm,.sheet,.wsheet,.tgpage')||0;
+ const layer=e=>e.closest('#vmenu,#addmenu,.inote,#toast,#dock,.phead,.hstick,.lstick,.dseg.stuck,.bar,.hbt,.confirm,.sheet,.wsheet,.tgpage')||0;
  // sideways scrolling
  for(const e of [de,document.body,...document.querySelectorAll('#scr,#sheet,#panel,.tgpage,.wsheet,.avpanel,.tgpkp,.cbox')])if(e.clientWidth&&seen(e)&&e.scrollWidth-e.clientWidth>1&&!/hidden|clip/.test(getComputedStyle(e).overflowX))say('scrolls sideways',e,'+'+(e.scrollWidth-e.clientWidth));
  // texts that are really on top: cut off, outside the screen, over each other
@@ -84,7 +84,7 @@ CHECK = r"""loose=>{ /* loose: the page is scrolled under its header or a menu l
    ['.sfilter button,.wtchips button,.stchip,.wyrs button,.jtypes button',[30],'15px 600',''],
    ['.lsort,.cnav,.wsplus',[bh,cal],'','26px'],['.pkgo',[bh],'17px 600',''],['.pkno',[bh],'',''],
    ['.editbtn,.cambar [data-camlib]',[bh],'17px 600',''],['.back,.cmpbtn,.hacts button,.morebtn,.pvx,.cambar [data-camclose]',[bh],'','']],
-  REST='.jdel,.cseg button,.seg button,.tabs button,.lens *,.card,.ghost-card,.hcard,.pcard,.stat,.prow,.wsrow,.cprow,.tgpkr,.svcr,.hbar,.dprow,.hday,.cym,.wsday,.pt,.cands [data-cand],.lsw,.hsh,.vmenu button,.addmenu button,.nrow,.form button,.avtxt,.wsdone,.tgpkh button,.pgsel,#toastBtn,.ejchk,.wsx,.pcpen,.pcav,.sw,.wcol button,.shutter,.avcbar button,.pkx,.wsback';
+  REST='.ibtn,.jdel,.cseg button,.seg button,.tabs button,.lens *,.card,.ghost-card,.hcard,.pcard,.stat,.prow,.wsrow,.cprow,.tgpkr,.svcr,.hbar,.dprow,.hday,.cym,.wsday,.pt,.cands [data-cand],.lsw,.hsh,.vmenu button,.addmenu button,.nrow,.form button,.avtxt,.wsdone,.tgpkh button,.pgsel,#toastBtn,.ejchk,.wsx,.pcpen,.pcav,.sw,.wcol button,.shutter,.avcbar button,.pkx,.wsback';
   for(const b of document.querySelectorAll('button')){if(!seen(b)||b.closest('.lens'))continue;const k=KINDS.find(k=>b.matches(k[0])),c=getComputedStyle(b),h=b.offsetHeight&&b.getBoundingClientRect().height,t=(b.getAttribute('aria-label')||b.textContent).trim().slice(0,20);
    if(!k){if(!b.matches(REST))say('button of no kind',b,'"'+t+'"');continue}
    if(!near(h,...k[1])&&c.transform==='none'&&!(W<375&&b.matches('.ladd'))/* as high as the price beside it, two lines on the narrowest phone */)say('button of another height',b,h.toFixed(1)+' "'+t+'"');
@@ -114,7 +114,7 @@ def look(p, ok, w, scheme):
     for name, steps, back in STATES:
         for x in steps: step(x)
         a.wait(260)
-        for x in a.js(CHECK, any(k in name for k in ('end', 'scrolled', 'menu', 'message', 'new version', 'table', 'warnings', 'notifications'))): all_.setdefault(x, []).append(name)
+        for x in a.js(CHECK, any(k in name for k in ('end', 'scrolled', 'menu', 'message', 'new version', 'table', 'warnings', 'notifications', 'note over'))): all_.setdefault(x, []).append(name)
         for x in back: step(x)
         ok.n += 1
     for x, where in all_.items(): ok(x, False, 'on: ' + ', '.join(where[:4]) + (f' and {len(where) - 4} more' if len(where) > 4 else ''))
